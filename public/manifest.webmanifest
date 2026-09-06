@@ -3,8 +3,8 @@
   "short_name": "Prep",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FBFBFA",
-  "theme_color": "#0B5D6B",
+  "background_color": "#FAF8F3",
+  "theme_color": "#0C5D69",
   "description": "Full-stack interview preparation — project answers, MERN, AWS, system design and DSA.",
   "icons": [
     {

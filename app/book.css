@@ -274,3 +274,35 @@
   .book .m { grid-template-columns: 26px 1fr; gap: 0 11px; }
   .book .wk { grid-template-columns: 1fr; gap: 5px; }
 }
+
+/* ============================================================
+   Long-session reading comfort.
+   ============================================================ */
+
+.book {
+  line-height: 1.68;              /* more room between lines than UI default */
+  letter-spacing: .003em;         /* a hair of tracking helps at small sizes */
+  font-variant-ligatures: common-ligatures;
+  text-rendering: optimizeLegibility;
+}
+
+/* Paragraph rhythm: space between paragraphs should exceed line spacing,
+   so the eye finds the next block without hunting. */
+.book p { margin-bottom: 17px; }
+.book li { margin-bottom: 8px; line-height: 1.62; }
+
+/* Bold should read as emphasis, not as a second colour. */
+.book b, .book strong { font-weight: 600; }
+
+/* Code is read in short bursts — tighter leading, slightly smaller. */
+.book pre { line-height: 1.58; }
+
+/* Keep headings from crowding the text above them. */
+.book h3 { margin-top: 46px; }
+.book h4 { margin-top: 30px; }
+
+/* Respect the reader's motion preference. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

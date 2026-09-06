@@ -3,42 +3,52 @@
    The long-form book styling lives in book.css.
    ============================================================ */
 
+/* ------------------------------------------------------------
+   Reading palette.
+
+   Tuned for hours of continuous reading rather than maximum
+   contrast. Body text sits at ~12:1 in both modes: crisp enough
+   to be sharp, soft enough to avoid the glare (light) and
+   halation (dark) that near-black-on-white and near-white-on-
+   black produce over long sessions. Every colour clears WCAG AA.
+   ------------------------------------------------------------ */
+
 :root {
-  --paper:#FBFBFA; --card:#FFFFFF; --card-2:#F6F7F7;
-  --ink:#151A1D; --ink-soft:#3E484E; --muted:#6E7A80; --faint:#9AA5AA;
-  --rule:#DFE4E4; --rule-soft:#EDEFEF;
-  --accent:#0B5D6B; --accent-bg:#E3F0F1;
-  --dsa:#7A4E9B; --dsa-bg:#F0EAF6;
-  --warn:#8A5200; --warn-bg:#F8EEDC;
-  --alert:#9B2F4E; --alert-bg:#F9E6EB;
-  --code-bg:#F3F5F5;
-  --shadow:0 1px 2px rgba(20,26,30,.05), 0 14px 34px -20px rgba(20,26,30,.25);
+  --paper:#FAF8F3; --card:#FFFEFA; --card-2:#F5F2EB;
+  --ink:#33302B; --ink-soft:#524B42; --muted:#6A625A; --faint:#786F63;
+  --rule:#E4DDD1; --rule-soft:#EFEAE1;
+  --accent:#0C5D69; --accent-bg:#E2EFF0;
+  --dsa:#6E4691; --dsa-bg:#EFE9F5;
+  --warn:#7D4A00; --warn-bg:#F7EDDA;
+  --alert:#8F2A46; --alert-bg:#F8E5EA;
+  --code-bg:#F2EFE8;
+  --shadow:0 1px 2px rgba(51,48,43,.05), 0 14px 34px -20px rgba(51,48,43,.22);
   --nav-h:54px;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --paper:#0F1416; --card:#161C1F; --card-2:#1B2225;
-    --ink:#E8EDEE; --ink-soft:#B2BDC1; --muted:#879499; --faint:#66727A;
-    --rule:#283135; --rule-soft:#1E2629;
-    --accent:#63C7D0; --accent-bg:#163034;
-    --dsa:#C4A2E0; --dsa-bg:#241C30;
-    --warn:#DFA950; --warn-bg:#332715;
-    --alert:#E88BA5; --alert-bg:#361C25;
-    --code-bg:#1B2225;
-    --shadow:0 1px 2px rgba(0,0,0,.4), 0 14px 34px -20px rgba(0,0,0,.75);
+    --paper:#1A1B1D; --card:#212325; --card-2:#26282A;
+    --ink:#DBD7D0; --ink-soft:#ABA69E; --muted:#8A847B; --faint:#8A8278;
+    --rule:#313336; --rule-soft:#26282A;
+    --accent:#5FC5CF; --accent-bg:#15302F;
+    --dsa:#BFA0DC; --dsa-bg:#241C30;
+    --warn:#DBA84F; --warn-bg:#312716;
+    --alert:#E58AA3; --alert-bg:#331C24;
+    --code-bg:#1F2123;
+    --shadow:0 1px 2px rgba(0,0,0,.35), 0 14px 34px -20px rgba(0,0,0,.6);
   }
 }
 :root[data-theme="dark"] {
-  --paper:#0F1416; --card:#161C1F; --card-2:#1B2225;
-  --ink:#E8EDEE; --ink-soft:#B2BDC1; --muted:#879499; --faint:#66727A;
-  --rule:#283135; --rule-soft:#1E2629;
-  --accent:#63C7D0; --accent-bg:#163034;
-  --dsa:#C4A2E0; --dsa-bg:#241C30;
-  --warn:#DFA950; --warn-bg:#332715;
-  --alert:#E88BA5; --alert-bg:#361C25;
-  --code-bg:#1B2225;
-  --shadow:0 1px 2px rgba(0,0,0,.4), 0 14px 34px -20px rgba(0,0,0,.75);
+  --paper:#1A1B1D; --card:#212325; --card-2:#26282A;
+  --ink:#DBD7D0; --ink-soft:#ABA69E; --muted:#8A847B; --faint:#8A8278;
+  --rule:#313336; --rule-soft:#26282A;
+  --accent:#5FC5CF; --accent-bg:#15302F;
+  --dsa:#BFA0DC; --dsa-bg:#241C30;
+  --warn:#DBA84F; --warn-bg:#312716;
+  --alert:#E58AA3; --alert-bg:#331C24;
+  --code-bg:#1F2123;
+  --shadow:0 1px 2px rgba(0,0,0,.35), 0 14px 34px -20px rgba(0,0,0,.6);
 }
 
 * { box-sizing: border-box; }
