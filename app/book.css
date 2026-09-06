@@ -200,3 +200,77 @@
 .book .checklist span {font-size:14.5px;color:var(--ink-soft);cursor:pointer}
 .book .checklist li.done span {text-decoration:line-through;color:var(--faint)}
 
+
+/* ============================================================
+   Reading measure.
+   Prose and cards are capped at a comfortable line length; tables,
+   code and diagrams are allowed the full column so wide content
+   stays legible instead of being squeezed.
+   ============================================================ */
+
+.book p,
+.book ul,
+.book ol,
+.book h3,
+.book h4,
+.book h5,
+.book .lede,
+.book .qa,
+.book .say,
+.book .hi,
+.book .warnbox,
+.book details,
+.book .miss,
+.book .plan,
+.book .dont,
+.book .checklist,
+.book .seclist {
+  max-width: 68ch;
+}
+
+/* These earn the extra width. */
+.book .tablewrap,
+.book figure,
+.book pre,
+.book .figwrap {
+  max-width: none;
+}
+
+/* Nested prose must not be re-capped inside an already-capped card. */
+.book .qa p, .book .qa ul, .book .qa ol,
+.book .say p, .book .hi p, .book .warnbox p,
+.book details p, .book details ul, .book details ol,
+.book .ans p, .book .ans ul, .book .ans ol,
+.book .m p, .book .wk p, .book .dont p {
+  max-width: none;
+}
+
+/* Code inside a capped card still needs to scroll, not stretch. */
+.book .qa pre,
+.book details pre,
+.book .ans pre {
+  max-width: none;
+}
+
+/* Long inline code and URLs must never push the page sideways. */
+.book code { overflow-wrap: anywhere; }
+.book pre code { overflow-wrap: normal; }
+
+/* ---------- large screens ---------- */
+@media (min-width: 1500px) {
+  .book { font-size: 16px; }
+  .book p, .book ul, .book ol { max-width: 70ch; }
+}
+
+/* ---------- small screens ---------- */
+@media (max-width: 560px) {
+  .book h3 { font-size: 20px; margin-top: 32px; }
+  .book pre { font-size: 12px; padding: 12px 13px; }
+  .book .qa, .book .say, .book .hi, .book .warnbox { padding: 14px 15px; }
+  .book .ans { padding-left: 11px; }
+  .book .ans.mine, .book .ans.hin { padding: 11px 12px; }
+  .book table { font-size: 13.2px; }
+  .book th, .book td { padding: 7px 8px; }
+  .book .m { grid-template-columns: 26px 1fr; gap: 0 11px; }
+  .book .wk { grid-template-columns: 1fr; gap: 5px; }
+}

@@ -319,3 +319,51 @@ main.content { min-width: 0; padding: 26px 18px 90px; }
   margin-top: 60px; padding-top: 20px; border-top: 1px solid var(--rule);
   font-size: 13px; color: var(--muted);
 }
+
+/* ============================================================
+   Large screens — a fixed right-hand "on this page" rail, so the
+   spare width becomes navigation instead of empty space.
+   ============================================================ */
+
+.onthispage { display: none; }
+
+@media (min-width: 1440px) {
+  .layout { max-width: 1180px; margin-left: auto; margin-right: auto; }
+
+  .onthispage {
+    display: block;
+    position: fixed;
+    top: calc(var(--nav-h) + 34px);
+    left: calc(50% + 600px);
+    width: 216px;
+    max-height: calc(100vh - var(--nav-h) - 60px);
+    overflow-y: auto;
+  }
+  .onthispage .otptitle {
+    margin: 0 0 10px; padding-bottom: 8px;
+    border-bottom: 1px solid var(--rule);
+    font: 600 10.5px/1 "IBM Plex Mono", ui-monospace, monospace;
+    letter-spacing: .13em; text-transform: uppercase; color: var(--faint);
+  }
+  .onthispage ol { list-style: none; margin: 0; padding: 0; }
+  .onthispage a {
+    display: block; padding: 5px 0 5px 11px;
+    border-left: 2px solid var(--rule-soft);
+    font-size: 12.6px; line-height: 1.42; color: var(--muted);
+    text-decoration: none;
+  }
+  .onthispage a:hover { color: var(--accent); border-left-color: var(--rule); }
+  .onthispage a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+}
+
+@media (min-width: 1700px) {
+  .onthispage { width: 250px; }
+}
+
+@media (min-width: 1440px) {
+  .onthispage a.sub {
+    padding-left: 20px; font-size: 12.1px; color: var(--faint);
+  }
+  .onthispage a.sub:hover, .onthispage a.sub.on { color: var(--accent); }
+  .book h3, .book h4, .book details > summary { scroll-margin-top: 76px; }
+}

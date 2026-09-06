@@ -10,6 +10,7 @@ import {
 } from '@/lib/content';
 import DoneToggle from '@/components/DoneToggle';
 import ChecklistHydrator from '@/components/ChecklistHydrator';
+import OnThisPage from '@/components/OnThisPage';
 
 const BOOK = 'interview' as const;
 
@@ -43,6 +44,7 @@ export default async function SectionPage({
 
   return (
     <article>
+      <OnThisPage />
       <header className="secheader">
         <p className="crumb">
           <Link href="/">Home</Link>
