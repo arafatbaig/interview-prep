@@ -1,0 +1,176 @@
+<p class="lede">Read this before anything else. It's the difference between studying 300 questions and
+  preparing for the interview you'll actually sit.</p>
+
+  <h3>The one habit that decides everything</h3>
+
+  <div class="say">
+    <span class="lab">Every answer has the same shape</span>
+    <p><b>Definition &rarr; your example.</b></p>
+    <p>"Middleware is a function with access to req, res and next &mdash; <b>in our Express API the error
+    middleware is central, so handlers only throw and nobody writes <code>res.status(500)</code> by
+    hand.</b>"</p>
+    <p>That second half is why they hire you. A textbook definition alone is what every other candidate
+    says. Section 2 of this book exists so you have the second half ready for nearly every question.</p>
+  </div>
+
+  <p>For anything involving a technical <em>choice</em>, add a third beat: <b>the choice, the cost, the
+  upgrade path.</b> "We used polling" is weak. "We used polling because the API is stateless and websockets
+  would need Redis fan-out; it costs load we pay whether or not data changed; and the path is SSE first,
+  then websockets" is the answer that ends the question.</p>
+
+  <div class="qa">
+    <p class="q">How every answer in this book is laid out</p>
+    <div class="ans def"><span class="k">Definition</span>
+      <p>The textbook half &mdash; what any prepared candidate would say. <b>Necessary, but it earns you nothing
+      on its own.</b> Say it in one or two sentences and move on quickly.</p>
+    </div>
+    <div class="ans mine"><span class="k">Your example</span>
+      <p>The half that actually gets you hired &mdash; the same idea, grounded in Workzaa. <b>This is the part to
+      rehearse out loud</b>, because it's the part you can't improvise under pressure. Teal block, every time.</p>
+    </div>
+    <div class="ans why"><span class="k">Why this lands</span>
+      <p>What the interviewer is really listening for, and what most candidates miss. Read it once per
+      question so you know <em>which</em> detail is carrying the answer.</p>
+    </div>
+    <div class="ans hin"><span class="k">Hinglish</span>
+      <p>Wahi baat, apni bhasha mein &mdash; taaki concept sach mein samajh aaye, sirf yaad na ho.
+      <b>Samajhne ke liye ye padho, bolne ke liye upar wala teal block.</b></p>
+    </div>
+  </div>
+
+  <p><b>Sections are being converted to this format progressively.</b> Where a question still shows a single
+  block plus a <em>follow-up</em> line, the same two halves are there &mdash; the follow-up line <em>is</em> your
+  example, just not yet split out.</p>
+
+  <h3>What you're forgetting</h3>
+  <p class="lede">Most question lists cover knowledge rounds and ignore everything else. In Indian MERN
+  hiring these are often where offers are actually won or lost.</p>
+
+  <div class="miss">
+    <div class="m">
+      <div class="n">01</div>
+      <div>
+        <h4>Machine coding round</h4>
+        <p>"Build this in 60&ndash;90 minutes, screen shared." A debounced search box. A paginated table. A
+        todo app. It filters more candidates than any theory round. <b>Section 10.</b></p>
+      </div>
+    </div>
+    <div class="m">
+      <div class="n">02</div>
+      <div>
+        <h4>Output-based JavaScript questions</h4>
+        <p>"What does this print, and in what order?" This is how the event loop is really tested &mdash; not by
+        asking for a definition. <b>Section 3.</b></p>
+      </div>
+    </div>
+    <div class="m">
+      <div class="n">03</div>
+      <div>
+        <h4>Polyfills</h4>
+        <p>"Implement <code>debounce</code>." "Write <code>Promise.all</code> from scratch." Near-guaranteed
+        at three years. <b>Section 3.</b></p>
+      </div>
+    </div>
+    <div class="m">
+      <div class="n">04</div>
+      <div>
+        <h4>DSA &mdash; at least the floor</h4>
+        <p>Not LeetCode Hard. Arrays, strings, hash maps, two pointers, basic recursion &mdash; comfortably.
+        <b>Section 10 has the pattern list</b>, but the practice itself is on you: thirty easy problems
+        solved with your own hands.</p>
+      </div>
+    </div>
+    <div class="m">
+      <div class="n">05</div>
+      <div>
+        <h4>Browser and HTTP fundamentals</h4>
+        <p>Status codes, CORS preflight, cookies vs localStorage, caching headers. You configured CORS &mdash;
+        be ready to explain why <code>OPTIONS</code> fires. <b>Section 7.</b></p>
+      </div>
+    </div>
+    <div class="m">
+      <div class="n">06</div>
+      <div>
+        <h4>AWS and system design</h4>
+        <p>You deployed to EC2, but "design a scalable system" is a different skill from "I ran a deploy".
+        <b>Section 8</b> covers the services, the vocabulary and two full design walkthroughs.</p>
+      </div>
+    </div>
+    <div class="m">
+      <div class="n">07</div>
+      <div>
+        <h4>Git workflow</h4>
+        <p>merge vs rebase, conflicts, wrong-branch commits, <code>reset</code> vs <code>revert</code>.
+        Quick to learn, embarrassing to fumble. <b>Section 9.</b></p>
+      </div>
+    </div>
+    <div class="m">
+      <div class="n">08</div>
+      <div>
+        <h4>Your GitHub and LinkedIn</h4>
+        <p>Workzaa is private company code, so a recruiter clicking your GitHub sees nothing. Get <b>one
+        clean public repo pinned with a real README</b>. For remote and international roles this matters more
+        than the resume.</p>
+      </div>
+    </div>
+    <div class="m">
+      <div class="n">09</div>
+      <div>
+        <h4>Speaking under pressure</h4>
+        <p>You know more than you can currently <em>say</em>. Reading an answer and delivering it in 40
+        seconds to a stranger are different skills. Record yourself once.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="hi">
+    <span class="lab">Hinglish &mdash; seedhi baat</span>
+    <p>Ye 9 cheezein zyadatar prep lists mein hoti hi nahi hain, aur interview mein inhi se log reject hote
+    hain. Theory sab yaad kar lete hain &mdash; par jab <b>bolna</b> ya <b>live code likhna</b> padta hai, tab
+    pata chalta hai.</p>
+    <p>Sabse zaroori teen: <b>machine coding</b>, <b>output questions</b>, aur <b>polyfills</b>. Teeno India
+    ke MERN interviews mein lagbhag pakka aate hain.</p>
+    <p>Aur <b>GitHub</b> wali baat serious hai &mdash; Workzaa company ka private code hai, recruiter tumhara
+    GitHub kholega to khaali dikhega. Ek achha public repo README ke saath pin kar do.</p>
+  </div>
+
+  <h3>Three weeks, in order</h3>
+  <p class="lede">Don't work through a question list top to bottom &mdash; you'd spend week one on trivia.
+  Hardest gaps first, while your energy is highest.</p>
+
+  <div class="plan">
+    <div class="wk">
+      <div class="lbl">Week 1</div>
+      <div>
+        <h4>JavaScript &mdash; the event loop and everything attached to it</h4>
+        <p><b>Section 3.</b> Event loop, microtasks vs macrotasks, <code>nextTick</code> vs
+        <code>setImmediate</code>, closures, <code>this</code>, hoisting, prototypes. These are one topic,
+        not six, and it's the most-asked area where your project can't answer for you.</p>
+        <p>Then the output questions and polyfills. <b>Write the polyfills from an empty file</b>, don't
+        read them.</p>
+      </div>
+    </div>
+    <div class="wk">
+      <div class="lbl">Week 2</div>
+      <div>
+        <h4>Database depth, React internals, then AWS</h4>
+        <p><b>Section 6</b> first: indexing, <code>explain()</code>, aggregation pipelines. Run them against
+        your own Workzaa data &mdash; you get the answers <em>and</em> a performance story at once.</p>
+        <p>Then <b>Section 4</b> (reconciliation, React 18) and <b>Section 8</b> (AWS and system design).
+        Draw the diagrams yourself on paper.</p>
+      </div>
+    </div>
+    <div class="wk">
+      <div class="lbl">Week 3</div>
+      <div>
+        <h4>Machine coding, then say everything out loud</h4>
+        <p>Build the four components in <b>Section 10</b>, timed, from an empty file. Read <b>Section 11</b> &mdash;
+        write your real gap answer, fix your three salary numbers, pick your four questions.</p>
+        <p>Then spend the back half of the week on <b>Section 2</b>. Not reading it &mdash; <b>saying</b> it,
+        timed, 30 to 40 seconds each. That's the part everyone skips, and the part that decides the
+        interview.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 2. PROJECT ================= -->

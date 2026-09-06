@@ -1,0 +1,353 @@
+<p class="lede">You deployed to EC2, but "design a scalable system" is a different skill from "I ran a
+  deploy". This section gives you the services, the vocabulary, and two full design walkthroughs &mdash; one of
+  which is your own project.</p>
+
+  <h3>The AWS services worth knowing</h3>
+  <p class="lede">You don't need certification depth. You need to know what each service is <em>for</em>, and
+  which one you'd reach for in a design question.</p>
+
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Service</th><th>What it is</th><th>When you'd name it</th></tr></thead>
+    <tbody>
+      <tr><td><b>EC2</b></td><td>Virtual machines</td><td>Full control over the box. <em>You run one.</em></td></tr>
+      <tr><td><b>S3</b></td><td>Object storage</td><td>Files, images, static sites, backups. Not a filesystem &mdash; a key-value store of objects</td></tr>
+      <tr><td><b>CloudFront</b></td><td>CDN</td><td>Cache static assets at edge locations near users</td></tr>
+      <tr><td><b>ALB</b></td><td>Application load balancer</td><td>Distributes HTTP across instances, health checks, TLS termination</td></tr>
+      <tr><td><b>ASG</b></td><td>Auto Scaling Group</td><td>Adds and removes EC2 instances on a metric, replaces unhealthy ones</td></tr>
+      <tr><td><b>ECS / Fargate</b></td><td>Container orchestration</td><td>Run Docker without managing servers. Fargate = no EC2 to patch</td></tr>
+      <tr><td><b>ECR</b></td><td>Container registry</td><td>Where CI pushes images so servers only pull</td></tr>
+      <tr><td><b>RDS</b></td><td>Managed relational DB</td><td>Postgres/MySQL with backups, patching, read replicas, Multi-AZ failover</td></tr>
+      <tr><td><b>DynamoDB</b></td><td>Managed NoSQL</td><td>Single-digit-ms key-value at any scale, if you can design around the access pattern</td></tr>
+      <tr><td><b>ElastiCache</b></td><td>Managed Redis</td><td>Caching, sessions, rate limiting, pub/sub</td></tr>
+      <tr><td><b>SQS</b></td><td>Message queue</td><td>Decouple slow work from the request path. At-least-once, so consumers must be idempotent</td></tr>
+      <tr><td><b>SNS</b></td><td>Pub/sub notifications</td><td>Fan one event out to many subscribers</td></tr>
+      <tr><td><b>Lambda</b></td><td>Serverless functions</td><td>Event-driven work, no servers. Watch cold starts and the timeout</td></tr>
+      <tr><td><b>Route 53</b></td><td>DNS</td><td>Domains, health-check-based failover, latency routing</td></tr>
+      <tr><td><b>VPC</b></td><td>Private network</td><td>Subnets, route tables, security groups. Databases go in <b>private</b> subnets</td></tr>
+      <tr><td><b>IAM</b></td><td>Identity &amp; access</td><td>Users, roles, policies. <b>Least privilege</b>; use roles, never hardcoded keys</td></tr>
+      <tr><td><b>Secrets Manager / SSM</b></td><td>Secret storage</td><td>Where your <code>.env</code> should live in production, with rotation</td></tr>
+      <tr><td><b>CloudWatch</b></td><td>Logs, metrics, alarms</td><td>Observability. The thing your project is missing</td></tr>
+      <tr><td><b>ACM</b></td><td>TLS certificates</td><td>Free certs. <b>Must be in us-east-1 for CloudFront</b> &mdash; a classic gotcha</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="warnbox">
+    <span class="lab">The four AWS facts most candidates get wrong</span>
+    <p><b>Security group vs NACL:</b> security groups are <em>stateful</em> (allow in, the reply is
+    automatically allowed out) and attach to instances. NACLs are <em>stateless</em> and attach to subnets.</p>
+    <p><b>Region vs Availability Zone:</b> a region is a geographic area (<code>ap-south-1</code>); an AZ is
+    an isolated datacentre within it. <b>Multi-AZ is how you survive a datacentre failure</b> &mdash; and it's why
+    "one EC2 instance" is a single point of failure no matter how big the instance is.</p>
+    <p><b>S3 is not a filesystem.</b> It's object storage with a flat key namespace; "folders" are just
+    prefixes in the key.</p>
+    <p><b>IAM roles beat access keys.</b> An EC2 instance or ECS task should assume a role, so there are no
+    long-lived credentials to leak. If asked "how do you keep AWS credentials safe", the best answer is
+    "by not having any on the box".</p>
+  </div>
+
+  <h3>Your own architecture: dev today, production target</h3>
+  <p>This is the highest-value diagram in this book, because it's <em>yours</em>. Being able to draw both
+  sides and explain each arrow answers a system design question and a project question at once.</p>
+
+  <div class="figwrap">
+  <figure>
+    <svg viewBox="0 0 760 420" role="img" aria-label="Current dev architecture is one EC2 instance running three containers behind a Cloudflare tunnel with a shared-tier database; the production target splits the static site to S3 and CloudFront, puts the API behind a load balancer across two availability zones, adds Redis for shared rate limiting, a queue for background work, and secrets management">
+      <defs>
+        <marker id="aw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor"/>
+        </marker>
+        <marker id="awA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#0B5D6B"/>
+        </marker>
+      </defs>
+
+      <text x="175" y="18" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">DEV TODAY</text>
+      <text x="545" y="18" text-anchor="middle" font-size="13" font-weight="600" fill="#0B5D6B">PRODUCTION TARGET</text>
+      <line x1="360" y1="6" x2="360" y2="410" stroke="currentColor" stroke-width="1" opacity=".2"/>
+
+      <!-- DEV -->
+      <rect x="110" y="36" width="130" height="30" rx="4" fill="none" stroke="currentColor" stroke-width="1.3"/>
+      <text x="175" y="56" text-anchor="middle" font-size="11.5" fill="currentColor">Browser</text>
+
+      <rect x="90" y="86" width="170" height="34" rx="4" fill="none" stroke="currentColor" stroke-width="1.4"/>
+      <text x="175" y="102" text-anchor="middle" font-size="11.5" fill="currentColor">Cloudflare edge</text>
+      <text x="175" y="115" text-anchor="middle" font-size="10" fill="currentColor" opacity=".7">DNS &middot; TLS &middot; CDN &middot; WAF</text>
+
+      <rect x="60" y="146" width="230" height="130" rx="4" fill="currentColor" opacity=".06"/>
+      <rect x="60" y="146" width="230" height="130" rx="4" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text x="175" y="166" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">ONE EC2 &middot; t3.medium</text>
+      <rect x="78" y="178" width="90" height="26" rx="3" fill="none" stroke="currentColor" stroke-width="1.2"/>
+      <text x="123" y="195" text-anchor="middle" font-size="10.5" fill="currentColor">nginx + SPA</text>
+      <rect x="182" y="178" width="90" height="26" rx="3" fill="none" stroke="currentColor" stroke-width="1.2"/>
+      <text x="227" y="195" text-anchor="middle" font-size="10.5" fill="currentColor">API :4001</text>
+      <rect x="78" y="212" width="194" height="26" rx="3" fill="none" stroke="currentColor" stroke-width="1.2"/>
+      <text x="175" y="229" text-anchor="middle" font-size="10.5" fill="currentColor">cloudflared tunnel</text>
+      <text x="175" y="256" text-anchor="middle" font-size="10" fill="currentColor" opacity=".7">in-memory rate limiter &middot; crons here</text>
+      <text x="175" y="268" text-anchor="middle" font-size="10" fill="currentColor" opacity=".7">images built ON the box</text>
+
+      <rect x="60" y="296" width="110" height="34" rx="4" fill="none" stroke="currentColor" stroke-width="1.3"/>
+      <text x="115" y="312" text-anchor="middle" font-size="10.5" fill="currentColor">Atlas M0</text>
+      <text x="115" y="325" text-anchor="middle" font-size="9.5" fill="currentColor" opacity=".7">shared tier</text>
+      <rect x="180" y="296" width="110" height="34" rx="4" fill="none" stroke="currentColor" stroke-width="1.3"/>
+      <text x="235" y="312" text-anchor="middle" font-size="10.5" fill="currentColor">R2 buckets</text>
+      <text x="235" y="325" text-anchor="middle" font-size="9.5" fill="currentColor" opacity=".7">public + private</text>
+
+      <line x1="175" y1="68" x2="175" y2="82" stroke="currentColor" stroke-width="1.3" marker-end="url(#aw)"/>
+      <line x1="175" y1="122" x2="175" y2="142" stroke="currentColor" stroke-width="1.3" marker-end="url(#aw)"/>
+      <text x="258" y="136" text-anchor="middle" font-size="9.5" fill="currentColor">outbound tunnel</text>
+      <line x1="175" y1="278" x2="175" y2="292" stroke="currentColor" stroke-width="1.3" marker-end="url(#aw)"/>
+
+      <text x="175" y="360" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor">single point of failure</text>
+      <text x="175" y="376" text-anchor="middle" font-size="10" fill="currentColor" opacity=".75">no redundancy &middot; no autoscale</text>
+      <text x="175" y="391" text-anchor="middle" font-size="10" fill="currentColor" opacity=".75">no backups &middot; secrets in .env</text>
+
+      <!-- PROD -->
+      <rect x="480" y="36" width="130" height="30" rx="4" fill="none" stroke="#0B5D6B" stroke-width="1.3"/>
+      <text x="545" y="56" text-anchor="middle" font-size="11.5" fill="#0B5D6B">Browser</text>
+
+      <rect x="400" y="86" width="130" height="34" rx="4" fill="#0B5D6B" opacity=".1"/>
+      <rect x="400" y="86" width="130" height="34" rx="4" fill="none" stroke="#0B5D6B" stroke-width="1.5"/>
+      <text x="465" y="102" text-anchor="middle" font-size="10.5" fill="#0B5D6B">CloudFront + S3</text>
+      <text x="465" y="115" text-anchor="middle" font-size="9.5" fill="#0B5D6B" opacity=".8">static SPA</text>
+
+      <rect x="560" y="86" width="130" height="34" rx="4" fill="none" stroke="#0B5D6B" stroke-width="1.5"/>
+      <text x="625" y="102" text-anchor="middle" font-size="10.5" fill="#0B5D6B">ALB</text>
+      <text x="625" y="115" text-anchor="middle" font-size="9.5" fill="#0B5D6B" opacity=".8">TLS &middot; health checks</text>
+
+      <rect x="560" y="146" width="130" height="60" rx="4" fill="none" stroke="#0B5D6B" stroke-width="1.4"/>
+      <text x="625" y="165" text-anchor="middle" font-size="10.5" fill="#0B5D6B">API &mdash; AZ 1</text>
+      <text x="625" y="182" text-anchor="middle" font-size="10.5" fill="#0B5D6B">API &mdash; AZ 2</text>
+      <text x="625" y="198" text-anchor="middle" font-size="9.5" fill="#0B5D6B" opacity=".8">ECS/ASG, pull from ECR</text>
+
+      <rect x="400" y="146" width="130" height="34" rx="4" fill="none" stroke="#0B5D6B" stroke-width="1.3"/>
+      <text x="465" y="162" text-anchor="middle" font-size="10.5" fill="#0B5D6B">ElastiCache Redis</text>
+      <text x="465" y="175" text-anchor="middle" font-size="9.5" fill="#0B5D6B" opacity=".8">rate limit &middot; cache</text>
+
+      <rect x="400" y="192" width="130" height="34" rx="4" fill="none" stroke="#0B5D6B" stroke-width="1.3"/>
+      <text x="465" y="208" text-anchor="middle" font-size="10.5" fill="#0B5D6B">SQS + workers</text>
+      <text x="465" y="221" text-anchor="middle" font-size="9.5" fill="#0B5D6B" opacity=".8">emails &middot; PDFs &middot; crons</text>
+
+      <rect x="470" y="246" width="220" height="34" rx="4" fill="none" stroke="#0B5D6B" stroke-width="1.4"/>
+      <text x="580" y="262" text-anchor="middle" font-size="10.5" fill="#0B5D6B">Atlas M10+ &middot; private link</text>
+      <text x="580" y="275" text-anchor="middle" font-size="9.5" fill="#0B5D6B" opacity=".8">backups &middot; PITR &middot; replicas</text>
+
+      <rect x="470" y="292" width="105" height="32" rx="4" fill="none" stroke="#0B5D6B" stroke-width="1.3"/>
+      <text x="522" y="312" text-anchor="middle" font-size="10" fill="#0B5D6B">Secrets Mgr</text>
+      <rect x="585" y="292" width="105" height="32" rx="4" fill="none" stroke="#0B5D6B" stroke-width="1.3"/>
+      <text x="637" y="312" text-anchor="middle" font-size="10" fill="#0B5D6B">CloudWatch</text>
+
+      <line x1="545" y1="68" x2="480" y2="82" stroke="#0B5D6B" stroke-width="1.3" marker-end="url(#awA)"/>
+      <line x1="560" y1="68" x2="620" y2="82" stroke="#0B5D6B" stroke-width="1.3" marker-end="url(#awA)"/>
+      <text x="470" y="79" text-anchor="middle" font-size="9" fill="#0B5D6B">static</text>
+      <text x="655" y="79" text-anchor="middle" font-size="9" fill="#0B5D6B">/api</text>
+      <line x1="625" y1="122" x2="625" y2="142" stroke="#0B5D6B" stroke-width="1.5" marker-end="url(#awA)"/>
+      <line x1="556" y1="170" x2="536" y2="164" stroke="#0B5D6B" stroke-width="1.2" marker-end="url(#awA)"/>
+      <line x1="556" y1="196" x2="536" y2="205" stroke="#0B5D6B" stroke-width="1.2" marker-end="url(#awA)"/>
+      <line x1="625" y1="208" x2="625" y2="242" stroke="#0B5D6B" stroke-width="1.3" marker-end="url(#awA)"/>
+
+      <text x="545" y="360" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0B5D6B">survives an AZ failure</text>
+      <text x="545" y="376" text-anchor="middle" font-size="10" fill="currentColor" opacity=".75">stateless API &middot; shared limiter &middot; leader-elected crons</text>
+      <text x="545" y="391" text-anchor="middle" font-size="10" fill="currentColor" opacity=".75">images built in CI &middot; secrets rotated &middot; alarms</text>
+    </svg>
+    <figcaption>The migration, arrow by arrow. Static traffic leaves the API entirely; the API becomes two or
+    more instances behind a load balancer across two availability zones; the in-memory rate limiter moves to
+    Redis because per-process limits would otherwise multiply by instance count; crons move to a queue or
+    become leader-elected because they must run exactly once; and images are built in CI so the box never
+    builds anything.</figcaption>
+  </figure>
+  </div>
+
+  <div class="say">
+    <span class="lab">Say this &mdash; the production cutover, 45 seconds</span>
+    <p>"Today it's one EC2 instance running three containers behind a Cloudflare Tunnel, with a shared-tier
+    Atlas database. That's deliberately dev-grade: no redundancy, no autoscaling, no backups, secrets in a
+    plaintext env file, and images built on the box."</p>
+    <p>"The production path is four independent phases. <b>One:</b> move the SPA to S3 and CloudFront, so
+    static traffic never touches the API. <b>Two:</b> build images in CI and push to a registry so the box
+    only pulls &mdash; that removes the whole failure class behind our memory-exhaustion incident. <b>Three:</b>
+    put the API behind an ALB across at least two AZs, on ECS or an auto-scaling group. <b>Four:</b> a
+    dedicated database tier with backups and point-in-time recovery, secrets in Secrets Manager, and
+    CloudWatch alarms."</p>
+    <p>"<b>The app is already stateless</b>, so step three is infrastructure work rather than a rewrite. The
+    two things that need code changes are the rate limiter, which is in-memory per process and would need
+    Redis, and the cron jobs, which must run on exactly one instance or be leader-elected."</p>
+  </div>
+
+  <h3>The scalability vocabulary</h3>
+
+  <div class="qa">
+    <p class="q">Horizontal vs vertical scaling</p>
+    <p><b>Vertical</b> = a bigger machine. Simple, no code changes, but there's a ceiling and it stays a
+    single point of failure. <b>Horizontal</b> = more machines behind a load balancer. Effectively unlimited
+    and gives redundancy, but requires the app to be <b>stateless</b>.</p>
+    <p class="fu"><b>You've done both:</b> "resizing our EC2 from t3.small to t3.medium was vertical scaling &mdash;
+    it bought us headroom but didn't remove the single point of failure."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Load balancing strategies</p>
+    <p><b>Round robin</b> (in turn), <b>least connections</b> (to the least busy &mdash; better for uneven request
+    durations), <b>IP hash</b> (same client to the same server &mdash; only needed if you have server state).
+    <b>Layer 4</b> balances on TCP; <b>Layer 7</b> understands HTTP and can route by path or host.</p>
+    <p>Health checks are the part people forget: the balancer must be able to detect an unhealthy instance
+    and stop sending it traffic, which is why an API needs a real <code>/health</code> endpoint.</p>
+    <p class="fu"><b>Say this:</b> "because our API is stateless with JWTs verified locally, we don't need
+    sticky sessions &mdash; any instance can serve any request. That's the property that makes horizontal
+    scaling cheap, and it's why I'd resist adding server-side sessions."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Caching layers &mdash; where can a cache live?</p>
+    <ol>
+      <li><b>Browser</b> &mdash; <code>Cache-Control</code> on static assets.</li>
+      <li><b>CDN / edge</b> &mdash; CloudFront or Cloudflare caching responses near the user.</li>
+      <li><b>Application</b> &mdash; in-process memory. Fast, but per-instance and lost on restart.</li>
+      <li><b>Distributed</b> &mdash; Redis, shared by all instances. The one that actually scales.</li>
+      <li><b>Database</b> &mdash; the working set held in RAM, which is why index size matters so much.</li>
+    </ol>
+    <p><b>Invalidation</b> is the hard part: TTL is the simple answer, explicit invalidation on write is the
+    correct one, and a version key lets you invalidate a whole group at once.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Message queues &mdash; what problem do they solve?</p>
+    <p>They take slow or unreliable work <b>out of the request path</b>. Instead of sending an email inside
+    the HTTP handler, you push a job and return; a worker consumes it. Three benefits: the user's request is
+    fast, a spike is absorbed as queue depth instead of failed requests, and a failed job can be retried
+    without failing the user's action.</p>
+    <p><b>The cost:</b> eventual consistency, and every consumer must be <b>idempotent</b>, because delivery
+    is at-least-once &mdash; the same message can arrive twice.</p>
+    <p class="fu"><b>Where you'd use it, from your own roadmap:</b> "notification fan-out, transactional
+    emails and invoice PDF generation. All three are currently in the request path, and none of them need to
+    be." And you already understand idempotency deeply &mdash; your webhook handler does exactly this with a
+    unique insert on the provider's event id.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Microservices vs monolith &mdash; and defend your monolith</p>
+    <p><b>Microservices</b> give independent deployment, independent scaling, and technology freedom per
+    service. <b>They cost</b> network calls where you used to have function calls, distributed transactions,
+    much harder debugging, and real operational overhead.</p>
+    <p class="fu"><b>Don't apologise for the monolith.</b> Say: "a well-structured monolith with a clear
+    service layer is the right default at our size &mdash; and it's the better starting point, because service
+    boundaries drawn before you understand the domain are the expensive kind of mistake. If we did split, the
+    first candidate would be the payments and ledger subsystem, because it has the clearest boundary and the
+    strictest correctness requirements." <b>That answer shows more seniority than enthusiasm for
+    microservices does.</b></p>
+  </div>
+
+  <div class="qa">
+    <p class="q">CAP theorem, and consistency models</p>
+    <p>In a distributed system you can have at most two of <b>Consistency</b>, <b>Availability</b> and
+    <b>Partition tolerance</b> &mdash; and since network partitions <em>will</em> happen, the real choice is
+    between C and A during a partition.</p>
+    <p><b>Strong consistency</b> &mdash; every read sees the latest write (a Mongo primary, an RDS instance).
+    <b>Eventual consistency</b> &mdash; replicas converge over time (reading from a secondary, a CDN edge).</p>
+    <p class="fu"><b>The answer that lands:</b> "you pick per use case, not per system. Reading a creator's
+    profile from a replica seconds out of date is fine. Reading a wallet balance to authorise a withdrawal is
+    not &mdash; that one must be strongly consistent, which is exactly why our balance guard is a single atomic
+    conditional update on the primary."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Database scaling</p>
+    <p>In order of what you reach for: <b>indexes and query tuning</b> first (usually the biggest win for the
+    least risk); <b>connection pooling</b>; <b>read replicas</b> to move read load off the primary, accepting
+    replication lag; <b>caching</b> to remove reads entirely; <b>vertical scaling</b> because it's easy; then
+    <b>sharding</b>, which is powerful and largely irreversible &mdash; the shard key is the decision you can't
+    take back.</p>
+  </div>
+
+  <h3>Two design walkthroughs</h3>
+  <p class="lede">The structure matters more than the answer. Always: <b>requirements &rarr; API &rarr; data model
+  &rarr; scale &rarr; failure modes</b>. Say that structure out loud at the start &mdash; it tells the interviewer you
+  have a method.</p>
+
+  <details>
+    <summary>Design a URL shortener &mdash; the classic warm-up</summary>
+    <div class="body">
+      <p><b>1. Requirements.</b> Shorten a long URL, redirect on visit, optional custom alias, optional
+      analytics. Ask: read-heavy? (yes, massively &mdash; maybe 100:1). Expiry? Latency target?</p>
+      <p><b>2. API.</b> <code>POST /urls {url}</code> &rarr; <code>{short}</code>; <code>GET /:code</code> &rarr;
+      301 or 302 redirect. <em>Use 302 if you want analytics &mdash; a 301 gets cached by the browser and you
+      stop seeing the traffic.</em> That detail alone will impress.</p>
+      <p><b>3. Data model.</b> <code>{ code, longUrl, userId, createdAt, expiresAt, hits }</code>, with
+      <code>code</code> as the primary key.</p>
+      <p><b>4. Generating the code.</b> Either base62-encode an auto-incrementing counter (short, sequential,
+      guessable) or hash the URL and take the first N characters (needs collision handling). Say the
+      trade-off rather than picking silently.</p>
+      <p><b>5. Scale.</b> It's a read-heavy key-value lookup, so: cache aggressively in Redis, put the
+      redirect behind a CDN, use a key-value store for the mapping. Writes are rare, so the write path barely
+      matters.</p>
+      <p><b>6. Failure modes.</b> Collisions, expired links, abuse (someone shortening malware), and the
+      hot-key problem when one link goes viral &mdash; which the cache handles.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>Design a two-sided marketplace with escrow &mdash; your own project</summary>
+    <div class="body">
+      <p><b>Practise this one on paper.</b> You've built it, so you can go deeper than any candidate who
+      hasn't &mdash; but only if you've rehearsed drawing it.</p>
+      <p><b>1. Requirements.</b> Two user types with opposite fears. Brands post work or buy fixed-price
+      packages; creators apply or accept; money is held until the work is approved; disputes need a human;
+      the platform takes a commission. Non-functional: money must be <em>auditable</em>, and no state
+      transition may happen twice.</p>
+      <p><b>2. API surface.</b> Auth, discovery and search, engagements (hire-intent, confirm, deliver,
+      approve, dispute), payments (order, confirm, webhook), wallet and withdrawals, invoices, admin
+      moderation and finance.</p>
+      <p><b>3. Data model.</b> Users and roles; creator profiles (embedded packages and portfolio);
+      engagements carrying an <code>events[]</code> audit trail and <b>frozen</b> commission and tax lines;
+      payments; an append-only wallet ledger with before/after balances; invoices as signed line items;
+      config collections for commission, tax, refund policy and gateways.</p>
+      <p><b>4. The two hard parts</b> &mdash; and these are what make it a real design discussion:</p>
+      <ul>
+        <li><b>Funding escrow safely.</b> Never trust a client assertion of payment. Verify the gateway
+        signature <em>and</em> re-read the payment from the gateway API, and compare against a quote frozen
+        at hire time.</li>
+        <li><b>Exactly-once settlement.</b> The browser handoff and the webhook race. Claim the state
+        transition in a single conditional update so exactly one wins; the loser is a no-op.</li>
+      </ul>
+      <p><b>5. Scale.</b> Discovery is read-heavy &mdash; cache and eventually a real search engine. Chat and
+      notifications move from polling to SSE then websockets. Fan-out work goes to a queue. The API is
+      stateless so it scales horizontally; the ledger writes stay on the primary because they need strong
+      consistency.</p>
+      <p><b>6. Failure modes.</b> Payment captured but amount mismatched &rarr; record it, flag for
+      reconciliation, don't advance the engagement. Creator never delivers &rarr; auto-refund window. Brand
+      never responds &rarr; auto-approve after a review window. Double-booking &rarr; atomic claim, loser routed to
+      refund. Ledger drift &rarr; a recompute-and-compare script.</p>
+    </div>
+  </details>
+
+  <div class="warnbox">
+    <span class="lab">How to behave in a design round</span>
+    <p><b>Ask questions for the first two minutes.</b> Scale? Read or write heavy? Consistency requirements?
+    Diving straight into boxes is the most common failure.</p>
+    <p><b>Start simple, then scale it.</b> Draw the small version that works, then have the interviewer push
+    you. Beginning with Kafka and microservices for a hundred users reads as pattern-matching, not thinking.</p>
+    <p><b>Say the trade-off out loud every time.</b> "I'd cache this, which costs us staleness &mdash; acceptable
+    here because a profile can be a minute out of date."</p>
+    <p><b>Name what would break first.</b> Ending with an honest bottleneck list is the strongest close
+    available, and it's a skill you already have from your own project.</p>
+  </div>
+
+  <div class="hi">
+    <span class="lab">Hinglish &mdash; system design ka tareeka</span>
+    <p>System design mein <b>jawaab se zyada tareeka</b> dekha jaata hai. Hamesha yahi order rakho:
+    <b>requirements &rarr; API &rarr; data model &rarr; scale &rarr; failure modes</b>. Shuru mein hi ye bol do &mdash;
+    interviewer ko lagega tumhare paas method hai.</p>
+    <p><b>Pehle 2 minute sawaal poocho.</b> Kitne users? Read zyada ya write? Diving straight into boxes &mdash;
+    yahi sabse badi galti hai.</p>
+    <p><b>Chhota system pehle banao</b>, phir scale karo. Shuru mein hi Kafka aur microservices bologe to
+    lagega ratta maara hai.</p>
+    <p>Aur <b>monolith ke liye maafi mat maango</b>. Bolo: "abhi ke size pe achha structured monolith hi sahi
+    hai, aur agar todna pada to sabse pehle payments alag karunga." Ye microservices ke excitement se zyada
+    <b>senior</b> lagta hai.</p>
+    <p>AWS mein 4 cheezein pakki yaad rakho: <b>security group stateful hai, NACL stateless</b>;
+    <b>Multi-AZ</b> se hi datacentre failure bachta hai; <b>S3 filesystem nahi</b> object storage hai; aur
+    <b>IAM role use karo, access key nahi</b> &mdash; "credentials box pe hain hi nahi" sabse achha jawaab hai.</p>
+  </div>
+
+  <!-- ================= PATTERNS ================= -->

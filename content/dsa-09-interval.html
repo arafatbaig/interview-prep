@@ -1,0 +1,85 @@
+<p class="lede">"Sort first" is the most under-used opening move in interviews. When order helps, an
+  O(n log n) sort often makes the rest trivial.</p>
+
+  <p><b>Recognise it by:</b> intervals, meetings, ranges, "merge", "overlap", "minimum rooms", or any problem
+  where comparing neighbours would be enough <em>if only</em> the data were ordered.</p>
+
+  <details class="prob">
+    <summary>Merge intervals<span class="tag med">medium</span></summary>
+    <div class="body">
+      <h6>Think first</h6>
+      <p>Sort by start. Then walk through: either the current interval overlaps the last one you kept (extend
+      it) or it doesn't (start a new one). Sorting is what makes "compare with the last one" sufficient.</p>
+<pre><code>function merge(intervals) {
+  if (intervals.length === 0) return [];
+  intervals.sort((a, b) =&gt; a[0] - b[0]);         <span class="c">// by start</span>
+
+  const out = [intervals[0]];
+  for (let i = 1; i &lt; intervals.length; i++) {
+    const last = out[out.length - 1], cur = intervals[i];
+    if (cur[0] &lt;= last[1]) {                     <span class="c">// overlap</span>
+      last[1] = Math.max(last[1], cur[1]);       <span class="c">// max — cur may be contained</span>
+    } else {
+      out.push(cur);
+    }
+  }
+  return out;
+}</code></pre>
+      <p>The <code>Math.max</code> is the detail people miss: <code>[1,10]</code> followed by
+      <code>[2,3]</code> must stay <code>[1,10]</code>. <b>O(n log n) time</b>, dominated by the sort.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Meeting rooms II &mdash; minimum rooms needed<span class="tag med">medium</span></summary>
+    <div class="body">
+      <h6>Think first</h6>
+      <p>You never need the pairing of starts to ends &mdash; only <b>how many meetings overlap at once</b>. So
+      sort the start times and end times <em>separately</em> and sweep.</p>
+<pre><code>function minMeetingRooms(intervals) {
+  const starts = intervals.map(i =&gt; i[0]).sort((a, b) =&gt; a - b);
+  const ends   = intervals.map(i =&gt; i[1]).sort((a, b) =&gt; a - b);
+
+  let rooms = 0, best = 0, e = 0;
+  for (let s = 0; s &lt; starts.length; s++) {
+    while (ends[e] &lt;= starts[s]) { rooms--; e++; }   <span class="c">// meetings that finished</span>
+    rooms++;
+    best = Math.max(best, rooms);
+  }
+  return best;
+}</code></pre>
+      <p>"Decouple the starts from the ends" is the insight, and it generalises &mdash; it's the same sweep-line
+      idea behind car-fleet and skyline problems. <b>O(n log n).</b></p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Non-overlapping intervals &mdash; minimum removals<span class="tag med">medium</span></summary>
+    <div class="body">
+      <h6>Think first</h6>
+      <p>Sort by <b>end</b> time, not start. Greedily keep the interval that finishes earliest, because that
+      leaves the most room for everything after it.</p>
+<pre><code>function eraseOverlapIntervals(intervals) {
+  intervals.sort((a, b) =&gt; a[1] - b[1]);      <span class="c">// by END — this is the trick</span>
+  let kept = 0, lastEnd = -Infinity;
+  for (const [s, e] of intervals) {
+    if (s &gt;= lastEnd) { kept++; lastEnd = e; }
+  }
+  return intervals.length - kept;
+}</code></pre>
+      <p><b>Sort by start for merging, sort by end for scheduling.</b> That one line is worth memorising &mdash; it
+      decides half of all interval problems.</p>
+    </div>
+  </details>
+
+  <div class="hi">
+    <span class="lab">Hinglish</span>
+    <p>Interval wale sawaalon mein <b>90% kaam sorting kar deti hai.</b> Sort karne ke baad tumhe sirf
+    <b>pichle wale se compare</b> karna hota hai &mdash; poore array se nahi.</p>
+    <p><b>Ek line yaad rakh lo:</b> <b>merge karna hai to start se sort karo, schedule karna hai to end se
+    sort karo.</b> Aadhe interval problems isi se nikal jaate hain.</p>
+    <p>Meeting rooms wala trick alag hai &mdash; starts aur ends ko <b>alag-alag</b> sort karo. Tumhe ye jaanne ki
+    zaroorat hi nahi ki kaunsa end kis start ka hai, sirf ginti chahiye ki ek time pe kitne chal rahe hain.</p>
+  </div>
+
+  <!-- ============ STACK ============ -->

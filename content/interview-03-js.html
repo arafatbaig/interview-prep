@@ -1,0 +1,821 @@
+<p class="lede">Your biggest genuine study area &mdash; almost none of this is answerable from your project.
+  It's language mechanics, and it's the first round almost everywhere.</p>
+
+  <h3>The event loop</h3>
+  <p>The highest-value topic in this whole book. Every other async question &mdash; promises, async/await,
+  <code>setTimeout</code>, <code>nextTick</code> &mdash; is really this question wearing a different hat.</p>
+
+  <div class="figwrap">
+  <figure>
+    <svg viewBox="0 0 760 400" role="img" aria-label="JavaScript runtime: the call stack runs one thing at a time, async work is handed to Web APIs or libuv, completed callbacks queue in the macrotask queue while promise callbacks queue in the higher-priority microtask queue, and the event loop moves work back onto the stack only when it is empty">
+      <defs>
+        <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor"/>
+        </marker>
+        <marker id="arA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#0B5D6B"/>
+        </marker>
+      </defs>
+      <rect x="20" y="30" width="180" height="150" rx="4" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text x="110" y="20" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Call stack</text>
+      <rect x="38" y="140" width="144" height="26" rx="2" fill="currentColor" opacity=".13"/>
+      <text x="110" y="157" text-anchor="middle" font-size="11.5" fill="currentColor">main()</text>
+      <rect x="38" y="110" width="144" height="26" rx="2" fill="currentColor" opacity=".13"/>
+      <text x="110" y="127" text-anchor="middle" font-size="11.5" fill="currentColor">doWork()</text>
+      <text x="110" y="70" text-anchor="middle" font-size="11" fill="currentColor" opacity=".65">one frame</text>
+      <text x="110" y="86" text-anchor="middle" font-size="11" fill="currentColor" opacity=".65">at a time</text>
+
+      <rect x="290" y="30" width="200" height="80" rx="4" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text x="390" y="20" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Web APIs / libuv</text>
+      <text x="390" y="58" text-anchor="middle" font-size="11.5" fill="currentColor" opacity=".8">timers &middot; network &middot; fs</text>
+      <text x="390" y="78" text-anchor="middle" font-size="11.5" fill="currentColor" opacity=".8">runs outside JS,</text>
+      <text x="390" y="94" text-anchor="middle" font-size="11.5" fill="currentColor" opacity=".8">in parallel</text>
+
+      <rect x="290" y="150" width="200" height="62" rx="4" fill="#0B5D6B" opacity=".1"/>
+      <rect x="290" y="150" width="200" height="62" rx="4" fill="none" stroke="#0B5D6B" stroke-width="2"/>
+      <text x="390" y="172" text-anchor="middle" font-size="12" font-weight="600" fill="#0B5D6B">Microtask queue</text>
+      <text x="390" y="192" text-anchor="middle" font-size="11" fill="#0B5D6B">.then &middot; await &middot; queueMicrotask</text>
+      <text x="390" y="206" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0B5D6B">DRAINED COMPLETELY</text>
+
+      <rect x="290" y="250" width="200" height="62" rx="4" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text x="390" y="272" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Macrotask queue</text>
+      <text x="390" y="292" text-anchor="middle" font-size="11" fill="currentColor" opacity=".8">setTimeout &middot; I/O &middot; events</text>
+      <text x="390" y="306" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity=".8">ONE PER TURN</text>
+
+      <circle cx="640" cy="180" r="62" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <text x="640" y="174" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">Event</text>
+      <text x="640" y="192" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">loop</text>
+
+      <line x1="202" y1="70" x2="286" y2="70" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar)"/>
+      <text x="244" y="62" text-anchor="middle" font-size="10.5" fill="currentColor">hands off</text>
+      <line x1="390" y1="112" x2="390" y2="146" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar)"/>
+      <text x="470" y="132" text-anchor="middle" font-size="10.5" fill="currentColor">on completion</text>
+      <line x1="492" y1="180" x2="574" y2="180" stroke="#0B5D6B" stroke-width="2" marker-end="url(#arA)"/>
+      <text x="533" y="172" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0B5D6B">first</text>
+      <line x1="492" y1="281" x2="600" y2="230" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar)"/>
+      <text x="556" y="272" text-anchor="middle" font-size="10.5" fill="currentColor">then one</text>
+      <text x="430" y="356" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">pushes back onto the stack &mdash; only when the stack is empty</text>
+      <line x1="120" y1="340" x2="640" y2="340" stroke="currentColor" stroke-width="1" opacity=".25"/>
+      <line x1="640" y1="340" x2="640" y2="246" stroke="currentColor" stroke-width="1" opacity=".25"/>
+      <line x1="120" y1="340" x2="120" y2="186" stroke="currentColor" stroke-width="1" opacity=".25" marker-end="url(#ar)"/>
+    </svg>
+    <figcaption>JavaScript runs one frame at a time on the call stack; anything slow is handed to Web APIs
+    (browser) or libuv (Node). When it finishes, its callback <em>queues</em> &mdash; promise callbacks in the
+    microtask queue, timers and I/O in the macrotask queue. The loop moves work back onto the stack only
+    when the stack is empty, and always empties the microtask queue completely before taking a single
+    macrotask.</figcaption>
+  </figure>
+  </div>
+
+  <div class="say">
+    <span class="lab">Say this &mdash; 35 seconds</span>
+    <p>"JavaScript is single-threaded &mdash; one call stack, so one thing runs at a time. Anything asynchronous
+    isn't run by JavaScript at all: <code>setTimeout</code>, network calls and file I/O are handed to the
+    browser's Web APIs or to libuv in Node, which run them outside the JS thread."</p>
+    <p>"When that work finishes, its callback doesn't run immediately &mdash; it gets queued. The event loop has
+    one job: when the call stack is empty, take work from the queues and push it onto the stack."</p>
+    <p>"The important detail is two queues with different priority. The microtask queue &mdash; promise
+    callbacks, <code>await</code> continuations &mdash; is drained <em>completely</em> before the loop takes even
+    one macrotask like a <code>setTimeout</code>. That's why a promise that resolves immediately always logs
+    before a <code>setTimeout(fn, 0)</code>."</p>
+  </div>
+
+  <div class="hi">
+    <span class="lab">Hinglish &mdash; asli samajh</span>
+    <p>Socho JavaScript ek <b>ek hi counter wala bank</b> hai. Ek time pe ek hi customer &mdash; wahi hai
+    <b>call stack</b>. Single threaded ka matlab bas itna hi hai.</p>
+    <p>Agar kisi kaam mein time lagta hai (jaise <code>setTimeout</code>, ya API call), to JavaScript khud
+    wait nahi karta. Wo kaam <b>bahar bhej deta hai</b> &mdash; browser ke Web APIs ko, ya Node mein libuv ko. Ye
+    JS ke thread se alag chalte hain, isliye JS block nahi hota.</p>
+    <p>Jab wo kaam khatam hota hai, uska callback <b>seedha nahi chalta</b> &mdash; <b>line mein lag jaata hai</b>.
+    Do alag lines hain: <b>Microtask queue</b> = VIP line (promise <code>.then</code>, <code>await</code>) &mdash;
+    poori khaali hoti hai pehle. <b>Macrotask queue</b> = normal line (<code>setTimeout</code>, I/O, clicks) &mdash;
+    isme se ek baar mein sirf <b>ek</b>.</p>
+    <p>Event loop bas darbaan hai: counter khaali hua? To pehle <b>poori VIP line</b> niptao, phir normal line
+    se <b>ek</b> uthao, phir dobara VIP line check karo. Isi liye <code>setTimeout(fn, 0)</code> ka matlab
+    "abhi turant" nahi &mdash; matlab "normal line mein lag jao".</p>
+  </div>
+
+  <h3>Microtasks, macrotasks and nextTick</h3>
+
+  <div class="figwrap">
+  <figure>
+    <svg viewBox="0 0 760 250" role="img" aria-label="Execution order timeline: all synchronous code runs first, then the entire microtask queue drains, then exactly one macrotask runs, and the microtask queue drains again before the next macrotask">
+      <defs>
+        <marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor"/>
+        </marker>
+      </defs>
+      <line x1="30" y1="200" x2="730" y2="200" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar2)"/>
+      <text x="380" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" opacity=".7">time &rarr;</text>
+
+      <rect x="30" y="60" width="150" height="120" rx="4" fill="currentColor" opacity=".12"/>
+      <rect x="30" y="60" width="150" height="120" rx="4" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text x="105" y="48" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">1 &middot; Synchronous</text>
+      <text x="105" y="112" text-anchor="middle" font-size="11.5" fill="currentColor">all top-level</text>
+      <text x="105" y="130" text-anchor="middle" font-size="11.5" fill="currentColor">code, start to end</text>
+
+      <rect x="196" y="60" width="170" height="120" rx="4" fill="#0B5D6B" opacity=".12"/>
+      <rect x="196" y="60" width="170" height="120" rx="4" fill="none" stroke="#0B5D6B" stroke-width="2"/>
+      <text x="281" y="48" text-anchor="middle" font-size="12" font-weight="600" fill="#0B5D6B">2 &middot; ALL microtasks</text>
+      <text x="281" y="100" text-anchor="middle" font-size="11" fill="#0B5D6B">nextTick queue first,</text>
+      <text x="281" y="117" text-anchor="middle" font-size="11" fill="#0B5D6B">then promises</text>
+      <text x="281" y="141" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0B5D6B">until empty &mdash;</text>
+      <text x="281" y="156" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0B5D6B">new ones run too</text>
+
+      <rect x="382" y="60" width="120" height="120" rx="4" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text x="442" y="48" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">3 &middot; ONE macrotask</text>
+      <text x="442" y="112" text-anchor="middle" font-size="11.5" fill="currentColor">one timer</text>
+      <text x="442" y="130" text-anchor="middle" font-size="11.5" fill="currentColor">or one I/O callback</text>
+
+      <rect x="518" y="60" width="130" height="120" rx="4" fill="#0B5D6B" opacity=".12"/>
+      <rect x="518" y="60" width="130" height="120" rx="4" fill="none" stroke="#0B5D6B" stroke-width="2"/>
+      <text x="583" y="48" text-anchor="middle" font-size="12" font-weight="600" fill="#0B5D6B">4 &middot; microtasks</text>
+      <text x="583" y="112" text-anchor="middle" font-size="11.5" fill="#0B5D6B">drain again,</text>
+      <text x="583" y="130" text-anchor="middle" font-size="11.5" fill="#0B5D6B">completely</text>
+
+      <rect x="664" y="60" width="66" height="120" rx="4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <text x="697" y="115" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">repeat</text>
+      <text x="697" y="133" text-anchor="middle" font-size="11.5" fill="currentColor">from 3</text>
+    </svg>
+    <figcaption>One turn of the loop. The asymmetry is the whole answer: <em>every</em> microtask runs before
+    the next macrotask, but only <em>one</em> macrotask runs per turn. That's why an infinite chain of
+    promises starves timers forever, while an infinite chain of <code>setTimeout</code> does not.</figcaption>
+  </figure>
+  </div>
+
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>API</th><th>Queue</th><th>When it runs</th></tr></thead>
+    <tbody>
+      <tr><td><code>process.nextTick</code></td><td>nextTick queue</td><td>Before <em>all</em> promise microtasks. Highest priority. Node only.</td></tr>
+      <tr><td><code>Promise.then</code> / <code>await</code></td><td>Microtask queue</td><td>After nextTick, before any macrotask.</td></tr>
+      <tr><td><code>setTimeout(fn, 0)</code></td><td>Macrotask &mdash; timers phase</td><td>Next loop turn, once the delay has elapsed.</td></tr>
+      <tr><td><code>setImmediate</code></td><td>Macrotask &mdash; check phase</td><td>After the poll phase. Node only.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="warnbox">
+    <span class="lab">The trap they'll set</span>
+    <p><code>setTimeout(fn,0)</code> vs <code>setImmediate</code> at the <b>top level</b> of a Node program is
+    <b>non-deterministic</b> &mdash; the order depends on how long the process took to start. But inside an I/O
+    callback, <code>setImmediate</code> <em>always</em> wins, because the check phase comes straight after
+    the poll phase. If you say "setImmediate always runs first" you're wrong; if you say "it depends, unless
+    we're inside an I/O callback" you're right, and they'll notice.</p>
+  </div>
+
+  <div class="hi">
+    <span class="lab">Hinglish</span>
+    <p><b>Asymmetry yaad rakho, bas yahi pura answer hai:</b> microtask queue <b>poori</b> khaali hoti hai,
+    par macrotask queue se sirf <b>ek</b> uthta hai. Har turn mein.</p>
+    <p>Isi wajah se promise ke andar promise banate raho to <code>setTimeout</code> ka number kabhi nahi
+    aayega &mdash; bhookha mar jaayega. Lekin <code>setTimeout</code> ke andar <code>setTimeout</code> se sab
+    chalta rahega.</p>
+    <p>Node mein order: <b>nextTick &gt; promise &gt; timer</b>. Aur <code>setTimeout</code> vs
+    <code>setImmediate</code> top level pe answer hai <b>"pakka nahi keh sakte"</b> &mdash; par I/O callback ke
+    andar <code>setImmediate</code> hamesha pehle.</p>
+  </div>
+
+  <h3>Closures and the scope chain</h3>
+
+  <div class="figwrap">
+  <figure>
+    <svg viewBox="0 0 700 260" role="img" aria-label="Scope chain: the inner function keeps a live reference to the outer function's variable environment, so the count variable survives after the outer function has returned">
+      <defs>
+        <marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#0B5D6B"/>
+        </marker>
+      </defs>
+      <rect x="20" y="30" width="250" height="200" rx="4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-dasharray="4 4"/>
+      <text x="145" y="20" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Global scope</text>
+      <rect x="45" y="60" width="200" height="145" rx="4" fill="currentColor" opacity=".07"/>
+      <rect x="45" y="60" width="200" height="145" rx="4" fill="none" stroke="currentColor" stroke-width="1.4"/>
+      <text x="145" y="80" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">makeCounter()</text>
+      <text x="145" y="99" text-anchor="middle" font-size="11" fill="currentColor" opacity=".6">has returned &mdash; frame gone</text>
+      <rect x="66" y="112" width="158" height="30" rx="3" fill="#0B5D6B" opacity=".16"/>
+      <rect x="66" y="112" width="158" height="30" rx="3" fill="none" stroke="#0B5D6B" stroke-width="1.6"/>
+      <text x="145" y="131" text-anchor="middle" font-size="12" fill="#0B5D6B">let count = 0</text>
+      <rect x="66" y="155" width="158" height="34" rx="3" fill="none" stroke="currentColor" stroke-width="1.3"/>
+      <text x="145" y="171" text-anchor="middle" font-size="11.5" fill="currentColor">function inner()</text>
+      <text x="145" y="184" text-anchor="middle" font-size="10.5" fill="currentColor" opacity=".7">reads count</text>
+      <rect x="420" y="95" width="230" height="80" rx="4" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text x="535" y="85" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">const counter = makeCounter()</text>
+      <text x="535" y="125" text-anchor="middle" font-size="11.5" fill="currentColor">still alive in memory</text>
+      <text x="535" y="146" text-anchor="middle" font-size="11.5" fill="currentColor">counter() &rarr; 1, 2, 3&hellip;</text>
+      <path d="M 420 135 Q 330 135 228 148" fill="none" stroke="#0B5D6B" stroke-width="2" marker-end="url(#ar3)"/>
+      <text x="330" y="128" text-anchor="middle" font-size="11" font-weight="600" fill="#0B5D6B">holds a live reference</text>
+      <text x="350" y="245" text-anchor="middle" font-size="11.5" fill="currentColor" opacity=".75">because something still points at it, the garbage collector cannot free <tspan font-weight="600">count</tspan></text>
+    </svg>
+    <figcaption>A closure is not a copy. The returned function holds a <em>live reference</em> to the
+    variable environment it was created in &mdash; so <code>count</code> survives after
+    <code>makeCounter</code> returned, and each call mutates the same variable.</figcaption>
+  </figure>
+  </div>
+
+<pre><code><span class="c">// the example to have memorised</span>
+function makeCounter() {
+  let count = 0;                  <span class="c">// lives in makeCounter's scope</span>
+  return function () {
+    count++;                      <span class="c">// inner still reaches it</span>
+    return count;
+  };
+}
+
+const counter = makeCounter();
+counter(); <span class="o">// 1</span>
+counter(); <span class="o">// 2</span>
+
+const other = makeCounter();
+other();   <span class="o">// 1  — a NEW closure, its own count</span></code></pre>
+
+  <div class="say">
+    <span class="lab">Say this &mdash; 25 seconds</span>
+    <p>"A closure is a function bundled together with the scope it was created in. When an inner function
+    references a variable from an outer function, that variable survives even after the outer function has
+    returned, because the inner function holds a live reference to it &mdash; so the garbage collector can't
+    free it."</p>
+    <p>"The practical use is private state. <code>makeCounter</code> returns a function that can read and
+    increment <code>count</code>, but nothing outside can touch it. Call <code>makeCounter</code> twice and
+    you get two independent closures."</p>
+    <p><b>If they push for a real use:</b> "<code>debounce</code> is a closure &mdash; the timer id lives in the
+    outer scope so each call can clear the previous one."</p>
+  </div>
+
+  <div class="hi">
+    <span class="lab">Hinglish</span>
+    <p>Closure ka simple matlab: <b>function apne saath apna purana ghar leke chalta hai</b>.</p>
+    <p>Normally function khatam hone pe uske variables mit jaate hain. Par agar andar wala function bahar
+    wale ka variable use kar raha hai, to wo variable <b>zinda reh jaata hai</b> &mdash; kyunki koi abhi bhi usko
+    pakde hua hai.</p>
+    <p>Ye <b>copy nahi hai, live connection hai</b>. Isi liye har <code>counter()</code> call pe number badhta
+    hai. Aur dobara <code>makeCounter()</code> call karo to <b>bilkul naya closure</b> banta hai, apna alag
+    <code>count</code> leke &mdash; ye point zaroor bolna.</p>
+  </div>
+
+  <h3>The four rules of <code>this</code></h3>
+  <p>People fumble this because they memorise cases instead of the rule underneath:
+  <b><code>this</code> is decided by how a function is <em>called</em>, not where it is written.</b> Arrow
+  functions are the one exception.</p>
+
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Rule</th><th>Looks like</th><th><code>this</code> is</th></tr></thead>
+    <tbody>
+      <tr><td>1. <code>new</code></td><td><code>new Person()</code></td><td>the brand-new object</td></tr>
+      <tr><td>2. Explicit</td><td><code>fn.call(obj)</code>, <code>.apply</code>, <code>.bind</code></td><td>whatever you passed</td></tr>
+      <tr><td>3. Implicit</td><td><code>obj.method()</code></td><td>the object left of the dot</td></tr>
+      <tr><td>4. Default</td><td><code>fn()</code></td><td><code>undefined</code> in strict mode, else <code>globalThis</code></td></tr>
+      <tr><td>Arrow</td><td><code>() =&gt; {}</code></td><td>inherited from where it was <em>written</em> &mdash; can't be changed</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+<pre><code>const user = {
+  name: 'Arafat',
+  regular() { return this.name; },
+  arrow: () =&gt; this?.name,
+};
+
+user.regular();              <span class="o">// 'Arafat'  — rule 3, dot decides</span>
+user.arrow();                <span class="o">// undefined — arrow took `this` from module scope</span>
+
+const fn = user.regular;
+fn();                        <span class="o">// undefined — rule 4, the dot is gone</span>
+fn.call(user);               <span class="o">// 'Arafat'  — rule 2, forced</span></code></pre>
+
+  <div class="warnbox">
+    <span class="lab">The classic follow-up</span>
+    <p>"Why does <code>setTimeout(user.regular, 100)</code> lose <code>this</code>?" Because you passed the
+    function <em>without</em> the dot &mdash; rule 4 applies when it's finally called. Fix with
+    <code>bind</code>, or an arrow wrapper: <code>setTimeout(() =&gt; user.regular(), 100)</code>.</p>
+  </div>
+
+  <div class="hi">
+    <span class="lab">Hinglish</span>
+    <p>Ek hi cheez yaad rakho: <b><code>this</code> ye dekhta hai ki function <em>kaise call</em> hua, ye
+    nahi ki <em>kahan likha</em> hai.</b></p>
+    <p>Sabse aasaan trick &mdash; <b>dot ke left mein kya hai?</b> <code>user.regular()</code> mein
+    <code>user</code> hai, to <code>this</code> = user. Dot hi nahi hai (<code>fn()</code>) to
+    <code>this</code> undefined.</p>
+    <p>Arrow function alag hai &mdash; uska apna <code>this</code> hota hi nahi, wo jahan likha hai wahan se utha
+    leta hai, aur <code>bind</code> se badla bhi nahi ja sakta. Isliye: <b>method mein normal function,
+    callback mein arrow</b>.</p>
+  </div>
+
+  <h3>Hoisting and the temporal dead zone</h3>
+
+<pre><code>console.log(a);   <span class="o">// undefined  — declared and initialised to undefined</span>
+console.log(b);   <span class="o">// ReferenceError — in the TDZ</span>
+greet();          <span class="o">// 'hi' — function declarations hoist fully</span>
+notYet();         <span class="o">// TypeError: notYet is not a function</span>
+
+var a = 1;
+let b = 2;
+function greet() { return 'hi'; }
+var notYet = function () { return 'nope'; };</code></pre>
+
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th></th><th>Scope</th><th>Before its line</th><th>Re-assign / re-declare</th></tr></thead>
+    <tbody>
+      <tr><td><code>var</code></td><td>function</td><td><code>undefined</code></td><td>both allowed</td></tr>
+      <tr><td><code>let</code></td><td>block</td><td>ReferenceError (TDZ)</td><td>re-assign only</td></tr>
+      <tr><td><code>const</code></td><td>block</td><td>ReferenceError (TDZ)</td><td>neither</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="say">
+    <span class="lab">Say this &mdash; 30 seconds</span>
+    <p>"All declarations are hoisted &mdash; the engine knows about them before it runs the code. The difference
+    is <em>initialisation</em>. <code>var</code> is initialised to <code>undefined</code>, so reading it
+    early is legal. <code>let</code> and <code>const</code> are hoisted but left uninitialised, and that gap
+    between the top of the block and the declaration line is the temporal dead zone &mdash; reading them there
+    throws a ReferenceError."</p>
+    <p>"Function declarations hoist with their whole body, so you can call them above their definition.
+    Function <em>expressions</em> assigned to a <code>var</code> don't &mdash; you get <code>undefined</code>, and
+    calling it is a TypeError."</p>
+  </div>
+
+  <div class="hi">
+    <span class="lab">Hinglish</span>
+    <p>Hoisting matlab: JS pehle poore code ko <b>scan</b> karta hai, saare declarations note karta hai, phir
+    line by line chalata hai.</p>
+    <p>Farak <b>value</b> ka hai. <code>var</code> ko scan ke time hi <code>undefined</code> mil jaata hai.
+    <code>let</code>/<code>const</code> ko koi value nahi milti &mdash; wo <b>TDZ</b> mein hote hain, aur wahan
+    padhoge to <b>ReferenceError</b>.</p>
+    <p>Impress karne wali line: <b>"let bhi hoist hota hai, bas initialise nahi hota."</b> Zyadatar log galti
+    se bolte hain ki let hoist hi nahi hota &mdash; wo galat hai.</p>
+  </div>
+
+  <h3>Prototypal inheritance</h3>
+
+  <div class="figwrap">
+  <figure>
+    <svg viewBox="0 0 700 230" role="img" aria-label="Prototype chain: an instance links to its constructor's prototype object, which links to Object.prototype, which links to null; a property lookup walks up this chain until it finds the property or runs out">
+      <defs>
+        <marker id="ar4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#0B5D6B"/>
+        </marker>
+      </defs>
+      <rect x="20" y="70" width="145" height="76" rx="4" fill="#0B5D6B" opacity=".1"/>
+      <rect x="20" y="70" width="145" height="76" rx="4" fill="none" stroke="#0B5D6B" stroke-width="1.8"/>
+      <text x="92" y="94" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0B5D6B">dog</text>
+      <text x="92" y="115" text-anchor="middle" font-size="11" fill="#0B5D6B">name: 'Rex'</text>
+      <text x="92" y="133" text-anchor="middle" font-size="11" fill="#0B5D6B">the instance</text>
+      <rect x="215" y="70" width="160" height="76" rx="4" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text x="295" y="94" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Dog.prototype</text>
+      <text x="295" y="115" text-anchor="middle" font-size="11" fill="currentColor" opacity=".8">bark()</text>
+      <text x="295" y="133" text-anchor="middle" font-size="11" fill="currentColor" opacity=".8">shared by all dogs</text>
+      <rect x="425" y="70" width="160" height="76" rx="4" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text x="505" y="94" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Object.prototype</text>
+      <text x="505" y="115" text-anchor="middle" font-size="11" fill="currentColor" opacity=".8">toString()</text>
+      <text x="505" y="133" text-anchor="middle" font-size="11" fill="currentColor" opacity=".8">hasOwnProperty()</text>
+      <rect x="635" y="88" width="48" height="40" rx="4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-dasharray="4 4"/>
+      <text x="659" y="113" text-anchor="middle" font-size="12" fill="currentColor">null</text>
+      <line x1="167" y1="108" x2="211" y2="108" stroke="#0B5D6B" stroke-width="2" marker-end="url(#ar4)"/>
+      <line x1="377" y1="108" x2="421" y2="108" stroke="#0B5D6B" stroke-width="2" marker-end="url(#ar4)"/>
+      <line x1="587" y1="108" x2="631" y2="108" stroke="#0B5D6B" stroke-width="2" marker-end="url(#ar4)"/>
+      <text x="189" y="62" text-anchor="middle" font-size="10" fill="#0B5D6B">[[Prototype]]</text>
+      <text x="399" y="62" text-anchor="middle" font-size="10" fill="#0B5D6B">[[Prototype]]</text>
+      <text x="609" y="62" text-anchor="middle" font-size="10" fill="#0B5D6B">end</text>
+      <text x="350" y="185" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">dog.bark() &mdash; not on dog, found one hop up</text>
+      <text x="350" y="205" text-anchor="middle" font-size="11.5" fill="currentColor" opacity=".75">dog.missing &mdash; walks the whole chain, hits null, returns undefined</text>
+    </svg>
+    <figcaption>Property lookup walks the prototype chain upward until it finds the key or reaches
+    <code>null</code>. Methods live on the prototype so a thousand instances share one copy of
+    <code>bark</code>, not a thousand.</figcaption>
+  </figure>
+  </div>
+
+  <div class="say">
+    <span class="lab">Say this &mdash; 30 seconds</span>
+    <p>"JavaScript doesn't have classical inheritance &mdash; objects inherit directly from other objects. Every
+    object has an internal link to another object, its prototype. When you read a property, the engine looks
+    on the object itself; if it's not there it follows the link up, and keeps going until it finds it or
+    reaches <code>null</code>."</p>
+    <p>"That's why methods go on the prototype rather than each instance &mdash; a thousand objects share one
+    copy. And <code>class</code> in ES6 is syntax sugar over exactly this; it isn't a different inheritance
+    model."</p>
+  </div>
+
+  <div class="hi">
+    <span class="lab">Hinglish</span>
+    <p>Prototype chain: cheez chahiye to pehle <b>apni jeb</b> dekho. Nahi mili to <b>papa se</b> poocho.
+    Unke paas nahi to <b>dada se</b>. Upar koi nahi bacha to jawaab <code>undefined</code>.</p>
+    <p>Methods prototype pe isliye rakhte hain taaki <b>1000 objects ke liye 1000 copies na banein</b> &mdash; ek
+    hi copy sab share karte hain, memory bachti hai.</p>
+    <p>Ye line zaroor bolna: <b>"ES6 ka <code>class</code> sirf sugar hai, andar prototype hi chal raha
+    hai."</b></p>
+  </div>
+
+  <h3>The rest of core JavaScript</h3>
+
+  <div class="qa">
+    <p class="q">What are the different data types?</p>
+    <p>Seven primitives &mdash; <code>string</code>, <code>number</code>, <code>boolean</code>,
+    <code>null</code>, <code>undefined</code>, <code>symbol</code>, <code>bigint</code> &mdash; and one
+    non-primitive, <code>object</code> (covering arrays, functions, dates). Primitives are immutable and
+    compared by value; objects are compared by reference, so <code>{} === {}</code> is <code>false</code>.</p>
+    <p class="fu"><b>Follow-up they love:</b> "why is <code>typeof null</code> object?" A bug from the first
+    version of JavaScript, never fixed because too much code depends on it. Knowing it's a <em>historical
+    bug</em>, not a design decision, is the right answer.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Difference between <code>==</code> and <code>===</code>?</p>
+    <p><code>===</code> compares type and value with no conversion. <code>==</code> coerces first, which
+    produces surprises: <code>0 == ''</code>, <code>'1' == 1</code> and <code>null == undefined</code> are
+    all <code>true</code>. Always use <code>===</code>, with one accepted exception &mdash; <code>x == null</code>,
+    a neat check for both <code>null</code> and <code>undefined</code>.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Difference between <code>null</code> and <code>undefined</code>?</p>
+    <p><code>undefined</code> means "no value assigned" &mdash; what the engine gives you. <code>null</code>
+    means "assigned, deliberately, to nothing" &mdash; what a developer sets. An uninitialised variable, a
+    missing property and a function with no return all give <code>undefined</code>.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Arrow functions vs regular functions?</p>
+    <p>Three differences that matter: arrows have <b>no own <code>this</code></b> (lexical, and
+    <code>bind</code> can't change it), <b>no <code>arguments</code> object</b>, and <b>can't be used with
+    <code>new</code></b>. Use arrows for callbacks; don't use them for object or prototype methods.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Explain event bubbling and capturing.</p>
+    <p>A DOM event travels in three phases: it <b>captures</b> down from <code>window</code> to the target,
+    fires <b>at the target</b>, then <b>bubbles</b> back up. Listeners are on the bubbling phase by default;
+    pass <code>true</code> as the third argument to catch it going down. <code>stopPropagation()</code> halts
+    travel; <code>preventDefault()</code> is unrelated &mdash; it cancels the browser's default action.</p>
+    <p class="fu"><b>The real follow-up:</b> event delegation. One listener on a parent instead of a hundred
+    on children, reading <code>event.target</code>. Less memory, and it works for elements added later.
+    React does exactly this at the root.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Template literals and their advantages?</p>
+    <p>Backtick strings with <code>${}</code> interpolation and real multi-line support. The advanced form is
+    <b>tagged templates</b>, where a function receives the string parts and values separately &mdash; how
+    styled-components works.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What are higher-order functions?</p>
+    <p>A function that takes a function, returns a function, or both. <code>map</code>, <code>filter</code>,
+    <code>reduce</code>, <code>setTimeout</code>, <code>debounce</code>.</p>
+    <p class="fu"><b>Use your own code:</b> "our <code>asyncHandler</code> wrapper in Express is a
+    higher-order function &mdash; it takes a route handler and returns a wrapped one that forwards rejected
+    promises to <code>next</code>."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Destructuring, spread and rest?</p>
+<pre><code>const { name, age = 18 } = user;        <span class="c">// object + default</span>
+const [first, ...others] = list;       <span class="c">// array + rest</span>
+const merged = { ...a, ...b };         <span class="c">// spread — b wins on conflicts</span>
+function sum(...nums) {}               <span class="c">// rest parameters</span></code></pre>
+    <p>Same <code>...</code>, opposite jobs: <b>spread expands</b> a collection into pieces, <b>rest
+    collects</b> loose pieces into an array.</p>
+    <p class="fu"><b>The gotcha:</b> spread is a <em>shallow</em> copy. Nested objects are still shared
+    references, so mutating <code>copy.address.city</code> also changes the original.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Callback hell and how to avoid it?</p>
+    <p>Nested callbacks where each async step depends on the last, drifting rightward until unreadable, with
+    error handling repeated at every level. Fixes: promise chaining flattens it; <code>async/await</code>
+    makes it read sequentially with one <code>try/catch</code>; and naming callbacks helps even without
+    either.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Generators, iterators, currying, Symbols, WeakMap &mdash; the rarely-asked set</p>
+    <ul>
+      <li><b>Iterator</b> &mdash; an object with a <code>next()</code> returning <code>{value, done}</code>.
+      <b>Generator</b> &mdash; <code>function*</code> with <code>yield</code>, which produces an iterator and can
+      pause and resume.</li>
+      <li><b>Currying</b> &mdash; turning <code>f(a,b,c)</code> into <code>f(a)(b)(c)</code>, so arguments can be
+      supplied over time.</li>
+      <li><b>Symbol</b> &mdash; a guaranteed-unique value, used for keys that can't collide, and for well-known
+      hooks like <code>Symbol.iterator</code>.</li>
+      <li><b>WeakMap / WeakSet</b> &mdash; keys held <em>weakly</em>, so an entry doesn't stop its key being
+      garbage collected. Used for private data attached to objects.</li>
+      <li><b>Proxy</b> &mdash; intercepts operations on an object (get, set, has). Powers reactivity systems like
+      Vue 3. Rarely asked below senior.</li>
+      <li><b>Garbage collection</b> &mdash; mark-and-sweep from root references. Leaks come from forgotten timers,
+      detached DOM nodes and unbounded caches.</li>
+    </ul>
+  </div>
+
+  <h3>Promises &amp; async</h3>
+
+  <div class="figwrap">
+  <figure>
+    <svg viewBox="0 0 700 220" role="img" aria-label="Promise lifecycle: a pending promise settles once, either fulfilled with a value or rejected with a reason, and then can never change state again">
+      <defs>
+        <marker id="pa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor"/>
+        </marker>
+        <marker id="paA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#0B5D6B"/>
+        </marker>
+      </defs>
+      <rect x="30" y="80" width="150" height="62" rx="4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="5 4"/>
+      <text x="105" y="106" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">pending</text>
+      <text x="105" y="126" text-anchor="middle" font-size="11" fill="currentColor" opacity=".7">work in flight</text>
+      <rect x="330" y="20" width="180" height="66" rx="4" fill="#0B5D6B" opacity=".1"/>
+      <rect x="330" y="20" width="180" height="66" rx="4" fill="none" stroke="#0B5D6B" stroke-width="1.8"/>
+      <text x="420" y="46" text-anchor="middle" font-size="13" font-weight="600" fill="#0B5D6B">fulfilled</text>
+      <text x="420" y="66" text-anchor="middle" font-size="11" fill="#0B5D6B">.then(value)</text>
+      <rect x="330" y="136" width="180" height="66" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <text x="420" y="162" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">rejected</text>
+      <text x="420" y="182" text-anchor="middle" font-size="11" fill="currentColor" opacity=".8">.catch(reason)</text>
+      <path d="M 182 100 Q 250 100 326 60" fill="none" stroke="#0B5D6B" stroke-width="1.8" marker-end="url(#paA)"/>
+      <text x="250" y="72" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0B5D6B">resolve(v)</text>
+      <path d="M 182 122 Q 250 122 326 162" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#pa)"/>
+      <text x="250" y="158" text-anchor="middle" font-size="10.5" fill="currentColor">reject(e)</text>
+      <rect x="556" y="80" width="120" height="62" rx="4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-dasharray="4 4"/>
+      <text x="616" y="106" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">settled</text>
+      <text x="616" y="125" text-anchor="middle" font-size="10.5" fill="currentColor" opacity=".75">frozen forever</text>
+      <line x1="512" y1="53" x2="600" y2="76" stroke="currentColor" stroke-width="1.2" opacity=".5" marker-end="url(#pa)"/>
+      <line x1="512" y1="169" x2="600" y2="146" stroke="currentColor" stroke-width="1.2" opacity=".5" marker-end="url(#pa)"/>
+    </svg>
+    <figcaption>A promise settles exactly once. After that its state and value are immutable &mdash; calling
+    <code>resolve</code> a second time does nothing, which is what makes promises safe to hand around.</figcaption>
+  </figure>
+  </div>
+
+  <div class="qa">
+    <p class="q">What are Promises and how do they work?</p>
+    <p>An object representing a value that isn't available yet. Three states &mdash; <b>pending</b>,
+    <b>fulfilled</b>, <b>rejected</b> &mdash; and it can leave pending exactly once, after which it's settled
+    and immutable.</p>
+    <p><code>.then</code>, <code>.catch</code> and <code>.finally</code> each return a <b>new</b> promise,
+    which is what makes chaining work; returning a promise inside a <code>.then</code> waits for it. They
+    solved two callback problems: nesting, and having no consistent place to put error handling &mdash; one
+    <code>.catch</code> at the end covers every step above it.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">The four combinators &mdash; when do you use which?</p>
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th>Method</th><th>Resolves when</th><th>Use for</th></tr></thead>
+      <tbody>
+        <tr><td><code>Promise.all</code></td><td>all succeed &mdash; rejects on first failure</td><td>you need every result, one failure means abort</td></tr>
+        <tr><td><code>Promise.allSettled</code></td><td>all finish, success or not</td><td>independent jobs where partial success is fine</td></tr>
+        <tr><td><code>Promise.race</code></td><td>the first to settle, either way</td><td>timeouts</td></tr>
+        <tr><td><code>Promise.any</code></td><td>the first to <em>succeed</em></td><td>mirrors &mdash; try several, take whichever works</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="fu"><b>Real example:</b> "sending three notification emails? <code>allSettled</code> &mdash; one
+    bounce shouldn't kill the other two. Loading a dashboard useless without all its data? <code>all</code>."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What is async/await and how does it relate to Promises?</p>
+    <p>Syntax sugar over promises, nothing more. An <code>async</code> function always returns a promise;
+    <code>await</code> pauses it until the awaited promise settles. Errors become throws, handled with
+    ordinary <code>try/catch</code>.</p>
+    <p class="fu"><b>The mistake they're testing for:</b> awaiting in a loop when the calls are independent.
+    <code>for (const id of ids) await fetchOne(id)</code> is serial and slow;
+    <code>await Promise.all(ids.map(fetchOne))</code> is parallel. Volunteer this &mdash; it's the difference
+    between knowing the syntax and knowing the cost.</p>
+  </div>
+
+  <div class="hi">
+    <span class="lab">Hinglish</span>
+    <p>Promise: "abhi value nahi hai, par aayegi &mdash; ya error aayega." Ek baar settle ho gaya to <b>kabhi
+    badal nahi sakta</b>. Yahi usko safe banata hai.</p>
+    <p><code>async/await</code> nayi cheez nahi hai &mdash; wo promise ka <b>naya kapda</b> hai. Ye line bolna
+    zaroori hai.</p>
+    <p><b>Sabse important galti:</b> loop ke andar <code>await</code> jab kaam ek dusre pe depend nahi karte.
+    Wo ek-ek karke chalega, bahut slow. <code>Promise.all</code> use karo &mdash; sab saath mein. Khud se bolo
+    interview mein.</p>
+  </div>
+
+  <h3>Output questions &mdash; the real test</h3>
+  <p class="lede">This is how the event loop is actually examined. Work each one out on paper <em>before</em>
+  opening the answer &mdash; reading the answer teaches you nothing.</p>
+
+  <details>
+    <summary>1 &middot; The canonical one</summary>
+    <div class="body">
+<pre><code>console.log('A');
+setTimeout(() =&gt; console.log('B'), 0);
+Promise.resolve().then(() =&gt; console.log('C'));
+console.log('D');</code></pre>
+      <p><b>A, D, C, B.</b> <code>A</code> and <code>D</code> are synchronous. Then the stack empties, the
+      microtask queue drains &mdash; <code>C</code>. Only then a macrotask &mdash; <code>B</code>.
+      <code>setTimeout(&hellip;, 0)</code> never means "now".</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>2 &middot; async/await is just promises</summary>
+    <div class="body">
+<pre><code>async function run() {
+  console.log('1');
+  await null;
+  console.log('2');
+}
+run();
+console.log('3');</code></pre>
+      <p><b>1, 3, 2.</b> Everything before the first <code>await</code> runs synchronously. The
+      <code>await</code> suspends the function and schedules the rest as a <em>microtask</em>, so
+      <code>3</code> runs before <code>2</code>. Say "await is a <code>.then</code> in disguise" and you've
+      answered it.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>3 &middot; the loop-variable classic &mdash; memorise this one</summary>
+    <div class="body">
+<pre><code>for (var i = 0; i &lt; 3; i++) setTimeout(() =&gt; console.log(i), 0);
+for (let j = 0; j &lt; 3; j++) setTimeout(() =&gt; console.log(j), 0);</code></pre>
+      <p><b>3, 3, 3</b> then <b>0, 1, 2.</b> <code>var</code> is function-scoped, so all three callbacks close
+      over the <em>same</em> <code>i</code>, which is 3 by the time they run. <code>let</code> is
+      block-scoped and gets a <em>fresh binding per iteration</em>. This single question tests closures,
+      hoisting and the event loop at once &mdash; which is why it's asked so often.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>4 &middot; nextTick beats promises</summary>
+    <div class="body">
+<pre><code>setTimeout(() =&gt; console.log('timeout'), 0);
+setImmediate(() =&gt; console.log('immediate'));
+Promise.resolve().then(() =&gt; console.log('promise'));
+process.nextTick(() =&gt; console.log('nextTick'));
+console.log('sync');</code></pre>
+      <p><b>sync, nextTick, promise,</b> then <code>timeout</code> and <code>immediate</code> in a
+      <em>non-deterministic</em> order at the top level. Saying "the last two could go either way, unless
+      we're inside an I/O callback &mdash; then immediate always wins" is the answer that separates you.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>5 &middot; this, lost and found</summary>
+    <div class="body">
+<pre><code>const obj = {
+  name: 'Workzaa',
+  greet() { console.log(this.name); },
+};
+obj.greet();
+const g = obj.greet;
+g();
+setTimeout(obj.greet, 0);</code></pre>
+      <p><b>'Workzaa'</b>, then <b>undefined</b>, then <b>undefined</b>. The first has the dot. The other two
+      pass the function <em>without</em> its object, so rule 4 applies when it's finally invoked. Fix with
+      <code>obj.greet.bind(obj)</code> or an arrow wrapper.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>6 &middot; microtasks starve macrotasks</summary>
+    <div class="body">
+<pre><code>setTimeout(() =&gt; console.log('timer'), 0);
+Promise.resolve()
+  .then(() =&gt; console.log('p1'))
+  .then(() =&gt; console.log('p2'))
+  .then(() =&gt; console.log('p3'));</code></pre>
+      <p><b>p1, p2, p3, timer.</b> Each <code>.then</code> queues a <em>new</em> microtask while the queue is
+      draining &mdash; and the loop keeps draining until empty, including newly added ones. The timer waits for
+      all of it.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>7 &middot; object reference equality</summary>
+    <div class="body">
+<pre><code>const a = { x: 1 };
+const b = { x: 1 };
+const c = a;
+console.log(a === b, a === c);
+c.x = 2;
+console.log(a.x);</code></pre>
+      <p><b>false true</b>, then <b>2.</b> Objects compare by reference, not contents. <code>c</code> and
+      <code>a</code> point at the same object, so mutating through one is visible through the other. This is
+      the same idea behind React's <code>memo</code> shallow comparison failing on inline objects.</p>
+    </div>
+  </details>
+
+  <div class="hi">
+    <span class="lab">Hinglish &mdash; kaise practice karo</span>
+    <p>In sawaalon ka jawaab <b>pehle kaagaz pe likho</b>, phir kholo. Answer padh lene se kuch yaad nahi
+    rehta &mdash; galti karke hi yaad rehta hai.</p>
+    <p>Formula har baar wahi: <b>pehle saara sync code &rarr; phir saare microtasks &rarr; phir ek macrotask</b>.
+    Isi order se sochte jao, 90% output questions nikal jaayenge.</p>
+    <p>Sawaal 3 (<code>var</code> vs <code>let</code> loop) <b>zaroor</b> yaad rakhna &mdash; wo akela sawaal
+    closure, hoisting aur event loop teeno test karta hai.</p>
+  </div>
+
+  <h3>Polyfills you must be able to write</h3>
+  <p class="lede">Asked constantly at your experience level. Write each one from an empty file at least once &mdash;
+  not from memory of the shape, from actually solving it.</p>
+
+  <h5>debounce &mdash; the most asked of all</h5>
+<pre><code>function debounce(fn, delay) {
+  let timer;                            <span class="c">// closure — survives between calls</span>
+  return function (...args) {
+    clearTimeout(timer);                <span class="c">// cancel the pending run</span>
+    timer = setTimeout(() =&gt; fn.apply(this, args), delay);
+  };
+}</code></pre>
+  <p><b>The follow-up:</b> "how is throttle different?" Debounce runs <em>after</em> the noise stops;
+  throttle runs at most once per interval <em>during</em> the noise. Search-as-you-type wants debounce;
+  scroll handlers want throttle.</p>
+
+  <h5>throttle</h5>
+<pre><code>function throttle(fn, limit) {
+  let waiting = false;
+  return function (...args) {
+    if (waiting) return;
+    fn.apply(this, args);
+    waiting = true;
+    setTimeout(() =&gt; { waiting = false; }, limit);
+  };
+}</code></pre>
+
+  <h5>Promise.all</h5>
+<pre><code>function promiseAll(promises) {
+  return new Promise((resolve, reject) =&gt; {
+    const results = [];
+    let done = 0;
+    if (promises.length === 0) return resolve([]);
+    promises.forEach((p, i) =&gt; {
+      Promise.resolve(p)                <span class="c">// handles non-promise values too</span>
+        .then((val) =&gt; {
+          results[i] = val;             <span class="c">// index, not push — order matters</span>
+          if (++done === promises.length) resolve(results);
+        })
+        .catch(reject);                 <span class="c">// first rejection wins</span>
+    });
+  });
+}</code></pre>
+  <p><b>The two details they check for:</b> assigning by index so output order matches input order
+  regardless of completion order, and the empty-array case resolving immediately.</p>
+
+  <h5>Array.prototype.map</h5>
+<pre><code>Array.prototype.myMap = function (cb, thisArg) {
+  const out = [];
+  for (let i = 0; i &lt; this.length; i++) {
+    if (i in this) out[i] = cb.call(thisArg, this[i], i, this);
+  }
+  return out;
+};</code></pre>
+  <p>The <code>i in this</code> check skips holes in sparse arrays, which is what real <code>map</code>
+  does. Mentioning it unprompted is a strong signal.</p>
+
+  <h5>Function.prototype.bind</h5>
+<pre><code>Function.prototype.myBind = function (ctx, ...bound) {
+  const fn = this;
+  return function (...args) {
+    return fn.apply(ctx, [...bound, ...args]);
+  };
+};</code></pre>
+
+  <h5>flatten and deep clone</h5>
+<pre><code>function flatten(arr, depth = Infinity) {
+  return depth &lt; 1 ? arr.slice()
+    : arr.reduce((acc, v) =&gt;
+        acc.concat(Array.isArray(v) ? flatten(v, depth - 1) : v), []);
+}
+
+function deepClone(v) {
+  if (v === null || typeof v !== 'object') return v;
+  if (v instanceof Date) return new Date(v);
+  if (Array.isArray(v)) return v.map(deepClone);
+  return Object.fromEntries(
+    Object.entries(v).map(([k, val]) =&gt; [k, deepClone(val)])
+  );
+}</code></pre>
+  <p>Mention that <code>structuredClone()</code> is now built in and handles cycles &mdash; but be able to write
+  the recursive one, because that's what they're testing.</p>
+
+  <h5>curry</h5>
+<pre><code>function curry(fn) {
+  return function curried(...args) {
+    return args.length &gt;= fn.length
+      ? fn.apply(this, args)
+      : (...rest) =&gt; curried.apply(this, [...args, ...rest]);
+  };
+}</code></pre>
+
+  <div class="hi">
+    <span class="lab">Hinglish</span>
+    <p>Ye polyfills <b>ratta maar ke nahi</b>, <b>likh ke</b> yaad hote hain. Khaali file kholo aur khud se
+    banao &mdash; ek baar bhi kar liya to interview mein haath apne aap chalega.</p>
+    <p><code>debounce</code> sabse zyada poocha jaata hai. Aur dhyan do &mdash; wo khud ek <b>closure</b> hai
+    (<code>timer</code> bahar rehta hai). Closure ka sawaal aaye to real example ke taur pe debounce bol
+    sakte ho &mdash; do sawaal, ek jawaab.</p>
+    <p><code>Promise.all</code> mein do cheezein dekhi jaati hain: result <b>index se</b> daalo (push se
+    nahi, warna order bigad jaayega), aur khaali array pe turant resolve.</p>
+  </div>
+
+  <!-- ================= TYPESCRIPT ================= -->

@@ -1,0 +1,302 @@
+<h3>Fundamentals</h3>
+
+  <div class="qa">
+    <p class="q">What is React and what makes it different?</p>
+    <p>A library for building UIs from components. The core idea is that the UI is a <b>function of
+    state</b> &mdash; you describe what the screen should look like for a given state, and React works out the
+    DOM changes. You never write "find this node and update its text".</p>
+    <p>Different from Angular in being a library, not a framework &mdash; routing, data fetching and forms are
+    your choice. Different from vanilla JS in being declarative rather than imperative.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What is JSX and how does it work?</p>
+    <p>Syntax that looks like HTML inside JavaScript. The browser doesn't understand it &mdash; a compiler
+    (Babel, or Vite's esbuild in your case) turns it into function calls.</p>
+<pre><code>&lt;h1 className="x"&gt;Hi&lt;/h1&gt;
+<span class="c">// becomes roughly</span>
+React.createElement('h1', { className: 'x' }, 'Hi')</code></pre>
+    <p>That's why it's <code>className</code> not <code>class</code> (a reserved word), and why any
+    JavaScript expression works inside <code>{}</code> &mdash; it's all just arguments to a function call.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Functional vs class components?</p>
+    <p>Class components were the old way of holding state and lifecycle, with <code>this.state</code>,
+    <code>setState</code> and <code>componentDidMount</code>. Since hooks (16.8), function components do all
+    of it with less ceremony and no <code>this</code> confusion. Everything new is functional &mdash; including
+    all of ours &mdash; but you should recognise class syntax in older codebases.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Props vs state?</p>
+    <p><b>Props</b> come from the parent, are read-only inside the component, and are how data flows down.
+    <b>State</b> is owned by the component, mutable through its setter, and causes a re-render when it
+    changes. One-liner worth memorising: <b>props are arguments, state is memory.</b></p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Explain the component lifecycle.</p>
+    <p>Three phases: <b>mount</b>, <b>update</b>, <b>unmount</b>. In classes those were
+    <code>componentDidMount</code>, <code>componentDidUpdate</code>, <code>componentWillUnmount</code>. With
+    hooks all three are <code>useEffect</code>: empty dependency array = mount only, populated array = when
+    those change, returned cleanup function = unmount (and before every re-run).</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What is the virtual DOM?</p>
+    <p>A lightweight JavaScript object tree mirroring the real DOM. On a state change React builds a new
+    tree, <b>diffs</b> it against the previous one, and applies only the differences to the real DOM in one
+    batch. Real DOM operations are expensive &mdash; each can trigger layout and paint &mdash; while comparing plain
+    objects is cheap.</p>
+    <p class="fu"><b>Be honest if pushed:</b> the virtual DOM isn't automatically faster than hand-written
+    DOM code. Its real value is making <em>declarative</em> UI affordable &mdash; describing the result instead
+    of the steps, without an unacceptable performance price.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you handle events? What is conditional rendering?</p>
+    <p>camelCase props taking a function: <code>onClick={handleClick}</code> &mdash; the function itself, not a
+    call. React wraps native events in a <b>SyntheticEvent</b> and attaches listeners at the root container
+    rather than each node &mdash; event delegation at scale.</p>
+    <p>Conditional rendering is just JavaScript: ternaries, <code>&amp;&amp;</code>, or early returns.</p>
+    <p class="fu"><b>The gotcha:</b> <code>{count &amp;&amp; &lt;List/&gt;}</code> renders a literal
+    <code>0</code> when count is zero, because <code>0</code> is falsy but still renderable. Use
+    <code>count &gt; 0 &amp;&amp; &hellip;</code>. Interviewers love this one.</p>
+  </div>
+
+  <h3>Hooks and optimisation</h3>
+
+  <div class="qa">
+    <p class="q">What are hooks and why were they introduced?</p>
+    <p>Functions that let function components use state and lifecycle. They exist because the class-based
+    solutions for sharing stateful logic &mdash; HOCs and render props &mdash; produced deeply nested "wrapper hell";
+    lifecycle methods bundled unrelated concerns together (a subscription set up in
+    <code>componentDidMount</code> and torn down in <code>componentWillUnmount</code>, far apart); and
+    <code>this</code> was a constant source of bugs.</p>
+    <p><b>The two rules:</b> call hooks only at the top level, never inside conditions or loops; and only
+    from React functions. React tracks hooks <em>by call order</em>, so a conditional hook shifts the whole
+    list and breaks state.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Explain useState and useEffect.</p>
+<pre><code>const [count, setCount] = useState(0);
+
+useEffect(() =&gt; {
+  const id = setInterval(tick, 1000);
+  return () =&gt; clearInterval(id);   <span class="c">// cleanup</span>
+}, [delay]);                         <span class="c">// re-run only when delay changes</span></code></pre>
+    <p><code>useState</code> returns the current value and a setter; calling the setter schedules a
+    re-render. <code>useEffect</code> runs <em>after</em> render, for side effects.</p>
+    <p>The dependency array is the whole game: <b>omitted</b> = every render, <b>empty</b> = once on mount,
+    <b>populated</b> = when those change. The returned function cleans up, running before every re-run as
+    well as on unmount.</p>
+    <p class="fu"><b>Say this and you sound senior:</b> "data fetching in <code>useEffect</code> needs care &mdash;
+    race conditions when params change fast, and no caching. That's exactly why we use TanStack Query
+    instead of hand-rolled effects."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Context API, HOCs, lifting state up</p>
+    <p><b>Context</b> passes data through the tree without prop-drilling &mdash; ours holds auth and toasts.
+    It's not a state manager: every consumer re-renders when the value changes, so it suits low-frequency
+    global values, not fast-changing data.</p>
+    <p><b>HOC</b> &mdash; a function taking a component and returning an enhanced one,
+    <code>withAuth(Profile)</code>. Pre-hooks pattern; it nests wrappers and obscures where props come from.
+    Custom hooks replaced it for almost every case.</p>
+    <p><b>Lifting state up</b> &mdash; when two siblings need the same data, move it to their nearest common
+    parent. When the lifting goes too many levels, that's the signal to use context or a query cache.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Controlled vs uncontrolled components?</p>
+    <p><b>Controlled:</b> React state is the source of truth &mdash; <code>value={x}</code> plus
+    <code>onChange</code>. Every keystroke goes through state, making validation and formatting
+    straightforward. <b>Uncontrolled:</b> the DOM keeps the value and you read it with a ref. Less code, less
+    re-rendering, but you can't react as it changes.</p>
+    <p>Default to controlled; use uncontrolled for file inputs (always uncontrolled) and very large forms
+    where per-keystroke re-rendering hurts.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q"><code>React.memo</code>, <code>useMemo</code>, <code>useCallback</code></p>
+    <p><code>React.memo</code> skips re-rendering when props are shallowly equal. <code>useMemo</code> caches
+    a computed <b>value</b>; <code>useCallback</code> caches a <b>function reference</b>. In fact
+    <code>useCallback(fn, d)</code> is exactly <code>useMemo(() =&gt; fn, d)</code>.</p>
+    <p class="fu"><b>The answer they're actually testing:</b> when <code>memo</code> does <em>nothing</em>.
+    Pass an inline object, array or arrow function as a prop and a new reference is created every render, the
+    shallow comparison fails, and <code>memo</code> costs you a comparison for no benefit. Which is exactly
+    why <code>useCallback</code> and <code>useMemo</code> exist alongside it. And volunteer the downside:
+    they aren't free &mdash; memory plus a dependency check every render. Measure first.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Custom hooks, error boundaries, portals, Suspense</p>
+    <p><b>Custom hook</b> &mdash; a function starting with <code>use</code> that calls other hooks. Unlike an HOC
+    it adds no wrapper to the tree, and each caller gets its <b>own independent state</b> &mdash; the logic is
+    shared, not the state. <em>Ours: one hook per endpoint in <code>queries.ts</code>.</em></p>
+    <p><b>Error boundary</b> &mdash; a class component with <code>componentDidCatch</code> /
+    <code>getDerivedStateFromError</code> that catches render errors in its subtree and shows a fallback.
+    It does <em>not</em> catch errors in event handlers or async code. <em>Ours: a route-level boundary plus
+    system pages, so a thrown render error isn't a white screen.</em></p>
+    <p><b>Portal</b> &mdash; renders children into a different DOM node while staying in the React tree (events
+    still bubble through React's tree). For modals and tooltips escaping <code>overflow: hidden</code>.</p>
+    <p><b>Suspense</b> &mdash; declaratively shows a fallback while something below is not ready. Today that's
+    mostly lazy-loaded components; with a supporting framework it also covers data.</p>
+  </div>
+
+  <h3>Reconciliation &mdash; and why keys matter</h3>
+  <p>Everyone can say "React uses a virtual DOM". Almost nobody can say <em>how it decides what changed</em>,
+  which is the actual question. Comparing two arbitrary trees properly is O(n&sup3;); React gets it to
+  <b>O(n)</b> with two assumptions:</p>
+  <ol>
+    <li><b>Different element types produce different trees.</b> If a <code>&lt;div&gt;</code> becomes a
+    <code>&lt;span&gt;</code>, React tears the whole subtree down and rebuilds it, <b>destroying its
+    state</b>.</li>
+    <li><b>Keys tell React which children are the same across renders.</b> Without them it can only compare
+    by position.</li>
+  </ol>
+
+  <div class="figwrap">
+  <figure>
+    <svg viewBox="0 0 740 300" role="img" aria-label="Comparing index keys and stable id keys when an item is inserted at the top of a list: with index keys every row shifts and React patches all of them, mismatching held state; with id keys React matches rows by identity and inserts only the new one">
+      <defs>
+        <marker id="dv" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor"/>
+        </marker>
+      </defs>
+      <text x="185" y="20" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">key={index}</text>
+      <text x="555" y="20" text-anchor="middle" font-size="13" font-weight="600" fill="#0B5D6B">key={item.id}</text>
+      <line x1="370" y1="8" x2="370" y2="290" stroke="currentColor" stroke-width="1" opacity=".2"/>
+
+      <text x="70" y="48" text-anchor="middle" font-size="11" fill="currentColor" opacity=".7">before</text>
+      <rect x="24" y="58" width="92" height="26" rx="3" fill="none" stroke="currentColor" stroke-width="1.2"/>
+      <text x="70" y="76" text-anchor="middle" font-size="11" fill="currentColor">0 &middot; Ana</text>
+      <rect x="24" y="90" width="92" height="26" rx="3" fill="none" stroke="currentColor" stroke-width="1.2"/>
+      <text x="70" y="108" text-anchor="middle" font-size="11" fill="currentColor">1 &middot; Bo</text>
+
+      <text x="270" y="48" text-anchor="middle" font-size="11" fill="currentColor" opacity=".7">after inserting Zed at top</text>
+      <rect x="224" y="58" width="92" height="26" rx="3" fill="currentColor" opacity=".14"/>
+      <rect x="224" y="58" width="92" height="26" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text x="270" y="76" text-anchor="middle" font-size="11" fill="currentColor">0 &middot; Zed</text>
+      <rect x="224" y="90" width="92" height="26" rx="3" fill="currentColor" opacity=".14"/>
+      <rect x="224" y="90" width="92" height="26" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text x="270" y="108" text-anchor="middle" font-size="11" fill="currentColor">1 &middot; Ana</text>
+      <rect x="224" y="122" width="92" height="26" rx="3" fill="currentColor" opacity=".14"/>
+      <rect x="224" y="122" width="92" height="26" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text x="270" y="140" text-anchor="middle" font-size="11" fill="currentColor">2 &middot; Bo</text>
+
+      <line x1="120" y1="71" x2="220" y2="71" stroke="currentColor" stroke-width="1.3" marker-end="url(#dv)"/>
+      <text x="170" y="64" text-anchor="middle" font-size="9.5" fill="currentColor">patch</text>
+      <line x1="120" y1="103" x2="220" y2="103" stroke="currentColor" stroke-width="1.3" marker-end="url(#dv)"/>
+      <text x="170" y="96" text-anchor="middle" font-size="9.5" fill="currentColor">patch</text>
+
+      <text x="185" y="182" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">every row rewritten</text>
+      <text x="185" y="200" text-anchor="middle" font-size="11" fill="currentColor" opacity=".75">key 0 was Ana, now Zed &mdash;</text>
+      <text x="185" y="216" text-anchor="middle" font-size="11" fill="currentColor" opacity=".75">so Ana's checkbox state</text>
+      <text x="185" y="232" text-anchor="middle" font-size="11" fill="currentColor" opacity=".75">is now on Zed's row</text>
+
+      <text x="440" y="48" text-anchor="middle" font-size="11" fill="currentColor" opacity=".7">before</text>
+      <rect x="394" y="58" width="92" height="26" rx="3" fill="none" stroke="currentColor" stroke-width="1.2"/>
+      <text x="440" y="76" text-anchor="middle" font-size="11" fill="currentColor">a7 &middot; Ana</text>
+      <rect x="394" y="90" width="92" height="26" rx="3" fill="none" stroke="currentColor" stroke-width="1.2"/>
+      <text x="440" y="108" text-anchor="middle" font-size="11" fill="currentColor">b2 &middot; Bo</text>
+
+      <text x="640" y="48" text-anchor="middle" font-size="11" fill="currentColor" opacity=".7">after</text>
+      <rect x="594" y="58" width="92" height="26" rx="3" fill="#0B5D6B" opacity=".16"/>
+      <rect x="594" y="58" width="92" height="26" rx="3" fill="none" stroke="#0B5D6B" stroke-width="1.8"/>
+      <text x="640" y="76" text-anchor="middle" font-size="11" fill="#0B5D6B">z9 &middot; Zed</text>
+      <rect x="594" y="90" width="92" height="26" rx="3" fill="none" stroke="currentColor" stroke-width="1.2"/>
+      <text x="640" y="108" text-anchor="middle" font-size="11" fill="currentColor">a7 &middot; Ana</text>
+      <rect x="594" y="122" width="92" height="26" rx="3" fill="none" stroke="currentColor" stroke-width="1.2"/>
+      <text x="640" y="140" text-anchor="middle" font-size="11" fill="currentColor">b2 &middot; Bo</text>
+
+      <path d="M 490 71 Q 540 71 590 103" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".6" marker-end="url(#dv)"/>
+      <path d="M 490 103 Q 540 103 590 135" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".6" marker-end="url(#dv)"/>
+      <text x="540" y="160" text-anchor="middle" font-size="9.5" fill="currentColor" opacity=".7">moved, untouched</text>
+
+      <text x="555" y="182" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0B5D6B">one row inserted</text>
+      <text x="555" y="200" text-anchor="middle" font-size="11" fill="currentColor" opacity=".75">a7 and b2 are recognised,</text>
+      <text x="555" y="216" text-anchor="middle" font-size="11" fill="currentColor" opacity=".75">so their DOM nodes and</text>
+      <text x="555" y="232" text-anchor="middle" font-size="11" fill="currentColor" opacity=".75">their state move with them</text>
+
+      <text x="370" y="272" text-anchor="middle" font-size="11.5" fill="currentColor" opacity=".8">the bug index keys cause is not slowness &mdash; it is <tspan font-weight="600">state attached to the wrong row</tspan></text>
+    </svg>
+    <figcaption>Insert one item at the top of a list. With index keys, every key changes meaning, so React
+    patches every row and any state held inside a row stays with the <em>position</em> instead of the item.
+    With stable id keys, React recognises the existing items and inserts one node.</figcaption>
+  </figure>
+  </div>
+
+  <div class="say">
+    <span class="lab">Say this &mdash; 35 seconds</span>
+    <p>"Reconciliation is how React works out the minimum set of DOM operations between two renders. Diffing
+    two arbitrary trees is cubic, so React makes two assumptions to get it to linear."</p>
+    <p>"First, <b>different element types mean different trees</b> &mdash; if the type changes, React destroys the
+    subtree and rebuilds it, which also throws away that subtree's state."</p>
+    <p>"Second, <b>keys identify children across renders</b>. Without a key React compares by position, so
+    inserting at the top makes every position mean something different and it patches everything. With a
+    stable key it recognises the same item moved and only inserts the new node."</p>
+    <p>"<b>The real cost of index keys isn't performance, it's correctness</b> &mdash; state held inside a row
+    stays with the position rather than the item, so a checked checkbox ends up on the wrong row."</p>
+  </div>
+
+  <div class="warnbox">
+    <span class="lab">When index keys are fine</span>
+    <p>If the list is <b>never reordered, filtered or inserted into</b>, and rows hold no state, index keys
+    are harmless. Saying this shows judgement rather than a memorised rule &mdash; "avoid index keys" as an
+    absolute is the junior answer.</p>
+  </div>
+
+  <div class="hi">
+    <span class="lab">Hinglish</span>
+    <p>React ko har render pe decide karna hota hai: <b>kya kya badla?</b> Do shortcut leta hai. <b>Pehla:</b>
+    tag badal gaya to andar dekhta hi nahi &mdash; poora subtree naya banata hai, state bhi chala jaata hai.
+    <b>Doosra &mdash; key</b>, jo batati hai "ye wahi item hai jo pichli baar tha".</p>
+    <p>List ke <b>upar</b> naya item add karo. Index key ke saath: index 0 pe pehle Ana thi, ab Zed hai &mdash;
+    React ko lagta hai naam badal gaya, to har row update kar deta hai. Row ke andar checkbox tha to
+    <b>Ana ka tick Zed pe chala jaata hai</b>.</p>
+    <p>Yahi asli point hai &mdash; problem <b>slow hone ki nahi, galat hone ki</b> hai.</p>
+  </div>
+
+  <h3>React 18: batching, transitions, StrictMode</h3>
+
+  <h5>Automatic batching</h5>
+  <p>Batching means several state updates cause <b>one</b> re-render. React 17 batched only inside React
+  event handlers. React 18 batches <b>everywhere</b> &mdash; including promises, <code>setTimeout</code> and
+  native handlers.</p>
+<pre><code>function handle() {
+  setCount(c =&gt; c + 1);
+  setFlag(f =&gt; !f);
+}
+<span class="c">// React 17 in a click handler: 1 render. Inside a fetch .then: 2 renders.</span>
+<span class="c">// React 18: 1 render in both cases.</span></code></pre>
+
+  <h5>Transitions</h5>
+  <p>Some updates are urgent (typing must appear instantly) and some aren't (re-filtering ten thousand rows).
+  Before 18, React couldn't tell, so a slow update blocked the keystroke.</p>
+<pre><code>const [isPending, startTransition] = useTransition();
+
+setQuery(value);                                    <span class="c">// urgent</span>
+startTransition(() =&gt; setResults(filter(value)));   <span class="c">// interruptible</span></code></pre>
+  <p>A transition update can be <b>interrupted and thrown away</b> if something more urgent arrives. That's
+  what "concurrent" means in practice.</p>
+
+  <h5>StrictMode double-rendering</h5>
+  <p>In development, StrictMode intentionally renders twice and runs effects twice (mount &rarr; unmount &rarr;
+  mount). Not a bug, doesn't happen in production. It exists to surface <b>impure render functions</b> and
+  <b>effects with no cleanup</b>.</p>
+
+  <div class="hi">
+    <span class="lab">Hinglish</span>
+    <p><b>Batching:</b> pehle promise ke andar do state update = do render. React 18 mein <b>ek hi</b>, kahin
+    se bhi karo.</p>
+    <p><b>Transition:</b> React ko batana ki "ye update zaroori nahi, ruk sakta hai". Typing zaroori hai,
+    10,000 results filter karna ruk sakta hai. <code>startTransition</code> ke andar daalo &mdash; React usko
+    beech mein chhod ke typing pehle dikha dega.</p>
+    <p><b>StrictMode:</b> development mein do baar render &mdash; <b>bug nahi hai</b>, jaan-boojh ke hai.
+    Production mein nahi hota. Ye pakadta hai ki tumne cleanup likha ya nahi.</p>
+  </div>
+
+  <!-- ================= CSS / HTML / A11Y ================= -->

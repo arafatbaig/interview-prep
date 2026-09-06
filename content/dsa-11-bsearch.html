@@ -1,0 +1,117 @@
+<p class="lede">Easy to describe, easy to get subtly wrong. Write the template once, correctly, and reuse it.</p>
+
+  <p><b>Recognise it by:</b> sorted input, "find the position", "first/last occurrence", "minimum value that
+  satisfies X", or any input size where O(n) would be too slow.</p>
+
+<pre><code><span class="c">// the template — memorise this exact shape</span>
+function binarySearch(nums, target) {
+  let lo = 0, hi = nums.length - 1;          <span class="c">// inclusive bounds</span>
+  while (lo &lt;= hi) {                         <span class="c">// &lt;= because hi is a valid index</span>
+    const mid = lo + ((hi - lo) &gt;&gt; 1);       <span class="c">// avoids overflow in other languages</span>
+    if (nums[mid] === target) return mid;
+    if (nums[mid] &lt; target) lo = mid + 1;    <span class="c">// +1 and -1 guarantee progress</span>
+    else hi = mid - 1;
+  }
+  return -1;
+}</code></pre>
+
+  <div class="warnbox">
+    <span class="lab">The three ways this goes wrong</span>
+    <p><b>Infinite loop</b> &mdash; writing <code>lo = mid</code> instead of <code>lo = mid + 1</code>. With two
+    elements left, <code>mid</code> equals <code>lo</code> and nothing moves.</p>
+    <p><b>Off-by-one</b> &mdash; mixing an inclusive <code>hi = length - 1</code> with a
+    <code>while (lo &lt; hi)</code> condition. Pick one convention and stay in it.</p>
+    <p><b>Wrong midpoint</b> &mdash; in JavaScript <code>(lo + hi) / 2</code> needs a <code>Math.floor</code>, or
+    you index with a fraction and get <code>undefined</code>.</p>
+  </div>
+
+  <details class="prob">
+    <summary>First and last position of a target<span class="tag med">medium</span></summary>
+    <div class="body">
+      <h6>Think first</h6>
+      <p>Don't stop at the first match &mdash; keep searching in the direction of the boundary you want.</p>
+<pre><code>function searchRange(nums, target) {
+  const find = (leftmost) =&gt; {
+    let lo = 0, hi = nums.length - 1, ans = -1;
+    while (lo &lt;= hi) {
+      const mid = lo + ((hi - lo) &gt;&gt; 1);
+      if (nums[mid] === target) {
+        ans = mid;
+        if (leftmost) hi = mid - 1;    <span class="c">// keep looking left</span>
+        else lo = mid + 1;             <span class="c">// keep looking right</span>
+      } else if (nums[mid] &lt; target) lo = mid + 1;
+      else hi = mid - 1;
+    }
+    return ans;
+  };
+  return [find(true), find(false)];
+}</code></pre>
+      <p><b>O(log n).</b> "Record the answer and keep going" is the general technique for every boundary
+      variant.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Search in a rotated sorted array<span class="tag med">medium</span></summary>
+    <div class="body">
+      <h6>Think first</h6>
+      <p>The array is rotated, so it isn't fully sorted &mdash; but <b>one half always is</b>. Work out which half
+      is sorted, then check whether the target lies inside it.</p>
+<pre><code>function search(nums, target) {
+  let lo = 0, hi = nums.length - 1;
+  while (lo &lt;= hi) {
+    const mid = lo + ((hi - lo) &gt;&gt; 1);
+    if (nums[mid] === target) return mid;
+
+    if (nums[lo] &lt;= nums[mid]) {                    <span class="c">// left half is sorted</span>
+      if (target &gt;= nums[lo] &amp;&amp; target &lt; nums[mid]) hi = mid - 1;
+      else lo = mid + 1;
+    } else {                                        <span class="c">// right half is sorted</span>
+      if (target &gt; nums[mid] &amp;&amp; target &lt;= nums[hi]) lo = mid + 1;
+      else hi = mid - 1;
+    }
+  }
+  return -1;
+}</code></pre>
+      <p><b>O(log n).</b> Say the invariant out loud &mdash; "one half is always sorted" &mdash; before writing
+      anything. That sentence is the solution.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Binary search on the answer &mdash; the advanced move<span class="tag med">medium</span></summary>
+    <div class="body">
+      <h6>The idea</h6>
+      <p>Sometimes there's no sorted array at all &mdash; but the <em>answer space</em> is monotonic: if speed X
+      works, every speed above X works too. You can binary search that.</p>
+<pre><code><span class="c">// Koko eating bananas: smallest speed that finishes within h hours</span>
+function minEatingSpeed(piles, h) {
+  const hours = (speed) =&gt; piles.reduce((t, p) =&gt; t + Math.ceil(p / speed), 0);
+
+  let lo = 1, hi = Math.max(...piles);
+  while (lo &lt; hi) {
+    const mid = lo + ((hi - lo) &gt;&gt; 1);
+    if (hours(mid) &lt;= h) hi = mid;      <span class="c">// works → try slower</span>
+    else lo = mid + 1;                  <span class="c">// too slow → must go faster</span>
+  }
+  return lo;
+}</code></pre>
+      <p><b>Recognising this is genuinely impressive</b> in an interview. The tell is "minimum/maximum X such
+      that a condition holds", where checking a given X is easy. Same technique: ship packages in D days,
+      split array largest sum.</p>
+    </div>
+  </details>
+
+  <div class="hi">
+    <span class="lab">Hinglish</span>
+    <p>Binary search likhna aasaan lagta hai par <b>galti bahut hoti hai</b>. Template ek baar sahi yaad kar
+    lo aur wahi har jagah use karo &mdash; har baar naya mat sochо.</p>
+    <p><b>Infinite loop se bachne ka rule:</b> hamesha <code>lo = mid + 1</code> aur <code>hi = mid - 1</code>.
+    Agar <code>lo = mid</code> likha to do element bachne pe loop atak jaayega.</p>
+    <p><b>Rotated array wala:</b> pura sorted nahi hai, par <b>ek half hamesha sorted hota hai</b>. Pehle ye
+    pata karo kaunsa half sorted hai, phir dekho target usme hai ya nahi. Bas.</p>
+    <p><b>"Answer pe binary search"</b> sabse advanced trick hai. Jab sawaal ho "sabse kam X jisse kaam ho
+    jaaye" &mdash; to X pe hi binary search lagao. Ye pehchan lena interview mein bahut strong lagta hai.</p>
+  </div>
+
+  <!-- ============ LINKED LIST ============ -->

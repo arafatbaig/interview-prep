@@ -1,0 +1,221 @@
+<h3>Fundamentals</h3>
+
+  <div class="qa">
+    <p class="q">What is MongoDB and how does it differ from SQL?</p>
+    <p>A document database. Data is stored as BSON documents in collections, with no enforced schema at the
+    database level, and it scales horizontally by sharding. SQL databases store rows in tables with a fixed
+    schema, enforce relationships with foreign keys, and give you joins and multi-row ACID transactions.</p>
+    <p class="fu"><b>Give your real answer from Section 2:</b> why Mongo suited the document-shaped catalogue,
+    and where Postgres would have served the money ledger better. That's a far stronger answer than the
+    generic comparison.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Documents, collections and BSON</p>
+    <p>A <b>document</b> is one record, BSON, shaped like JSON and allowed to nest. A <b>collection</b> groups
+    documents &mdash; roughly a table, except documents can differ in shape.</p>
+    <p><b>BSON</b> is Binary JSON: it adds types JSON lacks (<code>ObjectId</code>, <code>Date</code>,
+    <code>Decimal128</code>, binary, proper integers vs doubles) and stores length prefixes so it can be
+    traversed without full parsing.</p>
+    <p class="fu"><b>Two things to add:</b> "schemaless in the database doesn't mean schemaless in the
+    application &mdash; we enforce structure in Mongoose across 43 models." And "JSON has one number type, a
+    float, which is part of why we store money as integer minor units."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">CRUD, and the update-operator trap</p>
+<pre><code>db.users.insertOne({ name: 'A' })
+db.users.find({ role: 'creator' })          <span class="c">// returns a cursor</span>
+db.users.updateOne({ _id }, { $set: {…} })  <span class="c">// $set — not a replace</span>
+db.users.deleteOne({ _id })</code></pre>
+    <p>Operators worth knowing: <code>$set</code>, <code>$inc</code>, <code>$push</code>, <code>$pull</code>,
+    <code>$unset</code>, <code>$addToSet</code>. <b>Without an operator you replace the entire document</b> &mdash;
+    a classic and expensive mistake.</p>
+    <p class="fu"><b>Your angle:</b> "<code>findOneAndUpdate</code> with the expected state in the
+    <em>filter</em> is how we claim state transitions atomically &mdash; exactly one concurrent caller can win."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Mongoose: schemas, validation, middleware, population</p>
+    <p><b>Mongoose</b> adds schemas, type casting, validation and hooks over the schemaless driver.
+    <b>Middleware</b> is pre/post hooks on <code>save</code>, <code>validate</code> or queries &mdash; useful for
+    hashing a password before save or normalising a field. <b>Population</b> replaces a stored
+    <code>ObjectId</code> with the referenced document &mdash; but it's <em>a second query</em>, not a real join,
+    which matters at scale.</p>
+    <p class="fu"><b>Two memorable details from your code:</b> <code>passwordHash: { select: false }</code> so
+    it can never be accidentally serialised; and the migration war story &mdash; every <code>max</code> validator
+    became 100&times; too small the moment money became minor units.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Embed or reference? Schema design</p>
+    <p><b>Embed</b> when the data is always read with its parent, is bounded in size, and changes together &mdash;
+    a creator's packages and portfolio. <b>Reference</b> when the data is large, shared between parents, or
+    grows unboundedly &mdash; messages in a conversation.</p>
+    <p>The rule that produces good Mongo schemas: <b>design for the read pattern, not for normalisation.</b>
+    Duplication is acceptable when it removes a join from your hottest query &mdash; as long as you know where the
+    source of truth is.</p>
+    <p class="fu"><b>The limit to name:</b> a single document caps at 16 MB, so any unbounded array must be a
+    separate collection.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Transactions in MongoDB</p>
+    <p>Multi-document ACID transactions exist (4.0+ on replica sets) with
+    <code>session.startTransaction()</code>. They're real, but they cost latency and need a replica set.</p>
+    <p class="fu"><b>Your answer is better than the textbook one:</b> "we deliberately used atomic conditional
+    updates plus an append-only ledger instead &mdash; single-document operations are atomic without a
+    transaction, and pushing the guard into the update filter means the database serialises it. Where I'd use
+    a real transaction is anything that must span two collections and can't be expressed as one conditional
+    update."</p>
+  </div>
+
+  <h3>Indexing and <code>explain()</code></h3>
+
+  <div class="figwrap">
+  <figure>
+    <svg viewBox="0 0 720 250" role="img" aria-label="Without an index the database scans every document to find matches; with an index it walks a sorted structure directly to the matching entries and fetches only those documents">
+      <defs>
+        <marker id="ixA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#0B5D6B"/>
+        </marker>
+      </defs>
+      <text x="170" y="20" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">COLLSCAN &mdash; no index</text>
+      <text x="540" y="20" text-anchor="middle" font-size="13" font-weight="600" fill="#0B5D6B">IXSCAN &mdash; indexed</text>
+      <line x1="355" y1="8" x2="355" y2="240" stroke="currentColor" stroke-width="1" opacity=".2"/>
+
+      <rect x="40" y="46" width="260" height="120" rx="4" fill="none" stroke="currentColor" stroke-width="1.4"/>
+      <text x="170" y="66" text-anchor="middle" font-size="11" fill="currentColor" opacity=".7">1,000,000 documents</text>
+      <g fill="currentColor">
+        <rect x="58" y="80" width="30" height="12" rx="2" opacity=".3"/><rect x="94" y="80" width="30" height="12" rx="2" opacity=".3"/>
+        <rect x="130" y="80" width="30" height="12" rx="2" opacity=".9"/><rect x="166" y="80" width="30" height="12" rx="2" opacity=".3"/>
+        <rect x="202" y="80" width="30" height="12" rx="2" opacity=".3"/><rect x="238" y="80" width="30" height="12" rx="2" opacity=".3"/>
+        <rect x="58" y="100" width="30" height="12" rx="2" opacity=".3"/><rect x="94" y="100" width="30" height="12" rx="2" opacity=".3"/>
+        <rect x="130" y="100" width="30" height="12" rx="2" opacity=".3"/><rect x="166" y="100" width="30" height="12" rx="2" opacity=".9"/>
+        <rect x="202" y="100" width="30" height="12" rx="2" opacity=".3"/><rect x="238" y="100" width="30" height="12" rx="2" opacity=".3"/>
+        <rect x="58" y="120" width="30" height="12" rx="2" opacity=".3"/><rect x="94" y="120" width="30" height="12" rx="2" opacity=".3"/>
+        <rect x="130" y="120" width="30" height="12" rx="2" opacity=".3"/><rect x="166" y="120" width="30" height="12" rx="2" opacity=".3"/>
+        <rect x="202" y="120" width="30" height="12" rx="2" opacity=".3"/><rect x="238" y="120" width="30" height="12" rx="2" opacity=".3"/>
+      </g>
+      <text x="170" y="152" text-anchor="middle" font-size="10.5" fill="currentColor" opacity=".75">every one read &mdash; 2 matched</text>
+      <text x="170" y="192" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">docsExamined: 1,000,000</text>
+      <text x="170" y="210" text-anchor="middle" font-size="11.5" fill="currentColor" opacity=".8">nReturned: 2</text>
+      <text x="170" y="230" text-anchor="middle" font-size="11" fill="currentColor" opacity=".65">ratio 500,000 : 1</text>
+
+      <rect x="410" y="46" width="260" height="66" rx="4" fill="#0B5D6B" opacity=".1"/>
+      <rect x="410" y="46" width="260" height="66" rx="4" fill="none" stroke="#0B5D6B" stroke-width="1.8"/>
+      <text x="540" y="66" text-anchor="middle" font-size="11" fill="#0B5D6B">index on { country: 1 }</text>
+      <text x="540" y="86" text-anchor="middle" font-size="11" fill="#0B5D6B">sorted B-tree of keys &rarr; pointers</text>
+      <text x="540" y="103" text-anchor="middle" font-size="10.5" fill="#0B5D6B" opacity=".85">jump straight to 'IN'</text>
+      <rect x="470" y="140" width="140" height="34" rx="4" fill="none" stroke="currentColor" stroke-width="1.4"/>
+      <text x="540" y="161" text-anchor="middle" font-size="11" fill="currentColor">fetch 2 documents</text>
+      <line x1="540" y1="114" x2="540" y2="136" stroke="#0B5D6B" stroke-width="2" marker-end="url(#ixA)"/>
+      <text x="540" y="198" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0B5D6B">docsExamined: 2</text>
+      <text x="540" y="216" text-anchor="middle" font-size="11.5" fill="currentColor" opacity=".8">nReturned: 2</text>
+      <text x="540" y="236" text-anchor="middle" font-size="11" fill="currentColor" opacity=".65">ratio 1 : 1 &mdash; the target</text>
+    </svg>
+    <figcaption>An index is a separate sorted structure mapping field values to document locations. The one
+    number to read from <code>explain()</code> is <code>docsExamined</code> vs <code>nReturned</code>: close
+    to 1 is healthy, a large multiple means the query is scanning.</figcaption>
+  </figure>
+  </div>
+
+  <h5>The ESR rule for compound indexes</h5>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Position</th><th>Field kind</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td><b>E</b> &mdash; Equality</td><td>exact matches</td><td><code>{ status: 'active' }</code></td></tr>
+      <tr><td><b>S</b> &mdash; Sort</td><td>fields you sort on</td><td><code>.sort({ createdAt: -1 })</code></td></tr>
+      <tr><td><b>R</b> &mdash; Range</td><td><code>$gt</code>, <code>$lt</code>, <code>$in</code></td><td><code>{ price: { $lt: 500 } }</code></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Get the order wrong &mdash; range before sort &mdash; and Mongo sorts in memory, which fails outright past
+  32 MB. A <b>prefix</b> of a compound index works on its own: an index on <code>{ a, b, c }</code> serves
+  queries on <code>a</code>, or <code>a+b</code>, but not <code>b</code> alone.</p>
+
+<pre><code>db.creators.find({ country: 'IN' }).explain('executionStats')</code></pre>
+  <ul>
+    <li><b><code>stage</code></b> &mdash; <code>COLLSCAN</code> = no index used, <code>IXSCAN</code> = one was.</li>
+    <li><b><code>docsExamined</code> vs <code>nReturned</code></b> &mdash; the ratio is the health check.</li>
+    <li><b>A <code>SORT</code> stage</b> means an in-memory sort &mdash; your index didn't cover the sort.</li>
+  </ul>
+
+  <div class="warnbox">
+    <span class="lab">The costs, which they will ask about</span>
+    <p>Indexes aren't free: <b>every write must update every index</b>, and they consume RAM &mdash; performance
+    falls off a cliff when the index working set no longer fits in memory. Index for your actual query
+    patterns, not every field. And a <b>covered query</b>, where every field needed is in the index, never
+    touches the documents at all.</p>
+  </div>
+
+  <h3>Aggregation pipelines and <code>$lookup</code></h3>
+  <p>Documents flow through ordered stages, each transforming the stream &mdash; the same mental model as a Unix
+  pipe.</p>
+
+<pre><code>db.engagements.aggregate([
+  { $match:   { status: 'released', createdAt: { $gte: start } } },  <span class="c">// filter FIRST</span>
+  { $group:   { _id: '$creatorId',
+                total: { $sum: '$amountMinor' },
+                jobs:  { $sum: 1 } } },
+  { $sort:    { total: -1 } },
+  { $limit:   10 },
+  { $lookup:  { from: 'users', localField: '_id',
+               foreignField: '_id', as: 'creator' } },              <span class="c">// join LAST</span>
+  { $unwind:  '$creator' },
+  { $project: { _id: 0, name: '$creator.name', total: 1, jobs: 1 } },
+])</code></pre>
+
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Stage</th><th>Does</th></tr></thead>
+    <tbody>
+      <tr><td><code>$match</code></td><td>filters &mdash; same syntax as <code>find</code></td></tr>
+      <tr><td><code>$group</code></td><td>groups by <code>_id</code>, accumulates with <code>$sum</code>, <code>$avg</code>, <code>$max</code>, <code>$push</code></td></tr>
+      <tr><td><code>$sort</code> / <code>$limit</code> / <code>$skip</code></td><td>ordering and paging</td></tr>
+      <tr><td><code>$project</code></td><td>reshapes &mdash; include, exclude, rename, compute</td></tr>
+      <tr><td><code>$lookup</code></td><td>left outer join to another collection</td></tr>
+      <tr><td><code>$unwind</code></td><td>turns an array field into one document per element</td></tr>
+      <tr><td><code>$facet</code></td><td>runs several sub-pipelines on the same input &mdash; how you get results and a total count in one round trip</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="warnbox">
+    <span class="lab">The one rule that is the whole answer</span>
+    <p><b><code>$match</code> as early as possible, <code>$lookup</code> as late as possible.</b> Only the
+    first stage can use an index, so filtering first shrinks the stream before every later stage pays for it &mdash;
+    and joining a million documents you were about to discard is the classic way to make an aggregation
+    unusably slow.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Pagination, sharding, replication, and the rest</p>
+    <p><b>Pagination:</b> <code>skip</code>/<code>limit</code> is simple but degrades &mdash; the database still
+    walks the skipped documents. <b>Cursor pagination</b> (<code>_id &gt; lastSeen</code>) stays constant-time
+    and is correct when rows are inserted mid-scroll.</p>
+    <p><b>Replication:</b> a replica set is one primary plus secondaries receiving the oplog. It gives
+    failover and optional read scaling. <b>Sharding:</b> splits a collection across shards by a <b>shard
+    key</b> &mdash; the most consequential and hardest-to-change decision in a Mongo deployment.</p>
+    <p><b>Full-text:</b> a text index handles basic search; Atlas Search (Lucene) gives relevance ranking,
+    typo tolerance and facets. <b>Change streams:</b> subscribe to a live feed of writes &mdash; a real
+    alternative to your polling. <b>GridFS:</b> stores files over 16 MB in chunks &mdash; know it exists, then
+    say you moved files to object storage instead, and why.</p>
+  </div>
+
+  <div class="hi">
+    <span class="lab">Hinglish &mdash; MongoDB ke asli points</span>
+    <p><b>Sabse badi galti:</b> <code>updateOne({_id}, {name:'X'})</code> bina <code>$set</code> ke &mdash; pura
+    document <b>replace</b> ho jaata hai, baaki fields <b>udd jaate hain</b>.</p>
+    <p><b>Index</b> = kitaab ke peeche ka index page. Bina index ke database <b>poori kitaab</b> padhta hai.
+    <code>explain()</code> mein bas <code>docsExamined</code> vs <code>nReturned</code> dekho &mdash; 2 chahiye
+    the aur 10 lakh padhe? Index missing hai.</p>
+    <p><b>ESR rule:</b> pehle <b>E</b>quality, phir <b>S</b>ort, phir <b>R</b>ange. Ulta kiya to memory mein
+    sort karna padega, aur 32 MB ke baad <b>fail</b>.</p>
+    <p><b>Aggregation:</b> <code>$match</code> sabse pehle (sirf pehli stage index use karti hai),
+    <code>$lookup</code> sabse baad mein (join mehnga hai, pehle data kam karo). Bas ye do line bol do &mdash;
+    pura sawaal nikal jaayega.</p>
+  </div>
+
+  <!-- ================= 7. SECURITY & HTTP ================= -->

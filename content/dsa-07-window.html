@@ -1,0 +1,167 @@
+<p class="lede">The pattern behind almost every "longest / shortest substring or subarray such that…"
+  question.</p>
+
+  <p><b>Recognise it by:</b> "contiguous", "subarray", "substring", plus "longest", "shortest", "maximum sum"
+  or "at most K".</p>
+
+  <div class="figwrap">
+  <figure>
+    <svg viewBox="0 0 700 220" role="img" aria-label="Variable sliding window: the right pointer expands the window adding elements, and when the window becomes invalid the left pointer shrinks it from behind, so each element is added once and removed once">
+      <defs>
+        <marker id="sw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#0B5D6B"/>
+        </marker>
+      </defs>
+      <g>
+        <rect x="60" y="60" width="60" height="44" rx="3" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".45"/>
+        <text x="90" y="88" text-anchor="middle" font-size="14" fill="currentColor" opacity=".5">a</text>
+        <rect x="126" y="60" width="60" height="44" rx="3" fill="#0B5D6B" opacity=".13"/>
+        <rect x="126" y="60" width="60" height="44" rx="3" fill="none" stroke="#0B5D6B" stroke-width="1.8"/>
+        <text x="156" y="88" text-anchor="middle" font-size="14" fill="#0B5D6B">b</text>
+        <rect x="192" y="60" width="60" height="44" rx="3" fill="#0B5D6B" opacity=".13"/>
+        <rect x="192" y="60" width="60" height="44" rx="3" fill="none" stroke="#0B5D6B" stroke-width="1.8"/>
+        <text x="222" y="88" text-anchor="middle" font-size="14" fill="#0B5D6B">c</text>
+        <rect x="258" y="60" width="60" height="44" rx="3" fill="#0B5D6B" opacity=".13"/>
+        <rect x="258" y="60" width="60" height="44" rx="3" fill="none" stroke="#0B5D6B" stroke-width="1.8"/>
+        <text x="288" y="88" text-anchor="middle" font-size="14" fill="#0B5D6B">d</text>
+        <rect x="324" y="60" width="60" height="44" rx="3" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".45"/>
+        <text x="354" y="88" text-anchor="middle" font-size="14" fill="currentColor" opacity=".5">b</text>
+        <rect x="390" y="60" width="60" height="44" rx="3" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".45"/>
+        <text x="420" y="88" text-anchor="middle" font-size="14" fill="currentColor" opacity=".5">e</text>
+        <rect x="456" y="60" width="60" height="44" rx="3" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".45"/>
+        <text x="486" y="88" text-anchor="middle" font-size="14" fill="currentColor" opacity=".5">f</text>
+      </g>
+      <text x="156" y="126" text-anchor="middle" font-size="12" font-weight="600" fill="#0B5D6B">left</text>
+      <text x="288" y="126" text-anchor="middle" font-size="12" font-weight="600" fill="#0B5D6B">right</text>
+
+      <path d="M 300 148 L 380 148" fill="none" stroke="#0B5D6B" stroke-width="2" marker-end="url(#sw)"/>
+      <text x="418" y="152" font-size="11.5" font-weight="600" fill="#0B5D6B">expand: always</text>
+      <path d="M 168 178 L 248 178" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#sw)"/>
+      <text x="288" y="182" font-size="11.5" fill="currentColor">shrink: only while invalid</text>
+
+      <text x="350" y="210" text-anchor="middle" font-size="11.5" fill="currentColor" opacity=".8">each element enters once and leaves once &mdash; two pointers, <tspan font-weight="600">O(n)</tspan> total, not O(n&sup2;)</text>
+    </svg>
+    <figcaption>The window only ever moves forward. That's why a nested-looking loop is still linear: across
+    the whole run, <code>left</code> advances at most n times in total.</figcaption>
+  </figure>
+  </div>
+
+<pre><code><span class="c">// THE variable-window template — learn this shape, not individual problems</span>
+let left = 0, best = 0;
+const state = new Map();
+
+for (let right = 0; right &lt; arr.length; right++) {
+  <span class="c">// 1. add arr[right] to the window state</span>
+
+  while (<span class="c">/* window is invalid */</span>) {
+    <span class="c">// 2. remove arr[left] from state</span>
+    left++;
+  }
+
+  <span class="c">// 3. window is valid here — record the answer</span>
+  best = Math.max(best, right - left + 1);
+}</code></pre>
+
+  <details class="prob">
+    <summary>Maximum sum subarray of size K &mdash; the fixed window<span class="tag">easy</span></summary>
+    <div class="body">
+<pre><code>function maxSumK(nums, k) {
+  let sum = 0;
+  for (let i = 0; i &lt; k; i++) sum += nums[i];     <span class="c">// first window</span>
+  let best = sum;
+  for (let i = k; i &lt; nums.length; i++) {
+    sum += nums[i] - nums[i - k];                 <span class="c">// add new, drop old — O(1)</span>
+    best = Math.max(best, sum);
+  }
+  return best;
+}</code></pre>
+      <p>The whole idea: recomputing each window is O(n&middot;k); <b>updating incrementally is O(n)</b>. Say
+      that sentence &mdash; it's the pattern's entire justification.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Longest substring without repeating characters<span class="tag med">medium</span></summary>
+    <div class="body">
+      <h6>Think first</h6>
+      <p>Expand right always. When you hit a character already in the window, shrink from the left until it's
+      gone. The window is always the longest valid substring ending at <code>right</code>.</p>
+<pre><code>function lengthOfLongestSubstring(s) {
+  const lastSeen = new Map();
+  let left = 0, best = 0;
+
+  for (let right = 0; right &lt; s.length; right++) {
+    const c = s[right];
+    if (lastSeen.has(c) &amp;&amp; lastSeen.get(c) &gt;= left) {
+      left = lastSeen.get(c) + 1;      <span class="c">// jump left past the previous copy</span>
+    }
+    lastSeen.set(c, right);
+    best = Math.max(best, right - left + 1);
+  }
+  return best;
+}</code></pre>
+      <h6>The subtle part</h6>
+      <p>The <code>lastSeen.get(c) &gt;= left</code> check matters. Without it, a character seen long ago and
+      already outside the window would drag <code>left</code> <em>backwards</em>, breaking everything. Point at
+      that line when you explain it.</p>
+      <p><b>O(n) time, O(min(n, charset)) space.</b></p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Longest repeating character replacement (at most K changes)<span class="tag med">medium</span></summary>
+    <div class="body">
+      <h6>Think first</h6>
+      <p>A window is valid when <code>windowLength − countOfMostFrequentChar ≤ k</code>, because those are the
+      characters you'd have to replace.</p>
+<pre><code>function characterReplacement(s, k) {
+  const count = new Map();
+  let left = 0, maxFreq = 0, best = 0;
+
+  for (let right = 0; right &lt; s.length; right++) {
+    count.set(s[right], (count.get(s[right]) || 0) + 1);
+    maxFreq = Math.max(maxFreq, count.get(s[right]));
+
+    while (right - left + 1 - maxFreq &gt; k) {      <span class="c">// too many replacements needed</span>
+      count.set(s[left], count.get(s[left]) - 1);
+      left++;
+    }
+    best = Math.max(best, right - left + 1);
+  }
+  return best;
+}</code></pre>
+      <p><b>O(n) time.</b> This one shows the template working cleanly: add, shrink while invalid, record.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Minimum size subarray sum &ge; target<span class="tag med">medium</span></summary>
+    <div class="body">
+<pre><code>function minSubArrayLen(target, nums) {
+  let left = 0, sum = 0, best = Infinity;
+  for (let right = 0; right &lt; nums.length; right++) {
+    sum += nums[right];
+    while (sum &gt;= target) {                    <span class="c">// valid → try to shrink</span>
+      best = Math.min(best, right - left + 1);
+      sum -= nums[left++];
+    }
+  }
+  return best === Infinity ? 0 : best;
+}</code></pre>
+      <p><b>Note the inversion:</b> for <em>longest</em> problems you shrink while invalid; for
+      <em>shortest</em> you shrink while <em>valid</em>, recording as you go. Knowing which way round it goes
+      is the thing to internalise.</p>
+    </div>
+  </details>
+
+  <div class="hi">
+    <span class="lab">Hinglish</span>
+    <p>Sliding window ek <b>rubber band</b> hai. <code>right</code> hamesha aage badhta hai (window bada
+    karta hai). Jab window "kharab" ho jaaye, to <code>left</code> ko aage khisakte raho jab tak theek na ho.</p>
+    <p><b>Ye O(n) kyun hai?</b> Kyunki har element sirf <b>ek baar andar</b> aata hai aur <b>ek baar bahar</b>
+    jaata hai. Nested loop dikhta hai, par hai nahi. Ye baat interview mein bolna &mdash; yahi asli samajh hai.</p>
+    <p><b>Ek important ulta-pulta:</b> "sabse lamba" chahiye to <b>invalid</b> hone pe shrink karo. "Sabse
+    chhota" chahiye to <b>valid</b> hone pe shrink karo aur saath saath answer note karo.</p>
+  </div>
+
+  <!-- ============ PREFIX SUM ============ -->

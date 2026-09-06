@@ -1,0 +1,86 @@
+<p class="lede">A stack is the answer whenever "the most recent unresolved thing" matters.</p>
+
+  <p><b>Recognise it by:</b> brackets, "valid", nesting, undo, "next greater element", or evaluating an
+  expression.</p>
+
+  <details class="prob">
+    <summary>Valid parentheses<span class="tag">easy</span></summary>
+    <div class="body">
+<pre><code>function isValid(s) {
+  const pairs = { ')': '(', ']': '[', '}': '{' };
+  const st = [];
+  for (const c of s) {
+    if (c === '(' || c === '[' || c === '{') st.push(c);
+    else if (st.pop() !== pairs[c]) return false;   <span class="c">// pop on empty gives undefined → false</span>
+  }
+  return st.length === 0;                          <span class="c">// leftovers = unclosed</span>
+}</code></pre>
+      <p>Two things get marked: <b>popping from an empty stack</b> must fail cleanly (it does &mdash;
+      <code>undefined</code> never matches), and a <b>non-empty stack at the end</b> means unclosed brackets.
+      <b>O(n) time and space.</b></p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Min stack &mdash; O(1) minimum<span class="tag med">medium</span></summary>
+    <div class="body">
+      <h6>Think first</h6>
+      <p>Scanning for the minimum is O(n). Instead, keep a <b>parallel stack of minimums</b> so every push
+      records "the smallest seen up to this point".</p>
+<pre><code>class MinStack {
+  constructor() { this.st = []; this.min = []; }
+  push(v) {
+    this.st.push(v);
+    this.min.push(this.min.length === 0 ? v : Math.min(v, this.min[this.min.length - 1]));
+  }
+  pop()    { this.min.pop(); return this.st.pop(); }
+  top()    { return this.st[this.st.length - 1]; }
+  getMin() { return this.min[this.min.length - 1]; }
+}</code></pre>
+      <p><b>Everything O(1).</b> This is a design question as much as an algorithm one &mdash; they want to see you
+      trade space for time deliberately.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Next greater element &mdash; the monotonic stack<span class="tag med">medium</span></summary>
+    <div class="body">
+      <h6>Think first</h6>
+      <p>Keep a stack of indices whose answer is still unknown, in decreasing value order. When a bigger
+      number arrives, it's the answer for everything smaller waiting on the stack.</p>
+<pre><code>function nextGreater(nums) {
+  const out = new Array(nums.length).fill(-1);
+  const st = [];                                   <span class="c">// indices, decreasing values</span>
+  for (let i = 0; i &lt; nums.length; i++) {
+    while (st.length &amp;&amp; nums[st[st.length - 1]] &lt; nums[i]) {
+      out[st.pop()] = nums[i];                     <span class="c">// resolve everything smaller</span>
+    }
+    st.push(i);
+  }
+  return out;
+}</code></pre>
+      <p><b>O(n) despite the nested loop</b> &mdash; each index is pushed once and popped once. That amortised
+      argument is the answer they're listening for. The same shape solves "daily temperatures" and
+      "largest rectangle in histogram".</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Implement a queue using two stacks<span class="tag">easy</span></summary>
+    <div class="body">
+<pre><code>class MyQueue {
+  constructor() { this.inS = []; this.outS = []; }
+  push(v) { this.inS.push(v); }
+  pop() {
+    if (this.outS.length === 0) {
+      while (this.inS.length) this.outS.push(this.inS.pop());  <span class="c">// reverses order</span>
+    }
+    return this.outS.pop();
+  }
+}</code></pre>
+      <p>Each element moves between stacks at most once, so it's <b>O(1) amortised</b> even though a single
+      pop can be O(n). Saying "amortised" correctly here scores well.</p>
+    </div>
+  </details>
+
+  <!-- ============ BINARY SEARCH ============ -->

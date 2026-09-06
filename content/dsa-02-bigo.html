@@ -1,0 +1,86 @@
+<p class="lede">State the complexity of your solution before they ask. It's free credit and it takes four
+  seconds.</p>
+
+  <div class="figwrap">
+  <figure>
+    <svg viewBox="0 0 700 300" role="img" aria-label="Growth comparison: constant and logarithmic time stay flat as input grows, linear grows proportionally, n log n slightly faster, quadratic curves steeply upward, and exponential becomes vertical almost immediately">
+      <defs>
+        <marker id="axar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor"/>
+        </marker>
+      </defs>
+      <line x1="60" y1="250" x2="660" y2="250" stroke="currentColor" stroke-width="1.4" marker-end="url(#axar)"/>
+      <line x1="60" y1="250" x2="60" y2="30" stroke="currentColor" stroke-width="1.4" marker-end="url(#axar)"/>
+      <text x="360" y="278" text-anchor="middle" font-size="12" fill="currentColor" opacity=".75">input size n &rarr;</text>
+      <text x="30" y="140" text-anchor="middle" font-size="12" fill="currentColor" opacity=".75" transform="rotate(-90 30 140)">work</text>
+
+      <path d="M 60 240 L 660 236" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".55"/>
+      <text x="668" y="238" font-size="11" fill="currentColor" opacity=".7">O(1)</text>
+
+      <path d="M 60 244 Q 200 214 660 196" fill="none" stroke="#0B5D6B" stroke-width="2"/>
+      <text x="668" y="199" font-size="11" font-weight="600" fill="#0B5D6B">O(log n)</text>
+
+      <path d="M 60 246 L 660 126" fill="none" stroke="#0B5D6B" stroke-width="2"/>
+      <text x="668" y="128" font-size="11" font-weight="600" fill="#0B5D6B">O(n)</text>
+
+      <path d="M 60 246 Q 340 150 660 66" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <text x="668" y="68" font-size="11" fill="currentColor">O(n log n)</text>
+
+      <path d="M 60 248 Q 340 240 470 36" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".8"/>
+      <text x="478" y="36" font-size="11" fill="currentColor" opacity=".85">O(n&sup2;)</text>
+
+      <path d="M 60 249 Q 150 246 190 34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="4 3" opacity=".7"/>
+      <text x="198" y="40" font-size="11" fill="currentColor" opacity=".75">O(2&#8319;)</text>
+
+      <text x="360" y="298" text-anchor="middle" font-size="11" fill="currentColor" opacity=".6">the practical goal of most optimisation is moving one curve down to the next</text>
+    </svg>
+    <figcaption>What "optimise it" usually means in an interview: get from O(n&sup2;) to O(n log n) by sorting,
+    or to O(n) with a hash map. Those two moves account for the majority of follow-ups you'll get.</figcaption>
+  </figure>
+  </div>
+
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Complexity</th><th>Name</th><th>Typical source</th></tr></thead>
+    <tbody>
+      <tr><td><code>O(1)</code></td><td>constant</td><td>array index, hash map get/set, push/pop</td></tr>
+      <tr><td><code>O(log n)</code></td><td>logarithmic</td><td>binary search, balanced tree operations, heap push/pop</td></tr>
+      <tr><td><code>O(n)</code></td><td>linear</td><td>one pass over the input</td></tr>
+      <tr><td><code>O(n log n)</code></td><td>linearithmic</td><td>sorting &mdash; the practical floor for comparison sorts</td></tr>
+      <tr><td><code>O(n&sup2;)</code></td><td>quadratic</td><td>nested loops over the same input</td></tr>
+      <tr><td><code>O(2&#8319;)</code></td><td>exponential</td><td>generating all subsets, naive recursion with no memo</td></tr>
+      <tr><td><code>O(n!)</code></td><td>factorial</td><td>all permutations</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h4>How to work it out, in three steps</h4>
+  <ol>
+    <li><b>Count the loops over the input.</b> One pass is n, a nested loop over the same input is n&sup2;. Two
+    <em>separate</em> loops are n + n = still O(n) &mdash; constants and lower terms drop.</li>
+    <li><b>Look for a halving.</b> Anything that halves the search space each step is log n.</li>
+    <li><b>Add the hidden costs.</b> A <code>.sort()</code> inside your function is n log n even if your own
+    loop is linear. <code>.includes()</code> or <code>.indexOf()</code> inside a loop is a hidden inner
+    loop &mdash; that's the most common accidental O(n&sup2;).</li>
+  </ol>
+
+  <div class="warnbox">
+    <span class="lab">Also state space complexity</span>
+    <p>They will ask. It's the <em>extra</em> memory you allocate, not the input. A hash map of all elements is
+    O(n) space; two pointers is O(1). "This is O(n) time and O(n) space &mdash; I could do O(1) space if the array
+    were sorted, at the cost of an O(n log n) sort" is exactly the kind of sentence that ends the follow-up.</p>
+  </div>
+
+  <div class="hi">
+    <span class="lab">Hinglish</span>
+    <p>Big O ka matlab: <b>input badhne pe kaam kitna badhta hai.</b> Exact time nahi, growth ka shape.</p>
+    <p>Loop gino: ek loop = <code>O(n)</code>, loop ke andar loop = <code>O(n&sup2;)</code>. Har step pe aadha
+    kar rahe ho = <code>O(log n)</code>. Sort kiya = <code>O(n log n)</code>.</p>
+    <p><b>Sabse common chhupi hui galti:</b> loop ke andar <code>arr.includes()</code> ya
+    <code>indexOf()</code> lagana. Wo khud ek loop hai &mdash; to tumhara code chupke se
+    <code>O(n&sup2;)</code> ban jaata hai. Uski jagah <b>Set</b> use karo, <code>O(1)</code> ho jaata hai.</p>
+    <p>Aur <b>space complexity</b> khud se bol dena &mdash; "time O(n), space O(n)". Poochne se pehle bol doge to
+    achha impression padta hai.</p>
+  </div>
+
+  <!-- ============ JS ============ -->

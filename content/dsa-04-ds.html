@@ -1,0 +1,69 @@
+<p class="lede">What each one is, what it costs, and when it's the right answer.</p>
+
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Structure</th><th>Access</th><th>Search</th><th>Insert / delete</th><th>Reach for it when</th></tr></thead>
+    <tbody>
+      <tr><td><b>Array</b></td><td>O(1)</td><td>O(n)</td><td>O(n) middle, O(1) end</td><td>ordered data, index access</td></tr>
+      <tr><td><b>Hash map / Set</b></td><td>&mdash;</td><td>O(1)</td><td>O(1)</td><td>"have I seen this?", counting, lookup by key</td></tr>
+      <tr><td><b>Stack</b> (LIFO)</td><td>O(1) top</td><td>O(n)</td><td>O(1)</td><td>matching pairs, undo, DFS, "most recent"</td></tr>
+      <tr><td><b>Queue</b> (FIFO)</td><td>O(1) front</td><td>O(n)</td><td>O(1)</td><td>BFS, level order, scheduling</td></tr>
+      <tr><td><b>Linked list</b></td><td>O(n)</td><td>O(n)</td><td>O(1) with the node</td><td>frequent insert/delete, no index needed</td></tr>
+      <tr><td><b>Binary search tree</b></td><td>O(log n)*</td><td>O(log n)*</td><td>O(log n)*</td><td>sorted data with fast insert. *if balanced</td></tr>
+      <tr><td><b>Heap</b></td><td>O(1) peek</td><td>O(n)</td><td>O(log n)</td><td>"top K", "smallest so far", priority</td></tr>
+      <tr><td><b>Trie</b></td><td>O(L)</td><td>O(L)</td><td>O(L)</td><td>prefix search, autocomplete. L = word length</td></tr>
+      <tr><td><b>Graph</b></td><td>&mdash;</td><td>O(V+E)</td><td>O(1)</td><td>relationships, paths, dependencies</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h4>Stack and queue in JavaScript</h4>
+<pre><code><span class="c">// Stack — an array is a stack. Both ends O(1).</span>
+const st = [];
+st.push(x); st.pop(); st[st.length - 1];   <span class="c">// peek</span>
+
+<span class="c">// Queue — do NOT use shift(), it is O(n).</span>
+const q = [start];
+let head = 0;
+while (head &lt; q.length) {
+  const node = q[head++];                  <span class="c">// O(1) dequeue</span>
+  <span class="c">// … push neighbours with q.push(next)</span>
+}</code></pre>
+
+  <h4>A minimal heap, in case you need one</h4>
+  <p>JavaScript has no built-in priority queue. Most interviewers accept "I'd use a heap here; in a real
+  codebase I'd bring one in" &mdash; but be able to write a small one if pushed.</p>
+<pre><code>class MinHeap {
+  constructor() { this.h = []; }
+  size() { return this.h.length; }
+  peek() { return this.h[0]; }
+  push(v) {
+    this.h.push(v);
+    let i = this.h.length - 1;
+    while (i &gt; 0) {
+      const p = (i - 1) &gt;&gt; 1;
+      if (this.h[p] &lt;= this.h[i]) break;
+      [this.h[p], this.h[i]] = [this.h[i], this.h[p]];
+      i = p;
+    }
+  }
+  pop() {
+    const top = this.h[0], last = this.h.pop();
+    if (this.h.length) {
+      this.h[0] = last;
+      let i = 0;
+      for (;;) {
+        const l = 2 * i + 1, r = l + 1;
+        let m = i;
+        if (l &lt; this.h.length &amp;&amp; this.h[l] &lt; this.h[m]) m = l;
+        if (r &lt; this.h.length &amp;&amp; this.h[r] &lt; this.h[m]) m = r;
+        if (m === i) break;
+        [this.h[m], this.h[i]] = [this.h[i], this.h[m]];
+        i = m;
+      }
+    }
+    return top;
+  }
+}</code></pre>
+
+  <!-- ============ HASH ============ -->

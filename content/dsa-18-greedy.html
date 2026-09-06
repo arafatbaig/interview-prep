@@ -1,0 +1,64 @@
+<p class="lede">Take the locally best option and never reconsider. When it works it's beautifully simple &mdash;
+  and the interview skill is knowing when it <em>doesn't</em>.</p>
+
+  <details class="prob">
+    <summary>Best time to buy and sell stock<span class="tag">easy</span></summary>
+    <div class="body">
+<pre><code>function maxProfit(prices) {
+  let cheapest = Infinity, best = 0;
+  for (const p of prices) {
+    cheapest = Math.min(cheapest, p);        <span class="c">// best buy so far</span>
+    best = Math.max(best, p - cheapest);     <span class="c">// best sale today</span>
+  }
+  return best;
+}</code></pre>
+      <p><b>O(n) time, O(1) space.</b> One pass, tracking the minimum seen so far. The "track the best so far
+      while scanning" shape appears everywhere.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Maximum subarray &mdash; Kadane's algorithm<span class="tag med">medium</span></summary>
+    <div class="body">
+      <h6>Think first</h6>
+      <p>At each element, ask one question: <b>is the running sum helping me, or should I start fresh here?</b>
+      If the sum so far is negative, it can only hurt &mdash; drop it.</p>
+<pre><code>function maxSubArray(nums) {
+  let cur = nums[0], best = nums[0];
+  for (let i = 1; i &lt; nums.length; i++) {
+    cur = Math.max(nums[i], cur + nums[i]);   <span class="c">// restart, or extend</span>
+    best = Math.max(best, cur);
+  }
+  return best;
+}</code></pre>
+      <p><b>O(n) time, O(1) space.</b> Kadane's is worth memorising by name &mdash; it's asked directly and it's a
+      building block for other problems.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Jump game<span class="tag med">medium</span></summary>
+    <div class="body">
+<pre><code>function canJump(nums) {
+  let reach = 0;
+  for (let i = 0; i &lt; nums.length; i++) {
+    if (i &gt; reach) return false;                  <span class="c">// stranded before here</span>
+    reach = Math.max(reach, i + nums[i]);
+  }
+  return true;
+}</code></pre>
+      <p>Track the furthest index reachable. If you ever stand beyond it, you're stuck. <b>O(n).</b></p>
+    </div>
+  </details>
+
+  <div class="warnbox">
+    <span class="lab">When greedy fails &mdash; and how to say so</span>
+    <p>Greedy is only correct when a locally optimal choice is provably part of a globally optimal answer.
+    <b>Coin change is the standard counterexample</b>: with coins [1,3,4] and amount 6, taking the largest
+    coin first gives 4+1+1 = three coins, but the optimum is 3+3 = two.</p>
+    <p>The strong interview move: <b>"greedy would give X here &mdash; let me check it's actually optimal. It isn't,
+    for this reason, so this needs DP."</b> That sentence demonstrates more than a correct answer arrived at
+    by luck.</p>
+  </div>
+
+  <!-- ============ IN THE ROOM ============ -->

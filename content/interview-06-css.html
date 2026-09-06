@@ -1,0 +1,178 @@
+<p class="lede">Missing from most backend-leaning prep and asked in every frontend round. You have a real
+  design-system story here &mdash; but you need the fundamentals underneath it.</p>
+
+  <h3>Layout</h3>
+
+  <div class="qa">
+    <p class="q">Flexbox vs Grid &mdash; when do you use which?</p>
+    <p><b>Flexbox is one-dimensional</b> &mdash; it distributes space along a single axis. <b>Grid is
+    two-dimensional</b> &mdash; rows and columns together.</p>
+    <p>Practical rule: <b>Flexbox when the content decides the layout</b> (a nav bar, a row of buttons, a card
+    footer pushed down). <b>Grid when the layout decides where content goes</b> (a page shell, a card gallery,
+    a dashboard).</p>
+<pre><code><span class="c">/* the card pattern from your design system */</span>
+.card { display: flex; flex-direction: column; height: 100%; }
+.card .footer { margin-top: auto; }   <span class="c">/* footers align across a row */</span>
+
+<span class="c">/* responsive gallery with no media queries at all */</span>
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}</code></pre>
+    <p class="fu"><b>Your story:</b> "our marketplace cards had drifted &mdash; different padding, ragged grids. I
+    consolidated them into one component with documented rules: title clamps to one line, description clamps
+    to three <em>and reserves three lines of min-height</em> so cards in a row align, and
+    <code>margin-top: auto</code> on the footer. The point was less about CSS and more about removing the
+    possibility of drift."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">The box model, and <code>box-sizing</code></p>
+    <p>Every element is content, then padding, then border, then margin. By default <code>width</code> sets
+    the <b>content</b> width, so padding and border are added <em>on top</em> &mdash; which is why a 200px box with
+    20px padding is actually 240px wide.</p>
+    <p><code>box-sizing: border-box</code> makes <code>width</code> include padding and border, which is what
+    everyone actually wants. That's why almost every codebase starts with
+    <code>*{ box-sizing: border-box }</code>.</p>
+    <p class="fu"><b>Margin collapsing</b> is the follow-up: vertical margins between siblings collapse to the
+    larger of the two rather than adding. It's why layouts built with per-element margins behave unpredictably,
+    and why <code>gap</code> on a flex or grid container is the better tool.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q"><code>position</code>, and stacking</p>
+    <p><b>static</b> (default), <b>relative</b> (offset from its normal spot, still occupies space),
+    <b>absolute</b> (positioned against the nearest positioned ancestor, removed from flow), <b>fixed</b>
+    (against the viewport), <b>sticky</b> (relative until it hits a threshold, then fixed &mdash; needs a
+    <code>top</code> value and a scrollable ancestor).</p>
+    <p><b>The trap:</b> <code>z-index</code> only works on positioned elements, and it's scoped to the
+    <b>stacking context</b>. A new context is created by <code>position</code> + <code>z-index</code>, but also
+    by <code>transform</code>, <code>opacity</code> below 1, and <code>filter</code> &mdash; which is why "my modal
+    is behind something even though z-index is 9999" is almost always a parent creating a stacking context.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Specificity and the cascade</p>
+    <p>Specificity is counted as <b>inline &gt; id &gt; class/attribute/pseudo-class &gt; element</b>. Equal
+    specificity means later in the source wins. <code>!important</code> overrides everything and is a sign the
+    architecture has gone wrong.</p>
+    <p class="fu"><b>Your real answer:</b> "our stylesheets load in a deliberate order in
+    <code>main.tsx</code> &mdash; base, then tokens, then components, then surfaces &mdash; so the design-system
+    classes win by source order rather than by escalating specificity. That's the discipline that stops a
+    codebase filling up with <code>!important</code>."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Tailwind vs custom CSS &mdash; why both?</p>
+    <p>"Tailwind for layout and one-off utilities; a hand-written layer for the <b>design system</b> &mdash; CSS
+    custom-property tokens and component classes."</p>
+    <p>"The reasoning: pure Tailwind reproduces the same twelve-class string in forty places, and there's no
+    single point of change when the design shifts. Tokens plus component classes give you one place to change
+    a radius or a status colour. We centralised the domain-to-tone mapping too, so 'disputed' is red in every
+    single place it appears."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Responsive design</p>
+    <p><b>Mobile-first</b>: write the base styles for small screens, then use <code>min-width</code> media
+    queries to add complexity. It's less code and it degrades better.</p>
+    <p>Units: <code>rem</code> for type and spacing (respects the user's font-size setting),
+    <code>%</code> and <code>fr</code> for layout, <code>px</code> for borders and hairlines,
+    <code>vh</code>/<code>vw</code> sparingly &mdash; and know that mobile browser chrome makes
+    <code>100vh</code> unreliable, which is what <code>dvh</code> fixes.</p>
+    <p>And <code>clamp(min, preferred, max)</code> gives fluid type with no media query at all.</p>
+  </div>
+
+  <h3>Semantic HTML &amp; accessibility</h3>
+  <p class="lede">Asked more often than backend developers expect &mdash; and much more often in remote and
+  international interviews, where accessibility is frequently a legal requirement rather than a nicety.</p>
+
+  <div class="qa">
+    <p class="q">Why does semantic HTML matter?</p>
+    <p>Using <code>&lt;button&gt;</code>, <code>&lt;nav&gt;</code>, <code>&lt;main&gt;</code>,
+    <code>&lt;header&gt;</code> and <code>&lt;article&gt;</code> instead of <code>&lt;div&gt;</code>
+    everywhere gives you three things free: <b>screen readers</b> announce the role, <b>keyboard behaviour</b>
+    works (a real button is focusable and fires on Enter and Space), and <b>SEO</b> improves because crawlers
+    understand the structure.</p>
+    <p class="fu"><b>The one-line version:</b> "a <code>div</code> with an onClick is invisible to a keyboard
+    user and to a screen reader. A <code>button</code> is both, with no extra code. That's the whole argument."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">The accessibility basics you should be able to name</p>
+    <ul>
+      <li><b>Every input needs a label</b> &mdash; a real <code>&lt;label htmlFor&gt;</code>, not just a
+      placeholder. Placeholders vanish when you type and aren't announced reliably.</li>
+      <li><b>Keyboard navigation</b> &mdash; everything interactive must be reachable with Tab and operable with
+      Enter or Space, in a sensible order, with a <b>visible focus style</b>. Never
+      <code>outline: none</code> without a replacement.</li>
+      <li><b>Colour contrast</b> &mdash; 4.5:1 for body text, 3:1 for large text. And never use colour alone to
+      convey meaning: a red border needs an error message beside it.</li>
+      <li><b>Images</b> &mdash; meaningful ones need <code>alt</code> text; decorative ones need
+      <code>alt=""</code> so screen readers skip them.</li>
+      <li><b>ARIA</b> &mdash; <code>aria-label</code>, <code>aria-live</code> for dynamic updates,
+      <code>role</code>. <b>The first rule of ARIA is not to use ARIA</b> &mdash; a native element is always better
+      than a div with a role bolted on.</li>
+      <li><b>Modals</b> &mdash; focus moves into the dialog, is trapped while open, Escape closes, and focus
+      returns to whatever opened it.</li>
+    </ul>
+  </div>
+
+  <h3>Web performance</h3>
+
+  <div class="qa">
+    <p class="q">Core Web Vitals</p>
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th>Metric</th><th>Measures</th><th>Fixed by</th></tr></thead>
+      <tbody>
+        <tr><td><b>LCP</b> &mdash; Largest Contentful Paint</td><td>when the main content appears (target &lt; 2.5s)</td><td>optimised images, preloading, less blocking JS, a CDN</td></tr>
+        <tr><td><b>INP</b> &mdash; Interaction to Next Paint</td><td>responsiveness to input (target &lt; 200ms)</td><td>breaking up long tasks, less work on the main thread</td></tr>
+        <tr><td><b>CLS</b> &mdash; Cumulative Layout Shift</td><td>unexpected movement (target &lt; 0.1)</td><td>width/height on images, reserved space for async content</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="fu"><b>CLS connects to your card system:</b> reserving three lines of min-height for a
+    description isn't only about alignment &mdash; it also stops the layout jumping as content loads.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you make a frontend fast?</p>
+    <p><b>Ship less JavaScript</b> &mdash; route-level code splitting, tree shaking, analysing the bundle rather
+    than guessing. <b>Load it later</b> &mdash; lazy routes, <code>loading="lazy"</code> on below-fold images,
+    <code>defer</code> on scripts. <b>Serve it closer</b> &mdash; a CDN, hashed filenames with long cache lifetimes.
+    <b>Do less work</b> &mdash; cache server state, avoid re-rendering, virtualise very long lists.</p>
+    <p class="fu"><b>Yours, concretely:</b> "route-level splitting on every page and layout, a 30-second stale
+    time so navigating back is instant, focus-refetch disabled, and images served from object storage through
+    a CDN rather than from the API."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Reflow vs repaint, and the critical rendering path</p>
+    <p>The browser parses HTML into the DOM and CSS into the CSSOM, combines them into a render tree, computes
+    <b>layout</b> (where everything goes), then <b>paints</b>, then <b>composites</b> layers.</p>
+    <p><b>Reflow</b> (layout) is triggered by anything that changes geometry &mdash; width, position, adding a node &mdash;
+    and it's expensive because it can cascade. <b>Repaint</b> is a visual change with no geometry change, like
+    a colour. <b>Compositing</b> is cheapest.</p>
+    <p class="fu"><b>The practical takeaway:</b> animate <code>transform</code> and <code>opacity</code>, which
+    are composited on the GPU, rather than <code>top</code>/<code>left</code>/<code>width</code>, which force
+    reflow on every frame. That one sentence answers most "how do you make animations smooth" questions.</p>
+  </div>
+
+  <div class="hi">
+    <span class="lab">Hinglish &mdash; CSS aur accessibility</span>
+    <p><b>Flexbox vs Grid</b> ek line mein: Flexbox <b>ek direction</b> (row ya column), Grid <b>dono</b> (rows
+    aur columns). Nav bar, buttons ki line &rarr; Flexbox. Page ka pura layout, cards ki gallery &rarr; Grid.</p>
+    <p><b>z-index kaam nahi kar raha?</b> 99% cases mein kisi <b>parent</b> ne naya stacking context bana diya
+    hai &mdash; <code>transform</code>, <code>opacity</code> ya <code>filter</code> se. Ye jawaab dena, sirf "z-index
+    badhao" nahi.</p>
+    <p><b>Accessibility ka sabse simple point:</b> <code>div</code> pe onClick lagaoge to keyboard wala user aur
+    screen reader wala user usko <b>use hi nahi kar payega</b>. <code>button</code> use karo &mdash; sab kuch free
+    mein mil jaata hai.</p>
+    <p><b>Animation smooth chahiye?</b> <code>transform</code> aur <code>opacity</code> animate karo,
+    <code>left</code>/<code>width</code> nahi &mdash; kyunki wo har frame pe pura layout dobara calculate karvate
+    hain.</p>
+  </div>
+
+  <!-- ================= ECOSYSTEM ================= -->

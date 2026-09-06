@@ -1,0 +1,233 @@
+<h3>Docker</h3>
+
+  <div class="qa">
+    <p class="q">What is containerisation, and how is a container different from a VM?</p>
+    <p>A container packages an application with its dependencies and runs it as an isolated process sharing
+    the <b>host kernel</b>. A VM virtualises hardware and runs a <b>full guest operating system</b>. So
+    containers start in milliseconds and cost megabytes; VMs start in seconds and cost gigabytes &mdash; but VMs
+    give stronger isolation.</p>
+    <p>The value is that "works on my machine" becomes "works everywhere", because the image contains the
+    runtime, the libraries and the app together.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Image vs container. What is a layer?</p>
+    <p>An <b>image</b> is the immutable template; a <b>container</b> is a running instance of it. An image is
+    built from <b>layers</b>, one per instruction, and layers are cached &mdash; which is why instruction order
+    matters enormously:</p>
+<pre><code>COPY package*.json ./     <span class="c"># changes rarely</span>
+RUN npm ci                <span class="c"># cached unless package.json changed</span>
+COPY . .                  <span class="c"># changes every commit</span>
+RUN npm run build</code></pre>
+    <p>Copy the manifest and install <em>before</em> copying source. Reverse those two and every code change
+    reinstalls every dependency.</p>
+    <p class="fu"><b>You have a real story here:</b> "changing <code>package.json</code> invalidates the
+    install layer, so that deploy is a much heavier cold build &mdash; worth knowing before you wonder why one
+    deploy took ten minutes."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Multi-stage builds, and Compose</p>
+<pre><code>FROM node:20 AS build
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+FROM nginx:alpine                       <span class="c"># final image has no Node, no source</span>
+COPY --from=build /app/dist /usr/share/nginx/html</code></pre>
+    <p><b>Multi-stage</b> builds in one image and ships from another, so the runtime image contains no build
+    tools, no source and no dev dependencies &mdash; smaller and a smaller attack surface.</p>
+    <p><b>Docker Compose</b> defines multiple services, their networking and volumes in one file &mdash; your
+    three containers, one command. Worth naming: <b>volumes</b> persist data beyond a container's life, and
+    <b>a container should be stateless</b>, which is exactly why databases and uploads live outside them.</p>
+  </div>
+
+  <h3>Git &mdash; the questions that actually get asked</h3>
+
+  <div class="qa">
+    <p class="q">merge vs rebase</p>
+    <p><b>Merge</b> creates a merge commit joining two histories &mdash; it preserves exactly what happened, at
+    the cost of a messier graph. <b>Rebase</b> replays your commits on top of the target branch &mdash; a linear,
+    readable history, but it <b>rewrites commit hashes</b>.</p>
+    <p><b>The golden rule:</b> never rebase a branch that others have pulled. Rebase your own local work to
+    tidy it before sharing; merge when integrating shared branches.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q"><code>reset</code> vs <code>revert</code> vs <code>checkout</code></p>
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th>Command</th><th>Does</th><th>Safe on a pushed branch?</th></tr></thead>
+      <tbody>
+        <tr><td><code>git revert &lt;sha&gt;</code></td><td>creates a <em>new</em> commit undoing that one</td><td><b>Yes</b> &mdash; the only safe undo on shared history</td></tr>
+        <tr><td><code>git reset --soft</code></td><td>moves HEAD, keeps changes staged</td><td>local only</td></tr>
+        <tr><td><code>git reset --mixed</code></td><td>moves HEAD, unstages, keeps files</td><td>local only</td></tr>
+        <tr><td><code>git reset --hard</code></td><td>moves HEAD and <b>discards changes</b></td><td>local only, and destructive</td></tr>
+        <tr><td><code>git restore &lt;file&gt;</code></td><td>discards changes in one file</td><td>local, destructive for that file</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <div class="qa">
+    <p class="q">"You committed to the wrong branch. What do you do?"</p>
+<pre><code><span class="c"># not yet pushed — move the last commit to a new branch</span>
+git branch feature/thing      <span class="c"># mark where you are</span>
+git reset --hard HEAD~1       <span class="c"># rewind the wrong branch</span>
+git checkout feature/thing    <span class="c"># the commit lives here now</span>
+
+<span class="c"># already pushed — revert instead of rewriting shared history</span>
+git revert &lt;sha&gt;</code></pre>
+    <p>They're testing whether you know the pushed/not-pushed distinction. Say it explicitly.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Conflicts, stash, cherry-pick, and reading history</p>
+    <p><b>Conflicts</b> happen when two branches change the same lines. Git marks them; you edit, then
+    <code>git add</code> and continue. <code>git stash</code> shelves uncommitted work so you can switch
+    branches; <code>git stash pop</code> brings it back. <code>git cherry-pick &lt;sha&gt;</code> copies one
+    commit onto the current branch &mdash; useful for a hotfix that must go to two branches.</p>
+    <p><b>Two worth knowing:</b> <code>git reflog</code> shows where HEAD has been, and can recover work you
+    thought a hard reset destroyed. <code>git bisect</code> binary-searches history to find the commit that
+    introduced a bug.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Branching strategy</p>
+    <p><b>Git Flow</b> &mdash; long-lived develop and release branches. Thorough, heavy, suits versioned releases.
+    <b>GitHub Flow</b> &mdash; main is always deployable, short-lived feature branches, PR, merge, deploy. Suits
+    continuous deployment.</p>
+    <p class="fu"><b>Yours:</b> "feature branches into a <code>dev</code> branch; PRs run CI only, and a push
+    to <code>dev</code> triggers the deploy. For production I'd move to a tag or a <code>main</code> branch
+    with a manual approval gate and a rollback path, which is on the cutover checklist."</p>
+  </div>
+
+  <h3>CI/CD</h3>
+
+  <div class="qa">
+    <p class="q">What is CI/CD, and what belongs in each stage?</p>
+    <p><b>CI</b> &mdash; every push is automatically built and tested, so integration problems surface in minutes
+    rather than at merge time. <b>CD</b> &mdash; every passing build is automatically deployed (or made
+    deployable).</p>
+    <p>A healthy pipeline: install &rarr; lint &rarr; typecheck &rarr; unit tests &rarr; build &rarr; integration tests &rarr;
+    deploy to staging &rarr; smoke test &rarr; deploy to production. Each stage should fail fast and cheap &mdash; run
+    the seconds-long checks before the minutes-long ones.</p>
+    <p class="fu"><b>Describe yours concretely</b> from Section 2: typecheck and Vitest against a real
+    <code>mongo:7</code> service container, then an SSH deploy behind a lock, gated on the API becoming
+    healthy. The real service container instead of mocks is the detail worth emphasising.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Deployment strategies</p>
+    <p><b>Rolling</b> &mdash; replace instances a few at a time; no extra cost, but two versions run at once, so
+    the API must be backward compatible for the duration. <b>Blue-green</b> &mdash; a full second environment,
+    switch traffic at once, instant rollback, double the infrastructure. <b>Canary</b> &mdash; send a small
+    percentage of traffic to the new version and watch metrics before proceeding. <b>Feature flags</b> &mdash;
+    deploy the code dark and turn it on separately, which decouples deploy from release entirely.</p>
+    <p class="fu"><b>Honest about yours:</b> "ours is a simple build-and-swap with a health gate, which means
+    a few seconds of downtime and no automatic rollback. Blue-green behind the load balancer is the target,
+    and it becomes straightforward once the images are built in CI."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Infrastructure as Code, monitoring, and secrets</p>
+    <p><b>IaC</b> &mdash; define infrastructure in version-controlled files (Terraform, CloudFormation) so it's
+    reviewable, repeatable and recoverable. Be honest: "ours is hand-built, which means it isn't reproducible &mdash;
+    that's a real gap and Terraform is the fix."</p>
+    <p><b>Monitoring</b> has three pillars: <b>logs</b> (what happened), <b>metrics</b> (how much, over time),
+    <b>traces</b> (the path of one request through the system). Plus alerting on symptoms users feel &mdash; error
+    rate, latency &mdash; rather than on CPU.</p>
+    <p><b>Secrets</b> never belong in git or a plaintext env file on a box. Use Secrets Manager or SSM
+    Parameter Store, injected at runtime, with rotation. <em>You already name this as an outstanding item &mdash;
+    good.</em></p>
+  </div>
+
+  <h3>Linux, nginx &amp; npm</h3>
+  <p class="lede">You SSH into a production box and run nginx in a container &mdash; so these are fair game, and
+  they're the sort of thing that's embarrassing to fumble rather than hard to learn.</p>
+
+  <div class="qa">
+    <p class="q">The Linux commands to have at your fingertips</p>
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th>Need</th><th>Command</th></tr></thead>
+      <tbody>
+        <tr><td>What's using CPU / memory</td><td><code>top</code>, <code>htop</code>, <code>free -m</code></td></tr>
+        <tr><td>Find a process</td><td><code>ps aux | grep node</code>, <code>pgrep -f</code></td></tr>
+        <tr><td>Kill one</td><td><code>kill &lt;pid&gt;</code> (TERM, graceful), <code>kill -9</code> (KILL, forced), <code>pkill -f &lt;pattern&gt;</code></td></tr>
+        <tr><td>Disk space</td><td><code>df -h</code> (filesystems), <code>du -sh *</code> (this directory)</td></tr>
+        <tr><td>What's on a port</td><td><code>ss -tulpn</code>, <code>lsof -i :4001</code></td></tr>
+        <tr><td>Follow a log</td><td><code>tail -f</code>, <code>journalctl -u &lt;service&gt; -f</code>, <code>docker logs -f</code></td></tr>
+        <tr><td>Search files</td><td><code>grep -r "text" .</code>, <code>find . -name "*.log"</code></td></tr>
+        <tr><td>Services</td><td><code>systemctl status|start|restart &lt;name&gt;</code></td></tr>
+        <tr><td>Permissions</td><td><code>chmod 644</code> (rw-r--r--), <code>chmod 755</code> (rwxr-xr-x), <code>chown user:group</code></td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="fu"><b>You have a real story built entirely from these</b> &mdash; the outage: <code>pkill -f</code>
+    on the orphaned deploy processes, <code>fuser</code> to confirm the lock was released, <code>free -m</code>
+    and <code>uptime</code> to verify recovery. Telling it with the actual commands makes it concrete rather
+    than vague.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What does nginx do in your stack?</p>
+    <p>Two jobs, and they're worth separating. <b>Serving static files</b> &mdash; it hands out the built SPA far
+    more efficiently than Node would. <b>Reverse proxy</b> &mdash; it sits in front of an application server and
+    forwards requests, which also gives you TLS termination, gzip, caching and load balancing across
+    upstreams.</p>
+<pre><code>server {
+  listen 80;
+  root /usr/share/nginx/html;
+
+  location / {
+    try_files $uri $uri/ /index.html;   <span class="c"># SPA fallback — every route serves index.html</span>
+  }
+
+  location /api/ {
+    proxy_pass http://api:4001;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Real-IP $remote_addr;
+  }
+}</code></pre>
+    <p class="fu"><b>Two details that connect to things you already know:</b> the <code>try_files</code>
+    fallback is <em>why</em> a client-routed SPA works on refresh &mdash; without it, <code>/creators/abc</code>
+    returns 404 because no such file exists. And <code>X-Forwarded-For</code> is why Express needs
+    <code>trust proxy</code> set: without it <code>req.ip</code> is the proxy's address and every rate-limit
+    bucket collapses into one.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">npm, semver and lockfiles</p>
+    <p><b>Semver</b> is <code>MAJOR.MINOR.PATCH</code>: major breaks compatibility, minor adds features
+    compatibly, patch fixes bugs. In a manifest, <code>^1.2.3</code> allows minor and patch updates,
+    <code>~1.2.3</code> allows patch only, and a bare <code>1.2.3</code> pins exactly.</p>
+    <p><b>The lockfile</b> records the exact resolved tree so every install is identical.
+    <code>npm ci</code> installs strictly from the lockfile and fails if it disagrees with the manifest &mdash;
+    which is what you want in CI. <code>npm install</code> may update it.</p>
+    <p><b>dependencies vs devDependencies</b> &mdash; runtime versus build-and-test only, which matters for image
+    size and attack surface. <b><code>npm audit</code></b> reports known vulnerabilities in the tree.</p>
+    <p class="fu"><b>Your real war story:</b> "our lockfile is generated on Windows and omits Linux-only
+    optional native binaries, so a strict <code>npm ci</code> <em>fails</em> on Linux. The Dockerfiles use
+    <code>npm install</code> to reconcile &mdash; a knowing compromise that trades reproducibility for working
+    builds. The proper fix is a cross-platform lockfile and building once in CI, which is on the checklist."
+    <b>That's a far better answer than reciting what a lockfile is.</b></p>
+  </div>
+
+  <div class="hi">
+    <span class="lab">Hinglish &mdash; Docker aur Git</span>
+    <p><b>Docker layer ka order</b> sabse important hai. Pehle <code>package.json</code> copy karo aur
+    install chalao, <b>phir</b> baaki code copy karo. Ulta kiya to har chhote code change pe saare packages
+    dobara install honge.</p>
+    <p><b>Container vs VM:</b> container host ka hi kernel use karta hai (isliye MB mein, milliseconds mein
+    start), VM apna pura OS chalata hai (GB mein, seconds mein).</p>
+    <p><b>Git ka sabse important rule:</b> <code>rebase</code> sirf apni local branch pe, jo push nahi hui.
+    Push ho chuki branch pe kabhi rebase mat karo &mdash; sabki history toot jaayegi. Undo karna hai to
+    <code>revert</code> use karo, <code>reset</code> nahi.</p>
+    <p>Aur <code>git reflog</code> yaad rakho &mdash; <code>reset --hard</code> se udaaya hua kaam bhi isse wapas
+    mil sakta hai. Ye bahut kam log jaante hain.</p>
+  </div>
+
+  <!-- ================= 10. CODING ROUNDS ================= -->

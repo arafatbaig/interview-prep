@@ -1,0 +1,136 @@
+<p class="lede">Most tree problems are three lines of recursion. The skill is knowing which traversal you
+  need.</p>
+
+<pre><code>class TreeNode { constructor(val, left = null, right = null) {
+  this.val = val; this.left = left; this.right = right;
+} }</code></pre>
+
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Traversal</th><th>Order</th><th>Use it for</th></tr></thead>
+    <tbody>
+      <tr><td><b>Inorder</b></td><td>left, node, right</td><td><b>a BST gives sorted output</b> &mdash; the most useful fact here</td></tr>
+      <tr><td><b>Preorder</b></td><td>node, left, right</td><td>copying or serialising a tree</td></tr>
+      <tr><td><b>Postorder</b></td><td>left, right, node</td><td>deleting, or when a node needs its children's results first</td></tr>
+      <tr><td><b>Level order (BFS)</b></td><td>row by row</td><td>"levels", "shortest path", "right side view"</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+<pre><code><span class="c">// DFS — recursion is almost always cleaner for trees</span>
+function inorder(node, out = []) {
+  if (!node) return out;
+  inorder(node.left, out);
+  out.push(node.val);
+  inorder(node.right, out);
+  return out;
+}
+
+<span class="c">// BFS — a queue, level by level</span>
+function levelOrder(root) {
+  if (!root) return [];
+  const out = [], q = [root];
+  let head = 0;
+  while (head &lt; q.length) {
+    const size = q.length - head;          <span class="c">// how many in THIS level</span>
+    const level = [];
+    for (let i = 0; i &lt; size; i++) {
+      const n = q[head++];
+      level.push(n.val);
+      if (n.left)  q.push(n.left);
+      if (n.right) q.push(n.right);
+    }
+    out.push(level);
+  }
+  return out;
+}</code></pre>
+  <p>The <b>level-size snapshot</b> is the trick that makes BFS produce grouped levels rather than one flat
+  list. Capture the size <em>before</em> the inner loop starts adding children.</p>
+
+  <details class="prob">
+    <summary>Maximum depth of a binary tree<span class="tag">easy</span></summary>
+    <div class="body">
+<pre><code>const maxDepth = (root) =&gt;
+  root ? 1 + Math.max(maxDepth(root.left), maxDepth(root.right)) : 0;</code></pre>
+      <p>The shape of nearly every tree problem: <b>base case for null, combine the two subtree results.</b>
+      <b>O(n) time, O(h) space</b> for the call stack &mdash; where h is the height, which is log n if balanced and
+      n in the worst case.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Validate a binary search tree<span class="tag med">medium</span></summary>
+    <div class="body">
+      <h6>The trap</h6>
+      <p>Checking only <code>left &lt; node &lt; right</code> at each node is <b>wrong</b>. A node deep in the
+      left subtree can still be larger than an ancestor. You must carry down a valid <b>range</b>.</p>
+<pre><code>function isValidBST(root, min = -Infinity, max = Infinity) {
+  if (!root) return true;
+  if (root.val &lt;= min || root.val &gt;= max) return false;
+  return isValidBST(root.left,  min, root.val) &amp;&amp;      <span class="c">// tighten the max</span>
+         isValidBST(root.right, root.val, max);        <span class="c">// tighten the min</span>
+}</code></pre>
+      <p>Mentioning the trap before you write the code is worth more than the code. <b>O(n) time.</b></p>
+      <p><em>Alternative:</em> an inorder traversal of a valid BST is strictly increasing &mdash; so you can walk it
+      and check each value beats the previous. Offering both approaches is a good look.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Lowest common ancestor<span class="tag med">medium</span></summary>
+    <div class="body">
+<pre><code><span class="c">// in a BST — use the ordering</span>
+function lcaBST(root, p, q) {
+  while (root) {
+    if (p.val &lt; root.val &amp;&amp; q.val &lt; root.val) root = root.left;
+    else if (p.val &gt; root.val &amp;&amp; q.val &gt; root.val) root = root.right;
+    else return root;              <span class="c">// they split here — this is the LCA</span>
+  }
+  return null;
+}
+
+<span class="c">// in any binary tree — recurse and see where both sides report back</span>
+function lca(root, p, q) {
+  if (!root || root === p || root === q) return root;
+  const L = lca(root.left, p, q), R = lca(root.right, p, q);
+  if (L &amp;&amp; R) return root;         <span class="c">// found on both sides → this node</span>
+  return L || R;
+}</code></pre>
+      <p>The BST version is <b>O(h)</b>; the general version is <b>O(n)</b>. Ask which kind of tree it is &mdash;
+      that clarifying question alone earns marks.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Invert a tree, and check if two trees are the same<span class="tag">easy</span></summary>
+    <div class="body">
+<pre><code>function invertTree(root) {
+  if (!root) return null;
+  [root.left, root.right] = [invertTree(root.right), invertTree(root.left)];
+  return root;
+}
+
+function isSameTree(a, b) {
+  if (!a &amp;&amp; !b) return true;
+  if (!a || !b || a.val !== b.val) return false;
+  return isSameTree(a.left, b.left) &amp;&amp; isSameTree(a.right, b.right);
+}</code></pre>
+      <p>Both are the same three-line recursion shape. Once you see it, most easy tree problems collapse.</p>
+    </div>
+  </details>
+
+  <div class="hi">
+    <span class="lab">Hinglish</span>
+    <p>Tree ke sawaal <b>recursion se hi</b> karo, loop se nahi &mdash; bahut chhota aur saaf code banta hai.</p>
+    <p><b>Har tree problem ka shape ek hi hai:</b> "agar node null hai to ye return karo, warna left aur right
+    ka jawaab leke jodo." Bas yahi.</p>
+    <p><b>Sabse kaam ki baat:</b> BST ka <b>inorder traversal sorted</b> aata hai. Bahut saare sawaal isi se
+    nikal jaate hain.</p>
+    <p><b>BST validate karne ka trap:</b> sirf parent se compare karna <b>galat</b> hai. Neeche wala node
+    upar wale dada se bada ho sakta hai. Isliye <b>range (min, max)</b> neeche pass karni padti hai. Ye baat
+    khud se bolna &mdash; interviewer isi ka intezaar kar raha hota hai.</p>
+    <p><b>Level-wise chahiye?</b> BFS + queue. Aur level ka <b>size pehle</b> note karo, warna sab mix ho
+    jaayega.</p>
+  </div>
+
+  <!-- ============ GRAPHS ============ -->

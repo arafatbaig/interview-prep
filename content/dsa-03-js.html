@@ -1,0 +1,73 @@
+<p class="lede">JavaScript has a handful of traps that cost people working solutions. Know these before you
+  solve anything.</p>
+
+  <div class="warnbox">
+    <span class="lab">The #1 JavaScript DSA bug &mdash; sort is lexicographic</span>
+<pre><code>[10, 9, 1].sort();                  <span class="o">// [1, 10, 9]  — WRONG, sorted as strings</span>
+[10, 9, 1].sort((a, b) =&gt; a - b);   <span class="o">// [1, 9, 10]  — correct, ascending</span>
+[10, 9, 1].sort((a, b) =&gt; b - a);   <span class="o">// [10, 9, 1]  — descending</span></code></pre>
+    <p><b>Default <code>.sort()</code> converts to strings.</b> Always pass a comparator for numbers. This
+    single mistake has failed more interview solutions than any algorithmic error. Also note
+    <code>.sort()</code> mutates in place &mdash; use <code>[...arr].sort()</code> if the original matters.</p>
+  </div>
+
+  <h4>Map and Set beat objects and arrays</h4>
+<pre><code>const m = new Map();
+m.set('a', 1); m.get('a'); m.has('a'); m.delete('a'); m.size;
+for (const [k, v] of m) { }          <span class="c">// insertion-ordered, any key type</span>
+
+const s = new Set([1, 2, 2, 3]);     <span class="c">// {1,2,3}</span>
+s.has(2);                            <span class="c">// O(1) — vs arr.includes() which is O(n)</span>
+[...new Set(arr)]                    <span class="c">// dedupe an array in one line</span>
+
+<span class="c">// counting — the single most reused snippet in this book</span>
+const count = new Map();
+for (const ch of str) count.set(ch, (count.get(ch) || 0) + 1);</code></pre>
+  <p><b>Prefer <code>Map</code> over a plain object</b> for frequency counting: any key type, guaranteed
+  insertion order, a real <code>.size</code>, and no collisions with inherited keys like
+  <code>constructor</code>.</p>
+
+  <h4>Method complexity &mdash; know what's hiding</h4>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Operation</th><th>Cost</th><th>Note</th></tr></thead>
+    <tbody>
+      <tr><td><code>arr[i]</code>, <code>push</code>, <code>pop</code></td><td>O(1)</td><td>the end of an array is cheap</td></tr>
+      <tr><td><code>shift</code>, <code>unshift</code>, <code>splice</code></td><td>O(n)</td><td>everything after the index moves. <b>A queue built on <code>shift()</code> is O(n&sup2;)</b></td></tr>
+      <tr><td><code>includes</code>, <code>indexOf</code>, <code>find</code></td><td>O(n)</td><td>the hidden inner loop &mdash; use a Set instead</td></tr>
+      <tr><td><code>slice</code>, <code>concat</code>, spread</td><td>O(n)</td><td>copies. Inside a loop, that's O(n&sup2;)</td></tr>
+      <tr><td><code>sort</code></td><td>O(n log n)</td><td>mutates in place</td></tr>
+      <tr><td><code>map</code>/<code>set</code>/<code>has</code> on Map or Set</td><td>O(1) average</td><td>your main tool</td></tr>
+      <tr><td>String <code>+=</code> in a loop</td><td>O(n&sup2;) worst</td><td>strings are immutable &mdash; push to an array and <code>join('')</code></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h4>Snippets you'll reuse constantly</h4>
+<pre><code>const grid = Array.from({ length: rows }, () =&gt; Array(cols).fill(0));
+<span class="c">// NOT Array(rows).fill([]) — every row would be the SAME array reference</span>
+
+const [a, b] = [b, a];                       <span class="c">// swap</span>
+const mid = Math.floor(lo + (hi - lo) / 2);  <span class="c">// safe midpoint</span>
+str.split('').reverse().join('');            <span class="c">// reverse a string</span>
+arr.reduce((s, n) =&gt; s + n, 0);              <span class="c">// sum</span>
+Math.max(...arr);                            <span class="c">// careful: blows the stack on ~100k+ items</span>
+
+const isAlnum = (c) =&gt; /[a-z0-9]/i.test(c);
+const code = (c) =&gt; c.charCodeAt(0) - 97;    <span class="c">// 'a' → 0, for a 26-slot array</span></code></pre>
+
+  <div class="hi">
+    <span class="lab">Hinglish &mdash; JavaScript ke traps</span>
+    <p><b>Sabse badi galti:</b> <code>arr.sort()</code> bina comparator ke. Wo numbers ko <b>string samajh ke</b>
+    sort karta hai &mdash; <code>[10, 9, 1]</code> ka <code>[1, 10, 9]</code> ban jaata hai. Hamesha
+    <code>sort((a,b) =&gt; a-b)</code> likho.</p>
+    <p><b>Doosri badi galti:</b> loop ke andar <code>includes()</code>. Wo bhi ek loop hai &mdash; O(n&sup2;) ho
+    jaata hai. <b>Set</b> use karo.</p>
+    <p><b>Teesri:</b> queue ke liye <code>shift()</code>. Wo O(n) hai kyunki saare elements khisakte hain.
+    Chhote input pe chalega, bade pe fail. Index pointer use karo:
+    <code>let head = 0; const item = q[head++];</code></p>
+    <p><b>Chauthi:</b> <code>Array(n).fill([])</code> &mdash; saari rows <b>ek hi array</b> ban jaati hain.
+    <code>Array.from({length: n}, () =&gt; [])</code> likho.</p>
+  </div>
+
+  <!-- ============ DATA STRUCTURES ============ -->

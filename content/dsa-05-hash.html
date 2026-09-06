@@ -1,0 +1,133 @@
+<p class="lede">The most-asked pattern by a wide margin, and usually the answer when someone says "can you
+  do better than O(n&sup2;)?"</p>
+
+  <p><b>Recognise it by:</b> "how many times", "duplicate", "anagram", "seen before", "pair that sums to", or
+  any nested loop searching for a partner.</p>
+  <p><b>The core idea:</b> trade memory for time. A hash map turns "search the array again" (O(n)) into "look
+  it up" (O(1)), collapsing O(n&sup2;) to O(n).</p>
+
+<pre><code><span class="c">// the template you will write over and over</span>
+const seen = new Map();
+for (const item of arr) {
+  if (seen.has(key(item))) { <span class="c">/* found the partner */</span> }
+  seen.set(key(item), value);
+}</code></pre>
+
+  <details class="prob">
+    <summary>Two Sum &mdash; return indices of two numbers adding to target<span class="tag">easy</span></summary>
+    <div class="body">
+      <h6>Problem</h6>
+      <p>Given <code>nums</code> and <code>target</code>, return the indices of the two numbers that add up to
+      the target. Exactly one solution exists.</p>
+      <h6>Think first</h6>
+      <p>Brute force is two nested loops, O(n&sup2;). The insight: for each number you need
+      <code>target - num</code>. Rather than searching the array for it, <b>remember what you've already
+      seen</b>.</p>
+      <h6>Solution</h6>
+<pre><code>function twoSum(nums, target) {
+  const seen = new Map();              <span class="c">// value → index</span>
+  for (let i = 0; i &lt; nums.length; i++) {
+    const need = target - nums[i];
+    if (seen.has(need)) return [seen.get(need), i];
+    seen.set(nums[i], i);              <span class="c">// store AFTER checking</span>
+  }
+  return [];
+}</code></pre>
+      <h6>Why it works</h6>
+      <p>One pass. At index <code>i</code> the map holds everything before <code>i</code>, so a hit is
+      guaranteed to be a different element. <b>Storing after the check</b> is what prevents matching a number
+      with itself &mdash; that's the detail interviewers watch for.</p>
+      <p><b>O(n) time, O(n) space.</b></p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Valid Anagram<span class="tag">easy</span></summary>
+    <div class="body">
+      <h6>Solution</h6>
+<pre><code>function isAnagram(s, t) {
+  if (s.length !== t.length) return false;   <span class="c">// cheap early exit</span>
+  const count = new Map();
+  for (const c of s) count.set(c, (count.get(c) || 0) + 1);
+  for (const c of t) {
+    const n = count.get(c);
+    if (!n) return false;                    <span class="c">// missing, or already used up</span>
+    count.set(c, n - 1);
+  }
+  return true;
+}</code></pre>
+      <h6>Why it works</h6>
+      <p>Count up from the first string, count down with the second. If anything is missing or over-used, they
+      aren't anagrams. <b>O(n) time.</b></p>
+      <p>Sorting both strings and comparing also works and is a fine <em>first</em> answer &mdash; but it's
+      O(n log n). Say both, then pick the faster one.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Group Anagrams<span class="tag med">medium</span></summary>
+    <div class="body">
+      <h6>Think first</h6>
+      <p>You need a <b>canonical key</b> that's identical for all anagrams of the same word. Sorting the
+      letters gives you exactly that.</p>
+      <h6>Solution</h6>
+<pre><code>function groupAnagrams(words) {
+  const groups = new Map();
+  for (const w of words) {
+    const key = [...w].sort().join('');       <span class="c">// 'eat' and 'tea' → 'aet'</span>
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(w);
+  }
+  return [...groups.values()];
+}</code></pre>
+      <p><b>O(n &middot; k log k)</b> for n words of length k. A 26-slot character count used as the key gives
+      O(n &middot; k) &mdash; mention it as the optimisation.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>First non-repeating character<span class="tag">easy</span></summary>
+    <div class="body">
+<pre><code>function firstUniqChar(s) {
+  const count = new Map();
+  for (const c of s) count.set(c, (count.get(c) || 0) + 1);
+  for (let i = 0; i &lt; s.length; i++) if (count.get(s[i]) === 1) return i;
+  return -1;
+}</code></pre>
+      <p><b>Two passes, both O(n) &mdash; still O(n) overall.</b> The pattern of "count everything, then scan in
+      order" appears constantly. Don't try to do it in one pass; the two-pass version is clearer and the same
+      complexity.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Contains duplicate, and the Set shortcut<span class="tag">easy</span></summary>
+    <div class="body">
+<pre><code>const containsDuplicate = (nums) =&gt; new Set(nums).size !== nums.length;
+
+<span class="c">// variant: duplicate within k distance — sliding a Set</span>
+function nearbyDuplicate(nums, k) {
+  const win = new Set();
+  for (let i = 0; i &lt; nums.length; i++) {
+    if (win.has(nums[i])) return true;
+    win.add(nums[i]);
+    if (win.size &gt; k) win.delete(nums[i - k]);   <span class="c">// keep the window at size k</span>
+  }
+  return false;
+}</code></pre>
+      <p>The one-liner is a good answer &mdash; but be ready to say what it costs: O(n) time <em>and</em> O(n)
+      space, because it builds the whole set.</p>
+    </div>
+  </details>
+
+  <div class="hi">
+    <span class="lab">Hinglish</span>
+    <p>Hash map ka pura funda ek line mein: <b>dobara dhoondhne ke bajaye, yaad rakh lo.</b> Array mein
+    dhoondhna O(n) hai, Map mein dekhna O(1) &mdash; isi se O(n&sup2;) sidha O(n) ban jaata hai.</p>
+    <p>Jab bhi <b>nested loop</b> likhne ka mann kare "partner dhoondhne" ke liye &mdash; ruk jao, Map socho.
+    Yahi sabse zyada poocha jaane wala optimisation hai.</p>
+    <p>Two Sum mein ek chhoti si baat: <b>pehle check karo, phir map mein daalo.</b> Ulta kiya to number khud
+    se hi match ho jaayega.</p>
+  </div>
+
+  <!-- ============ TWO POINTERS ============ -->

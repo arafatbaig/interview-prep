@@ -1,0 +1,141 @@
+<p class="lede">The four technologies you deliberately <em>didn't</em> use. They're on every question list,
+  so you need enough to discuss them intelligently &mdash; and for each one your "why not" is a stronger answer
+  than a shallow how-to.</p>
+
+  <h3>Redux</h3>
+
+  <div class="qa">
+    <p class="q">Explain Redux and its core principles.</p>
+    <p>A predictable state container built on three principles: a <b>single store</b> holding all state;
+    <b>state is read-only</b> &mdash; you change it only by dispatching an <b>action</b>, a plain object
+    describing what happened; and changes are made by <b>pure reducers</b>,
+    <code>(state, action) =&gt; newState</code>, which never mutate.</p>
+<pre><code><span class="c">// Redux Toolkit — the modern way, far less boilerplate</span>
+const cartSlice = createSlice({
+  name: 'cart',
+  initialState: { items: [] },
+  reducers: {
+    added(state, action) { state.items.push(action.payload); },  <span class="c">// Immer makes this safe</span>
+    cleared(state)       { state.items = []; },
+  },
+});</code></pre>
+    <p>The payoff: predictable updates, time-travel debugging in DevTools, and one obvious place to look when
+    state is wrong. <b>The cost:</b> boilerplate (much reduced by Toolkit), and it models <em>client</em>
+    state well but has no built-in answer for caching, staleness or refetching.</p>
+    <p><b>Middleware</b> sits between dispatch and the reducer &mdash; <code>redux-thunk</code> lets you dispatch a
+    function for async work; <code>redux-saga</code> uses generators for complex flows. Logging and analytics
+    are also middleware.</p>
+    <p class="fu"><b>Your "why not" &mdash; and it's a genuinely senior answer:</b> "almost all our state is
+    <em>server</em> state, which has caching, invalidation and staleness semantics Redux doesn't model. So
+    that lives in TanStack Query, and the small amount of real client state lives in two contexts. Redux would
+    have meant hand-writing loading flags and cache invalidation the query library gives for free. If we had
+    complex cross-cutting <em>client</em> state &mdash; a multi-step builder, an undo stack &mdash; Redux Toolkit would
+    earn its place."</p>
+  </div>
+
+  <h3>GraphQL</h3>
+
+  <div class="qa">
+    <p class="q">What is GraphQL and how does it compare to REST?</p>
+    <p>A query language for APIs with a typed schema, where the <b>client specifies exactly which fields it
+    wants</b>. Usually one endpoint; queries read, mutations write, subscriptions stream.</p>
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th></th><th>REST</th><th>GraphQL</th></tr></thead>
+      <tbody>
+        <tr><td>Endpoints</td><td>many, one per resource</td><td>usually one</td></tr>
+        <tr><td>Response shape</td><td>fixed by the server</td><td>chosen by the client</td></tr>
+        <tr><td>Over/under-fetching</td><td>common &mdash; extra fields, or several round trips</td><td>solved by design</td></tr>
+        <tr><td>Caching</td><td>free, via HTTP and CDNs</td><td>harder &mdash; POST to one URL defeats HTTP caching</td></tr>
+        <tr><td>Errors</td><td>status codes</td><td>200 with an <code>errors</code> array</td></tr>
+        <tr><td>Main risk</td><td>endpoint sprawl</td><td>N+1 queries, and expensive nested queries</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p><b>The N+1 problem</b> is the follow-up worth knowing: a query for 100 gigs each with their creator
+    naively issues 1 + 100 database queries. The fix is <b>DataLoader</b>, which batches and caches within a
+    request. And because a client can request deeply nested data, you need <b>query depth and complexity
+    limits</b> or you've built a denial-of-service endpoint.</p>
+    <p class="fu"><b>Your honest position:</b> "we use REST with a single typed transport on the client. GraphQL
+    is strongest when many different clients need different shapes of the same data &mdash; a web app, a mobile app
+    and partners. We have one web client and one mobile app on a stable contract, so the flexibility wouldn't
+    pay for the caching and complexity cost."</p>
+    <p class="fu"><b>And be careful:</b> GraphQL was on your old resume. If it's still listed anywhere, be ready
+    for this question in depth &mdash; or remove it.</p>
+  </div>
+
+  <h3>Next.js and rendering strategies</h3>
+
+  <div class="qa">
+    <p class="q">CSR, SSR, SSG, ISR &mdash; explain the difference</p>
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th>Strategy</th><th>HTML built</th><th>Best for</th></tr></thead>
+      <tbody>
+        <tr><td><b>CSR</b> &mdash; client-side</td><td>in the browser, after JS loads</td><td>dashboards behind a login. <em>Yours</em></td></tr>
+        <tr><td><b>SSR</b> &mdash; server-side</td><td>on the server, per request</td><td>personalised pages that also need SEO</td></tr>
+        <tr><td><b>SSG</b> &mdash; static</td><td>at build time</td><td>marketing, docs, blogs &mdash; fastest possible</td></tr>
+        <tr><td><b>ISR</b> &mdash; incremental static</td><td>at build, then re-generated on a schedule</td><td>content that changes occasionally but has huge traffic</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p><b>Trade-off in one line:</b> CSR gives a fast server and a slow first paint; SSR gives a fast first
+    paint and a working-harder server. SSG gives both, but only for content that doesn't depend on the user.</p>
+    <p><b>Also know:</b> React Server Components (App Router) render on the server and ship <em>no</em>
+    JavaScript for those components; <b>hydration</b> is React attaching to server-rendered HTML to make it
+    interactive, and a hydration mismatch error means the server and client rendered different markup.</p>
+    <p class="fu"><b>Your answer:</b> "we chose Vite over Next deliberately. The authenticated product is a
+    dashboard behind a login, so SSR buys nothing, and our API is a separate deployable in a separate repo, so
+    Next's server half would be dead weight. The marketing pages <em>do</em> want SEO &mdash; handled with per-page
+    meta tags and a server-generated sitemap. If organic acquisition became a primary channel, moving just the
+    marketing surface to SSG is the right call, and it can be done independently because it's already a
+    separate route group."</p>
+  </div>
+
+  <h3>WebSockets and real-time</h3>
+
+  <div class="qa">
+    <p class="q">How do WebSockets work, and what are the alternatives?</p>
+    <p>A WebSocket starts as an HTTP request with an <code>Upgrade</code> header; if the server agrees, the
+    same TCP connection is switched to a persistent, <b>full-duplex</b> channel where either side can send at
+    any time.</p>
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th>Approach</th><th>Direction</th><th>Cost</th></tr></thead>
+      <tbody>
+        <tr><td><b>Polling</b></td><td>client asks repeatedly</td><td>simple; wasted requests, latency up to the interval. <em>Yours</em></td></tr>
+        <tr><td><b>Long polling</b></td><td>server holds the request open until it has news</td><td>lower latency, still a request per message</td></tr>
+        <tr><td><b>SSE</b></td><td>server &rarr; client only</td><td>plain HTTP, auto-reconnect built in, very simple. <em>Your next step</em></td></tr>
+        <tr><td><b>WebSocket</b></td><td>both ways</td><td>lowest latency; needs connection state, reconnection, and fan-out</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p><b>The scaling problem people miss:</b> with more than one server instance, a message published on
+    instance A must reach a client connected to instance B. That needs a shared broker &mdash; <b>Redis pub/sub</b>
+    is the standard answer. Plus sticky sessions or a shared connection store, heartbeats to detect dead
+    connections, and authentication at the handshake since you can't send a Bearer header on a browser
+    WebSocket.</p>
+    <p class="fu"><b>Your answer is already strong &mdash; give the full shape:</b> "polling, tiered by how live
+    each surface needs to feel. It's stateless and needs no extra infrastructure, which mattered because chat
+    isn't the core loop. It costs load we pay whether or not data changed. The upgrade path is SSE for
+    notifications first &mdash; one-way, plain HTTP, no protocol change &mdash; then WebSockets for chat when volume
+    justifies it, at which point we'd need Redis pub/sub for fan-out."</p>
+  </div>
+
+  <div class="hi">
+    <span class="lab">Hinglish &mdash; jo tumne use nahi kiya</span>
+    <p>In chaaron ka sawaal aayega, aur tumne inhe use nahi kiya. <b>Ghabrao mat</b> &mdash; "kyun nahi use kiya"
+    wala jawaab "kaise use karte hain" se zyada strong hota hai, agar wajah sahi ho.</p>
+    <p><b>Redux:</b> "hamara zyadatar data <b>server ka</b> hai, client ka nahi. Server data mein caching aur
+    refetching chahiye hoti hai, jo Redux karta hi nahi &mdash; isliye TanStack Query use kiya."</p>
+    <p><b>GraphQL:</b> "GraphQL tab achha hai jab bahut saare alag-alag clients alag data maangte hain. Hamare
+    paas ek web app hai &mdash; to REST hi theek hai." Aur <b>N+1 problem</b> ka naam zaroor lena, DataLoader ke
+    saath.</p>
+    <p><b>Next.js:</b> "login ke peeche dashboard hai, SEO chahiye hi nahi. Aur API alag repo mein hai." Ye
+    saaf wajah hai.</p>
+    <p><b>WebSocket:</b> ek baat zaroor bolo &mdash; "do server hue to A pe aaya message B wale client tak kaise
+    jaayega? Iske liye <b>Redis pub/sub</b> chahiye." Ye sunke pata chal jaata hai ki tumne sirf naam nahi
+    suna, sochke chhoda hai.</p>
+  </div>
+
+  <!-- ================= 5. NODE ================= -->

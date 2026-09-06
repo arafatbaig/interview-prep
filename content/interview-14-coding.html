@@ -1,0 +1,144 @@
+<h3>The machine coding round</h3>
+  <p class="lede">"Build this in 60&ndash;90 minutes while we watch." Common at product startups, and the
+  round that filters the most people.</p>
+
+  <h5>What they actually score</h5>
+  <p>Not whether it's beautiful. They watch for: does it <b>work</b>, did you handle <b>loading, empty and
+  error states</b>, is the code <b>organised</b> into sensible components, and did you <b>talk while you
+  worked</b>.</p>
+
+  <h5>The order to build in</h5>
+  <ol>
+    <li><b>Clarify for two minutes first.</b> "Should this filter on the server or the client?" "Do I need
+    pagination?" Assumptions stated out loud are free marks.</li>
+    <li><b>Get something on screen fast.</b> Hardcode the data, render the list, then make it real. A working
+    ugly thing beats a half-finished elegant thing every time.</li>
+    <li><b>Then states:</b> loading, empty, error. Most candidates skip these, so handling them stands out
+    more than any clever code.</li>
+    <li><b>Then polish</b> if time remains.</li>
+  </ol>
+
+  <h5>The four builds to practise</h5>
+  <div class="tablewrap">
+  <table>
+    <tbody>
+      <tr><td>Debounced search</td><td>input &rarr; debounce &rarr; fetch &rarr; list, with loading and empty states. <b>Practise this first &mdash; it's the most asked.</b></td></tr>
+      <tr><td>Paginated table</td><td>fetch a page, next/prev, a filter, keep state in sync</td></tr>
+      <tr><td>Todo list</td><td>add, toggle, delete, filter, persist to localStorage</td></tr>
+      <tr><td>Star rating</td><td>hover preview, click to select, keyboard accessible, controlled component</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h5>The debounced search, written out</h5>
+<pre><code>function useDebounced(value, delay = 400) {
+  const [v, setV] = useState(value);
+  useEffect(() =&gt; {
+    const id = setTimeout(() =&gt; setV(value), delay);
+    return () =&gt; clearTimeout(id);        <span class="c">// cleanup cancels the pending update</span>
+  }, [value, delay]);
+  return v;
+}
+
+function Search() {
+  const [query, setQuery] = useState('');
+  const debounced = useDebounced(query);
+  const [state, setState] = useState({ loading: false, error: null, items: [] });
+
+  useEffect(() =&gt; {
+    if (!debounced) { setState({ loading: false, error: null, items: [] }); return; }
+    let cancelled = false;                <span class="c">// guards the race condition</span>
+    setState(s =&gt; ({ ...s, loading: true, error: null }));
+
+    fetch(`/api/search?q=${encodeURIComponent(debounced)}`)
+      .then(r =&gt; { if (!r.ok) throw new Error('Search failed'); return r.json(); })
+      .then(data =&gt; { if (!cancelled) setState({ loading: false, error: null, items: data.items }); })
+      .catch(err =&gt; { if (!cancelled) setState({ loading: false, error: err.message, items: [] }); });
+
+    return () =&gt; { cancelled = true; };   <span class="c">// stale response can't overwrite a newer one</span>
+  }, [debounced]);
+
+  return (
+    &lt;div&gt;
+      &lt;input value={query} onChange={e =&gt; setQuery(e.target.value)} placeholder="Search…" /&gt;
+      {state.loading &amp;&amp; &lt;p&gt;Loading…&lt;/p&gt;}
+      {state.error &amp;&amp; &lt;p role="alert"&gt;{state.error}&lt;/p&gt;}
+      {!state.loading &amp;&amp; !state.error &amp;&amp; debounced &amp;&amp; state.items.length === 0 &amp;&amp;
+        &lt;p&gt;No results for “{debounced}”&lt;/p&gt;}
+      &lt;ul&gt;{state.items.map(i =&gt; &lt;li key={i.id}&gt;{i.name}&lt;/li&gt;)}&lt;/ul&gt;
+    &lt;/div&gt;
+  );
+}</code></pre>
+  <p><b>Three things in there that earn marks:</b> the cleanup function cancelling the pending debounce; the
+  <code>cancelled</code> flag preventing a slow earlier response overwriting a newer one; and all three
+  states &mdash; loading, error, empty &mdash; actually handled. Point at each of them while you write it.</p>
+
+  <div class="warnbox">
+    <span class="lab">The one habit that decides it</span>
+    <p><b>Narrate what you're doing.</b> Silence for forty minutes reads as being stuck even when you're not.
+    "I'm going to hardcode the data first and wire the API after" tells them you have a plan. If you
+    <em>are</em> stuck, say so and say what you'd try &mdash; that scores far better than freezing.</p>
+  </div>
+
+  <h3>DSA &mdash; the realistic floor</h3>
+  <p class="lede">You don't need competitive programming. You need to not freeze on an easy problem. These
+  patterns cover the overwhelming majority of what gets asked at three years' experience.</p>
+
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Pattern</th><th>Recognise it by</th><th>Typical problems</th></tr></thead>
+    <tbody>
+      <tr><td><b>Hash map counting</b></td><td>"how many times", "duplicate", "anagram"</td><td>two sum, first unique character, group anagrams</td></tr>
+      <tr><td><b>Two pointers</b></td><td>sorted array, pair, palindrome</td><td>pair sum in sorted array, reverse, remove duplicates</td></tr>
+      <tr><td><b>Sliding window</b></td><td>"longest/shortest substring or subarray with…"</td><td>longest substring without repeats, max sum of size k</td></tr>
+      <tr><td><b>Sorting + scan</b></td><td>intervals, "merge", "overlap"</td><td>merge intervals, meeting rooms</td></tr>
+      <tr><td><b>Stack</b></td><td>brackets, "valid", "next greater"</td><td>valid parentheses, next greater element</td></tr>
+      <tr><td><b>Recursion / tree walk</b></td><td>nested structures, trees</td><td>flatten nested array, tree depth, traversals</td></tr>
+      <tr><td><b>Binary search</b></td><td>sorted, "find position", "minimum that satisfies"</td><td>search rotated array, first bad version</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p><b>Complexity, in one line each:</b> array index O(1), hash lookup O(1) average, sort O(n log n), binary
+  search O(log n), nested loop O(n&sup2;). Always state the complexity of your solution before they ask &mdash; it's
+  free credit.</p>
+
+  <div class="warnbox">
+    <span class="lab">How to behave in a coding round</span>
+    <p><b>Restate the problem</b> and confirm with an example before writing anything. <b>Say the brute force
+    first</b> ("this is O(n&sup2;), let me improve it") &mdash; it shows you can always produce a working answer.
+    <b>Then optimise</b> and name what the improvement costs. <b>Test with edge cases out loud:</b> empty
+    input, one element, duplicates, negatives.</p>
+    <p>An interviewer would rather see a working O(n&sup2;) with clear reasoning than a silent forty minutes
+    chasing the optimal answer.</p>
+  </div>
+
+  <h3>Testing</h3>
+
+  <div class="qa">
+    <p class="q">The testing pyramid, and what to test</p>
+    <p><b>Unit</b> &mdash; one function in isolation. Many, fast, cheap. <b>Integration</b> &mdash; several pieces
+    together, e.g. a route hitting a real test database. Fewer, slower, catch the bugs unit tests miss.
+    <b>End-to-end</b> &mdash; a real browser through a real flow. Fewest, slowest, most brittle, but they're the
+    only ones that prove the product works.</p>
+    <p class="fu"><b>Your position is defensible and specific:</b> tests concentrated where failures are
+    expensive and invisible &mdash; the money layer &mdash; and none on the frontend, where failures are visible and
+    cheap. Say it's a prioritisation, not a principle, and give the order you'd add them.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Mocking, TDD, and coverage</p>
+    <p><b>Mocking</b> replaces a dependency with a controlled fake &mdash; necessary for third-party APIs and
+    network calls. <b>The danger</b> is over-mocking: you end up testing your mocks. <em>Your Section 2
+    Story C is exactly this &mdash; every test passed against a permissive dev config while the real production
+    path was broken.</em> That's a genuinely strong answer to "how do you decide what to mock".</p>
+    <p><b>TDD</b> &mdash; red, green, refactor. Honest position: "I use it where the contract is clear and the
+    logic is fiddly, like money arithmetic and tax rules. I don't use it for exploratory UI work where the
+    design changes as I build."</p>
+    <p><b>Coverage</b> &mdash; a weak target. 100% coverage of trivial getters proves nothing. Say what you
+    actually did: <b>invariant tests</b> on the money paths &mdash; <code>gross &minus; fee = net</code>,
+    <code>total === sum(lines)</code>, <code>brandPaid &minus; creatorGot === platformKept</code>. Testing
+    properties rather than examples is a level above what most candidates describe.</p>
+  </div>
+
+  <!-- ================= 11. INTERVIEW DAY ================= -->

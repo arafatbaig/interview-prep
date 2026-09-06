@@ -1,0 +1,154 @@
+<p class="lede">A grid is just a graph where the neighbours are up, down, left and right. Once you see that,
+  half of "hard-looking" problems become BFS.</p>
+
+<pre><code><span class="c">// adjacency list — the standard representation</span>
+const graph = new Map();
+const addEdge = (a, b) =&gt; {
+  if (!graph.has(a)) graph.set(a, []);
+  if (!graph.has(b)) graph.set(b, []);
+  graph.get(a).push(b);
+  graph.get(b).push(a);          <span class="c">// omit this line for a directed graph</span>
+};</code></pre>
+
+  <div class="warnbox">
+    <span class="lab">BFS or DFS? The rule</span>
+    <p><b>BFS for shortest path</b> in an unweighted graph &mdash; it explores level by level, so the first time
+    you reach a node is guaranteed to be by the shortest route. <b>DFS for "explore everything"</b> &mdash;
+    connected components, cycle detection, path existence.</p>
+    <p>And <b>mark visited when you enqueue, not when you dequeue.</b> Marking on dequeue lets the same node
+    be added several times before it's processed, which is the most common BFS bug.</p>
+  </div>
+
+  <details class="prob">
+    <summary>Number of islands &mdash; the canonical grid problem<span class="tag med">medium</span></summary>
+    <div class="body">
+      <h6>Think first</h6>
+      <p>Walk every cell. When you find unvisited land, that's a new island &mdash; then flood-fill everything
+      connected to it so it's never counted again.</p>
+<pre><code>function numIslands(grid) {
+  if (!grid.length) return 0;
+  const rows = grid.length, cols = grid[0].length;
+  let count = 0;
+
+  const sink = (r, c) =&gt; {
+    if (r &lt; 0 || c &lt; 0 || r &gt;= rows || c &gt;= cols || grid[r][c] !== '1') return;
+    grid[r][c] = '0';                  <span class="c">// mark visited by sinking it</span>
+    sink(r + 1, c); sink(r - 1, c);
+    sink(r, c + 1); sink(r, c - 1);
+  };
+
+  for (let r = 0; r &lt; rows; r++) {
+    for (let c = 0; c &lt; cols; c++) {
+      if (grid[r][c] === '1') { count++; sink(r, c); }
+    }
+  }
+  return count;
+}</code></pre>
+      <p><b>O(rows &times; cols)</b> &mdash; every cell is visited at most once. Mention that mutating the input
+      avoids a visited set but destroys the grid; if that matters, use a separate <code>Set</code> of
+      <code>`${r},${c}`</code> keys.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Rotting oranges &mdash; BFS with levels as time<span class="tag med">medium</span></summary>
+    <div class="body">
+      <h6>Think first</h6>
+      <p>All rotten oranges spread simultaneously, so this is <b>multi-source BFS</b>: seed the queue with
+      every rotten orange at once, and each BFS level is one minute.</p>
+<pre><code>function orangesRotting(grid) {
+  const rows = grid.length, cols = grid[0].length;
+  const q = []; let fresh = 0;
+
+  for (let r = 0; r &lt; rows; r++)
+    for (let c = 0; c &lt; cols; c++) {
+      if (grid[r][c] === 2) q.push([r, c]);
+      else if (grid[r][c] === 1) fresh++;
+    }
+
+  let head = 0, minutes = 0;
+  const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+
+  while (head &lt; q.length &amp;&amp; fresh &gt; 0) {
+    const size = q.length - head;
+    for (let i = 0; i &lt; size; i++) {
+      const [r, c] = q[head++];
+      for (const [dr, dc] of dirs) {
+        const nr = r + dr, nc = c + dc;
+        if (nr &lt; 0 || nc &lt; 0 || nr &gt;= rows || nc &gt;= cols || grid[nr][nc] !== 1) continue;
+        grid[nr][nc] = 2;
+        fresh--;
+        q.push([nr, nc]);
+      }
+    }
+    minutes++;
+  }
+  return fresh === 0 ? minutes : -1;   <span class="c">// unreachable fresh oranges → -1</span>
+}</code></pre>
+      <p><b>Multi-source BFS is worth naming explicitly.</b> It also solves "walls and gates" and "01 matrix".</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Course schedule &mdash; cycle detection / topological sort<span class="tag med">medium</span></summary>
+    <div class="body">
+      <h6>Think first</h6>
+      <p>"Can I finish all courses given prerequisites?" is exactly "does this directed graph have a cycle?"
+      Kahn's algorithm answers it by repeatedly removing nodes with no remaining prerequisites.</p>
+<pre><code>function canFinish(numCourses, prerequisites) {
+  const adj = Array.from({ length: numCourses }, () =&gt; []);
+  const indegree = new Array(numCourses).fill(0);
+
+  for (const [course, pre] of prerequisites) {
+    adj[pre].push(course);
+    indegree[course]++;
+  }
+
+  const q = [];
+  for (let i = 0; i &lt; numCourses; i++) if (indegree[i] === 0) q.push(i);
+
+  let head = 0, done = 0;
+  while (head &lt; q.length) {
+    const cur = q[head++];
+    done++;
+    for (const next of adj[cur]) {
+      if (--indegree[next] === 0) q.push(next);
+    }
+  }
+  return done === numCourses;   <span class="c">// couldn't finish all → a cycle exists</span>
+}</code></pre>
+      <p><b>O(V + E).</b> Recognising "prerequisites" as a topological sort is the whole question. The same
+      code with an output array gives you the actual course order.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Clone a graph<span class="tag med">medium</span></summary>
+    <div class="body">
+<pre><code>function cloneGraph(node, map = new Map()) {
+  if (!node) return null;
+  if (map.has(node)) return map.get(node);      <span class="c">// already cloned → return it</span>
+
+  const copy = { val: node.val, neighbors: [] };
+  map.set(node, copy);                          <span class="c">// set BEFORE recursing — breaks cycles</span>
+  for (const n of node.neighbors) copy.neighbors.push(cloneGraph(n, map));
+  return copy;
+}</code></pre>
+      <p><b>Registering the clone before recursing is the entire trick</b> &mdash; without it, a cycle in the graph
+      causes infinite recursion. Point at that line.</p>
+    </div>
+  </details>
+
+  <div class="hi">
+    <span class="lab">Hinglish</span>
+    <p><b>Grid bhi ek graph hai</b> &mdash; har cell ke 4 padosi (upar, neeche, left, right). Ye samajh aate hi
+    aadhe "mushkil" sawaal aasaan ho jaate hain.</p>
+    <p><b>BFS ya DFS?</b> "Sabse chhota raasta" chahiye to <b>BFS</b> (level by level jaata hai, isliye pehli
+    baar pahunchna hi sabse chhota hai). "Sab kuch ghoomna" hai to <b>DFS</b>.</p>
+    <p><b>Sabse common bug:</b> visited ko <b>queue mein daalte waqt</b> mark karo, nikaalte waqt nahi. Warna
+    ek hi node kai baar queue mein aa jaayega.</p>
+    <p><b>Course schedule</b> jaisa sawaal aaye ("pehle ye phir wo") &mdash; wo <b>topological sort</b> hai, aur
+    "kya poora ho sakta hai" ka matlab "cycle hai ya nahi". Naam bol dena hi aadha jawaab hai.</p>
+  </div>
+
+  <!-- ============ RECURSION ============ -->

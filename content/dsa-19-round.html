@@ -1,0 +1,44 @@
+<p class="lede">How you behave is scored as heavily as what you produce. Follow this sequence every single
+  time and you can't go badly wrong.</p>
+
+  <div class="say">
+    <span class="lab">The six-step method</span>
+    <p><b>1. Restate and clarify (1&ndash;2 min).</b> Repeat the problem in your own words. Ask: can the input
+    be empty? Are there duplicates? Negative numbers? Is it sorted? How large is n? Confirm with a small
+    example.</p>
+    <p><b>2. Say the brute force.</b> "The straightforward way is two nested loops, O(n&sup2;)." This guarantees
+    you have <em>something</em>, and it gives you a baseline to improve on.</p>
+    <p><b>3. Improve it out loud.</b> "The repeated work is searching for the partner &mdash; a hash map makes that
+    O(1), so the whole thing becomes O(n)." <b>This is the part being marked.</b></p>
+    <p><b>4. Then write code.</b> Not before. Talk while you type.</p>
+    <p><b>5. Test it out loud</b> with a real example, walking through line by line. Then edge cases: empty
+    input, one element, all duplicates, negatives.</p>
+    <p><b>6. State time and space complexity</b> before they ask, and say what you'd improve with more time.</p>
+  </div>
+
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Situation</th><th>What to say</th></tr></thead>
+    <tbody>
+      <tr><td>Completely stuck</td><td>"I'm not seeing the optimal approach yet. Let me start with brute force and improve from there." <b>Never sit silent.</b></td></tr>
+      <tr><td>Stuck after brute force</td><td>"The repeated work here is X. I'm wondering if I can trade memory for time." Interviewers hint when they can hear your reasoning.</td></tr>
+      <tr><td>You've seen the problem</td><td>Say so. "I've seen this before, so let me explain the approach rather than just typing it." Honesty here is respected; pretending is transparent.</td></tr>
+      <tr><td>You spot a bug mid-code</td><td>"That's wrong &mdash; if the array is empty this breaks." Catching your own bugs scores <em>positively</em>.</td></tr>
+      <tr><td>They suggest something</td><td>Take it. It's a hint, not a trap. "That's a good point &mdash; so if I sort first, then…"</td></tr>
+      <tr><td>Time is running out</td><td>"I won't finish the full implementation, but the approach is X and the remaining piece is Y." Partial credit is real.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="hi">
+    <span class="lab">Hinglish &mdash; round mein kaise behave karo</span>
+    <p><b>Chup mat baitho.</b> Ye sabse badi galti hai. Interviewer tumhari <b>soch</b> dekh raha hai, sirf
+    final code nahi. Chup rahoge to usko lagega tum atak gaye ho, chahe tum soch hi rahe ho.</p>
+    <p><b>Pehle brute force bolo.</b> "Do nested loop se ho jaayega, O(n&sup2;)" &mdash; isse ye pakka ho jaata hai
+    ki tumhare paas kuch to hai. Phir improve karo.</p>
+    <p><b>Code baad mein likho.</b> Pehle 2 minute sawaal poocho, phir approach bolo, phir type karo.</p>
+    <p><b>Agar problem pehle dekhi hai</b> to saaf bol do. Chhupana bura lagta hai, aur pakad liya jaata hai.</p>
+    <p><b>Complexity khud se bolo</b> &mdash; "time O(n), space O(n)". Poochne se pehle bolna free marks hai.</p>
+  </div>
+
+  <!-- ============ PLAN ============ -->

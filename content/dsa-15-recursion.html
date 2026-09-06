@@ -1,0 +1,129 @@
+<p class="lede">Backtracking is "try, recurse, undo". Once you have the template, subsets, permutations and
+  combinations are all the same problem.</p>
+
+<pre><code><span class="c">// every recursion needs these two things, in this order</span>
+function solve(input) {
+  if (baseCase) return something;   <span class="c">// 1. when to stop</span>
+  return combine(solve(smaller));   <span class="c">// 2. shrink the problem</span>
+}
+
+<span class="c">// THE backtracking template</span>
+function backtrack(path, choices) {
+  if (isComplete(path)) { results.push([...path]); return; }  <span class="c">// copy, not reference!</span>
+  for (const choice of choices) {
+    if (!isValid(choice)) continue;
+    path.push(choice);          <span class="c">// choose</span>
+    backtrack(path, next);      <span class="c">// explore</span>
+    path.pop();                 <span class="c">// UNDO — this is the "backtracking"</span>
+  }
+}</code></pre>
+
+  <div class="warnbox">
+    <span class="lab">The two bugs that ruin backtracking</span>
+    <p><b>Pushing the array itself instead of a copy.</b> <code>results.push(path)</code> stores a reference &mdash;
+    and since <code>path</code> keeps mutating, every result ends up identical (usually empty). Always
+    <code>[...path]</code>.</p>
+    <p><b>Forgetting the undo.</b> No <code>path.pop()</code> means state leaks into sibling branches and the
+    output is nonsense.</p>
+  </div>
+
+  <details class="prob">
+    <summary>Subsets &mdash; the power set<span class="tag med">medium</span></summary>
+    <div class="body">
+<pre><code>function subsets(nums) {
+  const out = [], path = [];
+  const go = (start) =&gt; {
+    out.push([...path]);                  <span class="c">// every node is a valid subset</span>
+    for (let i = start; i &lt; nums.length; i++) {
+      path.push(nums[i]);
+      go(i + 1);                          <span class="c">// i+1 prevents reusing an element</span>
+      path.pop();
+    }
+  };
+  go(0);
+  return out;
+}</code></pre>
+      <p><b>O(2&#8319;)</b> &mdash; there are 2&#8319; subsets, so that's optimal. The <code>start</code> index is what
+      stops you generating <code>[1,2]</code> and <code>[2,1]</code> as different subsets.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Permutations<span class="tag med">medium</span></summary>
+    <div class="body">
+<pre><code>function permute(nums) {
+  const out = [], path = [], used = new Array(nums.length).fill(false);
+  const go = () =&gt; {
+    if (path.length === nums.length) { out.push([...path]); return; }
+    for (let i = 0; i &lt; nums.length; i++) {
+      if (used[i]) continue;              <span class="c">// each element once per permutation</span>
+      used[i] = true;  path.push(nums[i]);
+      go();
+      path.pop();      used[i] = false;   <span class="c">// undo BOTH pieces of state</span>
+    }
+  };
+  go();
+  return out;
+}</code></pre>
+      <p><b>O(n! &times; n).</b> Note the difference from subsets: permutations start the loop at 0 every time
+      and use a <code>used</code> array, because order matters here and it didn't there.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Combination sum &mdash; reuse allowed<span class="tag med">medium</span></summary>
+    <div class="body">
+<pre><code>function combinationSum(candidates, target) {
+  const out = [], path = [];
+  const go = (start, remaining) =&gt; {
+    if (remaining === 0) { out.push([...path]); return; }
+    if (remaining &lt; 0) return;            <span class="c">// prune — stop going deeper</span>
+    for (let i = start; i &lt; candidates.length; i++) {
+      path.push(candidates[i]);
+      go(i, remaining - candidates[i]);   <span class="c">// i, not i+1 → same number reusable</span>
+      path.pop();
+    }
+  };
+  go(0, target);
+  return out;
+}</code></pre>
+      <p><b>The <code>i</code> vs <code>i + 1</code> distinction is the entire question.</b>
+      <code>i</code> allows reuse; <code>i + 1</code> forbids it. And the <code>remaining &lt; 0</code> return
+      is <b>pruning</b> &mdash; naming that word earns credit.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Generate valid parentheses<span class="tag med">medium</span></summary>
+    <div class="body">
+<pre><code>function generateParenthesis(n) {
+  const out = [], path = [];
+  const go = (open, close) =&gt; {
+    if (path.length === 2 * n) { out.push(path.join('')); return; }
+    if (open &lt; n)     { path.push('('); go(open + 1, close); path.pop(); }
+    if (close &lt; open) { path.push(')'); go(open, close + 1); path.pop(); }
+  };
+  go(0, 0);
+  return out;
+}</code></pre>
+      <p>Instead of generating everything and filtering, the two conditions make invalid strings
+      <b>impossible to build</b>. That's constraint-driven backtracking, and it's much faster than
+      generate-then-validate.</p>
+    </div>
+  </details>
+
+  <div class="hi">
+    <span class="lab">Hinglish</span>
+    <p>Backtracking teen shabd hai: <b>choose &rarr; explore &rarr; undo.</b> Ek option lo, aage badho, wapas aake
+    <b>hata do</b>. Wahi <code>path.pop()</code> hi "backtracking" hai.</p>
+    <p><b>Sabse badi galti:</b> <code>out.push(path)</code> likhna. Wo <b>reference</b> daal deta hai, aur
+    path badalta rehta hai &mdash; to saare answers ek jaise (ya khaali) ho jaate hain. Hamesha
+    <code>[...path]</code> likho.</p>
+    <p><b>Subsets vs Permutations ka farak:</b> subsets mein loop <code>start</code> se shuru hota hai (order
+    matter nahi karta), permutations mein 0 se shuru hota hai + <code>used</code> array (order matter karta
+    hai).</p>
+    <p><b>Combination sum:</b> <code>go(i)</code> matlab wahi number dobara use kar sakte ho,
+    <code>go(i+1)</code> matlab nahi. Bas yahi ek line pura sawaal decide karti hai.</p>
+  </div>
+
+  <!-- ============ HEAP ============ -->

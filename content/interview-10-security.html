@@ -1,0 +1,177 @@
+<p class="lede">Your strongest theory area, because Section 2 gives you a real example for almost every
+  item. This section adds the browser and protocol fundamentals that were missing.</p>
+
+  <h3>The vulnerabilities</h3>
+
+  <div class="qa">
+    <p class="q">What is XSS and how do you prevent it?</p>
+    <p><b>Cross-site scripting</b> &mdash; an attacker gets their JavaScript to run in another user's page, giving
+    them everything that page can do: read <code>localStorage</code>, call your API as that user, rewrite the
+    DOM. Three kinds: <b>stored</b> (saved in your database and served to everyone), <b>reflected</b>
+    (bounced back from a URL parameter), <b>DOM-based</b> (client code writes untrusted input into the page).</p>
+    <p><b>Prevention:</b> escape on output, not input &mdash; React does this automatically for
+    <code>{value}</code>. Sanitise any HTML you must render (DOMPurify). Never
+    <code>dangerouslySetInnerHTML</code> with unsanitised content. Set a <b>Content-Security-Policy</b> so
+    injected inline scripts don't execute even if something slips through.</p>
+    <p class="fu"><b>Your answer:</b> "DOMPurify on user HTML, CSP via helmet, and no unsanitised
+    <code>dangerouslySetInnerHTML</code> anywhere &mdash; which matters more for us than most apps because our
+    tokens are in localStorage."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Explain CSRF and its prevention.</p>
+    <p><b>Cross-site request forgery</b> &mdash; a malicious site causes the user's browser to send a request to
+    <em>your</em> site, and because the browser <b>automatically attaches cookies</b>, it arrives
+    authenticated. The user never sees it.</p>
+    <p><b>Prevention:</b> <code>SameSite=Lax</code> or <code>Strict</code> cookies (now the default in modern
+    browsers, and most of the fix); an anti-CSRF token the attacker's page can't read; and checking Origin or
+    Referer on state-changing requests.</p>
+    <p class="fu"><b>The key insight for your project:</b> "CSRF is a <em>cookie</em> problem. We use Bearer
+    tokens in a header, which a cross-site form submission can't set, so we're structurally immune today.
+    But it comes back the moment we move the refresh token into an httpOnly cookie &mdash; which is exactly why
+    that migration is CSRF work, not just a storage change." <b>That answer connects two topics and shows
+    you understand the mechanism, not the checklist.</b></p>
+  </div>
+
+  <div class="qa">
+    <p class="q">SQL and NoSQL injection</p>
+    <p><b>SQL injection</b> &mdash; user input concatenated into a query string changes the query's meaning. Fix:
+    parameterised queries, never string concatenation.</p>
+    <p><b>NoSQL injection</b> is the one people forget. If a JSON body reaches a query unchecked, a user can
+    send <code>{"password": {"$gt": ""}}</code> instead of a string &mdash; and <code>$gt: ""</code> matches
+    everything, bypassing the password check entirely.</p>
+    <p><b>Fix:</b> validate types before they reach the query. Zod rejecting a non-string password closes
+    this exactly, and Mongoose casting helps too. Say "we validate every request body with Zod, so a query
+    operator can never arrive where a string is expected."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Password storage &mdash; best practice</p>
+    <p>Hash with a <b>slow, salted</b> algorithm designed for passwords: bcrypt, scrypt or Argon2. Never
+    MD5/SHA-256 alone &mdash; they're fast, which is exactly wrong here. bcrypt salts automatically and the cost
+    factor is tunable as hardware improves.</p>
+    <p class="fu"><b>Your specifics:</b> bcrypt at 12 rounds, <code>select: false</code> on the hash field,
+    and the 72-byte cap &mdash; bcrypt only hashes the first 72 bytes, so without a length cap two different long
+    passwords could authenticate the same account. That last detail is memorable and almost nobody has it.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Security headers, and the OWASP shortlist</p>
+    <p><b>Headers:</b> <code>Content-Security-Policy</code> (restricts what can load and execute),
+    <code>Strict-Transport-Security</code> (HTTPS only, remembered by the browser),
+    <code>X-Frame-Options</code> / <code>frame-ancestors</code> (anti-clickjacking),
+    <code>X-Content-Type-Options: nosniff</code>, <code>Referrer-Policy</code>. helmet sets sensible defaults
+    for all of them.</p>
+    <p><b>The categories worth naming</b> if asked "what vulnerabilities do you know": broken access control,
+    cryptographic failures, injection, insecure design, security misconfiguration, vulnerable dependencies,
+    authentication failures, SSRF.</p>
+  </div>
+
+  <h3>HTTP and the browser</h3>
+
+  <div class="qa">
+    <p class="q">What is CORS, and why does an <code>OPTIONS</code> request appear?</p>
+    <p>CORS is a <b>browser</b> rule, not a server security feature. By default a page on origin A can't read
+    a response from origin B; CORS is the mechanism by which B <em>opts in</em> to being read by A, using
+    <code>Access-Control-Allow-Origin</code> and friends.</p>
+    <p>For anything beyond a "simple" request &mdash; a custom header like <code>Authorization</code>, or a
+    content type other than form/text/plain &mdash; the browser first sends a <b>preflight</b>
+    <code>OPTIONS</code> request asking "am I allowed to send this method with these headers?" Only if the
+    server answers affirmatively does the real request go.</p>
+    <p class="fu"><b>Two things that impress:</b> "CORS protects the <em>user</em>, not the server &mdash; curl
+    ignores it entirely, so it's never a substitute for authorisation." And "with
+    <code>credentials: true</code> you cannot use <code>*</code>, you must echo a specific origin &mdash; which
+    is why our allowlist comes from env rather than being a wildcard."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Status codes &mdash; the ones to know cold</p>
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th>Code</th><th>Means</th><th>Use when</th></tr></thead>
+      <tbody>
+        <tr><td>200 / 201 / 204</td><td>OK / Created / No Content</td><td>read / created a resource / success with no body (our logout)</td></tr>
+        <tr><td>301 vs 302</td><td>Moved permanently vs temporarily</td><td>301 is cached by browsers &mdash; hard to undo. Default to 302 unless you mean forever</td></tr>
+        <tr><td>304</td><td>Not Modified</td><td>the client's cached copy is still valid</td></tr>
+        <tr><td><b>400</b></td><td>Bad Request</td><td>malformed or failing validation</td></tr>
+        <tr><td><b>401 vs 403</b></td><td>Unauthenticated vs unauthorised</td><td><b>401 = we don't know who you are</b> (log in). <b>403 = we know, and you still can't.</b> The most commonly confused pair</td></tr>
+        <tr><td>404 / 409</td><td>Not Found / Conflict</td><td>409 for a duplicate email or a state that has already moved on</td></tr>
+        <tr><td>422</td><td>Unprocessable Entity</td><td>syntactically valid but semantically wrong</td></tr>
+        <tr><td><b>429</b></td><td>Too Many Requests</td><td>rate limited &mdash; you return this from three limiters</td></tr>
+        <tr><td>500 / 502 / 503</td><td>Server error / bad gateway / unavailable</td><td>502 from a proxy whose upstream failed; 503 when a dependency is down (your uploads with no R2 credentials)</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <div class="qa">
+    <p class="q">Cookies vs localStorage vs sessionStorage</p>
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th></th><th>Cookies</th><th>localStorage</th><th>sessionStorage</th></tr></thead>
+      <tbody>
+        <tr><td>Sent to server</td><td>automatically, every request</td><td>never</td><td>never</td></tr>
+        <tr><td>Readable by JS</td><td>no if <code>httpOnly</code></td><td>yes</td><td>yes</td></tr>
+        <tr><td>Size</td><td>~4 KB</td><td>~5&ndash;10 MB</td><td>~5&ndash;10 MB</td></tr>
+        <tr><td>Lifetime</td><td>expiry you set</td><td>until cleared</td><td>until the tab closes</td></tr>
+        <tr><td>Main risk</td><td>CSRF</td><td>XSS</td><td>XSS</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="fu"><b>The whole trade-off in one line:</b> httpOnly cookies are safe from XSS but exposed to
+    CSRF; localStorage is the reverse. Which is why the strongest pattern is a <b>short-lived access token in
+    memory</b> plus a <b>refresh token in an httpOnly cookie</b> &mdash; and why that's on your roadmap.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">HTTP caching headers</p>
+    <p><code>Cache-Control</code> is the main control: <code>max-age</code> (seconds),
+    <code>no-cache</code> (cache but revalidate first), <code>no-store</code> (never cache &mdash; for anything
+    sensitive), <code>immutable</code> (never revalidate). <code>ETag</code> is a content fingerprint; the
+    browser sends <code>If-None-Match</code> and gets a cheap <b>304</b> if unchanged.</p>
+    <p class="fu"><b>The standard SPA pattern, which your Vite build already does:</b> hashed asset filenames
+    served with a one-year immutable cache, and <code>index.html</code> with <code>no-cache</code> so a new
+    deploy is picked up immediately.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What happens when you type a URL and press enter?</p>
+    <ol>
+      <li><b>DNS resolution</b> &mdash; browser cache, OS cache, then a resolver walking root &rarr; TLD &rarr;
+      authoritative nameserver, returning an IP.</li>
+      <li><b>TCP handshake</b> (SYN, SYN-ACK, ACK), or QUIC over UDP for HTTP/3.</li>
+      <li><b>TLS handshake</b> &mdash; certificate presented and validated against a trusted CA, then a shared
+      symmetric key agreed.</li>
+      <li><b>HTTP request</b> sent; a CDN or reverse proxy may answer from cache before it reaches origin.</li>
+      <li><b>Server responds</b>; the browser parses HTML, builds the DOM and CSSOM, runs JavaScript, computes
+      layout, paints.</li>
+      <li>For a SPA, the HTML is a shell &mdash; then the JS bundle loads, React mounts, and it fetches data.</li>
+    </ol>
+    <p class="fu"><b>Tie it to your deployment</b> and you turn a stock question into a project answer:
+    "in our case DNS resolves to Cloudflare, TLS terminates at their edge, and the request travels down an
+    outbound tunnel to the origin &mdash; there's no public origin IP to connect to at all."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">HTTPS and TLS &mdash; how does it work?</p>
+    <p>HTTP inside an encrypted TLS tunnel. The handshake: client sends supported ciphers, server returns its
+    certificate, client validates it against a trusted CA, they agree a shared symmetric key using asymmetric
+    crypto, and everything after is symmetrically encrypted because that's far faster.</p>
+    <p>It provides three things, and naming all three is the good answer: <b>encryption</b>,
+    <b>authentication</b> (you're talking to who you think), <b>integrity</b> (nothing altered in transit).</p>
+  </div>
+
+  <div class="hi">
+    <span class="lab">Hinglish &mdash; security ke asli points</span>
+    <p><b>XSS vs CSRF ka farak</b> zaroor samajh lo. XSS = attacker ka <b>code tumhare page pe chal gaya</b>.
+    CSRF = attacker ne <b>user ke browser se request bhijwa di</b>, aur cookie apne aap lag gayi.</p>
+    <p><b>CSRF cookie ki problem hai.</b> Tum Bearer token header mein bhejte ho, aur dusri site header set
+    nahi kar sakti &mdash; isliye abhi tum safe ho. Par jis din refresh token cookie mein daaloge, CSRF wapas aa
+    jaayega. Ye connection bolna &mdash; bahut strong lagta hai.</p>
+    <p><b>NoSQL injection</b> yaad rakho: agar password ki jagah <code>{"$gt": ""}</code> aa gaya to wo
+    <b>sabse match</b> kar jaayega. Isliye Zod se type check zaroori hai.</p>
+    <p><b>401 vs 403:</b> 401 = "tum kaun ho, pata nahi" (login karo). 403 = "pata hai tum kaun ho, phir bhi
+    nahi" (permission nahi). Ye sabse zyada confuse kiya jaata hai.</p>
+  </div>
+
+  <!-- ================= 8. AWS & SYSTEM DESIGN ================= -->

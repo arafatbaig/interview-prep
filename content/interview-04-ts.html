@@ -1,0 +1,361 @@
+<p class="lede">Your resume says TypeScript on nearly every line and both codebases run in strict mode &mdash;
+  so expect this to be probed properly, not skimmed. Most of it you use daily; the gap is usually the
+  vocabulary for explaining <em>why</em>.</p>
+
+  <div class="qa">
+    <p class="q">What does TypeScript actually give you?</p>
+    <div class="ans def"><span class="k">Definition</span>
+      <p>"Static types checked at compile time. It <b>erases completely</b> at build &mdash; the shipped
+      JavaScript contains no type information and no runtime cost. You get errors caught before running, safe
+      refactoring, and editor autocomplete that knows your shapes."</p>
+    </div>
+    <div class="ans mine"><span class="k">Your example</span>
+      <p>"The limit matters as much as the value: because it erases, <b>it can't validate data arriving at
+      runtime</b>. An API response typed as <code>User</code> is a promise from me, not a guarantee."</p>
+      <p>"Which is exactly why we validate request bodies and the environment with <b>Zod</b> at the boundary.
+      TypeScript covers everything inside the program; Zod covers what comes in from outside. They're
+      complementary, not redundant &mdash; and our env validation fails the server at boot rather than surfacing
+      as a 500 on the first request."</p>
+    </div>
+    <div class="ans why"><span class="k">Why this lands</span>
+      <p>Most candidates describe TypeScript as "types for JavaScript" and stop. Naming the <em>erasure</em>
+      and what it implies shows you understand the compile/runtime boundary &mdash; and the Zod pairing proves you
+      hit that limit in real code and solved it deliberately.</p>
+    </div>
+    <div class="ans hin"><span class="k">Hinglish</span>
+      <p>TypeScript build ke time <b>gayab</b> ho jaata hai &mdash; chalte hue code mein types hote hi nahi.
+      Isliye wo <b>bahar se aaye data ko check nahi kar sakta</b>. API se galat data aa gaya to TypeScript
+      chup rahega.</p>
+      <p>Isi liye <b>Zod</b> chahiye boundary pe. Ye jodi bolna &mdash; "andar TypeScript, bahar Zod" &mdash; sunke pata
+      chal jaata hai ki tumne ye problem asli mein face ki hai.</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <p class="q"><code>interface</code> vs <code>type</code></p>
+<pre><code>interface User { id: string; name: string }
+interface User { email: string }        <span class="c">// declaration merging — now has all three</span>
+
+type Point = { x: number; y: number };
+type Id = string | number;              <span class="c">// only `type` can do unions</span>
+type WithTime = Point &amp; { at: Date };   <span class="c">// intersection</span></code></pre>
+    <div class="ans def"><span class="k">Definition</span>
+      <p>"<b>Interfaces</b> can be re-opened and merged, and are conventional for object shapes and public
+      APIs. <b>Types</b> can express unions, intersections, primitives, tuples and mapped types &mdash; strictly
+      more powerful."</p>
+    </div>
+    <div class="ans mine"><span class="k">Your example</span>
+      <p>"In practice I use interface for object shapes others might extend, and type for everything else &mdash;
+      especially unions. Our API response shapes are interfaces; things like
+      <code>type EscrowState = 'held' | 'released' | 'refunded'</code> have to be types."</p>
+      <p>"Honestly though, the difference matters far less than the consistency. Pick one convention per
+      codebase and stay in it &mdash; mixing both for the same kind of thing is the actual problem."</p>
+    </div>
+    <div class="ans why"><span class="k">Why this lands</span>
+      <p>This question is often a trap for over-claiming. The candidates who recite six differences sound
+      rehearsed. Saying "here's the real difference, and here's why it rarely matters in practice" reads as
+      someone who has actually maintained a codebase.</p>
+    </div>
+    <div class="ans hin"><span class="k">Hinglish</span>
+      <p>Sirf ek asli farak yaad rakho: <b>union sirf <code>type</code> se ban sakta hai</b>
+      (<code>'a' | 'b'</code>), aur <b>interface dobara khol ke badhaya ja sakta hai</b> (declaration
+      merging).</p>
+      <p>Baaki 90% cases mein dono same kaam karte hain. Isliye jawaab mein ye zaroor bolo: "jo bhi choose
+      karo, poore codebase mein <b>ek jaisa</b> rakho" &mdash; yahi asli practical baat hai.</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <p class="q"><code>any</code> vs <code>unknown</code> vs <code>never</code></p>
+    <p><b><code>any</code></b> switches type checking off &mdash; it spreads silently and defeats the point.
+    <b><code>unknown</code></b> is the safe version: you can hold anything in it, but you must <b>narrow</b>
+    before using it. <b><code>never</code></b> means a value that can't exist &mdash; the return type of a function
+    that always throws, and what an exhaustive switch narrows to.</p>
+<pre><code>function handle(input: unknown) {
+  if (typeof input === 'string') return input.toUpperCase();  <span class="c">// narrowed</span>
+  <span class="c">// input.toUpperCase() here would be an error — good</span>
+}
+
+<span class="c">// exhaustiveness check — add a new status and this stops compiling</span>
+function label(s: 'held' | 'released' | 'refunded'): string {
+  switch (s) {
+    case 'held':     return 'In escrow';
+    case 'released': return 'Paid out';
+    case 'refunded': return 'Refunded';
+    default:         { const _x: never = s; return _x; }
+  }
+}</code></pre>
+    <div class="ans def"><span class="k">Definition</span>
+      <p>"<code>any</code> switches type checking off &mdash; it spreads silently and defeats the point.
+      <code>unknown</code> is the safe version: you can hold anything, but you must <b>narrow</b> before using
+      it. <code>never</code> is a value that can't exist &mdash; the return type of a function that always throws,
+      and what an exhaustive switch narrows to."</p>
+    </div>
+    <div class="ans mine"><span class="k">Your example</span>
+      <p>"The <code>never</code> exhaustiveness check is the one I actually rely on. Our escrow states are a
+      union &mdash; held, released, refunded, disputed. If someone adds a new state and forgets to handle it in a
+      switch, that <code>const _x: never = s</code> line <b>stops the build</b>."</p>
+      <p>"That turns 'we added a state and forgot it in four places' from a runtime bug into a compile error.
+      In a money path, that difference is everything &mdash; a missed state there isn't a rendering glitch, it's an
+      engagement stuck in a state nobody handles."</p>
+    </div>
+    <div class="ans why"><span class="k">Why this lands</span>
+      <p>Anyone can define <code>any</code> vs <code>unknown</code>. Almost nobody brings <code>never</code>
+      to life as a <em>safety mechanism</em>. And tying it to a money path shows you choose type strictness
+      based on what a bug would cost &mdash; which is judgement, not knowledge.</p>
+    </div>
+    <div class="ans hin"><span class="k">Hinglish</span>
+      <p><code>any</code> matlab "checking band karo" &mdash; aur wo chupke se poore code mein phail jaata hai.
+      <code>unknown</code> safe version hai: rakh sakte ho kuch bhi, par <b>use karne se pehle check karna
+      padega</b>.</p>
+      <p><code>never</code> wala switch trick sabse kaam ka hai. Nayi state add karo aur handle karna bhool
+      jao &mdash; to <b>compile hi nahi hoga</b>. Runtime ka bug compile error ban gaya.</p>
+      <p>Aur ye bolna: "paise wale code mein ye farak sabse zyada matter karta hai" &mdash; isse pata chalta hai ki
+      tum soch ke strict ho, bas shauk se nahi.</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <p class="q">Generics &mdash; explain them without the jargon</p>
+    <p>"A generic is a type parameter &mdash; it lets a function or type work over many types while
+    <em>preserving</em> the relationship between input and output, instead of throwing it away with
+    <code>any</code>."</p>
+<pre><code>function first&lt;T&gt;(arr: T[]): T | undefined { return arr[0]; }
+first([1, 2, 3]);        <span class="c">// number | undefined — the type is kept</span>
+
+<span class="c">// constrained: T must have an id</span>
+function byId&lt;T extends { id: string }&gt;(items: T[], id: string) {
+  return items.find(i =&gt; i.id === id);
+}
+
+<span class="c">// your real one</span>
+async function apiFetch&lt;T&gt;(path: string, opts?: RequestInit): Promise&lt;T&gt; { … }
+const gigs = await apiFetch&lt;Gig[]&gt;('/api/gigs');</code></pre>
+    <div class="ans def"><span class="k">Definition</span>
+      <p>"A generic is a type parameter. It lets a function or type work over many types while
+      <b>preserving the relationship</b> between input and output, instead of throwing that relationship away
+      with <code>any</code>."</p>
+    </div>
+    <div class="ans mine"><span class="k">Your example</span>
+      <p>"Our <code>apiFetch</code> is generic over the response type &mdash;
+      <code>apiFetch&lt;Gig[]&gt;('/api/gigs')</code> comes back typed. One function, and every call site in the
+      app gets a typed result."</p>
+      <p>"That's actually <em>why</em> the rule in the codebase is no naked <code>fetch</code> anywhere. It
+      isn't style &mdash; it's that the single generic transport is the only place the token attach, the error
+      shape, the 401 refresh and the response type all live together."</p>
+    </div>
+    <div class="ans why"><span class="k">Why this lands</span>
+      <p>Generics are usually explained with <code>identity&lt;T&gt;</code>, which teaches nothing. Explaining
+      them through a real transport layer shows you reach for generics to solve an architecture problem, not
+      to look clever &mdash; and it lets you segue into your data-fetching design.</p>
+    </div>
+    <div class="ans hin"><span class="k">Hinglish</span>
+      <p>Generic ka matlab: <b>type ko parameter ki tarah bhejna</b>. Isse function har type pe chalta hai,
+      par <b>input aur output ka rishta bacha rehta hai</b>.</p>
+      <p><code>any</code> use karoge to rishta toot jaata hai &mdash; kuch bhi aa sakta hai, editor kuch nahi
+      bataayega. Generic se
+      <code>apiFetch&lt;Gig[]&gt;</code> likho aur poora typed result mil jaata hai.</p>
+      <p>Apna <code>apiFetch</code> ka example dena &mdash; textbook wale <code>identity&lt;T&gt;</code> se kahin
+      behtar hai.</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <p class="q">Utility types &mdash; the ones you should know by name</p>
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th>Type</th><th>Does</th><th>Typical use</th></tr></thead>
+      <tbody>
+        <tr><td><code>Partial&lt;T&gt;</code></td><td>all properties optional</td><td>update/patch payloads</td></tr>
+        <tr><td><code>Required&lt;T&gt;</code></td><td>all properties required</td><td>after validation</td></tr>
+        <tr><td><code>Pick&lt;T, K&gt;</code></td><td>keep only these keys</td><td>a public DTO from an internal model</td></tr>
+        <tr><td><code>Omit&lt;T, K&gt;</code></td><td>drop these keys</td><td><code>Omit&lt;User, 'passwordHash'&gt;</code></td></tr>
+        <tr><td><code>Record&lt;K, V&gt;</code></td><td>an object map</td><td><code>Record&lt;Role, Permission[]&gt;</code></td></tr>
+        <tr><td><code>Readonly&lt;T&gt;</code></td><td>no reassignment</td><td>frozen config</td></tr>
+        <tr><td><code>ReturnType&lt;F&gt;</code></td><td>a function's return type</td><td>deriving a type instead of duplicating it</td></tr>
+        <tr><td><code>Awaited&lt;T&gt;</code></td><td>unwraps a Promise</td><td>the resolved type of an async function</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="ans mine"><span class="k">Your example</span>
+      <p>"<code>Omit&lt;User, 'passwordHash'&gt;</code> is the one I'd point at. It pairs with
+      <code>select: false</code> on the Mongoose schema &mdash; the schema stops the hash being <em>fetched</em>,
+      the type stops it being <em>returned</em>. Two different layers guarding the same mistake."</p>
+      <p>"<code>Partial&lt;T&gt;</code> is the other one we lean on, for patch payloads &mdash; an update endpoint
+      genuinely accepts a subset, and typing it as <code>Partial</code> says that precisely instead of
+      duplicating the interface with everything optional."</p>
+    </div>
+    <div class="ans why"><span class="k">Why this lands</span>
+      <p>Listing utility types is memorisation. Naming <em>one</em> and showing it sits alongside a database-
+      level control for the same risk is defence-in-depth thinking &mdash; and it quietly proves you've thought
+      about accidentally serialising a password hash, which is a real bug people ship.</p>
+    </div>
+    <div class="ans hin"><span class="k">Hinglish</span>
+      <p>Poori list ratne ki zaroorat nahi. <b>Do yaad rakho aur example ke saath bolo:</b></p>
+      <p><code>Omit&lt;User, 'passwordHash'&gt;</code> &mdash; password hash type se hi hata do, taaki galti se
+      response mein na chala jaaye. Aur schema mein <code>select: false</code> bhi lagaya hai &mdash; matlab
+      <b>do jagah se</b> rok rakha hai. Ye "defence in depth" wali soch dikhati hai.</p>
+      <p><code>Partial&lt;T&gt;</code> &mdash; update/patch ke liye, jahan saare fields nahi aate.</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <p class="q">Union types, narrowing, and discriminated unions</p>
+    <p><b>Narrowing</b> is how TypeScript proves which member of a union you have: <code>typeof</code>,
+    <code>instanceof</code>, <code>in</code>, truthiness, or a literal check. A <b>discriminated union</b>
+    gives every member a shared literal tag so narrowing is trivial &mdash; and it's the single most useful
+    pattern in application TypeScript.</p>
+<pre><code>type Result&lt;T&gt; =
+  | { ok: true;  data: T }
+  | { ok: false; error: string };
+
+function render(r: Result&lt;Gig[]&gt;) {
+  if (r.ok) return list(r.data);   <span class="c">// TS knows `data` exists here</span>
+  return showError(r.error);       <span class="c">// and `error` only here</span>
+}</code></pre>
+    <div class="ans def"><span class="k">Definition</span>
+      <p>"<b>Narrowing</b> is how TypeScript proves which member of a union you have &mdash; <code>typeof</code>,
+      <code>instanceof</code>, <code>in</code>, or a literal check. A <b>discriminated union</b> gives every
+      member a shared literal tag, so narrowing is trivial."</p>
+    </div>
+    <div class="ans mine"><span class="k">Your example</span>
+      <p>"The payoff is that <b>impossible states become unrepresentable</b>. You can't accidentally read
+      <code>data</code> on a failure, because the type says it isn't there."</p>
+      <p>"Our escrow states work exactly this way. An engagement awaiting payment has no settlement data; one
+      that's booked does. Modelling that as a discriminated union rather than a bag of optional fields means
+      the compiler stops you reading a settlement that doesn't exist yet &mdash; instead of it being
+      <code>undefined</code> at runtime somewhere in the money path."</p>
+    </div>
+    <div class="ans why"><span class="k">Why this lands</span>
+      <p>"Make impossible states unrepresentable" is a phrase senior engineers recognise instantly. Backing it
+      with a state machine you actually built &mdash; where the wrong read would be a money bug &mdash; moves it from
+      slogan to experience.</p>
+    </div>
+    <div class="ans hin"><span class="k">Hinglish</span>
+      <p>Discriminated union matlab: har option pe ek <b>tag</b> lagao (<code>ok: true</code> /
+      <code>ok: false</code>). Ab TypeScript khud samajh jaata hai ki kaunse case mein kaunsa field hai.</p>
+      <p>Faayda: <b>galat cheez padhna possible hi nahi rehta</b>. Error wale case mein <code>data</code>
+      padhne ki koshish karoge to compile hi nahi hoga.</p>
+      <p>Apna escrow state ka example dena &mdash; "payment se pehle settlement hai hi nahi, aur type isi baat ko
+      enforce karta hai." Ye bahut strong lagta hai.</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <p class="q">What does strict mode actually turn on?</p>
+    <p><code>strictNullChecks</code> &mdash; <code>null</code> and <code>undefined</code> are no longer assignable
+    to everything, which is the flag that eliminates most "cannot read property of undefined" crashes.
+    <code>noImplicitAny</code> &mdash; an untyped parameter is an error rather than a silent <code>any</code>.
+    <code>strictFunctionTypes</code>, <code>strictPropertyInitialization</code>, <code>noImplicitThis</code>,
+    <code>useUnknownInCatchVariables</code>.</p>
+    <div class="ans mine"><span class="k">Your example</span>
+      <p>"Strict on both apps, and <code>tsc --noEmit</code> is a <b>CI gate</b> &mdash; the frontend build is
+      literally <code>tsc -b &amp;&amp; vite build</code>, so a type error fails the deploy."</p>
+      <p>"And I'd own the limitation honestly: on the frontend there's no test runner, so typecheck plus a
+      successful build <em>is</em> the entire automated gate. That's a real gap. It's a deliberate
+      prioritisation &mdash; the testing budget went to the money layer, where failures are expensive and invisible &mdash;
+      but it's a prioritisation, not a principle."</p>
+    </div>
+    <div class="ans why"><span class="k">Why this lands</span>
+      <p>The question is about a compiler flag; you turn it into a statement about your quality gates, and
+      then volunteer a weakness with the reasoning behind it. Volunteering the gap before they find it is the
+      single most reliable way to sound senior rather than defensive.</p>
+    </div>
+    <div class="ans hin"><span class="k">Hinglish</span>
+      <p>Sabse important flag <code>strictNullChecks</code> hai &mdash; wahi "cannot read property of undefined"
+      wale crashes rokta hai.</p>
+      <p>Par asli jawaab ye hai: "hamare CI mein <code>tsc --noEmit</code> ek <b>gate</b> hai &mdash; type error
+      hua to deploy hi nahi hoga."</p>
+      <p>Aur saath mein khud bol dena: "frontend pe test nahi hain, sirf typecheck hi gate hai &mdash; ye kami
+      hai, jaan-boojh ke li gayi thi kyunki testing ka time paise wale code pe lagaya." <b>Khud bologe to
+      taakat, wo pakdenge to kamzori.</b></p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <p class="q">Type assertions, <code>satisfies</code>, and enums</p>
+    <p><b>Assertion</b> (<code>x as User</code>) tells the compiler to trust you &mdash; it does no checking and no
+    conversion. Treat every one as a small unsafe escape hatch. <b><code>satisfies</code></b> (TS 4.9+) checks
+    a value against a type <em>without</em> widening it, so you get validation and precise inference at once.</p>
+<pre><code>const config = {
+  retries: 3,
+  mode: 'production',
+} satisfies AppConfig;
+config.mode;   <span class="c">// type is 'production', not string — still validated</span></code></pre>
+    <div class="ans def"><span class="k">Definition</span>
+      <p>"An <b>assertion</b> (<code>x as User</code>) tells the compiler to trust you &mdash; no checking, no
+      conversion. <b><code>satisfies</code></b> checks a value against a type <em>without</em> widening it, so
+      you get validation and precise inference together. <b>Enums</b> are unusual in that they emit real
+      JavaScript rather than erasing."</p>
+    </div>
+    <div class="ans mine"><span class="k">Your example</span>
+      <p>"I treat every <code>as</code> as a small unsafe escape hatch &mdash; it's the one place TypeScript stops
+      protecting you. The honest place they show up is at boundaries, and that's exactly where we replaced
+      them with <b>Zod parsing</b> instead: parse and you get a <em>proven</em> type, assert and you get a
+      hoped-for one."</p>
+      <p>"On enums, we use unions of string literals. They erase cleanly, they serialise straight to Mongo
+      without a mapping layer, and they work with the <code>never</code> exhaustiveness check."</p>
+    </div>
+    <div class="ans why"><span class="k">Why this lands</span>
+      <p>"Assertion vs validation" is the distinction that separates people who use TypeScript from people who
+      understand it. Framing <code>as</code> as an escape hatch you deliberately minimised &mdash; rather than a
+      tool you reach for &mdash; is the answer a senior engineer gives.</p>
+    </div>
+    <div class="ans hin"><span class="k">Hinglish</span>
+      <p><code>as</code> ka matlab hai: "TypeScript, bharosa kar le, main jaanta hoon." Wo <b>kuch check nahi
+      karta</b>. Isliye har <code>as</code> ek chhota sa risk hai.</p>
+      <p>Jawaab mein ye farak bolo: <b>assert karne se type "umeed" hoti hai, Zod se parse karne pe type
+      "sabit" ho jaata hai.</b></p>
+      <p>Aur <b>enum ki jagah string union</b> use karo &mdash; wo erase ho jaata hai, database mein seedha jaata
+      hai, aur <code>never</code> wale exhaustive check ke saath kaam karta hai.</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you type an API contract across two repos?</p>
+    <div class="ans def"><span class="k">Definition</span>
+      <p>"Three options, in order of cost: a <b>shared types package</b> both repos depend on; <b>generating
+      client types</b> from an OpenAPI or JSON Schema spec; or an end-to-end typed contract like <b>tRPC</b>
+      when both sides are TypeScript."</p>
+    </div>
+    <div class="ans mine"><span class="k">Your example</span>
+      <p>"Today we do none of them, and I'd say so plainly. We have TypeScript interfaces on the client that
+      <em>mirror</em> the backend DTOs <b>by hand</b>, with <code>tsc --noEmit</code> on both sides as the
+      gate."</p>
+      <p>"It works because one person spans both repos. It does not scale &mdash; there's no compile-time guarantee
+      the two agree, so a backend field rename is caught by <em>discipline</em>, not by the compiler. That's
+      the real cost of our polyrepo choice, and the fix is <b>codegen, not more discipline</b>."</p>
+    </div>
+    <div class="ans why"><span class="k">Why this lands</span>
+      <p>This question is aimed straight at your architecture, and the temptation is to defend it. Don't &mdash;
+      name the exact failure mode (a rename caught by a human, not a compiler) and the exact fix. "Discipline
+      doesn't scale, codegen does" is the sentence that ends the follow-up.</p>
+    </div>
+    <div class="ans hin"><span class="k">Hinglish</span>
+      <p>Abhi tumhare paas <b>do repo</b> hain aur types <b>haath se copy</b> kiye gaye hain. Matlab agar
+      backend mein field ka naam badla, to compiler nahi pakdega &mdash; sirf insaan pakdega.</p>
+      <p>Ye baat <b>chhupao mat, khud bolo</b>: "abhi chal raha hai kyunki dono repo main hi sambhaal raha
+      tha. Team badhi to nahi chalega."</p>
+      <p>Aur fix bol do: <b>shared types package</b> ya <b>OpenAPI se codegen</b>. Ek line mein: "iska jawaab
+      zyada discipline nahi, codegen hai."</p>
+    </div>
+  </div>
+
+  <div class="hi">
+    <span class="lab">Hinglish &mdash; TypeScript ke asli points</span>
+    <p><b>Sabse important line:</b> TypeScript build ke time <b>gayab</b> ho jaata hai. Chalte hue code mein
+    types hote hi nahi. Isliye wo <b>bahar se aaye data ko check nahi kar sakta</b> &mdash; API se galat data aa
+    gaya to TypeScript kuch nahi karega. Isi liye <b>Zod</b> chahiye boundary pe. Ye jodi bolna &mdash; bahut achha
+    lagta hai.</p>
+    <p><b><code>any</code> mat use karo, <code>unknown</code> use karo.</b> <code>any</code> checking band kar
+    deta hai aur chupke se poore code mein phail jaata hai. <code>unknown</code> mein pehle check karna padta
+    hai &mdash; wahi safe hai.</p>
+    <p><b>Discriminated union</b> sabse kaam ki cheez hai. <code>{ok: true, data}</code> ya
+    <code>{ok: false, error}</code> &mdash; ab galti se <code>data</code> padhna <b>possible hi nahi</b> jab error
+    ho. Isko bolte hain "impossible states ko banane hi mat do".</p>
+    <p>Aur <code>never</code> wala switch trick yaad rakho &mdash; nayi state add karo aur handle karna bhool jao,
+    to <b>compile hi nahi hoga</b>. Runtime bug compile error ban gaya. Interview mein ye dikhana bahut strong
+    hai.</p>
+  </div>
+
+  <!-- ================= 4. REACT ================= -->

@@ -1,0 +1,111 @@
+<p class="lede">You already use most of these &mdash; you just haven't been naming them. That's the gap: an
+  interviewer asks "what design patterns do you know" and the answer isn't theory, it's pointing at your own
+  code and giving it its proper name.</p>
+
+  <h3>The patterns you've already written</h3>
+
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Pattern</th><th>What it is</th><th>Where it already exists in your code</th></tr></thead>
+    <tbody>
+      <tr><td><b>Factory</b></td><td>a function that returns the right object for the input, hiding the choice from callers</td><td><code>resolveGateway()</code> &mdash; picks a payment adapter by country and currency. Textbook factory</td></tr>
+      <tr><td><b>Strategy</b></td><td>interchangeable implementations behind one interface</td><td>the four-method <code>PaymentGateway</code> interface &mdash; Razorpay, manual, and any future provider</td></tr>
+      <tr><td><b>Adapter</b></td><td>wraps a third-party API in your own interface</td><td>each gateway module, so nothing between the route and the ledger names a provider</td></tr>
+      <tr><td><b>Observer</b></td><td>publishers notify subscribers without knowing who they are</td><td>Node's <code>EventEmitter</code>; your workflow fan-out notifying both parties on an event</td></tr>
+      <tr><td><b>Singleton</b></td><td>one shared instance for the whole process</td><td>the Mongo connection, the logger, the single <code>queryClient</code></td></tr>
+      <tr><td><b>Repository</b></td><td>data-access logic behind a named boundary, so callers don't write queries</td><td><code>creatorQueries.ts</code> &mdash; the marketplace read layer lives in a service, not in routes</td></tr>
+      <tr><td><b>Middleware / chain of responsibility</b></td><td>a request passes through handlers, each able to stop or continue</td><td>your entire Express stack: auth &rarr; role &rarr; permission &rarr; rate limit &rarr; handler &rarr; error</td></tr>
+      <tr><td><b>Decorator</b></td><td>wraps a function to add behaviour without changing it</td><td><code>asyncHandler</code> wrapping every route, and <code>React.memo</code> wrapping a component</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="say">
+    <span class="lab">Say this when asked about design patterns</span>
+    <p>"I use several without always reaching for the names. The clearest is <b>factory</b> &mdash; our
+    <code>resolveGateway</code> picks a payment adapter by country and currency, so nothing between the route
+    and the escrow ledger names a specific provider. That's paired with a <b>strategy</b> interface: four
+    methods every gateway implements, so adding Stripe is a new module and one config row rather than a
+    change to the escrow flow."</p>
+    <p>"The one I'd call out as deliberately avoided is <b>inheritance</b> &mdash; the service layer is plain
+    functions and composition. That keeps the money paths easy to test and easy to read, which matters more
+    there than anywhere else in the codebase."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Dependency injection &mdash; what and why?</p>
+    <p>Instead of a module creating its own dependencies, they're passed in. The benefit is testability and
+    swappability: if a service receives its gateway rather than importing it, a test can hand it a fake with
+    no module mocking at all.</p>
+    <p class="fu"><b>You have the perfect honest angle:</b> "we don't use a DI container. That's the one place
+    I'd concede NestJS would have helped &mdash; its DI would make services easier to unit test in isolation, and
+    I lean on integration-shaped tests partly because of that. It's a real trade-off, not an oversight."</p>
+  </div>
+
+  <h3>SOLID</h3>
+  <p class="lede">Expect this at three-plus years, especially at service companies. Give a one-line definition
+  and one real example each &mdash; don't recite all five as a list.</p>
+
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th></th><th>Principle</th><th>In practice</th></tr></thead>
+    <tbody>
+      <tr><td><b>S</b></td><td>Single responsibility</td><td>a module has one reason to change. <em>Your route handlers do HTTP; services do business logic; models do schema</em></td></tr>
+      <tr><td><b>O</b></td><td>Open/closed</td><td>open to extension, closed to modification. <em>Adding a payment provider adds a module; it doesn't edit the escrow flow</em></td></tr>
+      <tr><td><b>L</b></td><td>Liskov substitution</td><td>any implementation can replace another without breaking callers. <em>Any gateway adapter satisfies the same four-method contract</em></td></tr>
+      <tr><td><b>I</b></td><td>Interface segregation</td><td>small focused interfaces beat one fat one. <em>Four narrow methods rather than one "do payments" object</em></td></tr>
+      <tr><td><b>D</b></td><td>Dependency inversion</td><td>depend on abstractions, not concretions. <em>The settlement service depends on the gateway interface, never on Razorpay</em></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="warnbox">
+    <span class="lab">How to answer this well</span>
+    <p>Reciting five definitions is the junior answer &mdash; everyone can do that. <b>Pick two and show them in
+    your own code.</b> Open/closed and dependency inversion are both demonstrated perfectly by your gateway
+    abstraction, and describing that one design earns more credit than listing all five correctly.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Clean code, DRY, YAGNI &mdash; and when not to apply them</p>
+    <p><b>DRY</b> &mdash; don't repeat yourself. But premature abstraction is worse than duplication: two things
+    that merely <em>look</em> alike today will diverge, and a shared abstraction over them becomes a knot of
+    flags. Wait for the third occurrence.</p>
+    <p><b>YAGNI</b> &mdash; don't build for a future you're guessing at.</p>
+    <p><b>Naming</b> &mdash; the highest-leverage clean-code practice. A well-named function needs no comment;
+    comments should explain <em>why</em>, not <em>what</em>.</p>
+    <p class="fu"><b>Your best example of DRY done for the right reason:</b> the settlement service. "The same
+    settlement has to run from both the browser handoff and the gateway webhook. Two copies would inevitably
+    drift, and drift in the settlement path means money bugs &mdash; so it moved into one service both callers
+    invoke. That's DRY applied because divergence was <em>dangerous</em>, not because the code looked similar."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Technical debt &mdash; how do you manage it?</p>
+    <p class="fu"><b>Use your own trade-off table</b> &mdash; this is a question you can answer better than most.</p>
+    <p>"I separate debt that's <em>stable</em> from debt that gets <em>more expensive over time</em>. Polling
+    instead of websockets is stable &mdash; it costs the same next year, and there's a clear upgrade path when
+    volume justifies it. Money stored as integer dollars with the currency in the field name was the other
+    kind: every day of real usage made the migration more expensive."</p>
+    <p>"So we fixed the second and documented the first. And we took the money migration pre-launch
+    deliberately, because that was the only moment it would ever be free &mdash; doing it later means migrating
+    live money."</p>
+    <p><b>The framing that lands:</b> "most of these decisions were right for the stage and wrong for the
+    destination. The ones I actually regret are the two where the fix gets more expensive with time."</p>
+  </div>
+
+  <div class="hi">
+    <span class="lab">Hinglish &mdash; patterns ka asli jawaab</span>
+    <p>Sawaal aata hai "kaunse design patterns jaante ho?" &mdash; aur log ratta maara hua list bol dete hain. Wo
+    kamzor jawaab hai.</p>
+    <p><b>Tumhare paas asli code hai.</b> <code>resolveGateway()</code> ek <b>factory</b> hai. Gateway ka
+    interface <b>strategy</b> hai. Express ka middleware chain <b>chain of responsibility</b> hai.
+    <code>asyncHandler</code> ek <b>decorator</b> hai. Bas naam laga do &mdash; kaam pehle se kiya hua hai.</p>
+    <p><b>SOLID mein paanchon mat gino.</b> Do uthao aur apne code se dikhao. Open/closed aur dependency
+    inversion &mdash; dono tumhare gateway design se perfectly sabit ho jaate hain. Ek design achhe se samjhana,
+    paanch definition bolne se kahin behtar hai.</p>
+    <p><b>DRY ka trap:</b> "do cheezein ek jaisi dikhti hain" iska matlab ye nahi ki unhe jodo. Baad mein wo
+    alag ho jaayengi aur code mein flags bhar jaayenge. Teesri baar aane ka intezaar karo.</p>
+  </div>
+
+  <!-- ================= 9. DEVOPS ================= -->

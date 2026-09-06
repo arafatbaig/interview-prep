@@ -1,0 +1,55 @@
+import type { Metadata, Viewport } from 'next';
+import './globals.css';
+import './book.css';
+import Shell from '@/components/Shell';
+import { BOOKS, getSections } from '@/lib/content';
+
+export const metadata: Metadata = {
+  title: {
+    default: 'Interview Prep',
+    template: '%s · Interview Prep',
+  },
+  description:
+    'Full-stack interview preparation — project answers, JavaScript, TypeScript, React, Node, MongoDB, security, AWS and system design, plus a complete DSA book.',
+  manifest: '/manifest.webmanifest',
+  appleWebApp: { capable: true, statusBarStyle: 'default', title: 'Prep' },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#FBFBFA' },
+    { media: '(prefers-color-scheme: dark)', color: '#0F1416' },
+  ],
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const nav = BOOKS.map((b) => ({
+    key: b.key,
+    short: b.short,
+    accent: b.accent,
+    sections: getSections(b.key).map((s) => ({
+      slug: s.slug,
+      title: s.title,
+      order: s.order,
+    })),
+  }));
+
+  return (
+    <html lang="en">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap"
+        />
+      </head>
+      <body>
+        <Shell nav={nav}>{children}</Shell>
+      </body>
+    </html>
+  );
+}

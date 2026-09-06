@@ -1,0 +1,123 @@
+<p class="lede">Feared more than it deserves. At your level you'll get the classic easy-to-medium ones, and
+  they all come from the same two questions.</p>
+
+  <div class="say">
+    <span class="lab">The two questions that solve every DP problem</span>
+    <p><b>1. What is the state?</b> What do I need to know to describe a subproblem? Usually "the answer for
+    the first i items", or "for amount j".</p>
+    <p><b>2. What is the recurrence?</b> How does the answer at state i depend on smaller states?</p>
+    <p>Write those two sentences down before writing any code. If you can state them, the code is mechanical.</p>
+  </div>
+
+  <p><b>Recognise DP by:</b> "how many ways", "minimum/maximum cost to reach", "can you make X", or a
+  recursive solution that recomputes the same subproblem over and over.</p>
+
+  <details class="prob">
+    <summary>Climbing stairs &mdash; start here<span class="tag">easy</span></summary>
+    <div class="body">
+      <h6>State &amp; recurrence</h6>
+      <p><b>State:</b> <code>ways[i]</code> = number of ways to reach step i. <b>Recurrence:</b> you arrive
+      from either one step below or two, so <code>ways[i] = ways[i-1] + ways[i-2]</code>. That's Fibonacci.</p>
+<pre><code>function climbStairs(n) {
+  let prev = 1, cur = 1;
+  for (let i = 2; i &lt;= n; i++) [prev, cur] = [cur, prev + cur];
+  return cur;
+}</code></pre>
+      <p><b>O(n) time, O(1) space.</b> Note the space optimisation: you only ever need the last two values, so
+      the whole array collapses to two variables. Mention that &mdash; it applies to many DP problems.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>House robber &mdash; the decision pattern<span class="tag med">medium</span></summary>
+    <div class="body">
+      <h6>State &amp; recurrence</h6>
+      <p><b>State:</b> best loot considering the first i houses. <b>Recurrence:</b> at each house you either
+      rob it (and add the best from two back) or skip it (keep the previous best):
+      <code>best[i] = max(best[i-1], best[i-2] + nums[i])</code>.</p>
+<pre><code>function rob(nums) {
+  let skip = 0, take = 0;              <span class="c">// best excluding / including the last house</span>
+  for (const n of nums) {
+    [skip, take] = [Math.max(skip, take), skip + n];
+  }
+  return Math.max(skip, take);
+}</code></pre>
+      <p><b>O(n) time, O(1) space.</b> "Take it or leave it" is one of the two or three DP shapes you'll
+      actually meet.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Coin change &mdash; minimum coins for an amount<span class="tag med">medium</span></summary>
+    <div class="body">
+      <h6>State &amp; recurrence</h6>
+      <p><b>State:</b> <code>dp[a]</code> = fewest coins to make amount <code>a</code>.
+      <b>Recurrence:</b> for each coin, <code>dp[a] = min(dp[a], dp[a - coin] + 1)</code>.</p>
+<pre><code>function coinChange(coins, amount) {
+  const dp = new Array(amount + 1).fill(Infinity);
+  dp[0] = 0;                                    <span class="c">// zero coins make zero</span>
+  for (let a = 1; a &lt;= amount; a++) {
+    for (const c of coins) {
+      if (c &lt;= a) dp[a] = Math.min(dp[a], dp[a - c] + 1);
+    }
+  }
+  return dp[amount] === Infinity ? -1 : dp[amount];
+}</code></pre>
+      <p><b>O(amount &times; coins) time, O(amount) space.</b> And be ready for the trap: <b>greedy fails here</b> &mdash;
+      taking the largest coin first gives the wrong answer for coins [1,3,4] and amount 6 (greedy says 4+1+1 =
+      three coins; the answer is 3+3 = two). Volunteering that shows real understanding.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Longest increasing subsequence<span class="tag med">medium</span></summary>
+    <div class="body">
+<pre><code>function lengthOfLIS(nums) {
+  const dp = new Array(nums.length).fill(1);    <span class="c">// each element alone is length 1</span>
+  let best = nums.length ? 1 : 0;
+  for (let i = 1; i &lt; nums.length; i++) {
+    for (let j = 0; j &lt; i; j++) {
+      if (nums[j] &lt; nums[i]) dp[i] = Math.max(dp[i], dp[j] + 1);
+    }
+    best = Math.max(best, dp[i]);
+  }
+  return best;
+}</code></pre>
+      <p><b>O(n&sup2;)</b>, which is the expected answer. There's an O(n log n) version using binary search on a
+      "tails" array &mdash; worth <em>mentioning</em> as existing even if you don't write it.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Memoization &mdash; the recursive alternative<span class="tag med">medium</span></summary>
+    <div class="body">
+      <p>If you find the bottom-up table hard to see, write the recursion first and add a cache. It's the same
+      complexity and often easier to derive under pressure.</p>
+<pre><code>function fib(n, memo = new Map()) {
+  if (n &lt;= 1) return n;
+  if (memo.has(n)) return memo.get(n);          <span class="c">// already computed</span>
+  const r = fib(n - 1, memo) + fib(n - 2, memo);
+  memo.set(n, r);
+  return r;
+}
+<span class="c">// without the memo: O(2ⁿ). With it: O(n).</span></code></pre>
+      <p><b>Top-down (memoized recursion) and bottom-up (a table) are equivalent.</b> Saying that, and picking
+      whichever is clearer for the problem, is a perfectly good interview answer.</p>
+    </div>
+  </details>
+
+  <div class="hi">
+    <span class="lab">Hinglish</span>
+    <p>DP se darne ki zaroorat nahi. Har DP problem <b>do sawaalon</b> se banti hai:</p>
+    <p><b>1. State kya hai?</b> Ek chhote problem ko describe karne ke liye kya jaanna zaroori hai?
+    <b>2. Recurrence kya hai?</b> Bada answer chhote answers se kaise banta hai?</p>
+    <p>Ye do line <b>likh lo pehle</b>, phir code apne aap likha jaayega. Seedha code likhna shuru mat karo.</p>
+    <p><b>Do shape hi zyadatar aate hain:</b> "pichle do jodo" (stairs, fibonacci) aur "lo ya chhodo"
+    (house robber). Inhe pehchan lo.</p>
+    <p><b>Coin change ka trap:</b> greedy (sabse bada coin pehle) <b>galat</b> jawaab deta hai. Coins [1,3,4],
+    amount 6 &mdash; greedy 3 coins bolega, sahi jawaab 2 hai (3+3). Ye khud se bolna.</p>
+    <p>Aur agar table wala tareeka samajh na aaye, to <b>recursion + memo</b> likh do &mdash; same cheez hai, aur
+    pressure mein aasaan lagta hai.</p>
+  </div>
+
+  <!-- ============ GREEDY ============ -->

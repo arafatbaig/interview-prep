@@ -1,0 +1,114 @@
+<p class="lede">Almost always solved by one of two tricks: <b>reverse with three pointers</b>, or
+  <b>fast and slow pointers</b>.</p>
+
+<pre><code>class ListNode { constructor(val, next = null) { this.val = val; this.next = next; } }</code></pre>
+
+  <details class="prob">
+    <summary>Reverse a linked list &mdash; know this cold<span class="tag">easy</span></summary>
+    <div class="body">
+<pre><code>function reverseList(head) {
+  let prev = null, cur = head;
+  while (cur) {
+    const next = cur.next;   <span class="c">// 1. save the rest before you lose it</span>
+    cur.next = prev;         <span class="c">// 2. flip the arrow</span>
+    prev = cur;              <span class="c">// 3. shuffle both pointers forward</span>
+    cur = next;
+  }
+  return prev;               <span class="c">// prev is the new head</span>
+}</code></pre>
+      <p><b>O(n) time, O(1) space.</b> Four lines, in that order. Draw three boxes on paper and trace it once &mdash;
+      it's the single most common linked-list question and it's a building block for others.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Detect a cycle, and find where it starts<span class="tag med">medium</span></summary>
+    <div class="body">
+      <h6>Think first</h6>
+      <p>Floyd's algorithm. Slow moves one step, fast moves two. If there's a loop, fast must eventually lap
+      slow &mdash; like two runners on a circular track.</p>
+<pre><code>function hasCycle(head) {
+  let slow = head, fast = head;
+  while (fast &amp;&amp; fast.next) {
+    slow = slow.next;
+    fast = fast.next.next;
+    if (slow === fast) return true;
+  }
+  return false;
+}
+
+<span class="c">// finding the entry point: after they meet, reset one to head</span>
+function detectCycle(head) {
+  let slow = head, fast = head;
+  while (fast &amp;&amp; fast.next) {
+    slow = slow.next; fast = fast.next.next;
+    if (slow === fast) {
+      let p = head;
+      while (p !== slow) { p = p.next; slow = slow.next; }  <span class="c">// both move by 1</span>
+      return p;                                             <span class="c">// the cycle start</span>
+    }
+  }
+  return null;
+}</code></pre>
+      <p><b>O(n) time, O(1) space.</b> The "reset to head and walk together" step is provable but not obvious &mdash;
+      it's fine to say "this is Floyd's algorithm and this second phase is a known property" rather than trying
+      to derive it live.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Middle of the list, and Nth from the end<span class="tag">easy</span></summary>
+    <div class="body">
+<pre><code><span class="c">// middle — fast moves twice as fast, so slow lands halfway</span>
+function middleNode(head) {
+  let slow = head, fast = head;
+  while (fast &amp;&amp; fast.next) { slow = slow.next; fast = fast.next.next; }
+  return slow;
+}
+
+<span class="c">// nth from end — give fast an n-node head start, then move together</span>
+function removeNthFromEnd(head, n) {
+  const dummy = new ListNode(0, head);        <span class="c">// dummy handles removing the head</span>
+  let slow = dummy, fast = dummy;
+  for (let i = 0; i &lt;= n; i++) fast = fast.next;
+  while (fast) { slow = slow.next; fast = fast.next; }
+  slow.next = slow.next.next;
+  return dummy.next;
+}</code></pre>
+      <p><b>The dummy-node trick is worth internalising</b> &mdash; any list problem that might modify the head gets
+      simpler with a dummy in front, because you stop needing a special case.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Merge two sorted lists<span class="tag">easy</span></summary>
+    <div class="body">
+<pre><code>function mergeTwoLists(a, b) {
+  const dummy = new ListNode(0);
+  let tail = dummy;
+  while (a &amp;&amp; b) {
+    if (a.val &lt;= b.val) { tail.next = a; a = a.next; }
+    else                { tail.next = b; b = b.next; }
+    tail = tail.next;
+  }
+  tail.next = a || b;      <span class="c">// attach whatever remains</span>
+  return dummy.next;
+}</code></pre>
+      <p><b>O(n + m) time, O(1) space.</b> Dummy node again.</p>
+    </div>
+  </details>
+
+  <div class="hi">
+    <span class="lab">Hinglish</span>
+    <p>Linked list ke 90% sawaal do trick se bante hain: <b>reverse (teen pointer)</b> aur <b>fast/slow
+    pointer</b>.</p>
+    <p><b>Reverse ka order yaad rakho:</b> pehle <code>next</code> bachao, phir arrow ulta karo, phir dono
+    pointer aage. Order galat kiya to list gum ho jaayegi. Kaagaz pe teen box banake ek baar trace karo &mdash;
+    hamesha ke liye yaad ho jaayega.</p>
+    <p><b>Fast/slow:</b> ek ek kadam, dusra do kadam. Cycle hai to milenge hi (jaise round track pe do
+    daudne wale). Aur bina cycle ke, slow bilkul <b>beech</b> mein pahunchta hai.</p>
+    <p><b>Dummy node</b> ka trick zaroor use karo &mdash; jab head khud change ho sakta hai, dummy laga do aur
+    special case khatam.</p>
+  </div>
+
+  <!-- ============ TREES ============ -->

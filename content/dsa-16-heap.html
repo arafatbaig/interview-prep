@@ -1,0 +1,53 @@
+<p class="lede">Whenever a question says "top K", "K most frequent", "Kth largest" or "closest K", the
+  intended answer is a heap.</p>
+
+  <p><b>The insight:</b> sorting everything to get the top K is O(n log n). A heap of size K gives
+  <b>O(n log K)</b> &mdash; much better when K is small and n is huge, and it also works on a stream where you
+  can't hold everything.</p>
+
+  <details class="prob">
+    <summary>Kth largest element<span class="tag med">medium</span></summary>
+    <div class="body">
+<pre><code><span class="c">// keep a MIN-heap of size k — the smallest of the k largest sits on top</span>
+function findKthLargest(nums, k) {
+  const heap = new MinHeap();                 <span class="c">// from Section 04</span>
+  for (const n of nums) {
+    heap.push(n);
+    if (heap.size() &gt; k) heap.pop();          <span class="c">// evict the smallest</span>
+  }
+  return heap.peek();
+}</code></pre>
+      <p><b>The counterintuitive bit worth saying out loud:</b> for the K <em>largest</em> you use a
+      <em>min</em>-heap, because you want cheap access to the weakest survivor so you can evict it.</p>
+      <p><b>O(n log k) time, O(k) space.</b> If asked for the simplest solution first, say
+      "sort and index &mdash; O(n log n)" and then offer this.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Top K frequent elements<span class="tag med">medium</span></summary>
+    <div class="body">
+<pre><code><span class="c">// bucket sort — O(n), beats the heap here</span>
+function topKFrequent(nums, k) {
+  const count = new Map();
+  for (const n of nums) count.set(n, (count.get(n) || 0) + 1);
+
+  <span class="c">// a frequency can never exceed nums.length → bucket by frequency</span>
+  const buckets = Array.from({ length: nums.length + 1 }, () =&gt; []);
+  for (const [num, freq] of count) buckets[freq].push(num);
+
+  const out = [];
+  for (let f = buckets.length - 1; f &gt;= 0 &amp;&amp; out.length &lt; k; f--) {
+    for (const num of buckets[f]) {
+      out.push(num);
+      if (out.length === k) break;
+    }
+  }
+  return out;
+}</code></pre>
+      <p>Give the heap answer (O(n log k)) first, then this bucket-sort answer at <b>O(n)</b>. Offering the
+      better-than-expected solution after the expected one is exactly how these follow-ups are meant to go.</p>
+    </div>
+  </details>
+
+  <!-- ============ DP ============ -->

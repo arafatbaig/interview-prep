@@ -1,0 +1,60 @@
+<p class="lede">Underrated, and it turns several "hard-looking" problems into ten lines.</p>
+
+  <p><b>Recognise it by:</b> repeated range queries ("sum between i and j"), or "subarray sums to K" where the
+  array has negative numbers &mdash; which is exactly when sliding window <em>stops working</em>.</p>
+
+<pre><code><span class="c">// prefix[i] = sum of everything before index i</span>
+const prefix = [0];
+for (const n of nums) prefix.push(prefix[prefix.length - 1] + n);
+
+<span class="c">// sum of nums[i..j] inclusive, in O(1)</span>
+const rangeSum = (i, j) =&gt; prefix[j + 1] - prefix[i];</code></pre>
+
+  <details class="prob">
+    <summary>Subarray sum equals K<span class="tag med">medium</span></summary>
+    <div class="body">
+      <h6>Think first</h6>
+      <p>If <code>sum(0..j) − sum(0..i) = k</code>, then <code>nums[i+1..j]</code> sums to k. So while
+      scanning, ask: <b>have I seen a running sum equal to <code>current − k</code>?</b> That's a hash map
+      question, and it's the same trick as Two Sum applied to prefix sums.</p>
+<pre><code>function subarraySum(nums, k) {
+  const seen = new Map([[0, 1]]);   <span class="c">// empty prefix — handles a subarray from index 0</span>
+  let sum = 0, count = 0;
+  for (const n of nums) {
+    sum += n;
+    count += seen.get(sum - k) || 0;
+    seen.set(sum, (seen.get(sum) || 0) + 1);
+  }
+  return count;
+}</code></pre>
+      <h6>Why sliding window fails here</h6>
+      <p>Sliding window relies on the sum growing as the window grows. <b>With negative numbers that's no
+      longer true</b>, so shrinking from the left is no longer a safe decision. Saying this unprompted is a
+      strong signal &mdash; it shows you know <em>why</em> a pattern applies, not just that it does.</p>
+      <p><b>O(n) time, O(n) space.</b> And the <code>[[0, 1]]</code> seed is the detail people forget.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Product of array except self<span class="tag med">medium</span></summary>
+    <div class="body">
+      <h6>Think first</h6>
+      <p>Same idea, with products, and division is banned. Each answer is
+      <code>(everything to the left) × (everything to the right)</code> &mdash; so make two passes.</p>
+<pre><code>function productExceptSelf(nums) {
+  const n = nums.length, out = new Array(n).fill(1);
+
+  let left = 1;
+  for (let i = 0; i &lt; n; i++) { out[i] = left; left *= nums[i]; }
+
+  let right = 1;
+  for (let i = n - 1; i &gt;= 0; i--) { out[i] *= right; right *= nums[i]; }
+
+  return out;
+}</code></pre>
+      <p><b>O(n) time, O(1) extra space</b> if the output array doesn't count &mdash; which interviewers normally
+      allow, but say it rather than assuming.</p>
+    </div>
+  </details>
+
+  <!-- ============ INTERVALS ============ -->

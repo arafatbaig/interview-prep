@@ -1,0 +1,202 @@
+/* Long-form book styling — scoped to .book so it cannot leak into the site shell.
+   Design tokens come from globals.css. */
+
+.book { font-size: 15.5px; line-height: 1.6; color: var(--ink); }
+.book > *:first-child { margin-top: 0; }
+.book img, .book svg { max-width: 100%; }
+
+.book h2 {
+    font-family:"Newsreader",Georgia,serif;font-weight:600;
+    font-size:clamp(26px,3.4vw,33px);
+    margin:64px 0 8px;letter-spacing:-.015em;text-wrap:balance;
+    padding-top:26px;border-top:2px solid var(--ink);scroll-margin-top:20px;
+  }
+.book h2 .num {
+    display:block;font-family:"IBM Plex Mono",monospace;font-size:11px;
+    font-weight:600;letter-spacing:.14em;color:var(--accent);
+    text-transform:uppercase;margin-bottom:8px;
+  }
+.book h3 {
+    font-family:"Newsreader",Georgia,serif;font-weight:600;font-size:22px;
+    margin:42px 0 6px;letter-spacing:-.01em;scroll-margin-top:20px;
+    padding-top:16px;border-top:1px solid var(--rule);
+  }
+.book h4 {font-size:16.5px;font-weight:600;margin:28px 0 6px}
+.book h5 {
+    font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:600;
+    letter-spacing:.12em;text-transform:uppercase;color:var(--faint);
+    margin:26px 0 10px;padding-bottom:5px;border-bottom:1px solid var(--rule-soft);
+  }
+.book .lede {margin:6px 0 22px;color:var(--muted);font-size:14.8px;max-width:64ch}
+.book p {margin:0 0 13px;color:var(--ink-soft)}
+.book p b, .book li b, .book td b {color:var(--ink);font-weight:600}
+.book ul, .book ol {margin:0 0 14px;padding-left:20px;color:var(--ink-soft)}
+.book li {margin-bottom:6px}
+.book li::marker {color:var(--faint)}
+.book a {color:var(--accent)}
+.book code {
+    font-family:"IBM Plex Mono",monospace;font-size:.87em;
+    background:var(--code-bg);padding:1px 5px;border-radius:3px;
+  }
+.book pre {
+    background:var(--code-bg);border:1px solid var(--rule-soft);
+    border-radius:4px;padding:14px 16px;overflow-x:auto;
+    font-family:"IBM Plex Mono",monospace;font-size:12.7px;line-height:1.62;
+    margin:0 0 14px;color:var(--ink);
+  }
+.book pre code {background:none;padding:0;font-size:inherit}
+.book pre .c {color:var(--faint)}
+.book pre .o {color:var(--accent);font-weight:600}
+.book .qa {
+    background:var(--card);border:1px solid var(--rule);border-radius:4px;
+    padding:16px 20px;margin:0 0 11px;
+  }
+.book .qa > .q {
+    font-weight:600;color:var(--ink);font-size:15.5px;margin:0 0 10px;
+    display:flex;gap:10px;align-items:baseline;
+  }
+.book .qa > .q::before {
+    content:"Q";font-family:"IBM Plex Mono",monospace;font-size:11px;
+    font-weight:600;color:var(--accent);flex:none;padding-top:2px;
+  }
+.book .qa p {margin:0 0 10px;font-size:14.8px}
+.book .qa p:last-child {margin:0}
+.book .qa ul, .book .qa ol {font-size:14.8px}
+.book .qa .fu {
+    font-size:13.8px;color:var(--muted);
+    border-left:2px solid var(--rule);padding-left:11px;margin-top:11px;
+  }
+.book .qa .fu b {color:var(--accent)}
+.book .qa .ref {
+    font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--faint);
+    letter-spacing:.06em;margin-left:auto;flex:none;padding-top:3px;
+  }
+.book .ans {margin:0 0 12px;padding-left:13px;border-left:2px solid var(--rule)}
+.book .ans:last-child {margin-bottom:0}
+.book .ans > .k {
+    display:block;font-family:"IBM Plex Mono",monospace;font-size:10px;
+    font-weight:600;letter-spacing:.13em;text-transform:uppercase;
+    color:var(--muted);margin-bottom:5px;
+  }
+.book .ans p {margin:0 0 8px;font-size:14.8px}
+.book .ans p:last-child {margin:0}
+.book .ans pre {margin:6px 0 8px}
+.book .ans ul, .book .ans ol {font-size:14.8px;margin-bottom:8px}
+.book .ans.def {border-left-color:var(--faint)}
+.book .ans.def > .k {color:var(--faint)}
+.book .ans.mine {border-left-color:var(--accent);background:var(--accent-bg);
+            padding:11px 14px;border-radius:0 4px 4px 0}
+.book .ans.mine > .k {color:var(--accent)}
+.book .ans.mine p {color:var(--ink)}
+.book .ans.why {border-left-color:var(--rule)}
+.book .ans.hin {border-left-color:var(--warn);background:var(--warn-bg);
+           padding:11px 14px;border-radius:0 4px 4px 0}
+.book .ans.hin > .k {color:var(--warn)}
+.book .ans.hin p {color:var(--ink);line-height:1.62}
+.book .say {
+    background:var(--card);border:1px solid var(--rule);
+    border-left:3px solid var(--accent);border-radius:4px;
+    padding:16px 20px;margin:0 0 16px;box-shadow:var(--shadow);
+  }
+.book .say .lab {
+    font-family:"IBM Plex Mono",monospace;font-size:10.5px;font-weight:600;
+    letter-spacing:.12em;text-transform:uppercase;color:var(--accent);
+    margin-bottom:8px;display:block;
+  }
+.book .say p {margin:0 0 10px;color:var(--ink);font-size:15px;line-height:1.62}
+.book .say p:last-child {margin:0}
+.book .hi {
+    background:var(--warn-bg);border-radius:4px;
+    padding:15px 19px;margin:0 0 16px;border-left:3px solid var(--warn);
+  }
+.book .hi .lab {
+    font-family:"IBM Plex Mono",monospace;font-size:10.5px;font-weight:600;
+    letter-spacing:.12em;text-transform:uppercase;color:var(--warn);
+    margin-bottom:7px;display:block;
+  }
+.book .hi p {margin:0 0 9px;color:var(--ink);font-size:14.5px;line-height:1.63}
+.book .hi p:last-child {margin:0}
+.book .warnbox {
+    background:var(--alert-bg);border-left:3px solid var(--alert);
+    border-radius:4px;padding:15px 19px;margin:0 0 16px;
+  }
+.book .warnbox .lab {
+    font-family:"IBM Plex Mono",monospace;font-size:10.5px;font-weight:600;
+    letter-spacing:.12em;text-transform:uppercase;color:var(--alert);
+    margin-bottom:6px;display:block;
+  }
+.book .warnbox p {margin:0 0 9px;color:var(--ink);font-size:14.5px}
+.book .warnbox p:last-child {margin:0}
+.book figure {margin:26px 0 12px;padding:0}
+.book figure svg {width:100%;height:auto;display:block;color:var(--ink-soft)}
+.book figcaption {margin-top:10px;font-size:13px;color:var(--muted);max-width:62ch}
+.book .figwrap {overflow-x:auto}
+.book .tablewrap {overflow-x:auto;margin:0 0 16px}
+.book table {width:100%;border-collapse:collapse;font-size:14px;min-width:420px}
+.book th, .book td {text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule-soft);vertical-align:top}
+.book th {
+    font-family:"IBM Plex Mono",monospace;font-size:10.5px;font-weight:600;
+    letter-spacing:.1em;text-transform:uppercase;color:var(--muted);
+    border-bottom:1px solid var(--rule);
+  }
+.book td {color:var(--ink-soft)}
+.book td:first-child {color:var(--ink);font-weight:500}
+.book details {
+    background:var(--card);border:1px solid var(--rule);border-radius:4px;
+    padding:0;margin:0 0 9px;
+  }
+.book summary {
+    cursor:pointer;padding:12px 16px;font-weight:500;font-size:14.5px;
+    list-style:none;display:flex;gap:10px;align-items:baseline;color:var(--ink);
+  }
+.book summary::-webkit-details-marker {display:none}
+.book summary::before {content:"\25B8";color:var(--accent);font-size:12px;transition:transform .15s}
+.book details[open] summary::before {transform:rotate(90deg)}
+.book summary:focus-visible {outline:2px solid var(--accent);outline-offset:-2px}
+.book details .body {padding:0 16px 14px 38px}
+.book details .body p:last-child {margin-bottom:0}
+.book .miss {display:flex;flex-direction:column;margin:18px 0 8px}
+.book .m {display:grid;grid-template-columns:34px 1fr;gap:0 16px;padding:16px 0;border-top:1px solid var(--rule)}
+.book .m:last-child {border-bottom:1px solid var(--rule)}
+.book .m .n {
+    font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:600;
+    color:var(--alert);padding-top:3px;font-variant-numeric:tabular-nums;
+  }
+.book .m h4 {margin:0 0 5px;font-size:16px}
+.book .m p {margin:0;font-size:14.5px}
+.book .m p + p {margin-top:7px}
+.book .plan {display:flex;flex-direction:column;margin-top:14px}
+.book .wk {display:grid;grid-template-columns:84px 1fr;gap:0 20px;padding:17px 0;border-top:1px solid var(--rule)}
+.book .wk:last-child {border-bottom:1px solid var(--rule)}
+.book .wk .lbl {
+    font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:600;
+    letter-spacing:.1em;text-transform:uppercase;color:var(--accent);padding-top:3px;
+  }
+.book .wk h4 {margin:0 0 5px;font-size:16px}
+.book .wk p {margin:0;font-size:14.4px}
+.book .wk p + p {margin-top:7px}
+@media (max-width:620px) {
+.book .wk {grid-template-columns:1fr;gap:6px}
+ 
+}
+.book .dont {display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0 0 16px}
+.book .dont > div {border-radius:4px;padding:14px 17px;border:1px solid var(--rule);background:var(--card)}
+.book .dont .no {border-left:3px solid var(--alert)}
+.book .dont .yes {border-left:3px solid var(--accent)}
+.book .dont h4 {margin:0 0 7px;font-family:"IBM Plex Mono",monospace;font-size:10.5px;
+           font-weight:600;letter-spacing:.11em;text-transform:uppercase}
+.book .dont .no h4 {color:var(--alert)}
+.book .dont .yes h4 {color:var(--accent)}
+.book .dont p {margin:0;font-size:14px}
+@media (max-width:620px) {
+.book .dont {grid-template-columns:1fr}
+ 
+}
+.book .checklist {list-style:none;padding:0;margin:14px 0}
+.book .checklist li {display:grid;grid-template-columns:20px 1fr;gap:10px;
+                padding:10px 0;border-top:1px solid var(--rule-soft);margin:0}
+.book .checklist li:last-child {border-bottom:1px solid var(--rule-soft)}
+.book .checklist input {margin:5px 0 0;width:14px;height:14px;accent-color:var(--accent);cursor:pointer}
+.book .checklist span {font-size:14.5px;color:var(--ink-soft);cursor:pointer}
+.book .checklist li.done span {text-decoration:line-through;color:var(--faint)}
+

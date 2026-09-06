@@ -1,0 +1,122 @@
+<p class="lede">Most Express questions have a Workzaa answer in Section 2 &mdash; cross-referenced here rather
+  than repeated. These are the runtime fundamentals.</p>
+
+  <div class="qa">
+    <p class="q">What is Node.js and how does it differ from browser JavaScript?</p>
+    <p>A JavaScript runtime built on V8 that runs outside the browser. Same language, same engine &mdash;
+    different <b>host environment</b>. The browser gives you <code>window</code>, the DOM,
+    <code>localStorage</code>. Node gives you <code>global</code>, <code>process</code>, <code>fs</code>,
+    <code>http</code>. Node can touch the filesystem and open sockets; the browser sandboxes you
+    deliberately.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Explain Node's event-driven architecture.</p>
+    <p>Node runs your JavaScript on a single thread with an event loop. Instead of blocking on I/O it
+    registers a callback and moves on; <b>libuv</b> performs the actual I/O &mdash; using the OS's async
+    facilities, or a thread pool for filesystem work &mdash; and queues the callback when done.</p>
+    <p>The payoff: one process handles thousands of concurrent connections, because connections are mostly
+    <em>waiting</em> and waiting costs nothing. The cost: a CPU-heavy function blocks everything.</p>
+    <p class="fu"><b>Tie it to your work:</b> "our API is I/O-bound &mdash; Mongo queries and gateway calls &mdash;
+    exactly the shape Node is built for."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Blocking vs non-blocking. The <code>process</code> object.</p>
+    <p>Blocking holds the thread until it finishes; non-blocking returns immediately and notifies later. In
+    Node this is existential rather than academic: one <code>fs.readFileSync</code> on a large file stalls
+    <em>every</em> concurrent request.</p>
+    <p><code>process</code> is the handle on the running process: <code>process.env</code>,
+    <code>process.argv</code>, <code>process.exit</code>, signal handling for graceful shutdown
+    (<code>SIGTERM</code>), and <code>process.nextTick</code>.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">CommonJS vs ES modules; <code>require</code> vs <code>import</code></p>
+    <p><b>CommonJS</b> &mdash; <code>require</code>/<code>module.exports</code>, synchronous, resolved at
+    runtime, so you can require conditionally. <b>ESM</b> &mdash; <code>import</code>/<code>export</code>,
+    statically analysable (which is what makes tree shaking possible), asynchronous, and top-level
+    <code>await</code> works.</p>
+    <p class="fu"><b>Your project:</b> "our backend is <code>"type": "module"</code>, so local imports carry
+    the <code>.js</code> extension &mdash; ESM requires the full specifier."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Streams and buffers</p>
+    <p>A <b>stream</b> processes data in chunks rather than loading it all into memory. Four types:
+    <b>Readable</b>, <b>Writable</b>, <b>Duplex</b> (both), <b>Transform</b> (duplex that modifies, like gzip).
+    <code>pipe()</code> connects them and handles backpressure &mdash; pausing the source when the destination
+    can't keep up.</p>
+    <p>A <b>Buffer</b> is a fixed-length chunk of raw binary memory, for data that isn't text.</p>
+    <p class="fu"><b>Your touchpoint:</b> "we capture <code>req.rawBody</code> as a Buffer on the webhook
+    route only, because the HMAC has to be computed over the exact bytes &mdash; parsing and re-serialising JSON
+    reorders keys and breaks the digest."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">EventEmitter and custom events</p>
+<pre><code>import { EventEmitter } from 'node:events';
+
+class Jobs extends EventEmitter {}
+const jobs = new Jobs();
+
+jobs.on('done', (id) =&gt; console.log('finished', id));
+jobs.emit('done', 42);</code></pre>
+    <p>The observer pattern built into Node &mdash; <code>on</code>, <code>once</code>, <code>emit</code>,
+    <code>off</code>. Streams, HTTP servers and the process itself are all EventEmitters. Two things worth
+    naming: listeners run <b>synchronously</b> in registration order, and an <code>'error'</code> event with
+    no listener <b>crashes the process</b>.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Clustering, child processes, worker threads</p>
+    <p><b>cluster</b> &mdash; forks one process per CPU core, all sharing a port, so a multi-core machine isn't
+    wasted on Node's single thread. <b>child_process</b> &mdash; <code>spawn</code> (stream output),
+    <code>exec</code> (buffer output), <code>fork</code> (a Node child with a message channel). <b>Worker
+    threads</b> &mdash; real threads within one process, sharing memory, for CPU-bound work like image processing.</p>
+    <p class="fu"><b>Rule of thumb:</b> cluster or more instances for <em>concurrency</em>; worker threads
+    for <em>CPU-bound</em> work. In a containerised deploy you usually scale with more containers rather than
+    cluster, and let the orchestrator handle it.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Express: <code>app.use()</code> vs <code>app.get()</code>, route vs query params</p>
+    <p><code>app.get()</code> matches one HTTP method and an exact path. <code>app.use()</code> matches
+    <em>every</em> method and treats the path as a <b>prefix</b>. <code>use</code> is for middleware and
+    mounting routers; <code>get</code> is for endpoints.</p>
+    <p>Route params are part of the path and identify a resource (<code>/gigs/:id</code> &rarr;
+    <code>req.params</code>). Query params come after <code>?</code> and modify a request
+    (<code>req.query</code>). <b>Path identifies, query filters.</b></p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Express middleware, error handling, 404s</p>
+    <p>Middleware is a function with <code>(req, res, next)</code> that runs in order and either responds or
+    calls <code>next()</code>. Error middleware has <b>four</b> arguments &mdash;
+    <code>(err, req, res, next)</code> &mdash; and Express routes errors to it.</p>
+<pre><code><span class="c">// async wrapper — without this a rejected promise hangs the request</span>
+const asyncHandler = (fn) =&gt; (req, res, next) =&gt;
+  Promise.resolve(fn(req, res, next)).catch(next);
+
+app.use((req, res) =&gt; res.status(404).json({ error: 'not_found' }));
+app.use((err, req, res, next) =&gt; {                <span class="c">// must be LAST</span>
+  logger.error({ err }, 'request failed');
+  res.status(err.status || 500).json({ error: err.code || 'server_error' });
+});</code></pre>
+    <p class="fu"><b>See Section 2</b> for the full Workzaa answers on auth middleware, CORS, rate limiting,
+    validation, helmet, file uploads and application structure &mdash; all of which you can answer from real
+    code.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Caching strategies &mdash; the honest gap</p>
+    <p>You have no cache layer, so answer it as design knowledge rather than experience. <b>Cache-aside</b>
+    (read-through): check Redis, miss &rarr; read the database &rarr; write to Redis with a TTL. <b>Write-through</b>:
+    write both on every write. <b>Write-behind</b>: write the cache and flush to the database asynchronously.</p>
+    <p>The hard part is always <b>invalidation</b>: TTL is the simple answer, explicit invalidation on write
+    is the correct one, and a version or generation key is the trick for invalidating a whole group at once.</p>
+    <p class="fu"><b>Where you'd apply it:</b> "the marketplace listing query and the commission and tax
+    config rows &mdash; read constantly, written rarely. That's the ideal cache profile."</p>
+  </div>
+
+  <!-- ================= 6. MONGODB ================= -->

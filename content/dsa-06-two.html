@@ -1,0 +1,169 @@
+<p class="lede">The O(1)-space alternative to a hash map &mdash; when the data is sorted.</p>
+
+  <p><b>Recognise it by:</b> a <em>sorted</em> array, "pair", "triplet", "palindrome", "reverse", "remove
+  duplicates in place", or any request to do it "without extra space".</p>
+
+  <div class="figwrap">
+  <figure>
+    <svg viewBox="0 0 700 190" role="img" aria-label="Two pointers on a sorted array: left and right start at opposite ends; if the sum is too small the left pointer moves right to increase it, if too large the right pointer moves left to decrease it">
+      <defs>
+        <marker id="tp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#0B5D6B"/>
+        </marker>
+      </defs>
+      <text x="350" y="20" text-anchor="middle" font-size="12" fill="currentColor" opacity=".75">sorted array &mdash; target 12</text>
+      <g>
+        <rect x="60" y="40" width="72" height="40" rx="3" fill="#0B5D6B" opacity=".14"/>
+        <rect x="60" y="40" width="72" height="40" rx="3" fill="none" stroke="#0B5D6B" stroke-width="1.8"/>
+        <text x="96" y="66" text-anchor="middle" font-size="14" fill="#0B5D6B">2</text>
+        <rect x="140" y="40" width="72" height="40" rx="3" fill="none" stroke="currentColor" stroke-width="1.3"/>
+        <text x="176" y="66" text-anchor="middle" font-size="14" fill="currentColor">4</text>
+        <rect x="220" y="40" width="72" height="40" rx="3" fill="none" stroke="currentColor" stroke-width="1.3"/>
+        <text x="256" y="66" text-anchor="middle" font-size="14" fill="currentColor">7</text>
+        <rect x="300" y="40" width="72" height="40" rx="3" fill="none" stroke="currentColor" stroke-width="1.3"/>
+        <text x="336" y="66" text-anchor="middle" font-size="14" fill="currentColor">9</text>
+        <rect x="380" y="40" width="72" height="40" rx="3" fill="none" stroke="currentColor" stroke-width="1.3"/>
+        <text x="416" y="66" text-anchor="middle" font-size="14" fill="currentColor">11</text>
+        <rect x="460" y="40" width="72" height="40" rx="3" fill="none" stroke="currentColor" stroke-width="1.3"/>
+        <text x="496" y="66" text-anchor="middle" font-size="14" fill="currentColor">14</text>
+        <rect x="540" y="40" width="72" height="40" rx="3" fill="#0B5D6B" opacity=".14"/>
+        <rect x="540" y="40" width="72" height="40" rx="3" fill="none" stroke="#0B5D6B" stroke-width="1.8"/>
+        <text x="576" y="66" text-anchor="middle" font-size="14" fill="#0B5D6B">20</text>
+      </g>
+      <text x="96" y="102" text-anchor="middle" font-size="12" font-weight="600" fill="#0B5D6B">left</text>
+      <text x="576" y="102" text-anchor="middle" font-size="12" font-weight="600" fill="#0B5D6B">right</text>
+      <text x="336" y="102" text-anchor="middle" font-size="12" fill="currentColor">2 + 20 = 22 &gt; 12</text>
+
+      <path d="M 560 116 L 500 116" fill="none" stroke="#0B5D6B" stroke-width="2" marker-end="url(#tp)"/>
+      <text x="530" y="138" text-anchor="middle" font-size="11" font-weight="600" fill="#0B5D6B">too big &rarr; move right in</text>
+      <path d="M 112 116 L 172 116" fill="none" stroke="#0B5D6B" stroke-width="2" marker-end="url(#tp)"/>
+      <text x="145" y="138" text-anchor="middle" font-size="11" font-weight="600" fill="#0B5D6B">too small &rarr; move left in</text>
+
+      <text x="350" y="172" text-anchor="middle" font-size="11.5" fill="currentColor" opacity=".8">every step eliminates one element for good &mdash; that is why it is <tspan font-weight="600">O(n)</tspan>, not O(n&sup2;)</text>
+    </svg>
+    <figcaption>Because the array is sorted, moving a pointer inward is <em>provably</em> safe: if the sum is
+    too large, no pair using the current right element can work, so it can be discarded permanently.</figcaption>
+  </figure>
+  </div>
+
+  <details class="prob">
+    <summary>Two Sum on a sorted array &mdash; O(1) space<span class="tag">easy</span></summary>
+    <div class="body">
+<pre><code>function twoSumSorted(nums, target) {
+  let l = 0, r = nums.length - 1;
+  while (l &lt; r) {
+    const sum = nums[l] + nums[r];
+    if (sum === target) return [l, r];
+    if (sum &lt; target) l++;      <span class="c">// need bigger → move left up</span>
+    else r--;                   <span class="c">// need smaller → move right down</span>
+  }
+  return [];
+}</code></pre>
+      <p><b>O(n) time, O(1) space</b> &mdash; better than the hash map version on space. That's the whole reason
+      this pattern exists, and saying so is the answer they want.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Valid palindrome, ignoring non-alphanumerics<span class="tag">easy</span></summary>
+    <div class="body">
+<pre><code>function isPalindrome(s) {
+  let l = 0, r = s.length - 1;
+  const ok = (c) =&gt; /[a-z0-9]/i.test(c);
+  while (l &lt; r) {
+    while (l &lt; r &amp;&amp; !ok(s[l])) l++;        <span class="c">// skip junk from the left</span>
+    while (l &lt; r &amp;&amp; !ok(s[r])) r--;        <span class="c">// and from the right</span>
+    if (s[l].toLowerCase() !== s[r].toLowerCase()) return false;
+    l++; r--;
+  }
+  return true;
+}</code></pre>
+      <p>The inner <code>while</code> loops must keep the <code>l &lt; r</code> guard or a string of pure
+      punctuation runs off the end. <b>O(n) time, O(1) space.</b> Cleaning the string first with a regex is
+      simpler but costs O(n) space &mdash; mention the trade-off.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Remove duplicates from a sorted array in place<span class="tag">easy</span></summary>
+    <div class="body">
+      <h6>Think first</h6>
+      <p>This is the <b>slow/fast</b> variant: one pointer reads, another writes. It appears in dozens of
+      problems.</p>
+<pre><code>function removeDuplicates(nums) {
+  if (nums.length === 0) return 0;
+  let write = 1;                                   <span class="c">// slow — next place to write</span>
+  for (let read = 1; read &lt; nums.length; read++) { <span class="c">// fast — scans ahead</span>
+    if (nums[read] !== nums[write - 1]) nums[write++] = nums[read];
+  }
+  return write;                                    <span class="c">// new logical length</span>
+}</code></pre>
+      <p><b>O(n) time, O(1) space.</b> The same shape solves "move zeroes to the end" and "remove element".</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Container with most water<span class="tag med">medium</span></summary>
+    <div class="body">
+      <h6>Think first</h6>
+      <p>Area is <code>min(height[l], height[r]) &times; (r - l)</code>. Brute force is O(n&sup2;). The insight:
+      start at the widest possible pair and <b>always move the shorter side inward</b>, because moving the
+      taller one can only reduce the area &mdash; the width shrinks and the height is still capped by the shorter
+      side.</p>
+<pre><code>function maxArea(height) {
+  let l = 0, r = height.length - 1, best = 0;
+  while (l &lt; r) {
+    best = Math.max(best, Math.min(height[l], height[r]) * (r - l));
+    if (height[l] &lt; height[r]) l++; else r--;   <span class="c">// move the shorter side</span>
+  }
+  return best;
+}</code></pre>
+      <p><b>O(n) time, O(1) space.</b> The justification for <em>why</em> moving the shorter side is safe is
+      the actual answer here &mdash; say it out loud, don't just write the code.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>3Sum &mdash; the classic medium<span class="tag med">medium</span></summary>
+    <div class="body">
+      <h6>Think first</h6>
+      <p>Sort, then fix one number and run two pointers on the rest. The hard part isn't the algorithm, it's
+      <b>skipping duplicates</b> so you don't return the same triplet twice.</p>
+<pre><code>function threeSum(nums) {
+  nums.sort((a, b) =&gt; a - b);
+  const out = [];
+  for (let i = 0; i &lt; nums.length - 2; i++) {
+    if (nums[i] &gt; 0) break;                       <span class="c">// sorted: no way to reach 0</span>
+    if (i &gt; 0 &amp;&amp; nums[i] === nums[i - 1]) continue; <span class="c">// skip duplicate anchors</span>
+    let l = i + 1, r = nums.length - 1;
+    while (l &lt; r) {
+      const sum = nums[i] + nums[l] + nums[r];
+      if (sum === 0) {
+        out.push([nums[i], nums[l], nums[r]]);
+        while (l &lt; r &amp;&amp; nums[l] === nums[l + 1]) l++;   <span class="c">// skip dup left</span>
+        while (l &lt; r &amp;&amp; nums[r] === nums[r - 1]) r--;   <span class="c">// skip dup right</span>
+        l++; r--;
+      } else if (sum &lt; 0) l++;
+      else r--;
+    }
+  }
+  return out;
+}</code></pre>
+      <p><b>O(n&sup2;) time</b> (an O(n) two-pointer scan inside an O(n) loop), <b>O(1) extra space</b> beyond
+      the output. Talk through the three duplicate-skips explicitly &mdash; that's what's being marked.</p>
+    </div>
+  </details>
+
+  <div class="hi">
+    <span class="lab">Hinglish</span>
+    <p>Two pointers ka pura funda: array <b>sorted</b> hai, isliye pointer andar khiskana <b>safe</b> hai &mdash;
+    tumhe pakka pata hai ki peeche chhoda hua element ab kabhi kaam nahi aayega.</p>
+    <p>Sum <b>chhota</b> hai? left aage badhao (bada number chahiye). Sum <b>bada</b> hai? right peeche lao.
+    Bas yahi.</p>
+    <p><b>Slow/fast wala version</b> alag hai &mdash; ek likhta hai, ek padhta hai. "In place" wale saare sawaal
+    (duplicates hatao, zeroes end mein bhejo) isi se bante hain.</p>
+    <p>3Sum mein asli mushkil algorithm nahi, <b>duplicates skip karna</b> hai. Teen jagah skip karna padta hai &mdash;
+    yahi check kiya jaata hai.</p>
+  </div>
+
+  <!-- ============ SLIDING WINDOW ============ -->
