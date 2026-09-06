@@ -1,0 +1,2384 @@
+<title>The DSA Book</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap">
+
+<style>
+  :root{
+    --paper:#FBFBFA; --card:#FFFFFF;
+    --ink:#151A1D; --ink-soft:#3E484E; --muted:#6E7A80; --faint:#9AA5AA;
+    --rule:#DFE4E4; --rule-soft:#EDEFEF;
+    --accent:#0B5D6B; --accent-bg:#E3F0F1;
+    --warn:#8A5200; --warn-bg:#F8EEDC;
+    --alert:#9B2F4E; --alert-bg:#F9E6EB;
+    --code-bg:#F3F5F5;
+    --shadow:0 1px 2px rgba(20,26,30,.05), 0 14px 34px -20px rgba(20,26,30,.25);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --paper:#0F1416; --card:#161C1F;
+      --ink:#E8EDEE; --ink-soft:#B2BDC1; --muted:#879499; --faint:#66727A;
+      --rule:#283135; --rule-soft:#1E2629;
+      --accent:#63C7D0; --accent-bg:#163034;
+      --warn:#DFA950; --warn-bg:#332715;
+      --alert:#E88BA5; --alert-bg:#361C25;
+      --code-bg:#1B2225;
+      --shadow:0 1px 2px rgba(0,0,0,.4), 0 14px 34px -20px rgba(0,0,0,.75);
+    }
+  }
+  :root[data-theme="dark"]{
+    --paper:#0F1416; --card:#161C1F;
+    --ink:#E8EDEE; --ink-soft:#B2BDC1; --muted:#879499; --faint:#66727A;
+    --rule:#283135; --rule-soft:#1E2629;
+    --accent:#63C7D0; --accent-bg:#163034;
+    --warn:#DFA950; --warn-bg:#332715;
+    --alert:#E88BA5; --alert-bg:#361C25;
+    --code-bg:#1B2225;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 14px 34px -20px rgba(0,0,0,.75);
+  }
+
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--paper);color:var(--ink);
+    font-family:"IBM Plex Sans",ui-sans-serif,system-ui,sans-serif;
+    font-size:15.5px;line-height:1.6;-webkit-font-smoothing:antialiased;
+  }
+  .shell{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1fr}
+  @media (min-width:1000px){
+    .shell{grid-template-columns:230px 1fr;gap:40px;padding:0 24px}
+  }
+
+  nav.side{display:none}
+  @media (min-width:1000px){
+    nav.side{display:block;position:sticky;top:0;align-self:start;
+             max-height:100vh;overflow-y:auto;padding:36px 0 40px}
+    nav.side .navtitle{
+      font-family:"IBM Plex Mono",monospace;font-size:10.5px;font-weight:600;
+      letter-spacing:.13em;text-transform:uppercase;color:var(--faint);
+      margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid var(--rule);
+    }
+    nav.side ol{list-style:none;margin:0;padding:0;counter-reset:s}
+    nav.side a{
+      display:block;padding:5px 0 5px 26px;position:relative;
+      font-size:13.2px;color:var(--ink-soft);text-decoration:none;
+      border-left:2px solid transparent;line-height:1.4;
+    }
+    nav.side a::before{
+      counter-increment:s;content:counter(s,decimal-leading-zero);
+      position:absolute;left:8px;top:6px;
+      font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--faint);
+    }
+    nav.side a:hover{color:var(--accent)}
+    nav.side a.on{color:var(--accent);font-weight:600;border-left-color:var(--accent);background:var(--accent-bg)}
+  }
+  .toctop{background:var(--card);border:1px solid var(--rule);border-radius:5px;
+          padding:16px 20px;margin:26px 0 0}
+  @media (min-width:1000px){ .toctop{display:none} }
+  .toctop h4{margin:0 0 9px;font-family:"IBM Plex Mono",monospace;font-size:11px;
+             font-weight:600;letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}
+  .toctop ol{margin:0;padding-left:19px;font-size:14px}
+  .toctop li{margin-bottom:4px}
+  .toctop a{color:var(--accent);text-decoration:none}
+
+  main{min-width:0;padding:36px 20px 120px}
+  @media (min-width:1000px){ main{padding:36px 0 140px} }
+
+  .mast{border-bottom:2px solid var(--ink);padding-bottom:24px}
+  .eyebrow{font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.14em;
+           text-transform:uppercase;color:var(--accent);margin:0 0 10px;font-weight:500}
+  h1{font-family:"Newsreader",Georgia,serif;font-weight:600;
+     font-size:clamp(32px,5.5vw,48px);line-height:1.04;margin:0;
+     letter-spacing:-.02em;text-wrap:balance}
+  .dek{margin:15px 0 0;max-width:62ch;color:var(--ink-soft);font-size:17px}
+  .dek b{color:var(--ink);font-weight:600}
+
+  h2{font-family:"Newsreader",Georgia,serif;font-weight:600;
+     font-size:clamp(26px,3.4vw,33px);margin:64px 0 8px;letter-spacing:-.015em;
+     text-wrap:balance;padding-top:26px;border-top:2px solid var(--ink);scroll-margin-top:20px}
+  h2 .num{display:block;font-family:"IBM Plex Mono",monospace;font-size:11px;
+          font-weight:600;letter-spacing:.14em;color:var(--accent);
+          text-transform:uppercase;margin-bottom:8px}
+  h3{font-family:"Newsreader",Georgia,serif;font-weight:600;font-size:22px;
+     margin:42px 0 6px;letter-spacing:-.01em;scroll-margin-top:20px;
+     padding-top:16px;border-top:1px solid var(--rule)}
+  h4{font-size:16.5px;font-weight:600;margin:26px 0 6px}
+  h5{font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:600;
+     letter-spacing:.12em;text-transform:uppercase;color:var(--faint);
+     margin:24px 0 10px;padding-bottom:5px;border-bottom:1px solid var(--rule-soft)}
+  .lede{margin:6px 0 22px;color:var(--muted);font-size:14.8px;max-width:64ch}
+
+  p{margin:0 0 13px;color:var(--ink-soft)}
+  p b,li b,td b{color:var(--ink);font-weight:600}
+  ul,ol{margin:0 0 14px;padding-left:20px;color:var(--ink-soft)}
+  li{margin-bottom:6px}
+  li::marker{color:var(--faint)}
+  a{color:var(--accent)}
+
+  code{font-family:"IBM Plex Mono",monospace;font-size:.87em;
+       background:var(--code-bg);padding:1px 5px;border-radius:3px}
+  pre{background:var(--code-bg);border:1px solid var(--rule-soft);
+      border-radius:4px;padding:14px 16px;overflow-x:auto;
+      font-family:"IBM Plex Mono",monospace;font-size:12.7px;line-height:1.62;
+      margin:0 0 14px;color:var(--ink)}
+  pre code{background:none;padding:0;font-size:inherit}
+  pre .c{color:var(--faint)}
+  pre .o{color:var(--accent);font-weight:600}
+
+  .say{background:var(--card);border:1px solid var(--rule);
+       border-left:3px solid var(--accent);border-radius:4px;
+       padding:16px 20px;margin:0 0 16px;box-shadow:var(--shadow)}
+  .say .lab{font-family:"IBM Plex Mono",monospace;font-size:10.5px;font-weight:600;
+            letter-spacing:.12em;text-transform:uppercase;color:var(--accent);
+            margin-bottom:8px;display:block}
+  .say p{margin:0 0 10px;color:var(--ink);font-size:15px;line-height:1.62}
+  .say p:last-child{margin:0}
+
+  .hi{background:var(--warn-bg);border-radius:4px;padding:15px 19px;
+      margin:0 0 16px;border-left:3px solid var(--warn)}
+  .hi .lab{font-family:"IBM Plex Mono",monospace;font-size:10.5px;font-weight:600;
+           letter-spacing:.12em;text-transform:uppercase;color:var(--warn);
+           margin-bottom:7px;display:block}
+  .hi p{margin:0 0 9px;color:var(--ink);font-size:14.5px;line-height:1.63}
+  .hi p:last-child{margin:0}
+
+  .warnbox{background:var(--alert-bg);border-left:3px solid var(--alert);
+           border-radius:4px;padding:15px 19px;margin:0 0 16px}
+  .warnbox .lab{font-family:"IBM Plex Mono",monospace;font-size:10.5px;font-weight:600;
+                letter-spacing:.12em;text-transform:uppercase;color:var(--alert);
+                margin-bottom:6px;display:block}
+  .warnbox p{margin:0 0 9px;color:var(--ink);font-size:14.5px}
+  .warnbox p:last-child{margin:0}
+
+  figure{margin:26px 0 12px;padding:0}
+  figure svg{width:100%;height:auto;display:block;color:var(--ink-soft)}
+  figcaption{margin-top:10px;font-size:13px;color:var(--muted);max-width:62ch}
+  .figwrap{overflow-x:auto}
+
+  .tablewrap{overflow-x:auto;margin:0 0 16px}
+  table{width:100%;border-collapse:collapse;font-size:14px;min-width:420px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule-soft);vertical-align:top}
+  th{font-family:"IBM Plex Mono",monospace;font-size:10.5px;font-weight:600;
+     letter-spacing:.1em;text-transform:uppercase;color:var(--muted);
+     border-bottom:1px solid var(--rule)}
+  td{color:var(--ink-soft)}
+  td:first-child{color:var(--ink);font-weight:500}
+  td code{white-space:nowrap}
+
+  /* problem block */
+  details.prob{background:var(--card);border:1px solid var(--rule);
+               border-radius:4px;padding:0;margin:0 0 9px}
+  details.prob summary{
+    cursor:pointer;padding:13px 16px;font-weight:600;font-size:14.8px;
+    list-style:none;display:flex;gap:10px;align-items:baseline;color:var(--ink);
+  }
+  details.prob summary::-webkit-details-marker{display:none}
+  details.prob summary::before{content:"\25B8";color:var(--accent);font-size:12px;
+                               transition:transform .15s;flex:none}
+  details.prob[open] summary::before{transform:rotate(90deg)}
+  details.prob summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+  details.prob summary .tag{
+    margin-left:auto;flex:none;font-family:"IBM Plex Mono",monospace;
+    font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+    padding:2px 6px;border-radius:2px;color:var(--accent);background:var(--accent-bg);
+  }
+  details.prob summary .tag.med{color:var(--warn);background:var(--warn-bg)}
+  details.prob .body{padding:0 16px 16px 38px}
+  details.prob .body > p:first-child{margin-top:0}
+  details.prob .body h6{
+    font-family:"IBM Plex Mono",monospace;font-size:10.5px;font-weight:600;
+    letter-spacing:.1em;text-transform:uppercase;color:var(--muted);
+    margin:16px 0 6px;
+  }
+
+  .checklist{list-style:none;padding:0;margin:14px 0}
+  .checklist li{display:grid;grid-template-columns:20px 1fr;gap:10px;
+                padding:9px 0;border-top:1px solid var(--rule-soft);margin:0}
+  .checklist li:last-child{border-bottom:1px solid var(--rule-soft)}
+  .checklist input{margin:5px 0 0;width:14px;height:14px;accent-color:var(--accent);cursor:pointer}
+  .checklist span{font-size:14.5px;color:var(--ink-soft);cursor:pointer}
+  .checklist li.done span{text-decoration:line-through;color:var(--faint)}
+  .checklist .pat{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--faint)}
+
+  .wk{display:grid;grid-template-columns:84px 1fr;gap:0 20px;padding:17px 0;border-top:1px solid var(--rule)}
+  .wk:last-child{border-bottom:1px solid var(--rule)}
+  .wk .lbl{font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:600;
+           letter-spacing:.1em;text-transform:uppercase;color:var(--accent);padding-top:3px}
+  .wk h4{margin:0 0 5px;font-size:16px}
+  .wk p{margin:0;font-size:14.4px}
+  .wk p + p{margin-top:7px}
+  @media (max-width:620px){ .wk{grid-template-columns:1fr;gap:6px} }
+
+  .totop{position:fixed;right:18px;bottom:18px;z-index:20;
+         font:500 11.5px/1 "IBM Plex Mono",monospace;letter-spacing:.05em;
+         background:var(--card);color:var(--ink-soft);
+         border:1px solid var(--rule);border-radius:3px;padding:9px 12px;
+         cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s;
+         box-shadow:var(--shadow)}
+  .totop.show{opacity:1;pointer-events:auto}
+  .totop:hover{color:var(--accent);border-color:var(--accent)}
+</style>
+
+<div class="shell">
+
+<nav class="side" aria-label="Contents">
+  <p class="navtitle">Contents</p>
+  <ol>
+    <li><a href="#how">How DSA rounds work</a></li>
+    <li><a href="#bigo">Big O &amp; complexity</a></li>
+    <li><a href="#js">JavaScript for DSA</a></li>
+    <li><a href="#ds">Data structures</a></li>
+    <li><a href="#hash">Hash map counting</a></li>
+    <li><a href="#two">Two pointers</a></li>
+    <li><a href="#window">Sliding window</a></li>
+    <li><a href="#prefix">Prefix sum</a></li>
+    <li><a href="#interval">Sorting &amp; intervals</a></li>
+    <li><a href="#stack">Stack &amp; queue</a></li>
+    <li><a href="#bsearch">Binary search</a></li>
+    <li><a href="#list">Linked lists</a></li>
+    <li><a href="#tree">Trees</a></li>
+    <li><a href="#graph">Graphs &amp; grids</a></li>
+    <li><a href="#recursion">Recursion &amp; backtracking</a></li>
+    <li><a href="#heap">Heaps &amp; top-K</a></li>
+    <li><a href="#dp">Dynamic programming</a></li>
+    <li><a href="#greedy">Greedy</a></li>
+    <li><a href="#round">In the room</a></li>
+    <li><a href="#plan">The 4-week plan</a></li>
+  </ol>
+</nav>
+
+<main>
+
+  <div class="mast">
+    <p class="eyebrow">Companion book &middot; the practice half</p>
+    <h1>The DSA book</h1>
+    <p class="dek">Every pattern that actually gets asked at three-plus years, each with a template, worked
+    problems, full solutions and the reasoning behind them &mdash; in JavaScript, with the language traps that
+    catch people. <b>Read the pattern, then solve without looking.</b> This is the one part of your prep that
+    cannot be absorbed by reading.</p>
+  </div>
+
+  <div class="toctop">
+    <h4>Contents</h4>
+    <ol>
+      <li><a href="#how">How DSA rounds work</a></li>
+      <li><a href="#bigo">Big O &amp; complexity</a></li>
+      <li><a href="#js">JavaScript for DSA</a></li>
+      <li><a href="#ds">Data structures</a></li>
+      <li><a href="#hash">Hash map counting</a></li>
+      <li><a href="#two">Two pointers</a></li>
+      <li><a href="#window">Sliding window</a></li>
+      <li><a href="#prefix">Prefix sum</a></li>
+      <li><a href="#interval">Sorting &amp; intervals</a></li>
+      <li><a href="#stack">Stack &amp; queue</a></li>
+      <li><a href="#bsearch">Binary search</a></li>
+      <li><a href="#list">Linked lists</a></li>
+      <li><a href="#tree">Trees</a></li>
+      <li><a href="#graph">Graphs &amp; grids</a></li>
+      <li><a href="#recursion">Recursion &amp; backtracking</a></li>
+      <li><a href="#heap">Heaps &amp; top-K</a></li>
+      <li><a href="#dp">Dynamic programming</a></li>
+      <li><a href="#greedy">Greedy</a></li>
+      <li><a href="#round">In the room</a></li>
+      <li><a href="#plan">The 4-week plan</a></li>
+    </ol>
+  </div>
+
+  <!-- ============ HOW ============ -->
+  <h2 id="how"><span class="num">Section 01</span>How DSA rounds actually work</h2>
+
+  <p>At three-plus years for full-stack roles in India, the DSA round is <b>one problem, 30 to 45 minutes,
+  usually easy-to-medium</b>. It is not a competitive programming contest. Service companies ask arrays,
+  strings and hash maps. Product startups ask one medium. Only FAANG-tier loops ask two mediums or a hard.</p>
+
+  <p><b>What they're testing is not whether you've memorised the answer.</b> It's whether you can take an
+  ambiguous problem, ask the right clarifying questions, reason out loud toward a solution, write code that
+  runs, and know what it costs. A candidate who reaches a working O(n&sup2;) while explaining their thinking
+  beats one who sits silent for forty minutes and produces nothing.</p>
+
+  <div class="say">
+    <span class="lab">The realistic target</span>
+    <p>You do not need 500 LeetCode problems. You need the <b>~18 patterns in this book</b>, and roughly
+    <b>40&ndash;60 problems solved with your own hands</b> &mdash; enough that when you see a new problem you
+    recognise which pattern it belongs to within a minute.</p>
+    <p>Pattern recognition is the entire skill. Every problem you'll be asked is a variation on something in
+    this book.</p>
+  </div>
+
+  <div class="warnbox">
+    <span class="lab">The one rule for using this page</span>
+    <p><b>Read the pattern, then close the page and solve the problem.</b> Reading a solution creates the
+    feeling of understanding and none of the ability. If you get stuck for fifteen minutes, look at the first
+    hint only, not the code. If you look at the code, <b>re-solve that problem from scratch two days later</b> &mdash;
+    that second attempt is where the learning actually happens.</p>
+  </div>
+
+  <div class="hi">
+    <span class="lab">Hinglish &mdash; shuru karne se pehle</span>
+    <p>DSA ka darr zyada hota hai, kaam kam. Tumhe <b>500 problems nahi chahiye</b> &mdash; 40 se 60 problems
+    <b>khud ke haath se</b> solve karo, bas kaafi hai.</p>
+    <p>Asli skill ye hai ki naya problem dekh ke <b>1 minute mein pehchaan lo</b> ki ye kaunsa pattern hai.
+    Isi liye pattern-wise padhna zaroori hai, random problems nahi.</p>
+    <p><b>Sabse zaroori baat:</b> solution <b>padhna</b> mat. Pattern samjho, phir page band karke khud
+    likho. Solution padh ke lagta hai "samajh aa gaya" &mdash; par interview mein haath nahi chalta. Agar solution
+    dekh liya, to <b>2 din baad wahi problem dobara</b> khud se solve karo.</p>
+  </div>
+
+  <!-- ============ BIG O ============ -->
+  <h2 id="bigo"><span class="num">Section 02</span>Big O &amp; complexity</h2>
+  <p class="lede">State the complexity of your solution before they ask. It's free credit and it takes four
+  seconds.</p>
+
+  <div class="figwrap">
+  <figure>
+    <svg viewBox="0 0 700 300" role="img" aria-label="Growth comparison: constant and logarithmic time stay flat as input grows, linear grows proportionally, n log n slightly faster, quadratic curves steeply upward, and exponential becomes vertical almost immediately">
+      <defs>
+        <marker id="axar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor"/>
+        </marker>
+      </defs>
+      <line x1="60" y1="250" x2="660" y2="250" stroke="currentColor" stroke-width="1.4" marker-end="url(#axar)"/>
+      <line x1="60" y1="250" x2="60" y2="30" stroke="currentColor" stroke-width="1.4" marker-end="url(#axar)"/>
+      <text x="360" y="278" text-anchor="middle" font-size="12" fill="currentColor" opacity=".75">input size n &rarr;</text>
+      <text x="30" y="140" text-anchor="middle" font-size="12" fill="currentColor" opacity=".75" transform="rotate(-90 30 140)">work</text>
+
+      <path d="M 60 240 L 660 236" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".55"/>
+      <text x="668" y="238" font-size="11" fill="currentColor" opacity=".7">O(1)</text>
+
+      <path d="M 60 244 Q 200 214 660 196" fill="none" stroke="#0B5D6B" stroke-width="2"/>
+      <text x="668" y="199" font-size="11" font-weight="600" fill="#0B5D6B">O(log n)</text>
+
+      <path d="M 60 246 L 660 126" fill="none" stroke="#0B5D6B" stroke-width="2"/>
+      <text x="668" y="128" font-size="11" font-weight="600" fill="#0B5D6B">O(n)</text>
+
+      <path d="M 60 246 Q 340 150 660 66" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <text x="668" y="68" font-size="11" fill="currentColor">O(n log n)</text>
+
+      <path d="M 60 248 Q 340 240 470 36" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".8"/>
+      <text x="478" y="36" font-size="11" fill="currentColor" opacity=".85">O(n&sup2;)</text>
+
+      <path d="M 60 249 Q 150 246 190 34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="4 3" opacity=".7"/>
+      <text x="198" y="40" font-size="11" fill="currentColor" opacity=".75">O(2&#8319;)</text>
+
+      <text x="360" y="298" text-anchor="middle" font-size="11" fill="currentColor" opacity=".6">the practical goal of most optimisation is moving one curve down to the next</text>
+    </svg>
+    <figcaption>What "optimise it" usually means in an interview: get from O(n&sup2;) to O(n log n) by sorting,
+    or to O(n) with a hash map. Those two moves account for the majority of follow-ups you'll get.</figcaption>
+  </figure>
+  </div>
+
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Complexity</th><th>Name</th><th>Typical source</th></tr></thead>
+    <tbody>
+      <tr><td><code>O(1)</code></td><td>constant</td><td>array index, hash map get/set, push/pop</td></tr>
+      <tr><td><code>O(log n)</code></td><td>logarithmic</td><td>binary search, balanced tree operations, heap push/pop</td></tr>
+      <tr><td><code>O(n)</code></td><td>linear</td><td>one pass over the input</td></tr>
+      <tr><td><code>O(n log n)</code></td><td>linearithmic</td><td>sorting &mdash; the practical floor for comparison sorts</td></tr>
+      <tr><td><code>O(n&sup2;)</code></td><td>quadratic</td><td>nested loops over the same input</td></tr>
+      <tr><td><code>O(2&#8319;)</code></td><td>exponential</td><td>generating all subsets, naive recursion with no memo</td></tr>
+      <tr><td><code>O(n!)</code></td><td>factorial</td><td>all permutations</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h4>How to work it out, in three steps</h4>
+  <ol>
+    <li><b>Count the loops over the input.</b> One pass is n, a nested loop over the same input is n&sup2;. Two
+    <em>separate</em> loops are n + n = still O(n) &mdash; constants and lower terms drop.</li>
+    <li><b>Look for a halving.</b> Anything that halves the search space each step is log n.</li>
+    <li><b>Add the hidden costs.</b> A <code>.sort()</code> inside your function is n log n even if your own
+    loop is linear. <code>.includes()</code> or <code>.indexOf()</code> inside a loop is a hidden inner
+    loop &mdash; that's the most common accidental O(n&sup2;).</li>
+  </ol>
+
+  <div class="warnbox">
+    <span class="lab">Also state space complexity</span>
+    <p>They will ask. It's the <em>extra</em> memory you allocate, not the input. A hash map of all elements is
+    O(n) space; two pointers is O(1). "This is O(n) time and O(n) space &mdash; I could do O(1) space if the array
+    were sorted, at the cost of an O(n log n) sort" is exactly the kind of sentence that ends the follow-up.</p>
+  </div>
+
+  <div class="hi">
+    <span class="lab">Hinglish</span>
+    <p>Big O ka matlab: <b>input badhne pe kaam kitna badhta hai.</b> Exact time nahi, growth ka shape.</p>
+    <p>Loop gino: ek loop = <code>O(n)</code>, loop ke andar loop = <code>O(n&sup2;)</code>. Har step pe aadha
+    kar rahe ho = <code>O(log n)</code>. Sort kiya = <code>O(n log n)</code>.</p>
+    <p><b>Sabse common chhupi hui galti:</b> loop ke andar <code>arr.includes()</code> ya
+    <code>indexOf()</code> lagana. Wo khud ek loop hai &mdash; to tumhara code chupke se
+    <code>O(n&sup2;)</code> ban jaata hai. Uski jagah <b>Set</b> use karo, <code>O(1)</code> ho jaata hai.</p>
+    <p>Aur <b>space complexity</b> khud se bol dena &mdash; "time O(n), space O(n)". Poochne se pehle bol doge to
+    achha impression padta hai.</p>
+  </div>
+
+  <!-- ============ JS ============ -->
+  <h2 id="js"><span class="num">Section 03</span>JavaScript for DSA</h2>
+  <p class="lede">JavaScript has a handful of traps that cost people working solutions. Know these before you
+  solve anything.</p>
+
+  <div class="warnbox">
+    <span class="lab">The #1 JavaScript DSA bug &mdash; sort is lexicographic</span>
+<pre><code>[10, 9, 1].sort();                  <span class="o">// [1, 10, 9]  — WRONG, sorted as strings</span>
+[10, 9, 1].sort((a, b) =&gt; a - b);   <span class="o">// [1, 9, 10]  — correct, ascending</span>
+[10, 9, 1].sort((a, b) =&gt; b - a);   <span class="o">// [10, 9, 1]  — descending</span></code></pre>
+    <p><b>Default <code>.sort()</code> converts to strings.</b> Always pass a comparator for numbers. This
+    single mistake has failed more interview solutions than any algorithmic error. Also note
+    <code>.sort()</code> mutates in place &mdash; use <code>[...arr].sort()</code> if the original matters.</p>
+  </div>
+
+  <h4>Map and Set beat objects and arrays</h4>
+<pre><code>const m = new Map();
+m.set('a', 1); m.get('a'); m.has('a'); m.delete('a'); m.size;
+for (const [k, v] of m) { }          <span class="c">// insertion-ordered, any key type</span>
+
+const s = new Set([1, 2, 2, 3]);     <span class="c">// {1,2,3}</span>
+s.has(2);                            <span class="c">// O(1) — vs arr.includes() which is O(n)</span>
+[...new Set(arr)]                    <span class="c">// dedupe an array in one line</span>
+
+<span class="c">// counting — the single most reused snippet in this book</span>
+const count = new Map();
+for (const ch of str) count.set(ch, (count.get(ch) || 0) + 1);</code></pre>
+  <p><b>Prefer <code>Map</code> over a plain object</b> for frequency counting: any key type, guaranteed
+  insertion order, a real <code>.size</code>, and no collisions with inherited keys like
+  <code>constructor</code>.</p>
+
+  <h4>Method complexity &mdash; know what's hiding</h4>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Operation</th><th>Cost</th><th>Note</th></tr></thead>
+    <tbody>
+      <tr><td><code>arr[i]</code>, <code>push</code>, <code>pop</code></td><td>O(1)</td><td>the end of an array is cheap</td></tr>
+      <tr><td><code>shift</code>, <code>unshift</code>, <code>splice</code></td><td>O(n)</td><td>everything after the index moves. <b>A queue built on <code>shift()</code> is O(n&sup2;)</b></td></tr>
+      <tr><td><code>includes</code>, <code>indexOf</code>, <code>find</code></td><td>O(n)</td><td>the hidden inner loop &mdash; use a Set instead</td></tr>
+      <tr><td><code>slice</code>, <code>concat</code>, spread</td><td>O(n)</td><td>copies. Inside a loop, that's O(n&sup2;)</td></tr>
+      <tr><td><code>sort</code></td><td>O(n log n)</td><td>mutates in place</td></tr>
+      <tr><td><code>map</code>/<code>set</code>/<code>has</code> on Map or Set</td><td>O(1) average</td><td>your main tool</td></tr>
+      <tr><td>String <code>+=</code> in a loop</td><td>O(n&sup2;) worst</td><td>strings are immutable &mdash; push to an array and <code>join('')</code></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h4>Snippets you'll reuse constantly</h4>
+<pre><code>const grid = Array.from({ length: rows }, () =&gt; Array(cols).fill(0));
+<span class="c">// NOT Array(rows).fill([]) — every row would be the SAME array reference</span>
+
+const [a, b] = [b, a];                       <span class="c">// swap</span>
+const mid = Math.floor(lo + (hi - lo) / 2);  <span class="c">// safe midpoint</span>
+str.split('').reverse().join('');            <span class="c">// reverse a string</span>
+arr.reduce((s, n) =&gt; s + n, 0);              <span class="c">// sum</span>
+Math.max(...arr);                            <span class="c">// careful: blows the stack on ~100k+ items</span>
+
+const isAlnum = (c) =&gt; /[a-z0-9]/i.test(c);
+const code = (c) =&gt; c.charCodeAt(0) - 97;    <span class="c">// 'a' → 0, for a 26-slot array</span></code></pre>
+
+  <div class="hi">
+    <span class="lab">Hinglish &mdash; JavaScript ke traps</span>
+    <p><b>Sabse badi galti:</b> <code>arr.sort()</code> bina comparator ke. Wo numbers ko <b>string samajh ke</b>
+    sort karta hai &mdash; <code>[10, 9, 1]</code> ka <code>[1, 10, 9]</code> ban jaata hai. Hamesha
+    <code>sort((a,b) =&gt; a-b)</code> likho.</p>
+    <p><b>Doosri badi galti:</b> loop ke andar <code>includes()</code>. Wo bhi ek loop hai &mdash; O(n&sup2;) ho
+    jaata hai. <b>Set</b> use karo.</p>
+    <p><b>Teesri:</b> queue ke liye <code>shift()</code>. Wo O(n) hai kyunki saare elements khisakte hain.
+    Chhote input pe chalega, bade pe fail. Index pointer use karo:
+    <code>let head = 0; const item = q[head++];</code></p>
+    <p><b>Chauthi:</b> <code>Array(n).fill([])</code> &mdash; saari rows <b>ek hi array</b> ban jaati hain.
+    <code>Array.from({length: n}, () =&gt; [])</code> likho.</p>
+  </div>
+
+  <!-- ============ DATA STRUCTURES ============ -->
+  <h2 id="ds"><span class="num">Section 04</span>Data structures</h2>
+  <p class="lede">What each one is, what it costs, and when it's the right answer.</p>
+
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Structure</th><th>Access</th><th>Search</th><th>Insert / delete</th><th>Reach for it when</th></tr></thead>
+    <tbody>
+      <tr><td><b>Array</b></td><td>O(1)</td><td>O(n)</td><td>O(n) middle, O(1) end</td><td>ordered data, index access</td></tr>
+      <tr><td><b>Hash map / Set</b></td><td>&mdash;</td><td>O(1)</td><td>O(1)</td><td>"have I seen this?", counting, lookup by key</td></tr>
+      <tr><td><b>Stack</b> (LIFO)</td><td>O(1) top</td><td>O(n)</td><td>O(1)</td><td>matching pairs, undo, DFS, "most recent"</td></tr>
+      <tr><td><b>Queue</b> (FIFO)</td><td>O(1) front</td><td>O(n)</td><td>O(1)</td><td>BFS, level order, scheduling</td></tr>
+      <tr><td><b>Linked list</b></td><td>O(n)</td><td>O(n)</td><td>O(1) with the node</td><td>frequent insert/delete, no index needed</td></tr>
+      <tr><td><b>Binary search tree</b></td><td>O(log n)*</td><td>O(log n)*</td><td>O(log n)*</td><td>sorted data with fast insert. *if balanced</td></tr>
+      <tr><td><b>Heap</b></td><td>O(1) peek</td><td>O(n)</td><td>O(log n)</td><td>"top K", "smallest so far", priority</td></tr>
+      <tr><td><b>Trie</b></td><td>O(L)</td><td>O(L)</td><td>O(L)</td><td>prefix search, autocomplete. L = word length</td></tr>
+      <tr><td><b>Graph</b></td><td>&mdash;</td><td>O(V+E)</td><td>O(1)</td><td>relationships, paths, dependencies</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h4>Stack and queue in JavaScript</h4>
+<pre><code><span class="c">// Stack — an array is a stack. Both ends O(1).</span>
+const st = [];
+st.push(x); st.pop(); st[st.length - 1];   <span class="c">// peek</span>
+
+<span class="c">// Queue — do NOT use shift(), it is O(n).</span>
+const q = [start];
+let head = 0;
+while (head &lt; q.length) {
+  const node = q[head++];                  <span class="c">// O(1) dequeue</span>
+  <span class="c">// … push neighbours with q.push(next)</span>
+}</code></pre>
+
+  <h4>A minimal heap, in case you need one</h4>
+  <p>JavaScript has no built-in priority queue. Most interviewers accept "I'd use a heap here; in a real
+  codebase I'd bring one in" &mdash; but be able to write a small one if pushed.</p>
+<pre><code>class MinHeap {
+  constructor() { this.h = []; }
+  size() { return this.h.length; }
+  peek() { return this.h[0]; }
+  push(v) {
+    this.h.push(v);
+    let i = this.h.length - 1;
+    while (i &gt; 0) {
+      const p = (i - 1) &gt;&gt; 1;
+      if (this.h[p] &lt;= this.h[i]) break;
+      [this.h[p], this.h[i]] = [this.h[i], this.h[p]];
+      i = p;
+    }
+  }
+  pop() {
+    const top = this.h[0], last = this.h.pop();
+    if (this.h.length) {
+      this.h[0] = last;
+      let i = 0;
+      for (;;) {
+        const l = 2 * i + 1, r = l + 1;
+        let m = i;
+        if (l &lt; this.h.length &amp;&amp; this.h[l] &lt; this.h[m]) m = l;
+        if (r &lt; this.h.length &amp;&amp; this.h[r] &lt; this.h[m]) m = r;
+        if (m === i) break;
+        [this.h[m], this.h[i]] = [this.h[i], this.h[m]];
+        i = m;
+      }
+    }
+    return top;
+  }
+}</code></pre>
+
+  <!-- ============ HASH ============ -->
+  <h2 id="hash"><span class="num">Section 05</span>Hash map counting</h2>
+  <p class="lede">The most-asked pattern by a wide margin, and usually the answer when someone says "can you
+  do better than O(n&sup2;)?"</p>
+
+  <p><b>Recognise it by:</b> "how many times", "duplicate", "anagram", "seen before", "pair that sums to", or
+  any nested loop searching for a partner.</p>
+  <p><b>The core idea:</b> trade memory for time. A hash map turns "search the array again" (O(n)) into "look
+  it up" (O(1)), collapsing O(n&sup2;) to O(n).</p>
+
+<pre><code><span class="c">// the template you will write over and over</span>
+const seen = new Map();
+for (const item of arr) {
+  if (seen.has(key(item))) { <span class="c">/* found the partner */</span> }
+  seen.set(key(item), value);
+}</code></pre>
+
+  <details class="prob">
+    <summary>Two Sum &mdash; return indices of two numbers adding to target<span class="tag">easy</span></summary>
+    <div class="body">
+      <h6>Problem</h6>
+      <p>Given <code>nums</code> and <code>target</code>, return the indices of the two numbers that add up to
+      the target. Exactly one solution exists.</p>
+      <h6>Think first</h6>
+      <p>Brute force is two nested loops, O(n&sup2;). The insight: for each number you need
+      <code>target - num</code>. Rather than searching the array for it, <b>remember what you've already
+      seen</b>.</p>
+      <h6>Solution</h6>
+<pre><code>function twoSum(nums, target) {
+  const seen = new Map();              <span class="c">// value → index</span>
+  for (let i = 0; i &lt; nums.length; i++) {
+    const need = target - nums[i];
+    if (seen.has(need)) return [seen.get(need), i];
+    seen.set(nums[i], i);              <span class="c">// store AFTER checking</span>
+  }
+  return [];
+}</code></pre>
+      <h6>Why it works</h6>
+      <p>One pass. At index <code>i</code> the map holds everything before <code>i</code>, so a hit is
+      guaranteed to be a different element. <b>Storing after the check</b> is what prevents matching a number
+      with itself &mdash; that's the detail interviewers watch for.</p>
+      <p><b>O(n) time, O(n) space.</b></p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Valid Anagram<span class="tag">easy</span></summary>
+    <div class="body">
+      <h6>Solution</h6>
+<pre><code>function isAnagram(s, t) {
+  if (s.length !== t.length) return false;   <span class="c">// cheap early exit</span>
+  const count = new Map();
+  for (const c of s) count.set(c, (count.get(c) || 0) + 1);
+  for (const c of t) {
+    const n = count.get(c);
+    if (!n) return false;                    <span class="c">// missing, or already used up</span>
+    count.set(c, n - 1);
+  }
+  return true;
+}</code></pre>
+      <h6>Why it works</h6>
+      <p>Count up from the first string, count down with the second. If anything is missing or over-used, they
+      aren't anagrams. <b>O(n) time.</b></p>
+      <p>Sorting both strings and comparing also works and is a fine <em>first</em> answer &mdash; but it's
+      O(n log n). Say both, then pick the faster one.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Group Anagrams<span class="tag med">medium</span></summary>
+    <div class="body">
+      <h6>Think first</h6>
+      <p>You need a <b>canonical key</b> that's identical for all anagrams of the same word. Sorting the
+      letters gives you exactly that.</p>
+      <h6>Solution</h6>
+<pre><code>function groupAnagrams(words) {
+  const groups = new Map();
+  for (const w of words) {
+    const key = [...w].sort().join('');       <span class="c">// 'eat' and 'tea' → 'aet'</span>
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(w);
+  }
+  return [...groups.values()];
+}</code></pre>
+      <p><b>O(n &middot; k log k)</b> for n words of length k. A 26-slot character count used as the key gives
+      O(n &middot; k) &mdash; mention it as the optimisation.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>First non-repeating character<span class="tag">easy</span></summary>
+    <div class="body">
+<pre><code>function firstUniqChar(s) {
+  const count = new Map();
+  for (const c of s) count.set(c, (count.get(c) || 0) + 1);
+  for (let i = 0; i &lt; s.length; i++) if (count.get(s[i]) === 1) return i;
+  return -1;
+}</code></pre>
+      <p><b>Two passes, both O(n) &mdash; still O(n) overall.</b> The pattern of "count everything, then scan in
+      order" appears constantly. Don't try to do it in one pass; the two-pass version is clearer and the same
+      complexity.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Contains duplicate, and the Set shortcut<span class="tag">easy</span></summary>
+    <div class="body">
+<pre><code>const containsDuplicate = (nums) =&gt; new Set(nums).size !== nums.length;
+
+<span class="c">// variant: duplicate within k distance — sliding a Set</span>
+function nearbyDuplicate(nums, k) {
+  const win = new Set();
+  for (let i = 0; i &lt; nums.length; i++) {
+    if (win.has(nums[i])) return true;
+    win.add(nums[i]);
+    if (win.size &gt; k) win.delete(nums[i - k]);   <span class="c">// keep the window at size k</span>
+  }
+  return false;
+}</code></pre>
+      <p>The one-liner is a good answer &mdash; but be ready to say what it costs: O(n) time <em>and</em> O(n)
+      space, because it builds the whole set.</p>
+    </div>
+  </details>
+
+  <div class="hi">
+    <span class="lab">Hinglish</span>
+    <p>Hash map ka pura funda ek line mein: <b>dobara dhoondhne ke bajaye, yaad rakh lo.</b> Array mein
+    dhoondhna O(n) hai, Map mein dekhna O(1) &mdash; isi se O(n&sup2;) sidha O(n) ban jaata hai.</p>
+    <p>Jab bhi <b>nested loop</b> likhne ka mann kare "partner dhoondhne" ke liye &mdash; ruk jao, Map socho.
+    Yahi sabse zyada poocha jaane wala optimisation hai.</p>
+    <p>Two Sum mein ek chhoti si baat: <b>pehle check karo, phir map mein daalo.</b> Ulta kiya to number khud
+    se hi match ho jaayega.</p>
+  </div>
+
+  <!-- ============ TWO POINTERS ============ -->
+  <h2 id="two"><span class="num">Section 06</span>Two pointers</h2>
+  <p class="lede">The O(1)-space alternative to a hash map &mdash; when the data is sorted.</p>
+
+  <p><b>Recognise it by:</b> a <em>sorted</em> array, "pair", "triplet", "palindrome", "reverse", "remove
+  duplicates in place", or any request to do it "without extra space".</p>
+
+  <div class="figwrap">
+  <figure>
+    <svg viewBox="0 0 700 190" role="img" aria-label="Two pointers on a sorted array: left and right start at opposite ends; if the sum is too small the left pointer moves right to increase it, if too large the right pointer moves left to decrease it">
+      <defs>
+        <marker id="tp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#0B5D6B"/>
+        </marker>
+      </defs>
+      <text x="350" y="20" text-anchor="middle" font-size="12" fill="currentColor" opacity=".75">sorted array &mdash; target 12</text>
+      <g>
+        <rect x="60" y="40" width="72" height="40" rx="3" fill="#0B5D6B" opacity=".14"/>
+        <rect x="60" y="40" width="72" height="40" rx="3" fill="none" stroke="#0B5D6B" stroke-width="1.8"/>
+        <text x="96" y="66" text-anchor="middle" font-size="14" fill="#0B5D6B">2</text>
+        <rect x="140" y="40" width="72" height="40" rx="3" fill="none" stroke="currentColor" stroke-width="1.3"/>
+        <text x="176" y="66" text-anchor="middle" font-size="14" fill="currentColor">4</text>
+        <rect x="220" y="40" width="72" height="40" rx="3" fill="none" stroke="currentColor" stroke-width="1.3"/>
+        <text x="256" y="66" text-anchor="middle" font-size="14" fill="currentColor">7</text>
+        <rect x="300" y="40" width="72" height="40" rx="3" fill="none" stroke="currentColor" stroke-width="1.3"/>
+        <text x="336" y="66" text-anchor="middle" font-size="14" fill="currentColor">9</text>
+        <rect x="380" y="40" width="72" height="40" rx="3" fill="none" stroke="currentColor" stroke-width="1.3"/>
+        <text x="416" y="66" text-anchor="middle" font-size="14" fill="currentColor">11</text>
+        <rect x="460" y="40" width="72" height="40" rx="3" fill="none" stroke="currentColor" stroke-width="1.3"/>
+        <text x="496" y="66" text-anchor="middle" font-size="14" fill="currentColor">14</text>
+        <rect x="540" y="40" width="72" height="40" rx="3" fill="#0B5D6B" opacity=".14"/>
+        <rect x="540" y="40" width="72" height="40" rx="3" fill="none" stroke="#0B5D6B" stroke-width="1.8"/>
+        <text x="576" y="66" text-anchor="middle" font-size="14" fill="#0B5D6B">20</text>
+      </g>
+      <text x="96" y="102" text-anchor="middle" font-size="12" font-weight="600" fill="#0B5D6B">left</text>
+      <text x="576" y="102" text-anchor="middle" font-size="12" font-weight="600" fill="#0B5D6B">right</text>
+      <text x="336" y="102" text-anchor="middle" font-size="12" fill="currentColor">2 + 20 = 22 &gt; 12</text>
+
+      <path d="M 560 116 L 500 116" fill="none" stroke="#0B5D6B" stroke-width="2" marker-end="url(#tp)"/>
+      <text x="530" y="138" text-anchor="middle" font-size="11" font-weight="600" fill="#0B5D6B">too big &rarr; move right in</text>
+      <path d="M 112 116 L 172 116" fill="none" stroke="#0B5D6B" stroke-width="2" marker-end="url(#tp)"/>
+      <text x="145" y="138" text-anchor="middle" font-size="11" font-weight="600" fill="#0B5D6B">too small &rarr; move left in</text>
+
+      <text x="350" y="172" text-anchor="middle" font-size="11.5" fill="currentColor" opacity=".8">every step eliminates one element for good &mdash; that is why it is <tspan font-weight="600">O(n)</tspan>, not O(n&sup2;)</text>
+    </svg>
+    <figcaption>Because the array is sorted, moving a pointer inward is <em>provably</em> safe: if the sum is
+    too large, no pair using the current right element can work, so it can be discarded permanently.</figcaption>
+  </figure>
+  </div>
+
+  <details class="prob">
+    <summary>Two Sum on a sorted array &mdash; O(1) space<span class="tag">easy</span></summary>
+    <div class="body">
+<pre><code>function twoSumSorted(nums, target) {
+  let l = 0, r = nums.length - 1;
+  while (l &lt; r) {
+    const sum = nums[l] + nums[r];
+    if (sum === target) return [l, r];
+    if (sum &lt; target) l++;      <span class="c">// need bigger → move left up</span>
+    else r--;                   <span class="c">// need smaller → move right down</span>
+  }
+  return [];
+}</code></pre>
+      <p><b>O(n) time, O(1) space</b> &mdash; better than the hash map version on space. That's the whole reason
+      this pattern exists, and saying so is the answer they want.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Valid palindrome, ignoring non-alphanumerics<span class="tag">easy</span></summary>
+    <div class="body">
+<pre><code>function isPalindrome(s) {
+  let l = 0, r = s.length - 1;
+  const ok = (c) =&gt; /[a-z0-9]/i.test(c);
+  while (l &lt; r) {
+    while (l &lt; r &amp;&amp; !ok(s[l])) l++;        <span class="c">// skip junk from the left</span>
+    while (l &lt; r &amp;&amp; !ok(s[r])) r--;        <span class="c">// and from the right</span>
+    if (s[l].toLowerCase() !== s[r].toLowerCase()) return false;
+    l++; r--;
+  }
+  return true;
+}</code></pre>
+      <p>The inner <code>while</code> loops must keep the <code>l &lt; r</code> guard or a string of pure
+      punctuation runs off the end. <b>O(n) time, O(1) space.</b> Cleaning the string first with a regex is
+      simpler but costs O(n) space &mdash; mention the trade-off.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Remove duplicates from a sorted array in place<span class="tag">easy</span></summary>
+    <div class="body">
+      <h6>Think first</h6>
+      <p>This is the <b>slow/fast</b> variant: one pointer reads, another writes. It appears in dozens of
+      problems.</p>
+<pre><code>function removeDuplicates(nums) {
+  if (nums.length === 0) return 0;
+  let write = 1;                                   <span class="c">// slow — next place to write</span>
+  for (let read = 1; read &lt; nums.length; read++) { <span class="c">// fast — scans ahead</span>
+    if (nums[read] !== nums[write - 1]) nums[write++] = nums[read];
+  }
+  return write;                                    <span class="c">// new logical length</span>
+}</code></pre>
+      <p><b>O(n) time, O(1) space.</b> The same shape solves "move zeroes to the end" and "remove element".</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Container with most water<span class="tag med">medium</span></summary>
+    <div class="body">
+      <h6>Think first</h6>
+      <p>Area is <code>min(height[l], height[r]) &times; (r - l)</code>. Brute force is O(n&sup2;). The insight:
+      start at the widest possible pair and <b>always move the shorter side inward</b>, because moving the
+      taller one can only reduce the area &mdash; the width shrinks and the height is still capped by the shorter
+      side.</p>
+<pre><code>function maxArea(height) {
+  let l = 0, r = height.length - 1, best = 0;
+  while (l &lt; r) {
+    best = Math.max(best, Math.min(height[l], height[r]) * (r - l));
+    if (height[l] &lt; height[r]) l++; else r--;   <span class="c">// move the shorter side</span>
+  }
+  return best;
+}</code></pre>
+      <p><b>O(n) time, O(1) space.</b> The justification for <em>why</em> moving the shorter side is safe is
+      the actual answer here &mdash; say it out loud, don't just write the code.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>3Sum &mdash; the classic medium<span class="tag med">medium</span></summary>
+    <div class="body">
+      <h6>Think first</h6>
+      <p>Sort, then fix one number and run two pointers on the rest. The hard part isn't the algorithm, it's
+      <b>skipping duplicates</b> so you don't return the same triplet twice.</p>
+<pre><code>function threeSum(nums) {
+  nums.sort((a, b) =&gt; a - b);
+  const out = [];
+  for (let i = 0; i &lt; nums.length - 2; i++) {
+    if (nums[i] &gt; 0) break;                       <span class="c">// sorted: no way to reach 0</span>
+    if (i &gt; 0 &amp;&amp; nums[i] === nums[i - 1]) continue; <span class="c">// skip duplicate anchors</span>
+    let l = i + 1, r = nums.length - 1;
+    while (l &lt; r) {
+      const sum = nums[i] + nums[l] + nums[r];
+      if (sum === 0) {
+        out.push([nums[i], nums[l], nums[r]]);
+        while (l &lt; r &amp;&amp; nums[l] === nums[l + 1]) l++;   <span class="c">// skip dup left</span>
+        while (l &lt; r &amp;&amp; nums[r] === nums[r - 1]) r--;   <span class="c">// skip dup right</span>
+        l++; r--;
+      } else if (sum &lt; 0) l++;
+      else r--;
+    }
+  }
+  return out;
+}</code></pre>
+      <p><b>O(n&sup2;) time</b> (an O(n) two-pointer scan inside an O(n) loop), <b>O(1) extra space</b> beyond
+      the output. Talk through the three duplicate-skips explicitly &mdash; that's what's being marked.</p>
+    </div>
+  </details>
+
+  <div class="hi">
+    <span class="lab">Hinglish</span>
+    <p>Two pointers ka pura funda: array <b>sorted</b> hai, isliye pointer andar khiskana <b>safe</b> hai &mdash;
+    tumhe pakka pata hai ki peeche chhoda hua element ab kabhi kaam nahi aayega.</p>
+    <p>Sum <b>chhota</b> hai? left aage badhao (bada number chahiye). Sum <b>bada</b> hai? right peeche lao.
+    Bas yahi.</p>
+    <p><b>Slow/fast wala version</b> alag hai &mdash; ek likhta hai, ek padhta hai. "In place" wale saare sawaal
+    (duplicates hatao, zeroes end mein bhejo) isi se bante hain.</p>
+    <p>3Sum mein asli mushkil algorithm nahi, <b>duplicates skip karna</b> hai. Teen jagah skip karna padta hai &mdash;
+    yahi check kiya jaata hai.</p>
+  </div>
+
+  <!-- ============ SLIDING WINDOW ============ -->
+  <h2 id="window"><span class="num">Section 07</span>Sliding window</h2>
+  <p class="lede">The pattern behind almost every "longest / shortest substring or subarray such that…"
+  question.</p>
+
+  <p><b>Recognise it by:</b> "contiguous", "subarray", "substring", plus "longest", "shortest", "maximum sum"
+  or "at most K".</p>
+
+  <div class="figwrap">
+  <figure>
+    <svg viewBox="0 0 700 220" role="img" aria-label="Variable sliding window: the right pointer expands the window adding elements, and when the window becomes invalid the left pointer shrinks it from behind, so each element is added once and removed once">
+      <defs>
+        <marker id="sw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#0B5D6B"/>
+        </marker>
+      </defs>
+      <g>
+        <rect x="60" y="60" width="60" height="44" rx="3" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".45"/>
+        <text x="90" y="88" text-anchor="middle" font-size="14" fill="currentColor" opacity=".5">a</text>
+        <rect x="126" y="60" width="60" height="44" rx="3" fill="#0B5D6B" opacity=".13"/>
+        <rect x="126" y="60" width="60" height="44" rx="3" fill="none" stroke="#0B5D6B" stroke-width="1.8"/>
+        <text x="156" y="88" text-anchor="middle" font-size="14" fill="#0B5D6B">b</text>
+        <rect x="192" y="60" width="60" height="44" rx="3" fill="#0B5D6B" opacity=".13"/>
+        <rect x="192" y="60" width="60" height="44" rx="3" fill="none" stroke="#0B5D6B" stroke-width="1.8"/>
+        <text x="222" y="88" text-anchor="middle" font-size="14" fill="#0B5D6B">c</text>
+        <rect x="258" y="60" width="60" height="44" rx="3" fill="#0B5D6B" opacity=".13"/>
+        <rect x="258" y="60" width="60" height="44" rx="3" fill="none" stroke="#0B5D6B" stroke-width="1.8"/>
+        <text x="288" y="88" text-anchor="middle" font-size="14" fill="#0B5D6B">d</text>
+        <rect x="324" y="60" width="60" height="44" rx="3" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".45"/>
+        <text x="354" y="88" text-anchor="middle" font-size="14" fill="currentColor" opacity=".5">b</text>
+        <rect x="390" y="60" width="60" height="44" rx="3" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".45"/>
+        <text x="420" y="88" text-anchor="middle" font-size="14" fill="currentColor" opacity=".5">e</text>
+        <rect x="456" y="60" width="60" height="44" rx="3" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".45"/>
+        <text x="486" y="88" text-anchor="middle" font-size="14" fill="currentColor" opacity=".5">f</text>
+      </g>
+      <text x="156" y="126" text-anchor="middle" font-size="12" font-weight="600" fill="#0B5D6B">left</text>
+      <text x="288" y="126" text-anchor="middle" font-size="12" font-weight="600" fill="#0B5D6B">right</text>
+
+      <path d="M 300 148 L 380 148" fill="none" stroke="#0B5D6B" stroke-width="2" marker-end="url(#sw)"/>
+      <text x="418" y="152" font-size="11.5" font-weight="600" fill="#0B5D6B">expand: always</text>
+      <path d="M 168 178 L 248 178" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#sw)"/>
+      <text x="288" y="182" font-size="11.5" fill="currentColor">shrink: only while invalid</text>
+
+      <text x="350" y="210" text-anchor="middle" font-size="11.5" fill="currentColor" opacity=".8">each element enters once and leaves once &mdash; two pointers, <tspan font-weight="600">O(n)</tspan> total, not O(n&sup2;)</text>
+    </svg>
+    <figcaption>The window only ever moves forward. That's why a nested-looking loop is still linear: across
+    the whole run, <code>left</code> advances at most n times in total.</figcaption>
+  </figure>
+  </div>
+
+<pre><code><span class="c">// THE variable-window template — learn this shape, not individual problems</span>
+let left = 0, best = 0;
+const state = new Map();
+
+for (let right = 0; right &lt; arr.length; right++) {
+  <span class="c">// 1. add arr[right] to the window state</span>
+
+  while (<span class="c">/* window is invalid */</span>) {
+    <span class="c">// 2. remove arr[left] from state</span>
+    left++;
+  }
+
+  <span class="c">// 3. window is valid here — record the answer</span>
+  best = Math.max(best, right - left + 1);
+}</code></pre>
+
+  <details class="prob">
+    <summary>Maximum sum subarray of size K &mdash; the fixed window<span class="tag">easy</span></summary>
+    <div class="body">
+<pre><code>function maxSumK(nums, k) {
+  let sum = 0;
+  for (let i = 0; i &lt; k; i++) sum += nums[i];     <span class="c">// first window</span>
+  let best = sum;
+  for (let i = k; i &lt; nums.length; i++) {
+    sum += nums[i] - nums[i - k];                 <span class="c">// add new, drop old — O(1)</span>
+    best = Math.max(best, sum);
+  }
+  return best;
+}</code></pre>
+      <p>The whole idea: recomputing each window is O(n&middot;k); <b>updating incrementally is O(n)</b>. Say
+      that sentence &mdash; it's the pattern's entire justification.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Longest substring without repeating characters<span class="tag med">medium</span></summary>
+    <div class="body">
+      <h6>Think first</h6>
+      <p>Expand right always. When you hit a character already in the window, shrink from the left until it's
+      gone. The window is always the longest valid substring ending at <code>right</code>.</p>
+<pre><code>function lengthOfLongestSubstring(s) {
+  const lastSeen = new Map();
+  let left = 0, best = 0;
+
+  for (let right = 0; right &lt; s.length; right++) {
+    const c = s[right];
+    if (lastSeen.has(c) &amp;&amp; lastSeen.get(c) &gt;= left) {
+      left = lastSeen.get(c) + 1;      <span class="c">// jump left past the previous copy</span>
+    }
+    lastSeen.set(c, right);
+    best = Math.max(best, right - left + 1);
+  }
+  return best;
+}</code></pre>
+      <h6>The subtle part</h6>
+      <p>The <code>lastSeen.get(c) &gt;= left</code> check matters. Without it, a character seen long ago and
+      already outside the window would drag <code>left</code> <em>backwards</em>, breaking everything. Point at
+      that line when you explain it.</p>
+      <p><b>O(n) time, O(min(n, charset)) space.</b></p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Longest repeating character replacement (at most K changes)<span class="tag med">medium</span></summary>
+    <div class="body">
+      <h6>Think first</h6>
+      <p>A window is valid when <code>windowLength − countOfMostFrequentChar ≤ k</code>, because those are the
+      characters you'd have to replace.</p>
+<pre><code>function characterReplacement(s, k) {
+  const count = new Map();
+  let left = 0, maxFreq = 0, best = 0;
+
+  for (let right = 0; right &lt; s.length; right++) {
+    count.set(s[right], (count.get(s[right]) || 0) + 1);
+    maxFreq = Math.max(maxFreq, count.get(s[right]));
+
+    while (right - left + 1 - maxFreq &gt; k) {      <span class="c">// too many replacements needed</span>
+      count.set(s[left], count.get(s[left]) - 1);
+      left++;
+    }
+    best = Math.max(best, right - left + 1);
+  }
+  return best;
+}</code></pre>
+      <p><b>O(n) time.</b> This one shows the template working cleanly: add, shrink while invalid, record.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Minimum size subarray sum &ge; target<span class="tag med">medium</span></summary>
+    <div class="body">
+<pre><code>function minSubArrayLen(target, nums) {
+  let left = 0, sum = 0, best = Infinity;
+  for (let right = 0; right &lt; nums.length; right++) {
+    sum += nums[right];
+    while (sum &gt;= target) {                    <span class="c">// valid → try to shrink</span>
+      best = Math.min(best, right - left + 1);
+      sum -= nums[left++];
+    }
+  }
+  return best === Infinity ? 0 : best;
+}</code></pre>
+      <p><b>Note the inversion:</b> for <em>longest</em> problems you shrink while invalid; for
+      <em>shortest</em> you shrink while <em>valid</em>, recording as you go. Knowing which way round it goes
+      is the thing to internalise.</p>
+    </div>
+  </details>
+
+  <div class="hi">
+    <span class="lab">Hinglish</span>
+    <p>Sliding window ek <b>rubber band</b> hai. <code>right</code> hamesha aage badhta hai (window bada
+    karta hai). Jab window "kharab" ho jaaye, to <code>left</code> ko aage khisakte raho jab tak theek na ho.</p>
+    <p><b>Ye O(n) kyun hai?</b> Kyunki har element sirf <b>ek baar andar</b> aata hai aur <b>ek baar bahar</b>
+    jaata hai. Nested loop dikhta hai, par hai nahi. Ye baat interview mein bolna &mdash; yahi asli samajh hai.</p>
+    <p><b>Ek important ulta-pulta:</b> "sabse lamba" chahiye to <b>invalid</b> hone pe shrink karo. "Sabse
+    chhota" chahiye to <b>valid</b> hone pe shrink karo aur saath saath answer note karo.</p>
+  </div>
+
+  <!-- ============ PREFIX SUM ============ -->
+  <h2 id="prefix"><span class="num">Section 08</span>Prefix sum</h2>
+  <p class="lede">Underrated, and it turns several "hard-looking" problems into ten lines.</p>
+
+  <p><b>Recognise it by:</b> repeated range queries ("sum between i and j"), or "subarray sums to K" where the
+  array has negative numbers &mdash; which is exactly when sliding window <em>stops working</em>.</p>
+
+<pre><code><span class="c">// prefix[i] = sum of everything before index i</span>
+const prefix = [0];
+for (const n of nums) prefix.push(prefix[prefix.length - 1] + n);
+
+<span class="c">// sum of nums[i..j] inclusive, in O(1)</span>
+const rangeSum = (i, j) =&gt; prefix[j + 1] - prefix[i];</code></pre>
+
+  <details class="prob">
+    <summary>Subarray sum equals K<span class="tag med">medium</span></summary>
+    <div class="body">
+      <h6>Think first</h6>
+      <p>If <code>sum(0..j) − sum(0..i) = k</code>, then <code>nums[i+1..j]</code> sums to k. So while
+      scanning, ask: <b>have I seen a running sum equal to <code>current − k</code>?</b> That's a hash map
+      question, and it's the same trick as Two Sum applied to prefix sums.</p>
+<pre><code>function subarraySum(nums, k) {
+  const seen = new Map([[0, 1]]);   <span class="c">// empty prefix — handles a subarray from index 0</span>
+  let sum = 0, count = 0;
+  for (const n of nums) {
+    sum += n;
+    count += seen.get(sum - k) || 0;
+    seen.set(sum, (seen.get(sum) || 0) + 1);
+  }
+  return count;
+}</code></pre>
+      <h6>Why sliding window fails here</h6>
+      <p>Sliding window relies on the sum growing as the window grows. <b>With negative numbers that's no
+      longer true</b>, so shrinking from the left is no longer a safe decision. Saying this unprompted is a
+      strong signal &mdash; it shows you know <em>why</em> a pattern applies, not just that it does.</p>
+      <p><b>O(n) time, O(n) space.</b> And the <code>[[0, 1]]</code> seed is the detail people forget.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Product of array except self<span class="tag med">medium</span></summary>
+    <div class="body">
+      <h6>Think first</h6>
+      <p>Same idea, with products, and division is banned. Each answer is
+      <code>(everything to the left) × (everything to the right)</code> &mdash; so make two passes.</p>
+<pre><code>function productExceptSelf(nums) {
+  const n = nums.length, out = new Array(n).fill(1);
+
+  let left = 1;
+  for (let i = 0; i &lt; n; i++) { out[i] = left; left *= nums[i]; }
+
+  let right = 1;
+  for (let i = n - 1; i &gt;= 0; i--) { out[i] *= right; right *= nums[i]; }
+
+  return out;
+}</code></pre>
+      <p><b>O(n) time, O(1) extra space</b> if the output array doesn't count &mdash; which interviewers normally
+      allow, but say it rather than assuming.</p>
+    </div>
+  </details>
+
+  <!-- ============ INTERVALS ============ -->
+  <h2 id="interval"><span class="num">Section 09</span>Sorting &amp; intervals</h2>
+  <p class="lede">"Sort first" is the most under-used opening move in interviews. When order helps, an
+  O(n log n) sort often makes the rest trivial.</p>
+
+  <p><b>Recognise it by:</b> intervals, meetings, ranges, "merge", "overlap", "minimum rooms", or any problem
+  where comparing neighbours would be enough <em>if only</em> the data were ordered.</p>
+
+  <details class="prob">
+    <summary>Merge intervals<span class="tag med">medium</span></summary>
+    <div class="body">
+      <h6>Think first</h6>
+      <p>Sort by start. Then walk through: either the current interval overlaps the last one you kept (extend
+      it) or it doesn't (start a new one). Sorting is what makes "compare with the last one" sufficient.</p>
+<pre><code>function merge(intervals) {
+  if (intervals.length === 0) return [];
+  intervals.sort((a, b) =&gt; a[0] - b[0]);         <span class="c">// by start</span>
+
+  const out = [intervals[0]];
+  for (let i = 1; i &lt; intervals.length; i++) {
+    const last = out[out.length - 1], cur = intervals[i];
+    if (cur[0] &lt;= last[1]) {                     <span class="c">// overlap</span>
+      last[1] = Math.max(last[1], cur[1]);       <span class="c">// max — cur may be contained</span>
+    } else {
+      out.push(cur);
+    }
+  }
+  return out;
+}</code></pre>
+      <p>The <code>Math.max</code> is the detail people miss: <code>[1,10]</code> followed by
+      <code>[2,3]</code> must stay <code>[1,10]</code>. <b>O(n log n) time</b>, dominated by the sort.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Meeting rooms II &mdash; minimum rooms needed<span class="tag med">medium</span></summary>
+    <div class="body">
+      <h6>Think first</h6>
+      <p>You never need the pairing of starts to ends &mdash; only <b>how many meetings overlap at once</b>. So
+      sort the start times and end times <em>separately</em> and sweep.</p>
+<pre><code>function minMeetingRooms(intervals) {
+  const starts = intervals.map(i =&gt; i[0]).sort((a, b) =&gt; a - b);
+  const ends   = intervals.map(i =&gt; i[1]).sort((a, b) =&gt; a - b);
+
+  let rooms = 0, best = 0, e = 0;
+  for (let s = 0; s &lt; starts.length; s++) {
+    while (ends[e] &lt;= starts[s]) { rooms--; e++; }   <span class="c">// meetings that finished</span>
+    rooms++;
+    best = Math.max(best, rooms);
+  }
+  return best;
+}</code></pre>
+      <p>"Decouple the starts from the ends" is the insight, and it generalises &mdash; it's the same sweep-line
+      idea behind car-fleet and skyline problems. <b>O(n log n).</b></p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Non-overlapping intervals &mdash; minimum removals<span class="tag med">medium</span></summary>
+    <div class="body">
+      <h6>Think first</h6>
+      <p>Sort by <b>end</b> time, not start. Greedily keep the interval that finishes earliest, because that
+      leaves the most room for everything after it.</p>
+<pre><code>function eraseOverlapIntervals(intervals) {
+  intervals.sort((a, b) =&gt; a[1] - b[1]);      <span class="c">// by END — this is the trick</span>
+  let kept = 0, lastEnd = -Infinity;
+  for (const [s, e] of intervals) {
+    if (s &gt;= lastEnd) { kept++; lastEnd = e; }
+  }
+  return intervals.length - kept;
+}</code></pre>
+      <p><b>Sort by start for merging, sort by end for scheduling.</b> That one line is worth memorising &mdash; it
+      decides half of all interval problems.</p>
+    </div>
+  </details>
+
+  <div class="hi">
+    <span class="lab">Hinglish</span>
+    <p>Interval wale sawaalon mein <b>90% kaam sorting kar deti hai.</b> Sort karne ke baad tumhe sirf
+    <b>pichle wale se compare</b> karna hota hai &mdash; poore array se nahi.</p>
+    <p><b>Ek line yaad rakh lo:</b> <b>merge karna hai to start se sort karo, schedule karna hai to end se
+    sort karo.</b> Aadhe interval problems isi se nikal jaate hain.</p>
+    <p>Meeting rooms wala trick alag hai &mdash; starts aur ends ko <b>alag-alag</b> sort karo. Tumhe ye jaanne ki
+    zaroorat hi nahi ki kaunsa end kis start ka hai, sirf ginti chahiye ki ek time pe kitne chal rahe hain.</p>
+  </div>
+
+  <!-- ============ STACK ============ -->
+  <h2 id="stack"><span class="num">Section 10</span>Stack &amp; queue</h2>
+  <p class="lede">A stack is the answer whenever "the most recent unresolved thing" matters.</p>
+
+  <p><b>Recognise it by:</b> brackets, "valid", nesting, undo, "next greater element", or evaluating an
+  expression.</p>
+
+  <details class="prob">
+    <summary>Valid parentheses<span class="tag">easy</span></summary>
+    <div class="body">
+<pre><code>function isValid(s) {
+  const pairs = { ')': '(', ']': '[', '}': '{' };
+  const st = [];
+  for (const c of s) {
+    if (c === '(' || c === '[' || c === '{') st.push(c);
+    else if (st.pop() !== pairs[c]) return false;   <span class="c">// pop on empty gives undefined → false</span>
+  }
+  return st.length === 0;                          <span class="c">// leftovers = unclosed</span>
+}</code></pre>
+      <p>Two things get marked: <b>popping from an empty stack</b> must fail cleanly (it does &mdash;
+      <code>undefined</code> never matches), and a <b>non-empty stack at the end</b> means unclosed brackets.
+      <b>O(n) time and space.</b></p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Min stack &mdash; O(1) minimum<span class="tag med">medium</span></summary>
+    <div class="body">
+      <h6>Think first</h6>
+      <p>Scanning for the minimum is O(n). Instead, keep a <b>parallel stack of minimums</b> so every push
+      records "the smallest seen up to this point".</p>
+<pre><code>class MinStack {
+  constructor() { this.st = []; this.min = []; }
+  push(v) {
+    this.st.push(v);
+    this.min.push(this.min.length === 0 ? v : Math.min(v, this.min[this.min.length - 1]));
+  }
+  pop()    { this.min.pop(); return this.st.pop(); }
+  top()    { return this.st[this.st.length - 1]; }
+  getMin() { return this.min[this.min.length - 1]; }
+}</code></pre>
+      <p><b>Everything O(1).</b> This is a design question as much as an algorithm one &mdash; they want to see you
+      trade space for time deliberately.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Next greater element &mdash; the monotonic stack<span class="tag med">medium</span></summary>
+    <div class="body">
+      <h6>Think first</h6>
+      <p>Keep a stack of indices whose answer is still unknown, in decreasing value order. When a bigger
+      number arrives, it's the answer for everything smaller waiting on the stack.</p>
+<pre><code>function nextGreater(nums) {
+  const out = new Array(nums.length).fill(-1);
+  const st = [];                                   <span class="c">// indices, decreasing values</span>
+  for (let i = 0; i &lt; nums.length; i++) {
+    while (st.length &amp;&amp; nums[st[st.length - 1]] &lt; nums[i]) {
+      out[st.pop()] = nums[i];                     <span class="c">// resolve everything smaller</span>
+    }
+    st.push(i);
+  }
+  return out;
+}</code></pre>
+      <p><b>O(n) despite the nested loop</b> &mdash; each index is pushed once and popped once. That amortised
+      argument is the answer they're listening for. The same shape solves "daily temperatures" and
+      "largest rectangle in histogram".</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Implement a queue using two stacks<span class="tag">easy</span></summary>
+    <div class="body">
+<pre><code>class MyQueue {
+  constructor() { this.inS = []; this.outS = []; }
+  push(v) { this.inS.push(v); }
+  pop() {
+    if (this.outS.length === 0) {
+      while (this.inS.length) this.outS.push(this.inS.pop());  <span class="c">// reverses order</span>
+    }
+    return this.outS.pop();
+  }
+}</code></pre>
+      <p>Each element moves between stacks at most once, so it's <b>O(1) amortised</b> even though a single
+      pop can be O(n). Saying "amortised" correctly here scores well.</p>
+    </div>
+  </details>
+
+  <!-- ============ BINARY SEARCH ============ -->
+  <h2 id="bsearch"><span class="num">Section 11</span>Binary search</h2>
+  <p class="lede">Easy to describe, easy to get subtly wrong. Write the template once, correctly, and reuse it.</p>
+
+  <p><b>Recognise it by:</b> sorted input, "find the position", "first/last occurrence", "minimum value that
+  satisfies X", or any input size where O(n) would be too slow.</p>
+
+<pre><code><span class="c">// the template — memorise this exact shape</span>
+function binarySearch(nums, target) {
+  let lo = 0, hi = nums.length - 1;          <span class="c">// inclusive bounds</span>
+  while (lo &lt;= hi) {                         <span class="c">// &lt;= because hi is a valid index</span>
+    const mid = lo + ((hi - lo) &gt;&gt; 1);       <span class="c">// avoids overflow in other languages</span>
+    if (nums[mid] === target) return mid;
+    if (nums[mid] &lt; target) lo = mid + 1;    <span class="c">// +1 and -1 guarantee progress</span>
+    else hi = mid - 1;
+  }
+  return -1;
+}</code></pre>
+
+  <div class="warnbox">
+    <span class="lab">The three ways this goes wrong</span>
+    <p><b>Infinite loop</b> &mdash; writing <code>lo = mid</code> instead of <code>lo = mid + 1</code>. With two
+    elements left, <code>mid</code> equals <code>lo</code> and nothing moves.</p>
+    <p><b>Off-by-one</b> &mdash; mixing an inclusive <code>hi = length - 1</code> with a
+    <code>while (lo &lt; hi)</code> condition. Pick one convention and stay in it.</p>
+    <p><b>Wrong midpoint</b> &mdash; in JavaScript <code>(lo + hi) / 2</code> needs a <code>Math.floor</code>, or
+    you index with a fraction and get <code>undefined</code>.</p>
+  </div>
+
+  <details class="prob">
+    <summary>First and last position of a target<span class="tag med">medium</span></summary>
+    <div class="body">
+      <h6>Think first</h6>
+      <p>Don't stop at the first match &mdash; keep searching in the direction of the boundary you want.</p>
+<pre><code>function searchRange(nums, target) {
+  const find = (leftmost) =&gt; {
+    let lo = 0, hi = nums.length - 1, ans = -1;
+    while (lo &lt;= hi) {
+      const mid = lo + ((hi - lo) &gt;&gt; 1);
+      if (nums[mid] === target) {
+        ans = mid;
+        if (leftmost) hi = mid - 1;    <span class="c">// keep looking left</span>
+        else lo = mid + 1;             <span class="c">// keep looking right</span>
+      } else if (nums[mid] &lt; target) lo = mid + 1;
+      else hi = mid - 1;
+    }
+    return ans;
+  };
+  return [find(true), find(false)];
+}</code></pre>
+      <p><b>O(log n).</b> "Record the answer and keep going" is the general technique for every boundary
+      variant.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Search in a rotated sorted array<span class="tag med">medium</span></summary>
+    <div class="body">
+      <h6>Think first</h6>
+      <p>The array is rotated, so it isn't fully sorted &mdash; but <b>one half always is</b>. Work out which half
+      is sorted, then check whether the target lies inside it.</p>
+<pre><code>function search(nums, target) {
+  let lo = 0, hi = nums.length - 1;
+  while (lo &lt;= hi) {
+    const mid = lo + ((hi - lo) &gt;&gt; 1);
+    if (nums[mid] === target) return mid;
+
+    if (nums[lo] &lt;= nums[mid]) {                    <span class="c">// left half is sorted</span>
+      if (target &gt;= nums[lo] &amp;&amp; target &lt; nums[mid]) hi = mid - 1;
+      else lo = mid + 1;
+    } else {                                        <span class="c">// right half is sorted</span>
+      if (target &gt; nums[mid] &amp;&amp; target &lt;= nums[hi]) lo = mid + 1;
+      else hi = mid - 1;
+    }
+  }
+  return -1;
+}</code></pre>
+      <p><b>O(log n).</b> Say the invariant out loud &mdash; "one half is always sorted" &mdash; before writing
+      anything. That sentence is the solution.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Binary search on the answer &mdash; the advanced move<span class="tag med">medium</span></summary>
+    <div class="body">
+      <h6>The idea</h6>
+      <p>Sometimes there's no sorted array at all &mdash; but the <em>answer space</em> is monotonic: if speed X
+      works, every speed above X works too. You can binary search that.</p>
+<pre><code><span class="c">// Koko eating bananas: smallest speed that finishes within h hours</span>
+function minEatingSpeed(piles, h) {
+  const hours = (speed) =&gt; piles.reduce((t, p) =&gt; t + Math.ceil(p / speed), 0);
+
+  let lo = 1, hi = Math.max(...piles);
+  while (lo &lt; hi) {
+    const mid = lo + ((hi - lo) &gt;&gt; 1);
+    if (hours(mid) &lt;= h) hi = mid;      <span class="c">// works → try slower</span>
+    else lo = mid + 1;                  <span class="c">// too slow → must go faster</span>
+  }
+  return lo;
+}</code></pre>
+      <p><b>Recognising this is genuinely impressive</b> in an interview. The tell is "minimum/maximum X such
+      that a condition holds", where checking a given X is easy. Same technique: ship packages in D days,
+      split array largest sum.</p>
+    </div>
+  </details>
+
+  <div class="hi">
+    <span class="lab">Hinglish</span>
+    <p>Binary search likhna aasaan lagta hai par <b>galti bahut hoti hai</b>. Template ek baar sahi yaad kar
+    lo aur wahi har jagah use karo &mdash; har baar naya mat sochо.</p>
+    <p><b>Infinite loop se bachne ka rule:</b> hamesha <code>lo = mid + 1</code> aur <code>hi = mid - 1</code>.
+    Agar <code>lo = mid</code> likha to do element bachne pe loop atak jaayega.</p>
+    <p><b>Rotated array wala:</b> pura sorted nahi hai, par <b>ek half hamesha sorted hota hai</b>. Pehle ye
+    pata karo kaunsa half sorted hai, phir dekho target usme hai ya nahi. Bas.</p>
+    <p><b>"Answer pe binary search"</b> sabse advanced trick hai. Jab sawaal ho "sabse kam X jisse kaam ho
+    jaaye" &mdash; to X pe hi binary search lagao. Ye pehchan lena interview mein bahut strong lagta hai.</p>
+  </div>
+
+  <!-- ============ LINKED LIST ============ -->
+  <h2 id="list"><span class="num">Section 12</span>Linked lists</h2>
+  <p class="lede">Almost always solved by one of two tricks: <b>reverse with three pointers</b>, or
+  <b>fast and slow pointers</b>.</p>
+
+<pre><code>class ListNode { constructor(val, next = null) { this.val = val; this.next = next; } }</code></pre>
+
+  <details class="prob">
+    <summary>Reverse a linked list &mdash; know this cold<span class="tag">easy</span></summary>
+    <div class="body">
+<pre><code>function reverseList(head) {
+  let prev = null, cur = head;
+  while (cur) {
+    const next = cur.next;   <span class="c">// 1. save the rest before you lose it</span>
+    cur.next = prev;         <span class="c">// 2. flip the arrow</span>
+    prev = cur;              <span class="c">// 3. shuffle both pointers forward</span>
+    cur = next;
+  }
+  return prev;               <span class="c">// prev is the new head</span>
+}</code></pre>
+      <p><b>O(n) time, O(1) space.</b> Four lines, in that order. Draw three boxes on paper and trace it once &mdash;
+      it's the single most common linked-list question and it's a building block for others.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Detect a cycle, and find where it starts<span class="tag med">medium</span></summary>
+    <div class="body">
+      <h6>Think first</h6>
+      <p>Floyd's algorithm. Slow moves one step, fast moves two. If there's a loop, fast must eventually lap
+      slow &mdash; like two runners on a circular track.</p>
+<pre><code>function hasCycle(head) {
+  let slow = head, fast = head;
+  while (fast &amp;&amp; fast.next) {
+    slow = slow.next;
+    fast = fast.next.next;
+    if (slow === fast) return true;
+  }
+  return false;
+}
+
+<span class="c">// finding the entry point: after they meet, reset one to head</span>
+function detectCycle(head) {
+  let slow = head, fast = head;
+  while (fast &amp;&amp; fast.next) {
+    slow = slow.next; fast = fast.next.next;
+    if (slow === fast) {
+      let p = head;
+      while (p !== slow) { p = p.next; slow = slow.next; }  <span class="c">// both move by 1</span>
+      return p;                                             <span class="c">// the cycle start</span>
+    }
+  }
+  return null;
+}</code></pre>
+      <p><b>O(n) time, O(1) space.</b> The "reset to head and walk together" step is provable but not obvious &mdash;
+      it's fine to say "this is Floyd's algorithm and this second phase is a known property" rather than trying
+      to derive it live.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Middle of the list, and Nth from the end<span class="tag">easy</span></summary>
+    <div class="body">
+<pre><code><span class="c">// middle — fast moves twice as fast, so slow lands halfway</span>
+function middleNode(head) {
+  let slow = head, fast = head;
+  while (fast &amp;&amp; fast.next) { slow = slow.next; fast = fast.next.next; }
+  return slow;
+}
+
+<span class="c">// nth from end — give fast an n-node head start, then move together</span>
+function removeNthFromEnd(head, n) {
+  const dummy = new ListNode(0, head);        <span class="c">// dummy handles removing the head</span>
+  let slow = dummy, fast = dummy;
+  for (let i = 0; i &lt;= n; i++) fast = fast.next;
+  while (fast) { slow = slow.next; fast = fast.next; }
+  slow.next = slow.next.next;
+  return dummy.next;
+}</code></pre>
+      <p><b>The dummy-node trick is worth internalising</b> &mdash; any list problem that might modify the head gets
+      simpler with a dummy in front, because you stop needing a special case.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Merge two sorted lists<span class="tag">easy</span></summary>
+    <div class="body">
+<pre><code>function mergeTwoLists(a, b) {
+  const dummy = new ListNode(0);
+  let tail = dummy;
+  while (a &amp;&amp; b) {
+    if (a.val &lt;= b.val) { tail.next = a; a = a.next; }
+    else                { tail.next = b; b = b.next; }
+    tail = tail.next;
+  }
+  tail.next = a || b;      <span class="c">// attach whatever remains</span>
+  return dummy.next;
+}</code></pre>
+      <p><b>O(n + m) time, O(1) space.</b> Dummy node again.</p>
+    </div>
+  </details>
+
+  <div class="hi">
+    <span class="lab">Hinglish</span>
+    <p>Linked list ke 90% sawaal do trick se bante hain: <b>reverse (teen pointer)</b> aur <b>fast/slow
+    pointer</b>.</p>
+    <p><b>Reverse ka order yaad rakho:</b> pehle <code>next</code> bachao, phir arrow ulta karo, phir dono
+    pointer aage. Order galat kiya to list gum ho jaayegi. Kaagaz pe teen box banake ek baar trace karo &mdash;
+    hamesha ke liye yaad ho jaayega.</p>
+    <p><b>Fast/slow:</b> ek ek kadam, dusra do kadam. Cycle hai to milenge hi (jaise round track pe do
+    daudne wale). Aur bina cycle ke, slow bilkul <b>beech</b> mein pahunchta hai.</p>
+    <p><b>Dummy node</b> ka trick zaroor use karo &mdash; jab head khud change ho sakta hai, dummy laga do aur
+    special case khatam.</p>
+  </div>
+
+  <!-- ============ TREES ============ -->
+  <h2 id="tree"><span class="num">Section 13</span>Trees</h2>
+  <p class="lede">Most tree problems are three lines of recursion. The skill is knowing which traversal you
+  need.</p>
+
+<pre><code>class TreeNode { constructor(val, left = null, right = null) {
+  this.val = val; this.left = left; this.right = right;
+} }</code></pre>
+
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Traversal</th><th>Order</th><th>Use it for</th></tr></thead>
+    <tbody>
+      <tr><td><b>Inorder</b></td><td>left, node, right</td><td><b>a BST gives sorted output</b> &mdash; the most useful fact here</td></tr>
+      <tr><td><b>Preorder</b></td><td>node, left, right</td><td>copying or serialising a tree</td></tr>
+      <tr><td><b>Postorder</b></td><td>left, right, node</td><td>deleting, or when a node needs its children's results first</td></tr>
+      <tr><td><b>Level order (BFS)</b></td><td>row by row</td><td>"levels", "shortest path", "right side view"</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+<pre><code><span class="c">// DFS — recursion is almost always cleaner for trees</span>
+function inorder(node, out = []) {
+  if (!node) return out;
+  inorder(node.left, out);
+  out.push(node.val);
+  inorder(node.right, out);
+  return out;
+}
+
+<span class="c">// BFS — a queue, level by level</span>
+function levelOrder(root) {
+  if (!root) return [];
+  const out = [], q = [root];
+  let head = 0;
+  while (head &lt; q.length) {
+    const size = q.length - head;          <span class="c">// how many in THIS level</span>
+    const level = [];
+    for (let i = 0; i &lt; size; i++) {
+      const n = q[head++];
+      level.push(n.val);
+      if (n.left)  q.push(n.left);
+      if (n.right) q.push(n.right);
+    }
+    out.push(level);
+  }
+  return out;
+}</code></pre>
+  <p>The <b>level-size snapshot</b> is the trick that makes BFS produce grouped levels rather than one flat
+  list. Capture the size <em>before</em> the inner loop starts adding children.</p>
+
+  <details class="prob">
+    <summary>Maximum depth of a binary tree<span class="tag">easy</span></summary>
+    <div class="body">
+<pre><code>const maxDepth = (root) =&gt;
+  root ? 1 + Math.max(maxDepth(root.left), maxDepth(root.right)) : 0;</code></pre>
+      <p>The shape of nearly every tree problem: <b>base case for null, combine the two subtree results.</b>
+      <b>O(n) time, O(h) space</b> for the call stack &mdash; where h is the height, which is log n if balanced and
+      n in the worst case.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Validate a binary search tree<span class="tag med">medium</span></summary>
+    <div class="body">
+      <h6>The trap</h6>
+      <p>Checking only <code>left &lt; node &lt; right</code> at each node is <b>wrong</b>. A node deep in the
+      left subtree can still be larger than an ancestor. You must carry down a valid <b>range</b>.</p>
+<pre><code>function isValidBST(root, min = -Infinity, max = Infinity) {
+  if (!root) return true;
+  if (root.val &lt;= min || root.val &gt;= max) return false;
+  return isValidBST(root.left,  min, root.val) &amp;&amp;      <span class="c">// tighten the max</span>
+         isValidBST(root.right, root.val, max);        <span class="c">// tighten the min</span>
+}</code></pre>
+      <p>Mentioning the trap before you write the code is worth more than the code. <b>O(n) time.</b></p>
+      <p><em>Alternative:</em> an inorder traversal of a valid BST is strictly increasing &mdash; so you can walk it
+      and check each value beats the previous. Offering both approaches is a good look.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Lowest common ancestor<span class="tag med">medium</span></summary>
+    <div class="body">
+<pre><code><span class="c">// in a BST — use the ordering</span>
+function lcaBST(root, p, q) {
+  while (root) {
+    if (p.val &lt; root.val &amp;&amp; q.val &lt; root.val) root = root.left;
+    else if (p.val &gt; root.val &amp;&amp; q.val &gt; root.val) root = root.right;
+    else return root;              <span class="c">// they split here — this is the LCA</span>
+  }
+  return null;
+}
+
+<span class="c">// in any binary tree — recurse and see where both sides report back</span>
+function lca(root, p, q) {
+  if (!root || root === p || root === q) return root;
+  const L = lca(root.left, p, q), R = lca(root.right, p, q);
+  if (L &amp;&amp; R) return root;         <span class="c">// found on both sides → this node</span>
+  return L || R;
+}</code></pre>
+      <p>The BST version is <b>O(h)</b>; the general version is <b>O(n)</b>. Ask which kind of tree it is &mdash;
+      that clarifying question alone earns marks.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Invert a tree, and check if two trees are the same<span class="tag">easy</span></summary>
+    <div class="body">
+<pre><code>function invertTree(root) {
+  if (!root) return null;
+  [root.left, root.right] = [invertTree(root.right), invertTree(root.left)];
+  return root;
+}
+
+function isSameTree(a, b) {
+  if (!a &amp;&amp; !b) return true;
+  if (!a || !b || a.val !== b.val) return false;
+  return isSameTree(a.left, b.left) &amp;&amp; isSameTree(a.right, b.right);
+}</code></pre>
+      <p>Both are the same three-line recursion shape. Once you see it, most easy tree problems collapse.</p>
+    </div>
+  </details>
+
+  <div class="hi">
+    <span class="lab">Hinglish</span>
+    <p>Tree ke sawaal <b>recursion se hi</b> karo, loop se nahi &mdash; bahut chhota aur saaf code banta hai.</p>
+    <p><b>Har tree problem ka shape ek hi hai:</b> "agar node null hai to ye return karo, warna left aur right
+    ka jawaab leke jodo." Bas yahi.</p>
+    <p><b>Sabse kaam ki baat:</b> BST ka <b>inorder traversal sorted</b> aata hai. Bahut saare sawaal isi se
+    nikal jaate hain.</p>
+    <p><b>BST validate karne ka trap:</b> sirf parent se compare karna <b>galat</b> hai. Neeche wala node
+    upar wale dada se bada ho sakta hai. Isliye <b>range (min, max)</b> neeche pass karni padti hai. Ye baat
+    khud se bolna &mdash; interviewer isi ka intezaar kar raha hota hai.</p>
+    <p><b>Level-wise chahiye?</b> BFS + queue. Aur level ka <b>size pehle</b> note karo, warna sab mix ho
+    jaayega.</p>
+  </div>
+
+  <!-- ============ GRAPHS ============ -->
+  <h2 id="graph"><span class="num">Section 14</span>Graphs &amp; grids</h2>
+  <p class="lede">A grid is just a graph where the neighbours are up, down, left and right. Once you see that,
+  half of "hard-looking" problems become BFS.</p>
+
+<pre><code><span class="c">// adjacency list — the standard representation</span>
+const graph = new Map();
+const addEdge = (a, b) =&gt; {
+  if (!graph.has(a)) graph.set(a, []);
+  if (!graph.has(b)) graph.set(b, []);
+  graph.get(a).push(b);
+  graph.get(b).push(a);          <span class="c">// omit this line for a directed graph</span>
+};</code></pre>
+
+  <div class="warnbox">
+    <span class="lab">BFS or DFS? The rule</span>
+    <p><b>BFS for shortest path</b> in an unweighted graph &mdash; it explores level by level, so the first time
+    you reach a node is guaranteed to be by the shortest route. <b>DFS for "explore everything"</b> &mdash;
+    connected components, cycle detection, path existence.</p>
+    <p>And <b>mark visited when you enqueue, not when you dequeue.</b> Marking on dequeue lets the same node
+    be added several times before it's processed, which is the most common BFS bug.</p>
+  </div>
+
+  <details class="prob">
+    <summary>Number of islands &mdash; the canonical grid problem<span class="tag med">medium</span></summary>
+    <div class="body">
+      <h6>Think first</h6>
+      <p>Walk every cell. When you find unvisited land, that's a new island &mdash; then flood-fill everything
+      connected to it so it's never counted again.</p>
+<pre><code>function numIslands(grid) {
+  if (!grid.length) return 0;
+  const rows = grid.length, cols = grid[0].length;
+  let count = 0;
+
+  const sink = (r, c) =&gt; {
+    if (r &lt; 0 || c &lt; 0 || r &gt;= rows || c &gt;= cols || grid[r][c] !== '1') return;
+    grid[r][c] = '0';                  <span class="c">// mark visited by sinking it</span>
+    sink(r + 1, c); sink(r - 1, c);
+    sink(r, c + 1); sink(r, c - 1);
+  };
+
+  for (let r = 0; r &lt; rows; r++) {
+    for (let c = 0; c &lt; cols; c++) {
+      if (grid[r][c] === '1') { count++; sink(r, c); }
+    }
+  }
+  return count;
+}</code></pre>
+      <p><b>O(rows &times; cols)</b> &mdash; every cell is visited at most once. Mention that mutating the input
+      avoids a visited set but destroys the grid; if that matters, use a separate <code>Set</code> of
+      <code>`${r},${c}`</code> keys.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Rotting oranges &mdash; BFS with levels as time<span class="tag med">medium</span></summary>
+    <div class="body">
+      <h6>Think first</h6>
+      <p>All rotten oranges spread simultaneously, so this is <b>multi-source BFS</b>: seed the queue with
+      every rotten orange at once, and each BFS level is one minute.</p>
+<pre><code>function orangesRotting(grid) {
+  const rows = grid.length, cols = grid[0].length;
+  const q = []; let fresh = 0;
+
+  for (let r = 0; r &lt; rows; r++)
+    for (let c = 0; c &lt; cols; c++) {
+      if (grid[r][c] === 2) q.push([r, c]);
+      else if (grid[r][c] === 1) fresh++;
+    }
+
+  let head = 0, minutes = 0;
+  const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+
+  while (head &lt; q.length &amp;&amp; fresh &gt; 0) {
+    const size = q.length - head;
+    for (let i = 0; i &lt; size; i++) {
+      const [r, c] = q[head++];
+      for (const [dr, dc] of dirs) {
+        const nr = r + dr, nc = c + dc;
+        if (nr &lt; 0 || nc &lt; 0 || nr &gt;= rows || nc &gt;= cols || grid[nr][nc] !== 1) continue;
+        grid[nr][nc] = 2;
+        fresh--;
+        q.push([nr, nc]);
+      }
+    }
+    minutes++;
+  }
+  return fresh === 0 ? minutes : -1;   <span class="c">// unreachable fresh oranges → -1</span>
+}</code></pre>
+      <p><b>Multi-source BFS is worth naming explicitly.</b> It also solves "walls and gates" and "01 matrix".</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Course schedule &mdash; cycle detection / topological sort<span class="tag med">medium</span></summary>
+    <div class="body">
+      <h6>Think first</h6>
+      <p>"Can I finish all courses given prerequisites?" is exactly "does this directed graph have a cycle?"
+      Kahn's algorithm answers it by repeatedly removing nodes with no remaining prerequisites.</p>
+<pre><code>function canFinish(numCourses, prerequisites) {
+  const adj = Array.from({ length: numCourses }, () =&gt; []);
+  const indegree = new Array(numCourses).fill(0);
+
+  for (const [course, pre] of prerequisites) {
+    adj[pre].push(course);
+    indegree[course]++;
+  }
+
+  const q = [];
+  for (let i = 0; i &lt; numCourses; i++) if (indegree[i] === 0) q.push(i);
+
+  let head = 0, done = 0;
+  while (head &lt; q.length) {
+    const cur = q[head++];
+    done++;
+    for (const next of adj[cur]) {
+      if (--indegree[next] === 0) q.push(next);
+    }
+  }
+  return done === numCourses;   <span class="c">// couldn't finish all → a cycle exists</span>
+}</code></pre>
+      <p><b>O(V + E).</b> Recognising "prerequisites" as a topological sort is the whole question. The same
+      code with an output array gives you the actual course order.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Clone a graph<span class="tag med">medium</span></summary>
+    <div class="body">
+<pre><code>function cloneGraph(node, map = new Map()) {
+  if (!node) return null;
+  if (map.has(node)) return map.get(node);      <span class="c">// already cloned → return it</span>
+
+  const copy = { val: node.val, neighbors: [] };
+  map.set(node, copy);                          <span class="c">// set BEFORE recursing — breaks cycles</span>
+  for (const n of node.neighbors) copy.neighbors.push(cloneGraph(n, map));
+  return copy;
+}</code></pre>
+      <p><b>Registering the clone before recursing is the entire trick</b> &mdash; without it, a cycle in the graph
+      causes infinite recursion. Point at that line.</p>
+    </div>
+  </details>
+
+  <div class="hi">
+    <span class="lab">Hinglish</span>
+    <p><b>Grid bhi ek graph hai</b> &mdash; har cell ke 4 padosi (upar, neeche, left, right). Ye samajh aate hi
+    aadhe "mushkil" sawaal aasaan ho jaate hain.</p>
+    <p><b>BFS ya DFS?</b> "Sabse chhota raasta" chahiye to <b>BFS</b> (level by level jaata hai, isliye pehli
+    baar pahunchna hi sabse chhota hai). "Sab kuch ghoomna" hai to <b>DFS</b>.</p>
+    <p><b>Sabse common bug:</b> visited ko <b>queue mein daalte waqt</b> mark karo, nikaalte waqt nahi. Warna
+    ek hi node kai baar queue mein aa jaayega.</p>
+    <p><b>Course schedule</b> jaisa sawaal aaye ("pehle ye phir wo") &mdash; wo <b>topological sort</b> hai, aur
+    "kya poora ho sakta hai" ka matlab "cycle hai ya nahi". Naam bol dena hi aadha jawaab hai.</p>
+  </div>
+
+  <!-- ============ RECURSION ============ -->
+  <h2 id="recursion"><span class="num">Section 15</span>Recursion &amp; backtracking</h2>
+  <p class="lede">Backtracking is "try, recurse, undo". Once you have the template, subsets, permutations and
+  combinations are all the same problem.</p>
+
+<pre><code><span class="c">// every recursion needs these two things, in this order</span>
+function solve(input) {
+  if (baseCase) return something;   <span class="c">// 1. when to stop</span>
+  return combine(solve(smaller));   <span class="c">// 2. shrink the problem</span>
+}
+
+<span class="c">// THE backtracking template</span>
+function backtrack(path, choices) {
+  if (isComplete(path)) { results.push([...path]); return; }  <span class="c">// copy, not reference!</span>
+  for (const choice of choices) {
+    if (!isValid(choice)) continue;
+    path.push(choice);          <span class="c">// choose</span>
+    backtrack(path, next);      <span class="c">// explore</span>
+    path.pop();                 <span class="c">// UNDO — this is the "backtracking"</span>
+  }
+}</code></pre>
+
+  <div class="warnbox">
+    <span class="lab">The two bugs that ruin backtracking</span>
+    <p><b>Pushing the array itself instead of a copy.</b> <code>results.push(path)</code> stores a reference &mdash;
+    and since <code>path</code> keeps mutating, every result ends up identical (usually empty). Always
+    <code>[...path]</code>.</p>
+    <p><b>Forgetting the undo.</b> No <code>path.pop()</code> means state leaks into sibling branches and the
+    output is nonsense.</p>
+  </div>
+
+  <details class="prob">
+    <summary>Subsets &mdash; the power set<span class="tag med">medium</span></summary>
+    <div class="body">
+<pre><code>function subsets(nums) {
+  const out = [], path = [];
+  const go = (start) =&gt; {
+    out.push([...path]);                  <span class="c">// every node is a valid subset</span>
+    for (let i = start; i &lt; nums.length; i++) {
+      path.push(nums[i]);
+      go(i + 1);                          <span class="c">// i+1 prevents reusing an element</span>
+      path.pop();
+    }
+  };
+  go(0);
+  return out;
+}</code></pre>
+      <p><b>O(2&#8319;)</b> &mdash; there are 2&#8319; subsets, so that's optimal. The <code>start</code> index is what
+      stops you generating <code>[1,2]</code> and <code>[2,1]</code> as different subsets.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Permutations<span class="tag med">medium</span></summary>
+    <div class="body">
+<pre><code>function permute(nums) {
+  const out = [], path = [], used = new Array(nums.length).fill(false);
+  const go = () =&gt; {
+    if (path.length === nums.length) { out.push([...path]); return; }
+    for (let i = 0; i &lt; nums.length; i++) {
+      if (used[i]) continue;              <span class="c">// each element once per permutation</span>
+      used[i] = true;  path.push(nums[i]);
+      go();
+      path.pop();      used[i] = false;   <span class="c">// undo BOTH pieces of state</span>
+    }
+  };
+  go();
+  return out;
+}</code></pre>
+      <p><b>O(n! &times; n).</b> Note the difference from subsets: permutations start the loop at 0 every time
+      and use a <code>used</code> array, because order matters here and it didn't there.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Combination sum &mdash; reuse allowed<span class="tag med">medium</span></summary>
+    <div class="body">
+<pre><code>function combinationSum(candidates, target) {
+  const out = [], path = [];
+  const go = (start, remaining) =&gt; {
+    if (remaining === 0) { out.push([...path]); return; }
+    if (remaining &lt; 0) return;            <span class="c">// prune — stop going deeper</span>
+    for (let i = start; i &lt; candidates.length; i++) {
+      path.push(candidates[i]);
+      go(i, remaining - candidates[i]);   <span class="c">// i, not i+1 → same number reusable</span>
+      path.pop();
+    }
+  };
+  go(0, target);
+  return out;
+}</code></pre>
+      <p><b>The <code>i</code> vs <code>i + 1</code> distinction is the entire question.</b>
+      <code>i</code> allows reuse; <code>i + 1</code> forbids it. And the <code>remaining &lt; 0</code> return
+      is <b>pruning</b> &mdash; naming that word earns credit.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Generate valid parentheses<span class="tag med">medium</span></summary>
+    <div class="body">
+<pre><code>function generateParenthesis(n) {
+  const out = [], path = [];
+  const go = (open, close) =&gt; {
+    if (path.length === 2 * n) { out.push(path.join('')); return; }
+    if (open &lt; n)     { path.push('('); go(open + 1, close); path.pop(); }
+    if (close &lt; open) { path.push(')'); go(open, close + 1); path.pop(); }
+  };
+  go(0, 0);
+  return out;
+}</code></pre>
+      <p>Instead of generating everything and filtering, the two conditions make invalid strings
+      <b>impossible to build</b>. That's constraint-driven backtracking, and it's much faster than
+      generate-then-validate.</p>
+    </div>
+  </details>
+
+  <div class="hi">
+    <span class="lab">Hinglish</span>
+    <p>Backtracking teen shabd hai: <b>choose &rarr; explore &rarr; undo.</b> Ek option lo, aage badho, wapas aake
+    <b>hata do</b>. Wahi <code>path.pop()</code> hi "backtracking" hai.</p>
+    <p><b>Sabse badi galti:</b> <code>out.push(path)</code> likhna. Wo <b>reference</b> daal deta hai, aur
+    path badalta rehta hai &mdash; to saare answers ek jaise (ya khaali) ho jaate hain. Hamesha
+    <code>[...path]</code> likho.</p>
+    <p><b>Subsets vs Permutations ka farak:</b> subsets mein loop <code>start</code> se shuru hota hai (order
+    matter nahi karta), permutations mein 0 se shuru hota hai + <code>used</code> array (order matter karta
+    hai).</p>
+    <p><b>Combination sum:</b> <code>go(i)</code> matlab wahi number dobara use kar sakte ho,
+    <code>go(i+1)</code> matlab nahi. Bas yahi ek line pura sawaal decide karti hai.</p>
+  </div>
+
+  <!-- ============ HEAP ============ -->
+  <h2 id="heap"><span class="num">Section 16</span>Heaps &amp; top-K</h2>
+  <p class="lede">Whenever a question says "top K", "K most frequent", "Kth largest" or "closest K", the
+  intended answer is a heap.</p>
+
+  <p><b>The insight:</b> sorting everything to get the top K is O(n log n). A heap of size K gives
+  <b>O(n log K)</b> &mdash; much better when K is small and n is huge, and it also works on a stream where you
+  can't hold everything.</p>
+
+  <details class="prob">
+    <summary>Kth largest element<span class="tag med">medium</span></summary>
+    <div class="body">
+<pre><code><span class="c">// keep a MIN-heap of size k — the smallest of the k largest sits on top</span>
+function findKthLargest(nums, k) {
+  const heap = new MinHeap();                 <span class="c">// from Section 04</span>
+  for (const n of nums) {
+    heap.push(n);
+    if (heap.size() &gt; k) heap.pop();          <span class="c">// evict the smallest</span>
+  }
+  return heap.peek();
+}</code></pre>
+      <p><b>The counterintuitive bit worth saying out loud:</b> for the K <em>largest</em> you use a
+      <em>min</em>-heap, because you want cheap access to the weakest survivor so you can evict it.</p>
+      <p><b>O(n log k) time, O(k) space.</b> If asked for the simplest solution first, say
+      "sort and index &mdash; O(n log n)" and then offer this.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Top K frequent elements<span class="tag med">medium</span></summary>
+    <div class="body">
+<pre><code><span class="c">// bucket sort — O(n), beats the heap here</span>
+function topKFrequent(nums, k) {
+  const count = new Map();
+  for (const n of nums) count.set(n, (count.get(n) || 0) + 1);
+
+  <span class="c">// a frequency can never exceed nums.length → bucket by frequency</span>
+  const buckets = Array.from({ length: nums.length + 1 }, () =&gt; []);
+  for (const [num, freq] of count) buckets[freq].push(num);
+
+  const out = [];
+  for (let f = buckets.length - 1; f &gt;= 0 &amp;&amp; out.length &lt; k; f--) {
+    for (const num of buckets[f]) {
+      out.push(num);
+      if (out.length === k) break;
+    }
+  }
+  return out;
+}</code></pre>
+      <p>Give the heap answer (O(n log k)) first, then this bucket-sort answer at <b>O(n)</b>. Offering the
+      better-than-expected solution after the expected one is exactly how these follow-ups are meant to go.</p>
+    </div>
+  </details>
+
+  <!-- ============ DP ============ -->
+  <h2 id="dp"><span class="num">Section 17</span>Dynamic programming</h2>
+  <p class="lede">Feared more than it deserves. At your level you'll get the classic easy-to-medium ones, and
+  they all come from the same two questions.</p>
+
+  <div class="say">
+    <span class="lab">The two questions that solve every DP problem</span>
+    <p><b>1. What is the state?</b> What do I need to know to describe a subproblem? Usually "the answer for
+    the first i items", or "for amount j".</p>
+    <p><b>2. What is the recurrence?</b> How does the answer at state i depend on smaller states?</p>
+    <p>Write those two sentences down before writing any code. If you can state them, the code is mechanical.</p>
+  </div>
+
+  <p><b>Recognise DP by:</b> "how many ways", "minimum/maximum cost to reach", "can you make X", or a
+  recursive solution that recomputes the same subproblem over and over.</p>
+
+  <details class="prob">
+    <summary>Climbing stairs &mdash; start here<span class="tag">easy</span></summary>
+    <div class="body">
+      <h6>State &amp; recurrence</h6>
+      <p><b>State:</b> <code>ways[i]</code> = number of ways to reach step i. <b>Recurrence:</b> you arrive
+      from either one step below or two, so <code>ways[i] = ways[i-1] + ways[i-2]</code>. That's Fibonacci.</p>
+<pre><code>function climbStairs(n) {
+  let prev = 1, cur = 1;
+  for (let i = 2; i &lt;= n; i++) [prev, cur] = [cur, prev + cur];
+  return cur;
+}</code></pre>
+      <p><b>O(n) time, O(1) space.</b> Note the space optimisation: you only ever need the last two values, so
+      the whole array collapses to two variables. Mention that &mdash; it applies to many DP problems.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>House robber &mdash; the decision pattern<span class="tag med">medium</span></summary>
+    <div class="body">
+      <h6>State &amp; recurrence</h6>
+      <p><b>State:</b> best loot considering the first i houses. <b>Recurrence:</b> at each house you either
+      rob it (and add the best from two back) or skip it (keep the previous best):
+      <code>best[i] = max(best[i-1], best[i-2] + nums[i])</code>.</p>
+<pre><code>function rob(nums) {
+  let skip = 0, take = 0;              <span class="c">// best excluding / including the last house</span>
+  for (const n of nums) {
+    [skip, take] = [Math.max(skip, take), skip + n];
+  }
+  return Math.max(skip, take);
+}</code></pre>
+      <p><b>O(n) time, O(1) space.</b> "Take it or leave it" is one of the two or three DP shapes you'll
+      actually meet.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Coin change &mdash; minimum coins for an amount<span class="tag med">medium</span></summary>
+    <div class="body">
+      <h6>State &amp; recurrence</h6>
+      <p><b>State:</b> <code>dp[a]</code> = fewest coins to make amount <code>a</code>.
+      <b>Recurrence:</b> for each coin, <code>dp[a] = min(dp[a], dp[a - coin] + 1)</code>.</p>
+<pre><code>function coinChange(coins, amount) {
+  const dp = new Array(amount + 1).fill(Infinity);
+  dp[0] = 0;                                    <span class="c">// zero coins make zero</span>
+  for (let a = 1; a &lt;= amount; a++) {
+    for (const c of coins) {
+      if (c &lt;= a) dp[a] = Math.min(dp[a], dp[a - c] + 1);
+    }
+  }
+  return dp[amount] === Infinity ? -1 : dp[amount];
+}</code></pre>
+      <p><b>O(amount &times; coins) time, O(amount) space.</b> And be ready for the trap: <b>greedy fails here</b> &mdash;
+      taking the largest coin first gives the wrong answer for coins [1,3,4] and amount 6 (greedy says 4+1+1 =
+      three coins; the answer is 3+3 = two). Volunteering that shows real understanding.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Longest increasing subsequence<span class="tag med">medium</span></summary>
+    <div class="body">
+<pre><code>function lengthOfLIS(nums) {
+  const dp = new Array(nums.length).fill(1);    <span class="c">// each element alone is length 1</span>
+  let best = nums.length ? 1 : 0;
+  for (let i = 1; i &lt; nums.length; i++) {
+    for (let j = 0; j &lt; i; j++) {
+      if (nums[j] &lt; nums[i]) dp[i] = Math.max(dp[i], dp[j] + 1);
+    }
+    best = Math.max(best, dp[i]);
+  }
+  return best;
+}</code></pre>
+      <p><b>O(n&sup2;)</b>, which is the expected answer. There's an O(n log n) version using binary search on a
+      "tails" array &mdash; worth <em>mentioning</em> as existing even if you don't write it.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Memoization &mdash; the recursive alternative<span class="tag med">medium</span></summary>
+    <div class="body">
+      <p>If you find the bottom-up table hard to see, write the recursion first and add a cache. It's the same
+      complexity and often easier to derive under pressure.</p>
+<pre><code>function fib(n, memo = new Map()) {
+  if (n &lt;= 1) return n;
+  if (memo.has(n)) return memo.get(n);          <span class="c">// already computed</span>
+  const r = fib(n - 1, memo) + fib(n - 2, memo);
+  memo.set(n, r);
+  return r;
+}
+<span class="c">// without the memo: O(2ⁿ). With it: O(n).</span></code></pre>
+      <p><b>Top-down (memoized recursion) and bottom-up (a table) are equivalent.</b> Saying that, and picking
+      whichever is clearer for the problem, is a perfectly good interview answer.</p>
+    </div>
+  </details>
+
+  <div class="hi">
+    <span class="lab">Hinglish</span>
+    <p>DP se darne ki zaroorat nahi. Har DP problem <b>do sawaalon</b> se banti hai:</p>
+    <p><b>1. State kya hai?</b> Ek chhote problem ko describe karne ke liye kya jaanna zaroori hai?
+    <b>2. Recurrence kya hai?</b> Bada answer chhote answers se kaise banta hai?</p>
+    <p>Ye do line <b>likh lo pehle</b>, phir code apne aap likha jaayega. Seedha code likhna shuru mat karo.</p>
+    <p><b>Do shape hi zyadatar aate hain:</b> "pichle do jodo" (stairs, fibonacci) aur "lo ya chhodo"
+    (house robber). Inhe pehchan lo.</p>
+    <p><b>Coin change ka trap:</b> greedy (sabse bada coin pehle) <b>galat</b> jawaab deta hai. Coins [1,3,4],
+    amount 6 &mdash; greedy 3 coins bolega, sahi jawaab 2 hai (3+3). Ye khud se bolna.</p>
+    <p>Aur agar table wala tareeka samajh na aaye, to <b>recursion + memo</b> likh do &mdash; same cheez hai, aur
+    pressure mein aasaan lagta hai.</p>
+  </div>
+
+  <!-- ============ GREEDY ============ -->
+  <h2 id="greedy"><span class="num">Section 18</span>Greedy</h2>
+  <p class="lede">Take the locally best option and never reconsider. When it works it's beautifully simple &mdash;
+  and the interview skill is knowing when it <em>doesn't</em>.</p>
+
+  <details class="prob">
+    <summary>Best time to buy and sell stock<span class="tag">easy</span></summary>
+    <div class="body">
+<pre><code>function maxProfit(prices) {
+  let cheapest = Infinity, best = 0;
+  for (const p of prices) {
+    cheapest = Math.min(cheapest, p);        <span class="c">// best buy so far</span>
+    best = Math.max(best, p - cheapest);     <span class="c">// best sale today</span>
+  }
+  return best;
+}</code></pre>
+      <p><b>O(n) time, O(1) space.</b> One pass, tracking the minimum seen so far. The "track the best so far
+      while scanning" shape appears everywhere.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Maximum subarray &mdash; Kadane's algorithm<span class="tag med">medium</span></summary>
+    <div class="body">
+      <h6>Think first</h6>
+      <p>At each element, ask one question: <b>is the running sum helping me, or should I start fresh here?</b>
+      If the sum so far is negative, it can only hurt &mdash; drop it.</p>
+<pre><code>function maxSubArray(nums) {
+  let cur = nums[0], best = nums[0];
+  for (let i = 1; i &lt; nums.length; i++) {
+    cur = Math.max(nums[i], cur + nums[i]);   <span class="c">// restart, or extend</span>
+    best = Math.max(best, cur);
+  }
+  return best;
+}</code></pre>
+      <p><b>O(n) time, O(1) space.</b> Kadane's is worth memorising by name &mdash; it's asked directly and it's a
+      building block for other problems.</p>
+    </div>
+  </details>
+
+  <details class="prob">
+    <summary>Jump game<span class="tag med">medium</span></summary>
+    <div class="body">
+<pre><code>function canJump(nums) {
+  let reach = 0;
+  for (let i = 0; i &lt; nums.length; i++) {
+    if (i &gt; reach) return false;                  <span class="c">// stranded before here</span>
+    reach = Math.max(reach, i + nums[i]);
+  }
+  return true;
+}</code></pre>
+      <p>Track the furthest index reachable. If you ever stand beyond it, you're stuck. <b>O(n).</b></p>
+    </div>
+  </details>
+
+  <div class="warnbox">
+    <span class="lab">When greedy fails &mdash; and how to say so</span>
+    <p>Greedy is only correct when a locally optimal choice is provably part of a globally optimal answer.
+    <b>Coin change is the standard counterexample</b>: with coins [1,3,4] and amount 6, taking the largest
+    coin first gives 4+1+1 = three coins, but the optimum is 3+3 = two.</p>
+    <p>The strong interview move: <b>"greedy would give X here &mdash; let me check it's actually optimal. It isn't,
+    for this reason, so this needs DP."</b> That sentence demonstrates more than a correct answer arrived at
+    by luck.</p>
+  </div>
+
+  <!-- ============ IN THE ROOM ============ -->
+  <h2 id="round"><span class="num">Section 19</span>In the room</h2>
+  <p class="lede">How you behave is scored as heavily as what you produce. Follow this sequence every single
+  time and you can't go badly wrong.</p>
+
+  <div class="say">
+    <span class="lab">The six-step method</span>
+    <p><b>1. Restate and clarify (1&ndash;2 min).</b> Repeat the problem in your own words. Ask: can the input
+    be empty? Are there duplicates? Negative numbers? Is it sorted? How large is n? Confirm with a small
+    example.</p>
+    <p><b>2. Say the brute force.</b> "The straightforward way is two nested loops, O(n&sup2;)." This guarantees
+    you have <em>something</em>, and it gives you a baseline to improve on.</p>
+    <p><b>3. Improve it out loud.</b> "The repeated work is searching for the partner &mdash; a hash map makes that
+    O(1), so the whole thing becomes O(n)." <b>This is the part being marked.</b></p>
+    <p><b>4. Then write code.</b> Not before. Talk while you type.</p>
+    <p><b>5. Test it out loud</b> with a real example, walking through line by line. Then edge cases: empty
+    input, one element, all duplicates, negatives.</p>
+    <p><b>6. State time and space complexity</b> before they ask, and say what you'd improve with more time.</p>
+  </div>
+
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Situation</th><th>What to say</th></tr></thead>
+    <tbody>
+      <tr><td>Completely stuck</td><td>"I'm not seeing the optimal approach yet. Let me start with brute force and improve from there." <b>Never sit silent.</b></td></tr>
+      <tr><td>Stuck after brute force</td><td>"The repeated work here is X. I'm wondering if I can trade memory for time." Interviewers hint when they can hear your reasoning.</td></tr>
+      <tr><td>You've seen the problem</td><td>Say so. "I've seen this before, so let me explain the approach rather than just typing it." Honesty here is respected; pretending is transparent.</td></tr>
+      <tr><td>You spot a bug mid-code</td><td>"That's wrong &mdash; if the array is empty this breaks." Catching your own bugs scores <em>positively</em>.</td></tr>
+      <tr><td>They suggest something</td><td>Take it. It's a hint, not a trap. "That's a good point &mdash; so if I sort first, then…"</td></tr>
+      <tr><td>Time is running out</td><td>"I won't finish the full implementation, but the approach is X and the remaining piece is Y." Partial credit is real.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="hi">
+    <span class="lab">Hinglish &mdash; round mein kaise behave karo</span>
+    <p><b>Chup mat baitho.</b> Ye sabse badi galti hai. Interviewer tumhari <b>soch</b> dekh raha hai, sirf
+    final code nahi. Chup rahoge to usko lagega tum atak gaye ho, chahe tum soch hi rahe ho.</p>
+    <p><b>Pehle brute force bolo.</b> "Do nested loop se ho jaayega, O(n&sup2;)" &mdash; isse ye pakka ho jaata hai
+    ki tumhare paas kuch to hai. Phir improve karo.</p>
+    <p><b>Code baad mein likho.</b> Pehle 2 minute sawaal poocho, phir approach bolo, phir type karo.</p>
+    <p><b>Agar problem pehle dekhi hai</b> to saaf bol do. Chhupana bura lagta hai, aur pakad liya jaata hai.</p>
+    <p><b>Complexity khud se bolo</b> &mdash; "time O(n), space O(n)". Poochne se pehle bolna free marks hai.</p>
+  </div>
+
+  <!-- ============ PLAN ============ -->
+  <h2 id="plan"><span class="num">Section 20</span>The four-week plan</h2>
+  <p class="lede">Roughly an hour a day. Solve <b>before</b> reading the solution, always.</p>
+
+  <div class="plan">
+    <div class="wk">
+      <div class="lbl">Week 1</div>
+      <div>
+        <h4>Arrays, hash maps, two pointers</h4>
+        <p>Sections 05 and 06, plus the JavaScript traps in Section 03. These three patterns alone cover a
+        large share of what service companies ask.</p>
+        <p>Target: <b>12 problems.</b> Two Sum, valid anagram, group anagrams, contains duplicate, first
+        unique character, valid palindrome, remove duplicates, move zeroes, two-sum-sorted, container with
+        most water, 3Sum, product except self.</p>
+      </div>
+    </div>
+    <div class="wk">
+      <div class="lbl">Week 2</div>
+      <div>
+        <h4>Sliding window, prefix sum, stacks, intervals, binary search</h4>
+        <p>Sections 07 through 11. The sliding-window template and the binary-search template are the two
+        pieces of code to know by heart.</p>
+        <p>Target: <b>14 problems.</b> Max sum size K, longest substring without repeats, character
+        replacement, min subarray sum, subarray sum equals K, valid parentheses, min stack, next greater,
+        merge intervals, meeting rooms II, binary search, first/last position, rotated array search, Koko
+        bananas.</p>
+      </div>
+    </div>
+    <div class="wk">
+      <div class="lbl">Week 3</div>
+      <div>
+        <h4>Linked lists, trees, graphs</h4>
+        <p>Sections 12 through 14. Reverse a list and the BFS-with-level-size template are the two to have
+        automatic.</p>
+        <p>Target: <b>14 problems.</b> Reverse list, cycle detect, cycle start, middle node, remove Nth,
+        merge two lists, max depth, invert tree, same tree, validate BST, LCA, level order, number of
+        islands, rotting oranges, course schedule.</p>
+      </div>
+    </div>
+    <div class="wk">
+      <div class="lbl">Week 4</div>
+      <div>
+        <h4>Recursion, heaps, DP, greedy &mdash; then mixed practice</h4>
+        <p>Sections 15 through 18. Then, crucially, spend the last few days on <b>random mixed problems</b>
+        where you don't know the pattern in advance &mdash; that's the only way to practise recognition, which is
+        the actual skill.</p>
+        <p>Target: <b>12 problems</b> plus 6 mixed. Subsets, permutations, combination sum, generate
+        parentheses, Kth largest, top K frequent, climbing stairs, house robber, coin change, LIS, max
+        profit, Kadane's, jump game.</p>
+      </div>
+    </div>
+  </div>
+
+  <h3>The must-solve list</h3>
+  <p class="lede">Tick these off as you go &mdash; progress saves in your browser. Roughly 50 problems; that's the
+  realistic floor for the roles you're targeting.</p>
+
+  <ul class="checklist">
+    <li><input type="checkbox"><span>Two Sum <span class="pat">&middot; hash map</span></span></li>
+    <li><input type="checkbox"><span>Valid Anagram <span class="pat">&middot; hash map</span></span></li>
+    <li><input type="checkbox"><span>Group Anagrams <span class="pat">&middot; hash map</span></span></li>
+    <li><input type="checkbox"><span>Contains Duplicate <span class="pat">&middot; set</span></span></li>
+    <li><input type="checkbox"><span>First Unique Character <span class="pat">&middot; hash map</span></span></li>
+    <li><input type="checkbox"><span>Valid Palindrome <span class="pat">&middot; two pointers</span></span></li>
+    <li><input type="checkbox"><span>Remove Duplicates from Sorted Array <span class="pat">&middot; slow/fast</span></span></li>
+    <li><input type="checkbox"><span>Move Zeroes <span class="pat">&middot; slow/fast</span></span></li>
+    <li><input type="checkbox"><span>Two Sum II (sorted) <span class="pat">&middot; two pointers</span></span></li>
+    <li><input type="checkbox"><span>Container With Most Water <span class="pat">&middot; two pointers</span></span></li>
+    <li><input type="checkbox"><span>3Sum <span class="pat">&middot; sort + two pointers</span></span></li>
+    <li><input type="checkbox"><span>Product of Array Except Self <span class="pat">&middot; prefix</span></span></li>
+    <li><input type="checkbox"><span>Maximum Sum Subarray of Size K <span class="pat">&middot; fixed window</span></span></li>
+    <li><input type="checkbox"><span>Longest Substring Without Repeating Characters <span class="pat">&middot; window</span></span></li>
+    <li><input type="checkbox"><span>Longest Repeating Character Replacement <span class="pat">&middot; window</span></span></li>
+    <li><input type="checkbox"><span>Minimum Size Subarray Sum <span class="pat">&middot; window</span></span></li>
+    <li><input type="checkbox"><span>Subarray Sum Equals K <span class="pat">&middot; prefix + hash</span></span></li>
+    <li><input type="checkbox"><span>Valid Parentheses <span class="pat">&middot; stack</span></span></li>
+    <li><input type="checkbox"><span>Min Stack <span class="pat">&middot; stack</span></span></li>
+    <li><input type="checkbox"><span>Next Greater Element <span class="pat">&middot; monotonic stack</span></span></li>
+    <li><input type="checkbox"><span>Daily Temperatures <span class="pat">&middot; monotonic stack</span></span></li>
+    <li><input type="checkbox"><span>Implement Queue using Stacks <span class="pat">&middot; stack</span></span></li>
+    <li><input type="checkbox"><span>Merge Intervals <span class="pat">&middot; sort by start</span></span></li>
+    <li><input type="checkbox"><span>Meeting Rooms II <span class="pat">&middot; sweep line</span></span></li>
+    <li><input type="checkbox"><span>Non-overlapping Intervals <span class="pat">&middot; sort by end</span></span></li>
+    <li><input type="checkbox"><span>Binary Search <span class="pat">&middot; template</span></span></li>
+    <li><input type="checkbox"><span>First and Last Position <span class="pat">&middot; boundary search</span></span></li>
+    <li><input type="checkbox"><span>Search in Rotated Sorted Array <span class="pat">&middot; binary search</span></span></li>
+    <li><input type="checkbox"><span>Koko Eating Bananas <span class="pat">&middot; search on answer</span></span></li>
+    <li><input type="checkbox"><span>Reverse Linked List <span class="pat">&middot; three pointers</span></span></li>
+    <li><input type="checkbox"><span>Linked List Cycle <span class="pat">&middot; fast/slow</span></span></li>
+    <li><input type="checkbox"><span>Linked List Cycle II (find start) <span class="pat">&middot; Floyd</span></span></li>
+    <li><input type="checkbox"><span>Middle of the Linked List <span class="pat">&middot; fast/slow</span></span></li>
+    <li><input type="checkbox"><span>Remove Nth Node From End <span class="pat">&middot; dummy + gap</span></span></li>
+    <li><input type="checkbox"><span>Merge Two Sorted Lists <span class="pat">&middot; dummy node</span></span></li>
+    <li><input type="checkbox"><span>Maximum Depth of Binary Tree <span class="pat">&middot; DFS</span></span></li>
+    <li><input type="checkbox"><span>Invert Binary Tree <span class="pat">&middot; DFS</span></span></li>
+    <li><input type="checkbox"><span>Same Tree <span class="pat">&middot; DFS</span></span></li>
+    <li><input type="checkbox"><span>Validate BST <span class="pat">&middot; range recursion</span></span></li>
+    <li><input type="checkbox"><span>Lowest Common Ancestor <span class="pat">&middot; DFS</span></span></li>
+    <li><input type="checkbox"><span>Binary Tree Level Order Traversal <span class="pat">&middot; BFS</span></span></li>
+    <li><input type="checkbox"><span>Number of Islands <span class="pat">&middot; flood fill</span></span></li>
+    <li><input type="checkbox"><span>Rotting Oranges <span class="pat">&middot; multi-source BFS</span></span></li>
+    <li><input type="checkbox"><span>Course Schedule <span class="pat">&middot; topological sort</span></span></li>
+    <li><input type="checkbox"><span>Clone Graph <span class="pat">&middot; DFS + map</span></span></li>
+    <li><input type="checkbox"><span>Subsets <span class="pat">&middot; backtracking</span></span></li>
+    <li><input type="checkbox"><span>Permutations <span class="pat">&middot; backtracking</span></span></li>
+    <li><input type="checkbox"><span>Combination Sum <span class="pat">&middot; backtracking</span></span></li>
+    <li><input type="checkbox"><span>Generate Parentheses <span class="pat">&middot; backtracking</span></span></li>
+    <li><input type="checkbox"><span>Kth Largest Element <span class="pat">&middot; heap</span></span></li>
+    <li><input type="checkbox"><span>Top K Frequent Elements <span class="pat">&middot; bucket sort</span></span></li>
+    <li><input type="checkbox"><span>Climbing Stairs <span class="pat">&middot; DP</span></span></li>
+    <li><input type="checkbox"><span>House Robber <span class="pat">&middot; DP</span></span></li>
+    <li><input type="checkbox"><span>Coin Change <span class="pat">&middot; DP</span></span></li>
+    <li><input type="checkbox"><span>Longest Increasing Subsequence <span class="pat">&middot; DP</span></span></li>
+    <li><input type="checkbox"><span>Best Time to Buy and Sell Stock <span class="pat">&middot; greedy</span></span></li>
+    <li><input type="checkbox"><span>Maximum Subarray (Kadane's) <span class="pat">&middot; greedy</span></span></li>
+    <li><input type="checkbox"><span>Jump Game <span class="pat">&middot; greedy</span></span></li>
+  </ul>
+
+  <div class="say">
+    <span class="lab">The last thing</span>
+    <p>You are not trying to become a competitive programmer. You are trying to reach the point where a
+    standard easy-to-medium problem doesn't rattle you &mdash; so that the DSA round stops being the thing that
+    blocks an offer your actual engineering deserves.</p>
+    <p>Fifty problems, solved with your own hands, gets you there. <b>Fifty problems read gets you
+    nowhere.</b></p>
+  </div>
+
+  <div class="hi">
+    <span class="lab">Hinglish &mdash; aakhri baat</span>
+    <p>Tumhe <b>competitive programmer nahi banna</b>. Sirf itna chahiye ki normal easy-medium sawaal dekh ke
+    ghabrahat na ho.</p>
+    <p><b>50 problems khud ke haath se</b> &mdash; bas. Roz 2, ek mahina. Solution pehle mat padho, kam se kam 20
+    minute khud koshish karo.</p>
+    <p>Aur aakhri hafte mein <b>random problems</b> karo &mdash; jahan pattern pehle se pata na ho. Kyunki asli
+    skill wahi hai: naya sawaal dekh ke <b>pehchanna</b> ki ye kaunsa pattern hai.</p>
+  </div>
+
+
+</main>
+</div>
+
+<button class="totop" id="totop">&uarr; top</button>
+
+<script>
+(function(){
+  var KEY='dsa-book-v1';
+  function load(){ try{ return JSON.parse(localStorage.getItem(KEY))||{}; }catch(e){ return {}; } }
+  function save(s){ try{ localStorage.setItem(KEY,JSON.stringify(s)); }catch(e){} }
+  var state=load();
+  [].slice.call(document.querySelectorAll('.checklist li')).forEach(function(li,i){
+    var cb=li.querySelector('input'), tx=li.querySelector('span');
+    if(!cb) return;
+    var k='c'+i;
+    if(state[k]){ cb.checked=true; li.classList.add('done'); }
+    if(tx) tx.addEventListener('click',function(){ cb.checked=!cb.checked; cb.dispatchEvent(new Event('change')); });
+    cb.addEventListener('change',function(){
+      if(cb.checked){ state[k]=1; li.classList.add('done'); }
+      else { delete state[k]; li.classList.remove('done'); }
+      save(state);
+    });
+  });
+
+  var links=[].slice.call(document.querySelectorAll('nav.side a'));
+  var secs=links.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+  var bt=document.getElementById('totop');
+  bt.addEventListener('click',function(){ window.scrollTo({top:0,behavior:'smooth'}); });
+  function onScroll(){
+    bt.classList.toggle('show', window.scrollY>700);
+    var best=0;
+    for(var i=0;i<secs.length;i++){
+      if(secs[i] && secs[i].getBoundingClientRect().top<160) best=i;
+    }
+    links.forEach(function(a,i){ a.classList.toggle('on', i===best); });
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+})();
+</script>
