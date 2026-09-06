@@ -9,6 +9,7 @@ import {
   getNeighbours,
 } from '@/lib/content';
 import DoneToggle from '@/components/DoneToggle';
+import ChecklistHydrator from '@/components/ChecklistHydrator';
 
 const BOOK = 'interview' as const;
 
@@ -60,6 +61,7 @@ export default async function SectionPage({
       </header>
 
       <div className="book" dangerouslySetInnerHTML={{ __html: html }} />
+      <ChecklistHydrator sectionId={`${BOOK}/${slug}`} />
 
       <DoneToggle id={`${BOOK}/${slug}`} />
 
