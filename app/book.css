@@ -518,3 +518,48 @@
   .book .qa > .q { font-size: 16.8px; }
   .book pre { font-size: 12.9px; padding: 12px 13px; }
 }
+
+/* ============================================================
+   READING SIZE
+
+   Everything in the book scales from one variable, so the size
+   control moves the whole page together — prose, questions,
+   lists, tables and callouts — rather than only the paragraphs.
+   Code deliberately lags a little; monospace at the same nominal
+   size reads larger than the surrounding text.
+   ============================================================ */
+
+:root { --read: 17px; }
+:root[data-size="s"]  { --read: 15.5px; }
+:root[data-size="m"]  { --read: 17px; }
+:root[data-size="l"]  { --read: 18.5px; }
+:root[data-size="xl"] { --read: 20.5px; }
+
+.book                { font-size: var(--read); line-height: 1.68; }
+.book li             { font-size: var(--read); }
+.book .lede          { font-size: calc(var(--read) * .96); }
+.book .qa > .q       { font-size: calc(var(--read) * 1.09); }
+.book .ans p,
+.book .say p,
+.book .hi p,
+.book .warnbox p     { font-size: calc(var(--read) * .98); }
+.book .ans ul, .book .ans ol,
+.book .qa ul, .book .qa ol { font-size: calc(var(--read) * .98); }
+.book table          { font-size: calc(var(--read) * .9); }
+.book pre            { font-size: calc(var(--read) * .78); }
+.book code           { font-size: .89em; }
+.book details summary { font-size: calc(var(--read) * .97); }
+.book h3             { font-size: calc(var(--read) * 1.46); }
+.book h4             { font-size: calc(var(--read) * 1.03); }
+.book figcaption     { font-size: calc(var(--read) * .81); }
+
+@media (max-width: 700px) {
+  :root { --read: 17.5px; }
+  :root[data-size="s"]  { --read: 16px; }
+  :root[data-size="m"]  { --read: 17.5px; }
+  :root[data-size="l"]  { --read: 19px; }
+  :root[data-size="xl"] { --read: 21px; }
+  .book { line-height: 1.72; }
+  .book pre { font-size: calc(var(--read) * .76); }
+  .book table { font-size: calc(var(--read) * .84); }
+}

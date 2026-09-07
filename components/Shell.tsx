@@ -12,6 +12,12 @@ export type NavBook = {
   sections: { slug: string; title: string; order: number }[];
 };
 
+const SIZES = [
+  { key: 's', cls: 's1', label: 'small' },
+  { key: 'm', cls: 's2', label: 'medium' },
+  { key: 'l', cls: 's3', label: 'large' },
+] as const;
+
 function IconMenu() {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
@@ -86,6 +92,7 @@ export default function Shell({
   const [drawer, setDrawer] = useState(false);
   const [search, setSearch] = useState(false);
   const [top, setTop] = useState(false);
+  const [size, setSize] = useState<string>('m');
   const pathname = usePathname();
 
   useEffect(() => setDrawer(false), [pathname]);
@@ -115,6 +122,20 @@ export default function Shell({
   useEffect(() => {
     document.body.style.overflow = drawer || search ? 'hidden' : '';
   }, [drawer, search]);
+
+  useEffect(() => {
+    try {
+      setSize(localStorage.getItem('read-size') || 'm');
+    } catch {}
+  }, []);
+
+  const pickSize = useCallback((s: string) => {
+    setSize(s);
+    document.documentElement.setAttribute('data-size', s);
+    try {
+      localStorage.setItem('read-size', s);
+    } catch {}
+  }, []);
 
   const toggleTheme = useCallback(() => {
     const root = document.documentElement;
@@ -149,6 +170,20 @@ export default function Shell({
         </Link>
 
         <span className="spacer" />
+
+        <span className="sizectl" role="group" aria-label="Reading size">
+          {SIZES.map(({ key, cls, label }) => (
+            <button
+              key={key}
+              className="iconbtn"
+              aria-pressed={size === key}
+              aria-label={`Reading size: ${label}`}
+              onClick={() => pickSize(key)}
+            >
+              <span className={cls}>A</span>
+            </button>
+          ))}
+        </span>
 
         <Link href="/notes" className="iconbtn" aria-label="Notes"><IconNote /><span className="label">Notes</span></Link>
         <button className="iconbtn" onClick={() => setSearch(true)} aria-label="Search">

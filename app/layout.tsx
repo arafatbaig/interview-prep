@@ -51,7 +51,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               "(function(){try{var t=localStorage.getItem('theme');" +
               "if(t){document.documentElement.setAttribute('data-theme',t);" +
               "var m=document.querySelector('meta[name=theme-color]');" +
-              "if(m)m.setAttribute('content',t==='dark'?'#1A1B1D':'#FAF8F3');}}catch(e){}})()",
+              "if(m)m.setAttribute('content',t==='dark'?'#1A1B1D':'#FAF8F3');}var s=localStorage.getItem('read-size');if(s)document.documentElement.setAttribute('data-size',s);}catch(e){}})()",
           }}
         />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
