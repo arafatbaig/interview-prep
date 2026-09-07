@@ -462,3 +462,51 @@ main.content { min-width: 0; padding: 26px 18px 90px; }
   .nrow-actions { grid-column: 2; margin-top: 9px; }
   .nbar { flex-direction: column; }
 }
+
+/* ============================================================
+   Chrome polish — scrollbars, focus rings, rail density.
+   ============================================================ */
+
+/* ---- scrollbars: present but not competing with content ---- */
+* {
+  scrollbar-width: thin;                          /* Firefox */
+  scrollbar-color: var(--rule) transparent;
+}
+*::-webkit-scrollbar { width: 9px; height: 9px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb {
+  background: var(--rule);
+  border-radius: 5px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+*::-webkit-scrollbar-thumb:hover { background: var(--faint); background-clip: content-box; }
+*::-webkit-scrollbar-corner { background: transparent; }
+
+/* The side rails only reveal their scrollbar on approach. */
+.sidebar, .onthispage { scrollbar-color: transparent transparent; }
+.sidebar:hover, .onthispage:hover { scrollbar-color: var(--rule) transparent; }
+.sidebar::-webkit-scrollbar-thumb,
+.onthispage::-webkit-scrollbar-thumb { background: transparent; background-clip: content-box; }
+.sidebar:hover::-webkit-scrollbar-thumb,
+.onthispage:hover::-webkit-scrollbar-thumb { background: var(--rule); background-clip: content-box; }
+
+/* ---- one focus style everywhere, instead of the browser default box ---- */
+:focus { outline: none; }
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+.topbar .brand:focus-visible { outline-offset: 4px; }
+.sidebar a:focus-visible, .onthispage a:focus-visible { outline-offset: -2px; }
+
+/* ---- rail: let 30 items read as a list, not a wall ---- */
+@media (min-width: 1440px) {
+  .onthispage a { padding: 4px 0 4px 11px; line-height: 1.35; }
+  .onthispage a.sub { font-size: 11.8px; padding-top: 3px; padding-bottom: 3px; }
+  .onthispage li + li a { border-top: 0; }
+  /* Top-level entries get air above them so groups are visible. */
+  .onthispage a:not(.sub) { margin-top: 10px; font-weight: 500; color: var(--ink-soft); }
+  .onthispage li:first-child a { margin-top: 0; }
+}
