@@ -37,10 +37,18 @@ export default function PrintPicker({ items }: { items: PrintItem[] }) {
   // Restore the last selection so a reprint does not mean re-ticking 20 boxes.
   useEffect(() => {
     let next: Set<string> | null = null;
-    try {
-      const raw = localStorage.getItem('print-pick');
-      if (raw) next = new Set(JSON.parse(raw) as string[]);
-    } catch {}
+
+    // ?pick=<preset> wins, so a PDF can be generated headlessly without clicking.
+    const wanted = new URLSearchParams(window.location.search).get('pick');
+    const preset = wanted ? PRESETS.find((p) => p.key === wanted) : null;
+    if (preset) next = new Set(items.filter(preset.pick).map((i) => i.id));
+
+    if (!next) {
+      try {
+        const raw = localStorage.getItem('print-pick');
+        if (raw) next = new Set(JSON.parse(raw) as string[]);
+      } catch {}
+    }
     setPicked(next ?? new Set(items.filter(PRESETS[0].pick).map((i) => i.id)));
     setReady(true);
   }, [items]);
@@ -102,7 +110,7 @@ export default function PrintPicker({ items }: { items: PrintItem[] }) {
         </div>
         <div className="pbcount">
           <b>{pages}</b>
-          <span>pages · {words.toLocaleString()} words</span>
+          <span>pages approx · {words.toLocaleString()} words</span>
           <em>{Math.ceil(pages / 2)} sheets double-sided</em>
         </div>
       </header>

@@ -7,9 +7,13 @@ export const metadata: Metadata = {
   description: 'Build one printable file from whichever sections you want to carry on paper.',
 };
 
-/** A4 at the print stylesheet's 10.5pt holds roughly this much prose. */
+/**
+ * Calibrated against real Chrome output, not guessed: the rehearsal pack's
+ * 17,798 words print as 77 A4 pages, so roughly 230 words a page once
+ * code blocks, tables and the keep-together rules have taken their space.
+ */
 function pageCount(words: number, figures: number) {
-  return Math.max(1, Math.ceil(words / 420 + figures * 0.35));
+  return Math.max(1, Math.ceil(words / 230 + figures * 0.4));
 }
 
 export default function PrintPage() {
