@@ -728,3 +728,71 @@ main.content { min-width: 0; padding: 26px 18px 90px; }
   a { text-decoration: none; color: #000; }
   .book a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 8pt; color: #555; }
 }
+
+/* ============================================================
+   CONTENTS LIST — legibility
+
+   The list is scanned, not read, and scanning is harder than
+   reading: the eye jumps rather than tracks. Item text was
+   13.3px at 7:1 and the numbers 10px at 4.6:1, which is small
+   for a thirty-nine item list. Everything moves up, and the
+   sidebar follows the reading-size control like the book does.
+   ============================================================ */
+
+.sidebar a,
+.drawer a {
+  font-size: 14.8px;
+  line-height: 1.42;
+  color: var(--ink-soft);
+  padding: 8px 11px 8px 9px;
+  gap: 11px;
+  border-radius: 6px;
+}
+.sidebar a .n,
+.drawer a .n {
+  font: 600 11.5px/1.4 "IBM Plex Mono", ui-monospace, monospace;
+  color: var(--muted);
+  width: 19px;
+}
+
+/* Hover and active states need to read at a glance, not on inspection. */
+.sidebar a:hover,
+.drawer a:hover { color: var(--ink); background: var(--card); }
+.sidebar a:hover .n,
+.drawer a:hover .n { color: var(--ink-soft); }
+
+.sidebar a.on,
+.drawer a.on {
+  color: var(--accent);
+  background: var(--accent-bg);
+  border-left-color: var(--accent);
+  font-weight: 600;
+}
+
+.sidebar .grouptitle,
+.drawer .grouptitle {
+  font-size: 11.5px;
+  color: var(--muted);
+  padding-bottom: 9px;
+  margin-bottom: 11px;
+}
+.sidebar .dot, .drawer .dot { width: 8px; height: 8px; }
+
+/* Give the list room to breathe now the type is larger. */
+@media (min-width: 1040px) {
+  .layout { grid-template-columns: 284px 1fr; }
+  .sidebar { padding-top: 26px; }
+  .sidebar .group + .group { margin-top: 30px; }
+}
+
+/* The size control should move the contents list too — if the book
+   needed to be bigger, so does the thing you navigate it with. */
+:root[data-size="l"]  .sidebar a, :root[data-size="l"]  .drawer a { font-size: 15.6px; }
+:root[data-size="xl"] .sidebar a, :root[data-size="xl"] .drawer a { font-size: 16.4px; }
+:root[data-size="s"]  .sidebar a, :root[data-size="s"]  .drawer a { font-size: 14px; }
+
+@media (max-width: 700px) {
+  .drawer a { font-size: 15.6px; padding: 12px 12px 12px 10px; }
+  .drawer a .n { font-size: 12px; width: 21px; }
+  .drawer .grouptitle { font-size: 12px; }
+}
