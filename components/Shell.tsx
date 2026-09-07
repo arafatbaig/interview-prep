@@ -33,6 +33,15 @@ function IconNote() {
     </svg>
   );
 }
+function IconPrint() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M6 9V3h12v6" />
+      <path d="M6 18H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2" />
+      <path d="M6 14h12v7H6z" />
+    </svg>
+  );
+}
 function IconSearch() {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
@@ -186,6 +195,7 @@ export default function Shell({
         </span>
 
         <Link href="/notes" className="iconbtn" aria-label="Notes"><IconNote /><span className="label">Notes</span></Link>
+        <Link href="/print" className="iconbtn" aria-label="Print or save as PDF"><IconPrint /><span className="label">Print</span></Link>
         <button className="iconbtn" onClick={() => setSearch(true)} aria-label="Search">
           <IconSearch />
           <span className="label">Search</span>

@@ -796,3 +796,76 @@ main.content { min-width: 0; padding: 26px 18px 90px; }
   .drawer a .n { font-size: 12px; width: 21px; }
   .drawer .grouptitle { font-size: 12px; }
 }
+
+/* ============================================================
+   PRINT PICKER  ·  /print
+   One page that assembles a printable file from chosen sections.
+   Screen only — the bar itself never reaches paper.
+   ============================================================ */
+
+.printbar {
+  max-width: 900px;
+  margin: 0 0 32px;
+}
+.printbar .pbhead {
+  display: flex; gap: 24px; align-items: flex-start; justify-content: space-between;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--rule); padding-bottom: 20px;
+}
+.printbar h1 { font-family: 'Newsreader', Georgia, serif; font-size: 30px; margin: 0 0 8px; }
+.printbar .pbhead p { color: var(--ink-soft); font-size: 15.5px; line-height: 1.6; max-width: 54ch; margin: 0; }
+.printbar .pbcount {
+  display: flex; flex-direction: column; align-items: flex-end; gap: 2px;
+  background: var(--card-2); border: 1px solid var(--rule); border-radius: 12px;
+  padding: 12px 16px; min-width: 150px;
+}
+.printbar .pbcount b { font-size: 30px; line-height: 1; color: var(--accent); }
+.printbar .pbcount span { font-size: 13.5px; color: var(--ink-soft); }
+.printbar .pbcount em { font-size: 12.5px; color: var(--muted); font-style: normal; }
+
+.printbar .pbpresets { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 24px; }
+.printbar .pbpresets button {
+  font: inherit; font-size: 14px; cursor: pointer;
+  background: var(--card); color: var(--ink);
+  border: 1px solid var(--rule); border-radius: 999px; padding: 7px 15px;
+}
+.printbar .pbpresets button:hover { border-color: var(--accent); color: var(--accent); }
+.printbar .pbpresets .clear { color: var(--muted); }
+
+.printbar .pbgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.printbar .pbgrid h2 {
+  font-size: 12px; letter-spacing: .09em; text-transform: uppercase;
+  color: var(--muted); margin: 0 0 10px;
+}
+.printbar .pbgrid ul { list-style: none; margin: 0; padding: 0; }
+.printbar .pbgrid label {
+  display: grid; grid-template-columns: auto 24px 1fr auto; align-items: center; gap: 9px;
+  padding: 7px 9px; border-radius: 8px; cursor: pointer; font-size: 15px;
+}
+.printbar .pbgrid label:hover { background: var(--card-2); }
+.printbar .pbgrid input { width: 16px; height: 16px; accent-color: var(--accent); }
+.printbar .pbgrid .n { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--faint); }
+.printbar .pbgrid .p { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.printbar .pbgo {
+  margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--rule);
+  display: flex; gap: 18px; align-items: center; flex-wrap: wrap;
+}
+.printbar .pbgo button {
+  font: inherit; font-size: 15.5px; font-weight: 600; cursor: pointer;
+  background: var(--accent); color: #fff; border: 0; border-radius: 10px; padding: 12px 24px;
+}
+.printbar .pbgo button:disabled { opacity: .45; cursor: not-allowed; }
+.printbar .pbgo p { font-size: 13.5px; color: var(--ink-soft); margin: 0; max-width: 44ch; }
+
+article[data-print-id][hidden] { display: none !important; }
+
+@media (max-width: 700px) {
+  .printbar .pbgrid { grid-template-columns: 1fr; gap: 22px; }
+  .printbar h1 { font-size: 25px; }
+  .printbar .pbcount { align-items: flex-start; }
+}
+
+@media print {
+  .printbar { display: none !important; }
+}
