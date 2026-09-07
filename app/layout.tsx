@@ -40,6 +40,20 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <head>
+        {/*
+          Applies the saved theme before first paint. Without this the theme is
+          set during hydration, so a reader who chose dark on a light-mode OS
+          gets a full-brightness flash on every navigation.
+        */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "(function(){try{var t=localStorage.getItem('theme');" +
+              "if(t){document.documentElement.setAttribute('data-theme',t);" +
+              "var m=document.querySelector('meta[name=theme-color]');" +
+              "if(m)m.setAttribute('content',t==='dark'?'#1A1B1D':'#FAF8F3');}}catch(e){}})()",
+          }}
+        />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link

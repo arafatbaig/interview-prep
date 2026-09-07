@@ -115,15 +115,13 @@ export default function Shell({
       (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
     const next = current === 'dark' ? 'light' : 'dark';
     root.setAttribute('data-theme', next);
+
+    // Keep the browser chrome (phone status bar, tab strip) in step.
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', next === 'dark' ? '#1A1B1D' : '#FAF8F3');
+
     try {
       localStorage.setItem('theme', next);
-    } catch {}
-  }, []);
-
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem('theme');
-      if (saved) document.documentElement.setAttribute('data-theme', saved);
     } catch {}
   }, []);
 
