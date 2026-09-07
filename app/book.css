@@ -563,3 +563,34 @@
   .book pre { font-size: calc(var(--read) * .76); }
   .book table { font-size: calc(var(--read) * .84); }
 }
+
+/* ------------------------------------------------------------
+   Corrections to the size scale.
+
+   Figure captions and code were shrunk as though they were
+   secondary. They are not: a caption explains the diagram it
+   sits under, and code is the thing you are trying to read.
+   Both move back up, and captions stop being muted grey.
+   ------------------------------------------------------------ */
+
+.book figcaption {
+  font-size: calc(var(--read) * .94);
+  line-height: 1.6;
+  color: var(--ink-soft);
+  max-width: 66ch;
+  margin-top: 12px;
+}
+
+.book pre { font-size: calc(var(--read) * .88); line-height: 1.6; }
+
+/* h4 was within half a pixel of body text — no longer a heading. */
+.book h4 { font-size: calc(var(--read) * 1.14); }
+
+.book table { font-size: calc(var(--read) * .93); }
+.book .lede { font-size: calc(var(--read) * 1.0); color: var(--muted); }
+
+@media (max-width: 700px) {
+  .book pre { font-size: calc(var(--read) * .84); }
+  .book table { font-size: calc(var(--read) * .88); }
+  .book figcaption { font-size: calc(var(--read) * .92); }
+}
