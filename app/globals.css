@@ -329,55 +329,6 @@ main.content { min-width: 0; padding: 26px 18px 90px; }
   margin-top: 60px; padding-top: 20px; border-top: 1px solid var(--rule);
   font-size: 13px; color: var(--muted);
 }
-
-/* ============================================================
-   Large screens — a fixed right-hand "on this page" rail, so the
-   spare width becomes navigation instead of empty space.
-   ============================================================ */
-
-.onthispage { display: none; }
-
-@media (min-width: 1440px) {
-  .layout { max-width: 1180px; margin-left: auto; margin-right: auto; }
-
-  .onthispage {
-    display: block;
-    position: fixed;
-    top: calc(var(--nav-h) + 34px);
-    left: calc(50% + 600px);
-    width: 216px;
-    max-height: calc(100vh - var(--nav-h) - 60px);
-    overflow-y: auto;
-  }
-  .onthispage .otptitle {
-    margin: 0 0 10px; padding-bottom: 8px;
-    border-bottom: 1px solid var(--rule);
-    font: 600 10.5px/1 "IBM Plex Mono", ui-monospace, monospace;
-    letter-spacing: .13em; text-transform: uppercase; color: var(--faint);
-  }
-  .onthispage ol { list-style: none; margin: 0; padding: 0; }
-  .onthispage a {
-    display: block; padding: 5px 0 5px 11px;
-    border-left: 2px solid var(--rule-soft);
-    font-size: 12.6px; line-height: 1.42; color: var(--muted);
-    text-decoration: none;
-  }
-  .onthispage a:hover { color: var(--accent); border-left-color: var(--rule); }
-  .onthispage a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
-}
-
-@media (min-width: 1700px) {
-  .onthispage { width: 250px; }
-}
-
-@media (min-width: 1440px) {
-  .onthispage a.sub {
-    padding-left: 20px; font-size: 12.1px; color: var(--faint);
-  }
-  .onthispage a.sub:hover, .onthispage a.sub.on { color: var(--accent); }
-  .book h3, .book h4, .book details > summary { scroll-margin-top: 76px; }
-}
-
 /* ============================================================
    Notes — capture on a phone, collect on a computer.
    ============================================================ */
@@ -484,12 +435,10 @@ main.content { min-width: 0; padding: 26px 18px 90px; }
 *::-webkit-scrollbar-corner { background: transparent; }
 
 /* The side rails only reveal their scrollbar on approach. */
-.sidebar, .onthispage { scrollbar-color: transparent transparent; }
-.sidebar:hover, .onthispage:hover { scrollbar-color: var(--rule) transparent; }
-.sidebar::-webkit-scrollbar-thumb,
-.onthispage::-webkit-scrollbar-thumb { background: transparent; background-clip: content-box; }
-.sidebar:hover::-webkit-scrollbar-thumb,
-.onthispage:hover::-webkit-scrollbar-thumb { background: var(--rule); background-clip: content-box; }
+.sidebar { scrollbar-color: transparent transparent; }
+.sidebar:hover { scrollbar-color: var(--rule) transparent; }
+.sidebar::-webkit-scrollbar-thumb { background: transparent; background-clip: content-box; }
+.sidebar:hover::-webkit-scrollbar-thumb { background: var(--rule); background-clip: content-box; }
 
 /* ---- one focus style everywhere, instead of the browser default box ---- */
 :focus { outline: none; }
@@ -499,17 +448,8 @@ main.content { min-width: 0; padding: 26px 18px 90px; }
   border-radius: 3px;
 }
 .topbar .brand:focus-visible { outline-offset: 4px; }
-.sidebar a:focus-visible, .onthispage a:focus-visible { outline-offset: -2px; }
+.sidebar a:focus-visible { outline-offset: -2px; }
 
-/* ---- rail: let 30 items read as a list, not a wall ---- */
-@media (min-width: 1440px) {
-  .onthispage a { padding: 4px 0 4px 11px; line-height: 1.35; }
-  .onthispage a.sub { font-size: 11.8px; padding-top: 3px; padding-bottom: 3px; }
-  .onthispage li + li a { border-top: 0; }
-  /* Top-level entries get air above them so groups are visible. */
-  .onthispage a:not(.sub) { margin-top: 10px; font-weight: 500; color: var(--ink-soft); }
-  .onthispage li:first-child a { margin-top: 0; }
-}
 
 /* ---- mobile chrome: comfortable padding, real touch targets ---- */
 @media (max-width: 700px) {
