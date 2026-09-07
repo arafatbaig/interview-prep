@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Notes from '@/components/Notes';
+import BackLink from '@/components/BackLink';
 import { BOOKS, getSections } from '@/lib/content';
 
 export const metadata: Metadata = {
@@ -18,6 +19,8 @@ export default function NotesPage() {
 
   return (
     <>
+      <BackLink />
+
       <div className="secheader">
         <p className="crumb">
           <span style={{ color: 'var(--accent)' }}>Notes</span>

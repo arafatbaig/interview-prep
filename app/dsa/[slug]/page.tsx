@@ -9,6 +9,7 @@ import {
   getNeighbours,
 } from '@/lib/content';
 import DoneToggle from '@/components/DoneToggle';
+import BackLink from '@/components/BackLink';
 import ChecklistHydrator from '@/components/ChecklistHydrator';
 import OnThisPage from '@/components/OnThisPage';
 
@@ -45,6 +46,8 @@ export default async function SectionPage({
   return (
     <article>
       <OnThisPage />
+      <BackLink />
+
       <header className="secheader">
         <p className="crumb">
           <Link href="/">Home</Link>
