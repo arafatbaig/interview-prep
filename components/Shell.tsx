@@ -189,6 +189,7 @@ export default function Shell({
         <button className="iconbtn" onClick={() => setSearch(true)} aria-label="Search">
           <IconSearch />
           <span className="label">Search</span>
+          <kbd className="kbd">⌘K</kbd>
         </button>
         <button className="iconbtn" onClick={toggleTheme} aria-label="Toggle theme">
           <IconTheme />

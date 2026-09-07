@@ -11,6 +11,7 @@ import {
 import DoneToggle from '@/components/DoneToggle';
 import BackLink from '@/components/BackLink';
 import ChecklistHydrator from '@/components/ChecklistHydrator';
+import Enhance from '@/components/Enhance';
 import OnThisPage from '@/components/OnThisPage';
 
 const BOOK = 'dsa' as const;
