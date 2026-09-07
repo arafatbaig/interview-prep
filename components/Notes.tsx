@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import Select from './Select';
 
 type Note = {
   id: string;
@@ -180,19 +181,13 @@ export default function Notes({ sections }: { sections: SectionOption[] }) {
         <label className="nlabel" htmlFor="s">
           Belongs in <span className="opt">optional</span>
         </label>
-        <select
+        <Select
           id="s"
-          className="ninput"
+          options={[{ value: '', label: 'Not sure yet' }, ...sections]}
           value={section}
-          onChange={(e) => setSection(e.target.value)}
-        >
-          <option value="">Not sure yet</option>
-          {sections.map((s) => (
-            <option key={s.value} value={s.value}>
-              {s.label}
-            </option>
-          ))}
-        </select>
+          onChange={setSection}
+          placeholder="Not sure yet"
+        />
 
         <div className="nactions">
           <button type="submit" className="iconbtn nprimary">

@@ -456,3 +456,65 @@
   .book .ans, .book .warnbox { padding-left: 12px; }
   .book .say, .book .hi { padding: 15px 16px; }
 }
+
+/* ============================================================
+   MOBILE READING PASS
+
+   Phone reading needs larger type than a desktop window, not
+   smaller. Sizes here go up, not down: 15.5px at arm's length on
+   a 6-inch screen is a squint. Code keeps a usable size and
+   scrolls sideways rather than shrinking to fit.
+   ============================================================ */
+
+@media (max-width: 700px) {
+  .book { font-size: 16.6px; line-height: 1.72; }
+  .book p { margin-bottom: 18px; }
+  .book li { font-size: 16.4px; line-height: 1.68; margin-bottom: 9px; }
+  .book ul, .book ol { padding-left: 22px; }
+
+  .book h3 { font-size: 22px; margin-top: 52px; padding-top: 22px; line-height: 1.2; }
+  .book h4 { font-size: 17.5px; margin-top: 32px; }
+  .book .lede { font-size: 15.8px; }
+  .book .qa > .q { font-size: 17.5px; line-height: 1.4; margin-bottom: 13px; }
+
+  /* Labels stay small; the prose under them does not. */
+  .book .ans > .k, .book .say .lab, .book .hi .lab, .book .warnbox .lab { font-size: 10px; }
+  .book .ans p, .book .say p, .book .hi p, .book .warnbox p { font-size: 16.2px; }
+
+  /* Code: readable first, compact second. Let it scroll. */
+  .book pre {
+    font-size: 13.4px;
+    line-height: 1.62;
+    padding: 14px 15px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .book code { font-size: .9em; }
+
+  /* Tables: bigger text, and an edge fade showing there is more to the right. */
+  .book table { font-size: 14.6px; min-width: 460px; }
+  .book th, .book td { padding: 10px 11px; }
+  .book .tablewrap {
+    -webkit-overflow-scrolling: touch;
+    background:
+      linear-gradient(to right, var(--paper) 30%, transparent),
+      linear-gradient(to left, var(--paper) 30%, transparent) 100% 0,
+      linear-gradient(to right, rgba(0,0,0,.12), transparent),
+      linear-gradient(to left, rgba(0,0,0,.12), transparent) 100% 0;
+    background-repeat: no-repeat;
+    background-size: 34px 100%, 34px 100%, 12px 100%, 12px 100%;
+    background-attachment: local, local, scroll, scroll;
+  }
+
+  .book details summary { font-size: 16.4px; padding: 15px 0; }
+  .book details .body { padding-left: 14px; }
+
+  .book figure { margin: 22px 0 10px; }
+  .book figcaption { font-size: 14px; }
+}
+
+@media (max-width: 400px) {
+  .book { font-size: 16.2px; }
+  .book h3 { font-size: 20.5px; }
+  .book .qa > .q { font-size: 16.8px; }
+  .book pre { font-size: 12.9px; padding: 12px 13px; }
+}

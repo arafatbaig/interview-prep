@@ -510,3 +510,114 @@ main.content { min-width: 0; padding: 26px 18px 90px; }
   .onthispage a:not(.sub) { margin-top: 10px; font-weight: 500; color: var(--ink-soft); }
   .onthispage li:first-child a { margin-top: 0; }
 }
+
+/* ---- mobile chrome: comfortable padding, real touch targets ---- */
+@media (max-width: 700px) {
+  main.content { padding: 22px 20px 96px; }
+  .secheader h1 { font-size: clamp(25px, 7.5vw, 33px); line-height: 1.12; }
+  .secmeta { gap: 10px 14px; font-size: 11px; }
+  .hero p.sub { font-size: 16.4px; }
+
+  /* WCAG asks for 44px; the top bar was 34. */
+  .iconbtn { height: 42px; padding: 0 13px; font-size: 13px; }
+  :root { --nav-h: 58px; }
+  .topbar { gap: 8px; padding: 0 12px; }
+  .topbar .brand { font-size: 16.5px; }
+
+  .drawer { width: min(330px, 88vw); padding: 18px 16px 44px; }
+  .drawer .sidebar a, .drawer a { padding: 11px 10px; font-size: 15px; }
+  .drawer .grouptitle { font-size: 11px; margin-bottom: 12px; }
+
+  .pager a { padding: 17px 18px; }
+  .pager .ttl { font-size: 15.5px; }
+  .secrow { padding: 15px 13px; }
+  .secrow .t { font-size: 16px; }
+  .secrow .x { font-size: 13.8px; }
+
+  .searchwrap { padding: 0; align-items: stretch; }
+  .searchbox { max-width: none; max-height: 100%; border-radius: 0; border: 0; }
+  .searchbox input { padding: 19px 18px; font-size: 16.5px; }
+  .results a { padding: 14px 14px; }
+  .results .rt { font-size: 15.5px; }
+}
+
+/* ============================================================
+   Searchable select — popover on desktop, bottom sheet on mobile.
+   ============================================================ */
+
+.sel { position: relative; margin-bottom: 16px; }
+
+.seltrigger {
+  width: 100%; display: flex; align-items: center; gap: 10px;
+  font-family: inherit; font-size: 16px; text-align: left;
+  color: var(--ink); background: var(--paper);
+  border: 1px solid var(--rule); border-radius: 8px;
+  padding: 12px 13px; cursor: pointer;
+  transition: border-color .15s;
+}
+.seltrigger:hover { border-color: var(--faint); }
+.seltrigger.open { border-color: var(--accent); }
+.selval { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.selval.empty { color: var(--faint); }
+.selchev { flex: none; display: flex; color: var(--muted); transition: transform .18s; }
+.selchev svg { width: 17px; height: 17px; }
+.seltrigger.open .selchev { transform: rotate(180deg); color: var(--accent); }
+
+.selscrim { position: fixed; inset: 0; z-index: 90; }
+
+.selpanel {
+  position: absolute; z-index: 91; top: calc(100% + 6px); left: 0; right: 0;
+  display: flex; flex-direction: column; max-height: 340px;
+  background: var(--card); border: 1px solid var(--rule); border-radius: 10px;
+  box-shadow: 0 18px 44px -16px rgba(0,0,0,.32), 0 2px 6px rgba(0,0,0,.06);
+  overflow: hidden;
+  animation: selin .14s ease;
+}
+@keyframes selin { from { opacity: 0; transform: translateY(-4px); } }
+
+.selsearch { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--rule); }
+.selsearch input {
+  flex: 1; min-width: 0; border: 0; background: transparent; color: var(--ink);
+  font-family: inherit; font-size: 15.5px; padding: 13px 14px; outline: none;
+}
+.selsearch input::placeholder { color: var(--faint); }
+.seldone {
+  display: none; flex: none; margin-right: 8px;
+  font: 600 13px/1 "IBM Plex Mono", ui-monospace, monospace;
+  color: var(--accent); background: none; border: 0; padding: 10px 8px; cursor: pointer;
+}
+
+.sellist { list-style: none; margin: 0; padding: 6px; overflow-y: auto; overscroll-behavior: contain; }
+.selopt {
+  width: 100%; display: flex; align-items: center; gap: 10px;
+  font-family: inherit; font-size: 14.8px; text-align: left; line-height: 1.4;
+  color: var(--ink-soft); background: none; border: 0; border-radius: 6px;
+  padding: 10px 11px; cursor: pointer;
+}
+.selopt span:first-child { flex: 1; min-width: 0; }
+.selopt.active { background: var(--card-2); color: var(--ink); }
+.selopt.chosen { color: var(--accent); font-weight: 600; }
+.selcheck { flex: none; display: flex; color: var(--accent); }
+.selcheck svg { width: 15px; height: 15px; }
+.selempty { padding: 22px 12px; text-align: center; color: var(--muted); font-size: 14px; }
+
+/* Mobile: a sheet from the bottom, which is where a thumb already is. */
+@media (max-width: 700px) {
+  .selscrim { background: rgba(10,12,14,.45); backdrop-filter: blur(2px); }
+  .selpanel {
+    position: fixed; top: auto; bottom: 0; left: 0; right: 0;
+    max-height: 76vh; border-radius: 16px 16px 0 0;
+    border-left: 0; border-right: 0; border-bottom: 0;
+    padding-bottom: env(safe-area-inset-bottom, 0);
+    animation: selup .22s cubic-bezier(.2,.7,.3,1);
+  }
+  @keyframes selup { from { transform: translateY(100%); } }
+  .selpanel::before {
+    content: ""; display: block; width: 38px; height: 4px; border-radius: 2px;
+    background: var(--rule); margin: 9px auto 3px;
+  }
+  .seldone { display: block; }
+  .selsearch input { font-size: 16px; padding: 15px 16px; }
+  .selopt { padding: 14px 13px; font-size: 16px; }
+  .seltrigger { padding: 14px 14px; }
+}
