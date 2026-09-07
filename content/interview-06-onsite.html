@@ -51,6 +51,24 @@
     </div>
   </div>
 
+  <div class="qa">
+    <p class="q">What was your role on it?</p>
+    <div class="ans mine"><span class="k">Your example</span>
+      <p>"Full-stack &mdash; I worked across the whole thing. The React and Vite front end for all three
+      surfaces, the Express and MongoDB API, the shared package that both sides import, and the deployment
+      and CI."</p>
+      <p>"If I had to name the parts I owned most deeply: the <b>tenancy layer</b>, because getting isolation
+      structural rather than conventional was the decision everything else rested on; the <b>pricing and
+      margin engine</b>, since that's where the client's actual business risk sat; and the <b>shared contract
+      package</b>, which is what stops the browser and the server drifting apart."</p>
+    </div>
+    <div class="ans why"><span class="k">Why phrase it this way</span>
+      <p>"I did everything" is weaker than it sounds &mdash; it gives the interviewer nothing to dig into. Naming
+      three areas you owned <em>most deeply</em> is both honest and steers the next question onto ground you
+      can go five levels deep on.</p>
+    </div>
+  </div>
+
   <h3>Vocabulary &mdash; don't fumble these</h3>
   <div class="tablewrap">
   <table>
@@ -67,6 +85,75 @@
       <tr><td><b>Slug</b></td><td>The vendor's permanent portal path <code>/c/&lt;slug&gt;</code> &mdash; one link per <em>vendor</em>, not per customer.</td></tr>
     </tbody>
   </table>
+  </div>
+
+  <h3>Architecture &amp; the choices behind it</h3>
+
+  <div class="qa">
+    <p class="q">Why a monorepo?</p>
+    <div class="ans mine"><span class="k">Your example</span>
+      <p>"Three surfaces consuming one contract. npm workspaces plus Turborepo, with
+      <code>packages/shared</code> holding every type, Zod schema, enum, state machine and piece of money
+      math."</p>
+      <p>"The alternative was publishing a types package between repos, which means a version bump and a
+      release every time a field changes &mdash; and in practice that means people avoid changing fields. In a
+      monorepo a contract change and both consumers move in one commit, and the typecheck fails immediately
+      if they disagree."</p>
+      <p>"Turbo earns its place by caching unchanged workspaces, which is what keeps the CI gate cheap
+      despite it being deliberately un-filtered."</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <p class="q">Your CI isn't path-filtered. Isn't that wasteful?</p>
+    <div class="ans mine"><span class="k">Your example &mdash; a great detail to volunteer</span>
+      <p>"Deliberately. Lint, typecheck and test run on <b>every</b> PR regardless of which paths changed &mdash;
+      because a change in <code>packages/shared</code> invalidates every consumer. Path filters would let a
+      shared-package edit skip the web tests that prove it still compiles there, which is exactly the change
+      most likely to break something."</p>
+      <p>"Turbo's cache makes that affordable: unchanged workspaces are restored rather than rebuilt, so we
+      pay for correctness with cache hits rather than time. Deploys <em>are</em> path-filtered per surface &mdash;
+      that's a different question, because by then the whole thing has already been proven green."</p>
+    </div>
+    <div class="ans why"><span class="k">Why this lands</span>
+      <p>Most people path-filter CI without thinking about it. Explaining <em>why you didn't</em>, and how
+      you made it cheap anyway, shows you reason about the failure mode rather than copying a pattern.</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <p class="q">Why MongoDB for something with money in it?</p>
+    <div class="ans mine"><span class="k">Your example</span>
+      <p>"The usual objection is decimals, and it doesn't apply here &mdash; <b>money never touches a
+      floating-point type</b>. It's integer paise end to end: database, API, math, all of it, formatted only
+      at display."</p>
+      <p>"What the domain actually needs is document shapes. A survey owns its items; a move owns its article
+      checks and labels. Those are read as one document on the hot paths, so denormalised reads with no joins
+      genuinely fit."</p>
+      <p>"Where I needed atomicity I used it explicitly: transactions for tenant creation, and atomic
+      <code>findOneAndUpdate</code> with <code>$inc</code> for the per-company serial counters &mdash; with a
+      concurrency test proving no gaps under parallel writes."</p>
+    </div>
+    <div class="ans why"><span class="k">The follow-up to expect</span>
+      <p>"Would you use Postgres if you started again?" &mdash; a fair answer is that the operational side genuinely
+      suits documents, but anything that grows into cross-entity reporting is where relational starts winning,
+      and that's the pressure point I'd watch.</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <p class="q">Three route trees in one app &mdash; how is that not a security problem?</p>
+    <div class="ans mine"><span class="k">Your example</span>
+      <p>"<code>/vendor/*</code> guarded by role, <code>/platform/*</code> for superadmin,
+      <code>/c/:slug</code> with <b>no guard at all</b> &mdash; the WhatsApp OTP and session cookie are the entire
+      gate there."</p>
+      <p>"And the framing matters: <b>guards are convenience, not security.</b> The API is the authority; the
+      UI only hides. If you hand-edited local state to claim superadmin you'd see the shell and every request
+      would 403."</p>
+      <p>"One naming decision I'd defend: it's <code>/vendor</code>, never <code>/admin</code>. The role is
+      called vendor in the database, in RBAC, in the docs and in the URL. When the same concept has two names
+      you eventually get two behaviours."</p>
+    </div>
   </div>
 
   <h3>Multi-tenancy &mdash; the part they will probe hardest</h3>
@@ -201,6 +288,52 @@
     </div>
   </div>
 
+  <div class="qa">
+    <p class="q">Tell me about a CORS bug.</p>
+    <div class="ans mine"><span class="k">Your example</span>
+      <p>"The customer portal authenticates by <b>cookie</b>, not a Bearer token. CORS was configured to a
+      web-origin allowlist, which was right &mdash; but without
+      <code>Access-Control-Allow-Credentials: true</code> the browser <b>silently drops the cookie</b> on a
+      cross-origin request. No error, no warning; the request just arrives unauthenticated."</p>
+      <p>"That broke the portal in dev and took a while to see, because everything looked correct from both
+      ends. The fix is one flag &mdash; and the constraint that comes with it is that you <b>cannot use a
+      wildcard origin with credentials</b>, so the allowlist stops being optional."</p>
+      <p>"The general lesson: CORS failures are usually silent by design. The browser protects the user by
+      dropping things quietly, so 'it works in Postman' tells you nothing."</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <p class="q">How are list endpoints designed?</p>
+    <div class="ans mine"><span class="k">Your example</span>
+      <p>"Uniform across every module: <code>?page</code>, <code>?pageSize</code> defaulting to 20 and capped
+      at 100, <code>?sort</code>, and a default of <code>createdAt desc</code>."</p>
+      <p>"The detail worth mentioning is that <b><code>?status=</code> accepts comma-separated values</b>. That
+      exists because dashboard cards count a status <em>set</em> &mdash; 'quotations awaiting response' isn't one
+      status. If the list couldn't accept the same set, the card and the page it opens would be two different
+      queries that could disagree. Accepting a set means the number and the list are <b>one query asked
+      twice</b>."</p>
+    </div>
+    <div class="ans why"><span class="k">Why this is a good answer</span>
+      <p>It's a small API decision justified by a UI correctness problem. That crossing-the-stack reasoning
+      is exactly what a full-stack interviewer is listening for.</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you stop duplicate notifications?</p>
+    <div class="ans mine"><span class="k">Your example</span>
+      <p>"A <b>unique index on <code>{companyId, event, refId, channel}</code></b> in the notification log. So
+      a retried mutation, a replayed idempotency key, or two racing triggers all produce exactly one WhatsApp
+      message per channel &mdash; the database refuses the second."</p>
+      <p>"With a status nuance: a <code>failed</code> row may be re-attempted; a <code>sent</code> row never
+      is. Manual document shares are the deliberate exception, because a vendor re-sending a quotation on
+      purpose isn't a duplicate."</p>
+      <p>"This is the same instinct as the idempotency middleware &mdash; push uniqueness into a constraint the
+      database enforces, rather than a check the application performs."</p>
+    </div>
+  </div>
+
   <h3>State machines</h3>
 
   <div class="qa">
@@ -258,6 +391,26 @@
       see whether a number came from a lane, a slab, per-km or their own hand."</p>
       <p>"A rate card that can't price a job at all is flagged <code>isPlaceholder</code> &mdash; derived on save,
       never set by hand &mdash; and <b>a quotation can't be sent off placeholder rates</b>."</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <p class="q">Walk me through the quotation maths.</p>
+    <div class="ans mine"><span class="k">Your example</span>
+      <p>"All in paise. <code>subtotal = Σ line amounts</code>, <code>net = subtotal − discount</code>,
+      <code>total = net</code> plus GST if the company has tax enabled, rounded to the nearest rupee."</p>
+      <p>"Two rules that came from the real business rather than from me. <b>Extra charges are per physical
+      article, not per line</b> &mdash; four crated chairs is four charges, because that's four crates. And
+      <b>fuel surcharge is a percentage of transportation</b>, defaulting to 15%, not a flat fee."</p>
+      <p>"On tax: intra-state splits into CGST and SGST at half the rate each, inter-state is IGST at the full
+      rate, SAC 996812, rounded half-up per tax line. And the company can bill with <b>no tax breakup at
+      all</b> &mdash; which matches how the client's real estimates look, so the system had to support it rather
+      than assume GST."</p>
+    </div>
+    <div class="ans why"><span class="k">The detail that shows domain understanding</span>
+      <p>Per-article rather than per-line, and optional tax, are both places where a developer guessing would
+      have got it wrong. Naming them signals you took the spec seriously rather than modelling what seemed
+      reasonable.</p>
     </div>
   </div>
 
@@ -391,6 +544,67 @@
       relationship they have nothing to do with."</p>
       <p>"On the vendor side, suspension means writes return 403 but <b>reads still work</b>, so they can get
       their data out rather than being locked out of their own business."</p>
+    </div>
+  </div>
+
+  <h3>Front-end conventions</h3>
+
+  <div class="qa">
+    <p class="q">What rules does the front end hold to?</p>
+    <div class="ans mine"><span class="k">Your example</span>
+      <p>"Four, and each closes a specific failure. <b>No <code>fetch</code> in a component, ever</b> &mdash; data
+      flows through query hooks that call one client. <b><code>api-client.ts</code> is the single HTTP
+      boundary</b>, and it converts every failure &mdash; including a request that never reached the API &mdash; into
+      the shared error type, so components branch on a <code>code</code> like <code>MARGIN_FLOOR</code> rather
+      than parsing message strings."</p>
+      <p>"<b>Retries are off for anything the API rejected deliberately</b> &mdash; replaying a 401 or a
+      rate-limited OTP would burn the user's remaining attempts. And <b>status is never PATCHed from the
+      client</b>: each transition has its own endpoint so the server runs <code>assertTransition</code>. If
+      the client could set status directly, the state machine would be advisory."</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <p class="q">Does the front end calculate anything?</p>
+    <div class="ans mine"><span class="k">Your example</span>
+      <p>"<b>These screens compute no money.</b> Line items, totals, margin, and floor refusals all come from
+      the API and are rendered verbatim. The only shared thing is the <em>formatters</em> &mdash;
+      <code>formatPaise</code>, <code>formatCft</code>, <code>formatDate</code> from the shared package, never
+      hand-formatted."</p>
+      <p>"That's a deliberate line. The moment the client can compute a total, you have two implementations of
+      pricing, and they will disagree &mdash; usually in a rounding case, usually in front of a customer. Sharing
+      the <em>formatting</em> is safe; sharing the <em>calculation</em> would mean shipping the cost basis to
+      the browser, which is exactly the thing that must never leave the server."</p>
+    </div>
+    <div class="ans why"><span class="k">Why this is a strong answer</span>
+      <p>It's a correctness argument <em>and</em> a security argument in one. The cost basis is what the margin
+      floor is computed against &mdash; if the browser could calculate margin, the browser would know the vendor's
+      costs.</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you keep dashboard numbers honest?</p>
+    <div class="ans mine"><span class="k">Your example</span>
+      <p>"Every card is a <b>link carrying its own filter</b>. The 'quotations awaiting response' card links to
+      the list with that exact <code>?status=</code> set."</p>
+      <p>"So the number and the list it opens are <b>one query asked twice</b> &mdash; they cannot disagree. The
+      failure mode I was avoiding is the classic one: a card counts with one predicate, the list filters with
+      a slightly different one, the numbers drift, and nobody trusts the dashboard again."</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <p class="q">How is the design system enforced?</p>
+    <div class="ans mine"><span class="k">Your example</span>
+      <p>"<b>No raw hex in components.</b> A token file is the source of colour truth, and Tailwind's theme is
+      built from CSS variables rather than hardcoded values."</p>
+      <p>"The part I'd point at is that <b>a unit test asserts every WCAG contrast pair against that token
+      file</b> &mdash; so editing a colour fails the build unless the ratio still passes AA. Accessibility stops
+      being something you audit occasionally and becomes something you can't accidentally break."</p>
+      <p>"Dark-first, one primary, visible focus rings, 44 to 48 pixel touch targets, reduced motion
+      respected, and usable at 360 pixels on a budget Android browser &mdash; because that's genuinely what the
+      customer side runs on."</p>
     </div>
   </div>
 
