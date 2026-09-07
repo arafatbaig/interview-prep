@@ -1,0 +1,711 @@
+  <p class="lede">The questions most commonly asked for a Next.js / Fastify / PostgreSQL / Redis role, with
+  the answer to each. Grouped by technology, ordered from what gets asked first.</p>
+
+  <h3>PostgreSQL</h3>
+
+  <div class="qa">
+    <p class="q">What is PostgreSQL?</p>
+    <p>An open-source <b>relational</b> database. Data lives in tables of rows and columns with a fixed
+    schema, relationships are enforced by foreign keys, and you query it with SQL.</p>
+    <p>It goes further than most relational databases: JSON and JSONB columns, arrays, full-text search,
+    custom types, extensions like PostGIS. It is fully ACID and uses MVCC, which is why readers and writers
+    do not block each other.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What does ACID mean?</p>
+    <ul>
+      <li><b>Atomicity</b> — all of a transaction happens or none of it does.</li>
+      <li><b>Consistency</b> — the database moves from one valid state to another; constraints always hold.</li>
+      <li><b>Isolation</b> — concurrent transactions do not corrupt each other's view.</li>
+      <li><b>Durability</b> — once committed, it survives a crash.</li>
+    </ul>
+  </div>
+
+  <div class="qa">
+    <p class="q">What is a transaction?</p>
+<pre><code>BEGIN;
+  UPDATE wallets SET balance = balance - 500 WHERE id = 1;
+  INSERT INTO ledger (wallet_id, amount, kind) VALUES (1, -500, 'debit');
+COMMIT;   -- or ROLLBACK to discard everything above</code></pre>
+    <p>A group of statements that succeed or fail together. Everything between <code>BEGIN</code> and
+    <code>COMMIT</code> is one atomic unit.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Explain isolation levels.</p>
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th>Level</th><th>Prevents</th><th>Still allows</th></tr></thead>
+      <tbody>
+        <tr><td>Read uncommitted</td><td>nothing</td><td>dirty reads (Postgres never actually does this)</td></tr>
+        <tr><td><b>Read committed</b> (default)</td><td>dirty reads</td><td>non-repeatable reads, phantoms</td></tr>
+        <tr><td>Repeatable read</td><td>+ non-repeatable reads</td><td>some phantoms</td></tr>
+        <tr><td>Serializable</td><td>everything</td><td>can abort and need a retry</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p><b>Dirty read</b> — seeing uncommitted work. <b>Non-repeatable read</b> — reading a row twice and
+    getting different values. <b>Phantom</b> — re-running a query and finding new rows.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Two requests try to spend the same balance at once. How do you prevent overspending?</p>
+    <p>Read-check-write is the bug: both read, both pass the check, both write. Two fixes:</p>
+<pre><code>-- 1. Pessimistic lock: the second transaction waits
+BEGIN;
+  SELECT balance FROM wallets WHERE id = $1 FOR UPDATE;
+  UPDATE wallets SET balance = balance - $2 WHERE id = $1;
+COMMIT;
+
+-- 2. Conditional update: let the database decide, then check rowCount
+UPDATE wallets SET balance = balance - $2
+WHERE id = $1 AND balance &gt;= $2;</code></pre>
+    <p>Add <code>CHECK (balance &gt;= 0)</code> as a backstop so even a bug cannot produce a negative balance.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What is an index and how does it work?</p>
+    <p>A separate sorted structure — a B-tree by default — mapping column values to row locations. Without
+    one the database reads every row (<b>sequential scan</b>); with one it walks the tree (<b>index scan</b>).</p>
+    <p><b>Types:</b> B-tree for equality and ranges. <b>Partial</b> (<code>WHERE status = 'unpaid'</code>)
+    for a hot subset of a large table. <b>Composite</b> across several columns, where order matters.
+    <b>Unique</b>, which is a constraint as much as an index. <b>GIN</b> for JSONB and full-text.</p>
+    <p><b>The cost:</b> every write must update every index, and indexes consume RAM. Index the queries you
+    actually run.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you find and fix a slow query?</p>
+<pre><code>EXPLAIN ANALYZE
+SELECT * FROM invoices WHERE customer_id = 42 AND status = 'unpaid';</code></pre>
+    <ul>
+      <li><b>Seq Scan</b> on a large table → missing index.</li>
+      <li><b>Row estimate far from actual</b> → stale statistics; run <code>ANALYZE</code>.</li>
+      <li><b>A Sort node</b> → the index did not cover the <code>ORDER BY</code>.</li>
+      <li><b><code>pg_stat_statements</code></b> shows which queries cost most in aggregate.</li>
+    </ul>
+    <p><b>Fixes:</b> add or reorder an index, select fewer columns, replace <code>OFFSET</code> paging with
+    keyset paging, or materialise an aggregate read constantly and written rarely.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Explain the types of join.</p>
+    <p><b>INNER</b> — only rows matching on both sides. <b>LEFT</b> — every row from the left, nulls where
+    the right has no match. <b>RIGHT</b> — the mirror. <b>FULL</b> — everything from both. <b>CROSS</b> —
+    every combination.</p>
+<pre><code>SELECT i.id, i.total, c.name
+FROM invoices i
+LEFT JOIN customers c ON c.id = i.customer_id
+WHERE i.status = 'unpaid';</code></pre>
+  </div>
+
+  <div class="qa">
+    <p class="q">What is normalisation? When would you denormalise?</p>
+    <p>Structuring tables so each fact lives in one place. <b>1NF</b> atomic values, <b>2NF</b> no partial
+    dependency on a composite key, <b>3NF</b> no dependency between non-key columns. An update then touches
+    one row, so data cannot contradict itself.</p>
+    <p><b>Denormalise</b> deliberately for read performance — a cached count, a duplicated column to avoid a
+    join on a hot path — accepting you now keep two copies in step.</p>
+    <p>A third case is not about performance: <b>invoices should snapshot, not reference</b>. Copy the
+    customer name, address, tax number and applied rate onto the invoice at issue, so last year's invoice
+    does not change when the customer moves.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What are constraints, and why prefer them to checks in application code?</p>
+    <p><code>PRIMARY KEY</code>, <code>FOREIGN KEY</code>, <code>UNIQUE</code>, <code>NOT NULL</code>,
+    <code>CHECK</code>, <code>DEFAULT</code>.</p>
+    <p>An application check runs where you remembered to write it. A constraint runs always — including from
+    a migration, a script, or a second service. A <code>UNIQUE</code> index on an idempotency key is a
+    guarantee; an application check for the same thing is a race.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you run migrations safely against production?</p>
+    <p>Versioned, forward-only, in the repo and reviewed like code — Prisma Migrate, Drizzle,
+    node-pg-migrate. Run as a separate pipeline step from the deploy.</p>
+    <p><b>The dangerous ones lock the table:</b></p>
+    <ul>
+      <li><b>Adding <code>NOT NULL</code> with a default</b> rewrites and locks a large table. Safe pattern:
+      add nullable → backfill in batches → add the constraint.</li>
+      <li><b>Renaming a column</b> breaks running code. Expand and contract: add the new one, dual-write,
+      migrate reads, drop the old one later.</li>
+      <li><b>Adding an index</b> locks writes — use <code>CREATE INDEX CONCURRENTLY</code>.</li>
+    </ul>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you store money in a database?</p>
+    <p><code>NUMERIC(12,2)</code> for exact decimal arithmetic, or an integer count of minor units (paise,
+    cents). <b>Never <code>float</code> or <code>double</code></b> — binary floating point cannot represent
+    0.1, so sums drift. Avoid Postgres's <code>money</code> type; it carries a locale assumption. Store the
+    currency alongside every amount.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What is connection pooling and why does it matter?</p>
+    <p>Each Postgres connection is a separate server <b>process</b>, so they are expensive and capped —
+    typically a few hundred. A pool keeps a small set open and lends them out. <code>pg-pool</code> in
+    process; <b>PgBouncer</b> in front when you have many instances.</p>
+    <p>The classic failure is serverless: each cold function opens its own connection and exhausts the limit.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Replication and sharding?</p>
+    <p><b>Replication</b> streams changes to standby servers — used for failover and read replicas, accepting
+    replication lag. <b>Sharding</b> splits data across servers by a key; Postgres has no native sharding, so
+    it is Citus or application-level, and the shard key is close to irreversible.</p>
+    <p><b>Order to scale in:</b> indexes and query tuning → connection pooling → read replicas → caching →
+    vertical scaling → sharding last.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Postgres vs MySQL vs MongoDB?</p>
+    <p><b>Postgres vs MySQL</b> — both mature; Postgres is stricter about correctness and richer in types,
+    JSONB, CTEs and window functions.</p>
+    <p><b>Relational vs document</b> — documents suit data read as a whole with a varying shape; relational
+    suits data with relationships, reporting needs, and transactional integrity across rows.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What are CTEs and window functions?</p>
+<pre><code>-- CTE: a named subquery, readable and reusable within one statement
+WITH monthly AS (
+  SELECT date_trunc('month', created_at) AS m, SUM(total) AS revenue
+  FROM invoices WHERE status = 'paid' GROUP BY 1
+)
+SELECT m, revenue,
+       SUM(revenue) OVER (ORDER BY m) AS running_total   -- window function
+FROM monthly ORDER BY m;</code></pre>
+    <p>A <b>CTE</b> (<code>WITH</code>) names a subquery. A <b>window function</b> computes across a set of
+    rows related to the current row without collapsing them the way <code>GROUP BY</code> does —
+    <code>ROW_NUMBER</code>, <code>RANK</code>, <code>LAG</code>, running totals.</p>
+  </div>
+
+  <h3>Redis</h3>
+
+  <div class="qa">
+    <p class="q">What is Redis?</p>
+    <p>An <b>in-memory data store</b>. Everything lives in RAM, so reads and writes are sub-millisecond, and
+    commands are single-threaded, which makes every operation atomic without any work on your part.</p>
+    <p>It is usually called a cache but is really a data-structure server — strings, hashes, lists, sets,
+    sorted sets, streams — which is why one process handles caching, rate limiting, queues, sessions, locks
+    and pub/sub.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What are the data types and what is each used for?</p>
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th>Type</th><th>Used for</th></tr></thead>
+      <tbody>
+        <tr><td><b>String</b></td><td>cached JSON, counters. <code>INCR</code> is atomic — this is how rate limiting works</td></tr>
+        <tr><td><b>Hash</b></td><td>an object where you update one field without rewriting the whole value</td></tr>
+        <tr><td><b>List</b></td><td>a simple queue — <code>LPUSH</code> / <code>BRPOP</code></td></tr>
+        <tr><td><b>Set</b></td><td>membership and de-duplication</td></tr>
+        <tr><td><b>Sorted set</b></td><td>leaderboards, and delayed queues scored by timestamp</td></tr>
+        <tr><td><b>Stream</b></td><td>durable append-only log with consumer groups</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <div class="qa">
+    <p class="q">If Redis is in memory, what happens when it restarts?</p>
+    <p>Two persistence options. <b>RDB</b> takes point-in-time snapshots — compact, fast to restore, but you
+    lose everything since the last one. <b>AOF</b> appends every write command and replays it on start — far
+    more durable, larger, slower to restore. You can run both.</p>
+    <p>For a cache, RDB or no persistence is fine, because a cold cache refills. For a queue holding jobs
+    that must not vanish, you want AOF.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What happens when Redis runs out of memory?</p>
+    <p>It applies the <b>eviction policy</b>. <code>noeviction</code> — writes start failing.
+    <code>allkeys-lru</code> — evict least recently used. <code>volatile-lru</code> — same, but only keys
+    with a TTL. Also LFU and random variants.</p>
+    <p>The choice states what the instance is for: <code>allkeys-lru</code> means "this is a cache, losing
+    entries is fine"; <code>noeviction</code> means "this data matters". Mixing cache and queue data in one
+    instance under LRU is how jobs quietly disappear.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How would you use Redis as a cache?</p>
+<pre><code>// cache-aside
+let plan = await redis.get(`plan:${id}`);
+if (!plan) {
+  plan = await db.plans.findById(id);
+  await redis.set(`plan:${id}`, JSON.stringify(plan), 'EX', 300);
+}</code></pre>
+    <p><b>Cache-aside</b> as above. <b>Write-through</b> updates both on write. <b>Write-behind</b> updates
+    the cache and flushes asynchronously — fast, but writes can be lost.</p>
+    <p>Invalidation is the hard part: TTL is the simple answer, explicit invalidation on write is the correct
+    one, and a version key lets you invalidate a whole group by bumping one value.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you implement idempotency with Redis?</p>
+<pre><code>const ok = await redis.set(`idem:${key}`, JSON.stringify(result), 'NX', 'EX', 86400);
+// NX writes only if absent — the first request wins, retries are no-ops
+</code></pre>
+    <p>Store the response against the key so a retry returns the original result rather than an error.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How would you rate limit with Redis?</p>
+<pre><code>const n = await redis.incr(`rate:${userId}`);
+if (n === 1) await redis.expire(`rate:${userId}`, 60);
+if (n > 120) throw new RateLimited();</code></pre>
+    <p><code>INCR</code> is atomic, so there is no race. That is a fixed window; a sliding window uses a
+    sorted set scored by timestamp, trimming entries older than the window.</p>
+    <p>An in-process limiter is wrong the moment you run two instances — the limits multiply by instance
+    count. That is the main reason a shared store is needed.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you implement a distributed lock?</p>
+<pre><code>SET lock:name &lt;token&gt; NX PX 30000     -- acquire only if absent, auto-expire
+-- release only if the token still matches, so you cannot free someone else's lock</code></pre>
+    <p>The expiry stops a crashed holder deadlocking the system. For anything critical, Redlock or a
+    database-level lock is safer — a single-instance Redis lock is not safe across a failover.</p>
+    <p>Typical use: making sure a nightly invoice cron runs once, not once per instance.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How would you use Redis for a job queue?</p>
+    <p>BullMQ on Redis gives retries with exponential backoff, delayed jobs, concurrency limits and a
+    dead-letter queue. A producer adds a job, workers consume it.</p>
+    <p><b>Every consumer must be idempotent</b> — delivery is at-least-once, so a job can run twice.</p>
+    <p>Typical jobs here: invoice PDF generation, dunning emails, retrying failed charges, nightly usage
+    aggregation.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Redis vs Memcached, and when would you not use Redis?</p>
+    <p>Memcached is a simpler key-value cache — multi-threaded, no persistence, no data structures. Redis
+    does more, which is usually what you want.</p>
+    <p><b>Do not use it</b> as a primary store for relational data, for anything that must not be lost
+    without accepting the persistence trade-offs, or for values large enough that you are using RAM as a
+    filesystem. And do not cache anything you cannot afford to serve stale — a balance, for instance.</p>
+  </div>
+
+  <h3>Fastify &amp; Node</h3>
+
+  <div class="qa">
+    <p class="q">What is Fastify, and how does it differ from Express?</p>
+    <p>A Node web framework built around performance and schemas. Routes declare a JSON Schema for body,
+    params, query and response; validation and serialisation are <b>compiled</b> from it, which is where most
+    of the speed comes from.</p>
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th></th><th>Express</th><th>Fastify</th></tr></thead>
+      <tbody>
+        <tr><td>Composition</td><td>middleware chain</td><td><b>plugins</b> with encapsulated scope</td></tr>
+        <tr><td>Validation</td><td>bolt-on</td><td><b>built in</b>, JSON Schema per route</td></tr>
+        <tr><td>Serialisation</td><td><code>JSON.stringify</code></td><td>compiled from schema</td></tr>
+        <tr><td>Async errors</td><td>need a wrapper</td><td><b>handled natively</b></td></tr>
+        <tr><td>Logging</td><td>add Pino yourself</td><td>Pino built in</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <div class="qa">
+    <p class="q">Explain plugins, hooks and decorators in Fastify.</p>
+<pre><code>fastify.register(async (app) =&gt; {
+  app.addHook('onRequest', authenticate);        // runs before body parsing
+  app.decorate('db', pool);                      // available as app.db
+  app.post('/invoices', { schema }, handler);
+});</code></pre>
+    <p>A <b>plugin</b> gets an encapsulated context — decorators and hooks inside it do not leak to siblings
+    unless you use <code>fastify-plugin</code> deliberately.</p>
+    <p><b>Hooks</b> run at lifecycle points: <code>onRequest</code>, <code>preValidation</code>,
+    <code>preHandler</code>, <code>onSend</code>, <code>onResponse</code>. Authentication belongs in
+    <code>onRequest</code> — earliest, before the body is parsed.</p>
+    <p><b>Decorators</b> attach things to the instance, request or reply.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What is Node's event loop, and why does it matter for an API?</p>
+    <p>Node runs your JavaScript on one thread. Anything slow — network, disk — is handed to libuv and its
+    callback queued; the loop pushes queued work back onto the stack when it is empty.</p>
+    <p>So one process serves thousands of concurrent connections cheaply, because connections are mostly
+    <em>waiting</em>. But a CPU-heavy function blocks <b>every</b> request. Heavy work goes to a worker thread
+    or a queue.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Microtasks vs macrotasks? <code>process.nextTick</code> vs <code>setImmediate</code>?</p>
+    <p>Every <b>microtask</b> (promise callbacks, <code>await</code> continuations) runs before the next
+    <b>macrotask</b> (timers, I/O). Only one macrotask runs per loop turn.</p>
+    <p><code>process.nextTick</code> runs before all promise microtasks. <code>setImmediate</code> is the
+    check phase, after poll. At the top level, <code>setTimeout(fn, 0)</code> versus
+    <code>setImmediate</code> is non-deterministic; inside an I/O callback, <code>setImmediate</code> always
+    wins.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you handle errors in a Node API?</p>
+    <p>One central error handler shapes every response, so handlers throw rather than writing status codes by
+    hand. In Fastify that is <code>setErrorHandler</code>; in Express a four-argument middleware placed last.</p>
+    <p>Map known application errors to codes and messages; log unknown ones and return a generic 500 without
+    a stack trace. Handle <code>unhandledRejection</code> and <code>uncaughtException</code> at the process
+    level to log and exit rather than continue in an unknown state.</p>
+  </div>
+
+  <h3>Next.js &amp; React</h3>
+
+  <div class="qa">
+    <p class="q">What is Next.js and what does it add over React?</p>
+    <p>A React framework supplying what React leaves out: routing, server rendering, bundling, image and font
+    optimisation, API routes and a deployment story. The core addition is that components can render on the
+    <b>server</b>, so data fetching happens there and no client JavaScript ships for those parts.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Server Components vs Client Components?</p>
+    <p><b>Server components</b> are the default in the App Router: they render on the server, can query the
+    database directly, and ship no JavaScript for themselves. <b>Client components</b> need
+    <code>'use client'</code> and are for state, effects and browser APIs.</p>
+    <p>Marking a parent <code>'use client'</code> makes its whole subtree client too — push the boundary as
+    deep as it will go.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">CSR, SSR, SSG and ISR — what is the difference?</p>
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th>Strategy</th><th>HTML built</th><th>Best for</th></tr></thead>
+      <tbody>
+        <tr><td>CSR</td><td>in the browser</td><td>dashboards behind a login</td></tr>
+        <tr><td>SSR</td><td>on the server, per request</td><td>personalised pages needing SEO</td></tr>
+        <tr><td>SSG</td><td>at build time</td><td>marketing, docs</td></tr>
+        <tr><td>ISR</td><td>at build, regenerated on a schedule</td><td>content that changes occasionally under heavy traffic</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <div class="qa">
+    <p class="q">How does caching work in the App Router?</p>
+    <p>Several layers: request memoisation within one render, a data cache across requests, and the full route
+    cache. Invalidate with <code>revalidatePath</code> or <code>revalidateTag</code>, or opt out with
+    <code>cache: 'no-store'</code>.</p>
+    <p>Anything reflecting a balance or invoice status should be uncached or tag-invalidated on write.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What are route handlers and server actions?</p>
+    <p><b>Route handlers</b> are API endpoints living beside the UI (<code>app/api/…/route.ts</code>).
+    <b>Server actions</b> (<code>'use server'</code>) are functions callable from a form or client component
+    that run on the server, removing much of the mutation plumbing.</p>
+    <p>Server actions suit ordinary forms; keep payment operations behind explicit endpoints, which want an
+    idempotency key and an audit trail.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Explain reconciliation and why keys matter.</p>
+    <p>React diffs the new tree against the old. Two assumptions make it linear: different element types mean
+    a whole new subtree, and keys identify children across renders.</p>
+    <p><b>The real cost of index keys is correctness, not performance.</b> Insert a row at the top and state
+    held inside a row stays with the <em>position</em> instead of the item — an expanded invoice or a checked
+    box ends up on the wrong row.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you optimise a React application?</p>
+    <p>Route-level code splitting, a sensible stale time on cached server state, virtualisation for long
+    tables, images through a CDN, and moving work to the server where possible.</p>
+    <p><code>React.memo</code> does <b>nothing</b> if you pass an inline object, array or arrow as a prop — a
+    new reference each render fails the shallow comparison. That is why <code>useCallback</code> and
+    <code>useMemo</code> exist alongside it, and why wrapping everything makes things slower, not faster.</p>
+  </div>
+
+  <h3>Real-time &amp; Socket.IO</h3>
+
+  <div class="qa">
+    <p class="q">What is a WebSocket, and how is Socket.IO different?</p>
+    <p>A WebSocket starts as an HTTP request with an <code>Upgrade</code> header; if the server agrees the
+    same TCP connection becomes a persistent <b>full-duplex</b> channel where either side can send at any
+    time.</p>
+    <p>Socket.IO is a library on top adding automatic reconnection with backoff, <b>rooms</b>,
+    acknowledgements, and a long-polling fallback. The cost is that both ends must speak Socket.IO.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you scale Socket.IO across multiple servers?</p>
+    <p>With more than one instance, a message published on server A must reach a client connected to server
+    B — so you need a shared broker. That is the <b>Redis adapter</b>, using pub/sub to broadcast across
+    instances.</p>
+    <p>You also need sticky sessions at the load balancer, or long-polling disabled, because the handshake
+    spans several HTTP requests that must land on the same instance.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you authenticate a socket connection?</p>
+    <p>At the handshake, in connection middleware — a token in the auth payload, because a browser WebSocket
+    cannot set an <code>Authorization</code> header. Verify it there and attach the user to the socket, and
+    re-check authorisation when joining a room.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Polling, long polling, SSE or WebSockets — how do you choose?</p>
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th>Approach</th><th>Direction</th><th>Trade-off</th></tr></thead>
+      <tbody>
+        <tr><td>Polling</td><td>client asks repeatedly</td><td>simplest; wasted requests, latency up to the interval</td></tr>
+        <tr><td>Long polling</td><td>server holds the request open</td><td>lower latency, still a request per message</td></tr>
+        <tr><td>SSE</td><td>server → client only</td><td>plain HTTP, auto-reconnect, very simple</td></tr>
+        <tr><td>WebSocket</td><td>both ways</td><td>lowest latency; connection state, reconnection, fan-out</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>For a one-way live counter, SSE is usually the right tool — the client has nothing to send back.</p>
+  </div>
+
+  <h3>TypeScript</h3>
+
+  <div class="qa">
+    <p class="q">What does TypeScript give you, and what can it not do?</p>
+    <p>Static types checked at compile time. It <b>erases completely</b> at build — no type information and
+    no runtime cost in the shipped JavaScript.</p>
+    <p>Which is also its limit: <b>it cannot validate data arriving at runtime</b>. An API response typed as
+    <code>Invoice</code> is an assertion, not a guarantee — so you validate at the boundary with Zod or JSON
+    Schema.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q"><code>interface</code> vs <code>type</code>?</p>
+    <p>Interfaces support declaration merging and are conventional for object shapes. Types can express
+    unions, intersections, primitives, tuples and mapped types — strictly more powerful. Only
+    <code>type</code> can express <code>'a' | 'b'</code>.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q"><code>any</code> vs <code>unknown</code> vs <code>never</code>?</p>
+<pre><code>function handle(input: unknown) {
+  if (typeof input === 'string') return input.toUpperCase();  // narrowed
+}
+
+function label(s: 'draft' | 'issued' | 'paid'): string {
+  switch (s) {
+    case 'draft':  return 'Draft';
+    case 'issued': return 'Issued';
+    case 'paid':   return 'Paid';
+    default: { const _x: never = s; return _x; }   // add a status → build fails
+  }
+}</code></pre>
+    <p><code>any</code> switches checking off and spreads silently. <code>unknown</code> holds anything but
+    forces you to narrow first. <code>never</code> is a value that cannot exist — the return type of a
+    function that always throws, and what an exhaustive switch narrows to.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Explain generics and the common utility types.</p>
+<pre><code>function first&lt;T&gt;(arr: T[]): T | undefined { return arr[0]; }
+async function apiFetch&lt;T&gt;(path: string): Promise&lt;T&gt; { … }</code></pre>
+    <p>A generic is a type parameter that preserves the relationship between input and output instead of
+    discarding it with <code>any</code>.</p>
+    <p><b>Utility types:</b> <code>Partial&lt;T&gt;</code> for patch payloads,
+    <code>Omit&lt;User,'passwordHash'&gt;</code> so a hash cannot be serialised,
+    <code>Pick</code>, <code>Record&lt;K,V&gt;</code>, <code>Readonly</code>,
+    <code>ReturnType&lt;F&gt;</code>, <code>Awaited&lt;T&gt;</code>.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What is a discriminated union?</p>
+<pre><code>type Result&lt;T&gt; =
+  | { ok: true;  data: T }
+  | { ok: false; error: string };
+
+if (r.ok) use(r.data);      // TS knows data exists here
+else      show(r.error);    // and error only here</code></pre>
+    <p>A union where every member carries a shared literal tag, so narrowing is trivial. The payoff is that
+    impossible states become unrepresentable — you cannot read <code>data</code> on a failure.</p>
+  </div>
+
+  <h3>REST &amp; API design</h3>
+
+  <div class="qa">
+    <p class="q">What makes an API RESTful?</p>
+    <p>Resources identified by URLs, HTTP verbs carrying the intent, statelessness — every request contains
+    what is needed to serve it — and standard status codes. Nouns in the path, verbs in the method:
+    <code>POST /invoices</code>, not <code>/createInvoice</code>.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Which HTTP methods are safe? Which are idempotent?</p>
+    <p><b>Safe</b> (no side effects): GET, HEAD, OPTIONS. <b>Idempotent</b> (same result however many times
+    sent): GET, PUT, DELETE, HEAD. <b>Neither:</b> POST and PATCH.</p>
+    <p>Which is why a payment POST needs an <b>idempotency key</b> — the method does not give you the
+    guarantee, so you build it.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Which status codes should you know?</p>
+    <div class="tablewrap">
+    <table>
+      <tbody>
+        <tr><td>200 / 201 / 204</td><td>OK / Created / No Content</td></tr>
+        <tr><td>301 vs 302</td><td>permanent (cached by browsers) vs temporary</td></tr>
+        <tr><td>304</td><td>Not Modified — the cached copy is still valid</td></tr>
+        <tr><td>400</td><td>malformed or failing validation</td></tr>
+        <tr><td><b>401 vs 403</b></td><td><b>401 — we do not know who you are. 403 — we do, and you still cannot.</b></td></tr>
+        <tr><td>404 / 409</td><td>Not Found / Conflict — a duplicate, or a state that has moved on</td></tr>
+        <tr><td>422</td><td>syntactically valid, semantically wrong</td></tr>
+        <tr><td>429</td><td>rate limited</td></tr>
+        <tr><td>500 / 502 / 503</td><td>server error / bad upstream / dependency unavailable</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you paginate, version, and shape errors?</p>
+    <p><b>Pagination:</b> offset is simple and degrades — the database still walks the skipped rows, and
+    inserts mid-scroll shift the window. Keyset (<code>WHERE id &gt; $last</code>) stays constant-time and
+    correct.</p>
+    <p><b>Versioning:</b> <code>/v1/</code> in the URL as the pragmatic default. Additive changes need no
+    version; removing or renaming does.</p>
+    <p><b>Errors:</b> one envelope with a machine-readable <code>code</code>, so clients branch on the code
+    rather than parsing message strings.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What is CORS, and why does an <code>OPTIONS</code> request appear?</p>
+    <p>CORS is a <b>browser</b> rule, not a server security feature. By default a page on one origin cannot
+    read a response from another; CORS is how the server opts in.</p>
+    <p>For anything beyond a simple request — a custom header like <code>Authorization</code>, or a
+    non-form content type — the browser first sends a <b>preflight</b> <code>OPTIONS</code> asking whether
+    the real request is allowed.</p>
+    <p>With <code>credentials: true</code> you cannot use a wildcard origin — you must echo a specific one.</p>
+  </div>
+
+  <h3>Docker &amp; deployment</h3>
+
+  <div class="qa">
+    <p class="q">What is Docker? Container vs VM?</p>
+    <p>A container packages an application with its dependencies and runs it as an isolated process sharing
+    the <b>host kernel</b>. A VM virtualises hardware and runs a full guest operating system. Containers start
+    in milliseconds and cost megabytes; VMs start in seconds and cost gigabytes, but isolate more strongly.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Image, container, layers — and why does instruction order matter?</p>
+<pre><code>COPY package*.json ./     # changes rarely
+RUN npm ci                # cached unless the manifest changed
+COPY . .                  # changes every commit
+RUN npm run build</code></pre>
+    <p>An image is the immutable template; a container is a running instance. Images build from cached
+    <b>layers</b>, one per instruction — so copy the manifest and install <em>before</em> copying source, or
+    every code change reinstalls every dependency.</p>
+    <p><b>Multi-stage builds</b> build in one image and ship from another, so the runtime image contains no
+    build tools, no source and no dev dependencies.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How would you deploy and scale this stack?</p>
+    <p>Next.js on a Node host or the edge; the API behind a load balancer across two availability zones;
+    managed Postgres with read replicas for reporting; managed Redis for cache, limits and queues; workers
+    consuming the queue; object storage for generated PDFs.</p>
+    <p><b>The API must be stateless</b> — sessions in Redis rather than memory, cron jobs leader-elected
+    rather than per-instance. That is what makes horizontal scaling possible.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What would you monitor?</p>
+    <p>Logs, metrics and traces, with alerts on symptoms users feel rather than on CPU. For billing
+    specifically: failed charge rate, queue depth and job failure rate, invoice generation lag, webhook
+    processing errors, and <b>ledger drift</b> — which should be zero.</p>
+  </div>
+
+  <h3>Billing domain</h3>
+
+  <div class="qa">
+    <p class="q">How would you design a billing schema?</p>
+    <p><code>customers</code>, <code>plans</code> or <code>subscriptions</code>, <code>usage_records</code> if
+    metered, <code>invoices</code> with <code>invoice_lines</code>, <code>payments</code>, and an append-only
+    <code>ledger_entries</code>.</p>
+    <p>Two rules: <b>invoices are immutable once issued</b> — a correction is a credit note, never an edit,
+    because the customer already has that PDF. And <b>the ledger is append-only</b>, with the resulting
+    balance on each row, so a balance is reconstructible rather than merely stored.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">A customer is charged twice. How does that happen, and how do you prevent it?</p>
+    <p>Usually a retry without idempotency — a client timeout, a retried webhook, or a double submit.</p>
+    <p>Prevention is an <b>idempotency key</b> stored with a uniqueness constraint, claimed <em>before</em>
+    the handler runs so a concurrent duplicate cannot execute. A finished original replays its stored
+    response; an in-flight duplicate gets a 409; a failed one releases the claim so a genuine retry works.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you make sure the ledger is correct?</p>
+    <p>Three layers. <b>Invariants as tests</b> rather than examples — <code>gross − fee = net</code>,
+    <code>total = sum(lines)</code> on every invoice kind — run across deliberately awkward rates.</p>
+    <p>An <b>append-only ledger</b> with balance-before and balance-after on every row. And a <b>drift
+    check</b> that recomputes the balance from the ledger and compares it against the stored figure, so a
+    discrepancy is detectable rather than silent.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you handle proration, refunds and credit notes?</p>
+    <p>Proration is a <b>line item</b>, not an adjustment to an existing one — compute the unused portion and
+    add it, so the invoice explains itself. Refunds are new records referencing the original payment, never a
+    mutation of it. A correction to an issued invoice is a credit note.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How would you handle tax?</p>
+    <p>A rules engine rather than hardcoded rates, turning on two axes. <b>Base</b> — what the rate
+    multiplies, since some jurisdictions tax the platform fee rather than the full amount. <b>Mode</b> —
+    'added' is charged on top and collected from the payer; 'withheld' is deducted from a payout and remitted
+    on the payee's behalf.</p>
+    <p><b>Withheld tax reduces what someone receives without reducing what they earned</b>, so it must appear
+    as withholding, never as a fee. Rules should be effective-dated so a rate change never rewrites what past
+    transactions were charged.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How would you design usage-based billing?</p>
+    <p>An append-only <code>usage_records</code> table — customer, metric, quantity, event time, received
+    time, idempotency key. Aggregate per billing period, on a schedule or on demand.</p>
+    <p>The hard parts: <b>late-arriving events</b> (after the invoice is issued → next invoice or a credit
+    note), <b>duplicates</b> (hence the key on ingestion), and <b>clock skew</b> over which period an event
+    belongs to — which is why event time and received time are separate columns.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you keep card data out of PCI scope?</p>
+    <p>Hosted checkout or a tokenised field, so card numbers never touch your servers. You store a token and
+    the last four digits.</p>
+    <p>And verify payments against the provider, not the client: a signature only proves two IDs were issued
+    together — it says nothing about whether money moved or how much. Re-read the payment from the gateway's
+    API before treating it as settled.</p>
+  </div>
+
+  <h3>Data visualisation</h3>
+
+  <div class="qa">
+    <p class="q">What would you use for charts, and what is the engineering concern?</p>
+    <p>Recharts for conventional charts in React, Visx when you need control, Chart.js for simpler cases. For
+    billing: revenue over time, usage against plan limits, and an ageing report on unpaid invoices.</p>
+    <p>The concern is <b>aggregation, not rendering</b> — do not ship a hundred thousand rows to the browser
+    to draw twelve bars. Aggregate in Postgres with <code>date_trunc</code> and <code>GROUP BY</code>, cache
+    the result, and send twelve numbers.</p>
+  </div>
+
+  <h3>Practice before the interview</h3>
+  <ul class="checklist">
+    <li><input type="checkbox"><span>Install Postgres; create tables with a foreign key; write inner and left joins</span></li>
+    <li><input type="checkbox"><span>Run <code>EXPLAIN ANALYZE</code> before and after adding an index</span></li>
+    <li><input type="checkbox"><span>Write a transaction using <code>SELECT … FOR UPDATE</code></span></li>
+    <li><input type="checkbox"><span>Run a migration with Prisma or Drizzle, including a rollback</span></li>
+    <li><input type="checkbox"><span>Run Redis in Docker: <code>SET/GET</code>, <code>EXPIRE</code>, <code>INCR</code>, <code>SET NX</code></span></li>
+    <li><input type="checkbox"><span>Wire one BullMQ job with a retry and watch it fail and re-run</span></li>
+    <li><input type="checkbox"><span>Build a Fastify route with a JSON Schema</span></li>
+    <li><input type="checkbox"><span>Build a Socket.IO echo server, then read how the Redis adapter works</span></li>
+    <li><input type="checkbox"><span>Build one Next.js App Router page with a server component fetching data</span></li>
+  </ul>
