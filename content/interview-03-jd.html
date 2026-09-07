@@ -1,0 +1,350 @@
+  <p class="lede">A worked example of preparing for one specific role &mdash; a billing platform on
+  <b>Next.js, Fastify, PostgreSQL and Redis</b>. The method transfers to any job description: audit the
+  overlap honestly, bridge the vocabulary, and prepare the gaps properly rather than hoping they don't
+  come up.</p>
+
+  <div class="warnbox">
+    <span class="lab">The rule that governs this whole section</span>
+    <p><b>Never claim experience you don't have.</b> Not as a moral point &mdash; as a tactical one. Say you've
+    used PostgreSQL and the second question is about connection pooling, or a migration that went wrong, or
+    why you'd pick a partial index. Invented experience collapses in about ninety seconds, and it takes your
+    credibility on everything <em>else</em> with it.</p>
+    <p>The alternative isn't weakness. <b>"I haven't used it in production &mdash; here's what I know, and here's
+    the closest thing I've actually done"</b> is a completely normal answer that experienced interviewers
+    hear all the time and respect.</p>
+  </div>
+
+  <h3>Step 1 &mdash; the honest audit</h3>
+
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>They want</th><th>You have</th><th>Position</th></tr></thead>
+    <tbody>
+      <tr><td><b>Strong TypeScript</b></td><td>Strict mode both apps, <code>tsc --noEmit</code> as a CI gate</td><td>✅ Direct</td></tr>
+      <tr><td><b>React</b></td><td>Three apps in one SPA, five layouts, code-split routes</td><td>✅ Direct</td></tr>
+      <tr><td><b>Next.js</b></td><td>Evaluated and deliberately rejected it &mdash; you can explain exactly why</td><td>🟡 Knowledge, not mileage</td></tr>
+      <tr><td><b>Node backend framework</b></td><td>Express: 41 routers, ~30 services, middleware stack</td><td>✅ Direct (Express, not Fastify)</td></tr>
+      <tr><td><b>REST APIs</b></td><td>Designed the whole surface, one typed transport, structured errors</td><td>✅ Direct</td></tr>
+      <tr><td><b>PostgreSQL</b></td><td>Used MongoDB &mdash; and argued Postgres was the better fit for the ledger</td><td>🟡 Reasoning, not usage</td></tr>
+      <tr><td><b>Redis</b></td><td>None. You know precisely where you'd need it</td><td>🔴 Gap &mdash; study</td></tr>
+      <tr><td><b>Socket.IO / real-time</b></td><td>Chose polling deliberately; know the upgrade path cold</td><td>🟡 Strong reasoning, no mileage</td></tr>
+      <tr><td><b>Schema design &amp; migrations</b></td><td>43 models, and a live money migration across 13 collections</td><td>✅ Direct (different engine)</td></tr>
+      <tr><td><b>Performance optimisation</b></td><td>Can order what breaks first at 100&times; and why</td><td>✅ Direct</td></tr>
+      <tr><td><b>Billing systems</b> <em>(nice to have)</em></td><td><b>You built one.</b> Escrow, ledger, invoices, tax, commission</td><td>⭐ Your edge</td></tr>
+      <tr><td><b>Docker &amp; cloud</b> <em>(nice to have)</em></td><td>Compose on EC2, CI/CD, an outage you diagnosed</td><td>✅ Direct</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>Six direct matches, one standout, three to study. <b>That is a strong application</b> &mdash; nobody clears
+  every line of a JD, and the hiring manager knows it.</p>
+
+  <h3>Step 2 &mdash; lead with the thing they can't easily hire</h3>
+
+  <div class="say">
+    <span class="lab">Say this when they ask why you applied</span>
+    <p>"What caught my eye is that it's a <b>billing platform</b>. Most of my last three years was the money
+    layer of a marketplace &mdash; escrow, a wallet ledger, invoices, and a commission and tax engine driven by
+    configuration rather than hardcoded rates."</p>
+    <p>"So I've dealt with the things billing actually throws at you: <b>exactly-once settlement</b> when a
+    browser callback and a gateway webhook race each other, an <b>append-only ledger</b> so every balance is
+    reconstructible, and <b>freezing rates onto a transaction</b> so a config change tomorrow can't rewrite
+    what a customer was charged today."</p>
+    <p>"I should be straight that my stack was Express and MongoDB rather than Fastify and Postgres. But the
+    hard part of billing was never the framework &mdash; it was correctness under concurrency, and that part
+    transfers completely."</p>
+  </div>
+
+  <p><b>Why this works.</b> React and TypeScript developers are abundant. People who have shipped a ledger
+  that balances, and can explain <em>why</em> it balances, are not. You're not compensating for the gaps &mdash;
+  you're changing which axis they judge you on.</p>
+
+  <h3>Step 3 &mdash; the vocabulary bridge</h3>
+  <p class="lede">Same true experience, said in the words this JD uses. Nothing here is invented.</p>
+
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Don't say</th><th>Say</th></tr></thead>
+    <tbody>
+      <tr><td>"I built a marketplace"</td><td>"I built the <b>billing and payments layer</b> of a marketplace"</td></tr>
+      <tr><td>"We used MongoDB"</td><td>"I designed the <b>schema and migrations</b> for 43 collections &mdash; including a full money migration on a live schema"</td></tr>
+      <tr><td>"We had a wallet"</td><td>"An <b>append-only double-entry-style ledger</b> with before/after balances and a drift check"</td></tr>
+      <tr><td>"We used polling"</td><td>"I evaluated <b>real-time transport</b> and chose polling for that stage &mdash; here's the threshold where I'd move to sockets"</td></tr>
+      <tr><td>"We had rate limiting"</td><td>"Identity-keyed rate limiting &mdash; <b>in-memory per process, which is exactly why it needs Redis</b> once you scale out"</td></tr>
+      <tr><td>"I deployed it"</td><td>"<b>Dockerised deployment</b> with CI/CD, health-gated cutover and a documented production cutover plan"</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Step 4 &mdash; PostgreSQL</h3>
+
+  <div class="say">
+    <span class="lab">The honest answer, which is also the strong one</span>
+    <p>"I haven't run Postgres in production &mdash; our stack was MongoDB. But I've spent a lot of time on
+    <em>why</em> that was the wrong choice for the money side."</p>
+    <p>"The ledger, escrow and invoice tables all want <b>ACID across multiple rows</b>. Mongo gave me atomic
+    single-document updates, so I pushed the guard into the update filter &mdash; a conditional
+    <code>$inc</code> where the expected balance is part of the query, so only one of N concurrent callers
+    can win. That works, but it's me hand-rolling a piece of what a transaction gives you for free."</p>
+    <p>"With Postgres I'd have wrapped release-and-credit in a transaction, used a real
+    <code>FOR UPDATE</code> row lock or a serializable isolation level, and had a foreign key stop an orphan
+    ledger row existing at all. So I come at Postgres from having felt the absence of it."</p>
+  </div>
+
+  <h5>What to actually know before the interview</h5>
+  <ul>
+    <li><b>ACID and isolation levels</b> &mdash; read committed (Postgres default) vs repeatable read vs
+    serializable. What a <em>lost update</em> is, and why it's the exact bug your wallet race was.</li>
+    <li><b><code>SELECT … FOR UPDATE</code></b> &mdash; pessimistic row locking. The textbook answer to
+    "two people withdraw at once".</li>
+    <li><b>Indexes</b> &mdash; B-tree by default; composite index column order matters the same way Mongo's ESR
+    rule does; partial indexes (<code>WHERE status = 'active'</code>) and covering indexes. <code>EXPLAIN
+    ANALYZE</code> is the Postgres <code>explain()</code>.</li>
+    <li><b>Joins</b> &mdash; inner, left, and why a join is cheap in Postgres and expensive in Mongo's
+    <code>$lookup</code>. This is the single biggest mental shift from your background.</li>
+    <li><b>Migrations</b> &mdash; versioned, forward-only, reviewed in the PR. Tools: Prisma Migrate, Drizzle,
+    Knex, node-pg-migrate. <b>Adding a NOT NULL column to a big table locks it</b> &mdash; the safe pattern is add
+    nullable, backfill in batches, then add the constraint.</li>
+    <li><b>Money in Postgres</b> &mdash; <code>NUMERIC(precision, scale)</code> or integer minor units.
+    <b>Never <code>float</code>.</b> You already hold this opinion strongly.</li>
+    <li><b>Connection pooling</b> &mdash; Postgres connections are expensive (a process each), so you pool with
+    <code>pg-pool</code> or PgBouncer. A common serverless failure is exhausting connections.</li>
+  </ul>
+
+  <div class="say">
+    <span class="lab">If they ask "could you pick it up?"</span>
+    <p>"I think the honest version is that the SQL itself is a week and the mental model is the real
+    work &mdash; normalising, thinking in joins rather than embedded documents, and using constraints to make
+    bad states impossible instead of guarding them in application code. That last part is the bit I'm
+    actually looking forward to, because it's the thing I kept wishing for."</p>
+  </div>
+
+  <h3>Step 5 &mdash; Fastify</h3>
+
+  <p>This is the smallest gap on the list. Fastify is Express with a different plugin model and better
+  defaults &mdash; if you know Express deeply, which you do, a day gets you productive.</p>
+
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th></th><th>Express (yours)</th><th>Fastify (theirs)</th></tr></thead>
+    <tbody>
+      <tr><td>Composition</td><td>middleware chain, <code>app.use</code></td><td><b>plugins</b> with encapsulated scope</td></tr>
+      <tr><td>Validation</td><td>bolt-on (Zod, in your case)</td><td><b>built in</b> &mdash; JSON Schema per route</td></tr>
+      <tr><td>Serialisation</td><td><code>JSON.stringify</code></td><td>schema-compiled &mdash; the main reason it's faster</td></tr>
+      <tr><td>Async errors</td><td>need a wrapper (<code>asyncHandler</code>)</td><td><b>handled natively</b></td></tr>
+      <tr><td>Hooks</td><td>middleware ordering</td><td><code>onRequest</code>, <code>preHandler</code>, <code>onSend</code></td></tr>
+      <tr><td>Logging</td><td>add Pino yourself</td><td><b>Pino built in</b></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="say">
+    <span class="lab">Say this</span>
+    <p>"I've built on Express rather than Fastify &mdash; 41 routers over a service layer. Reading Fastify, the
+    parts that map straight across are hooks to middleware and plugins to my router mounting."</p>
+    <p>"Two things I'd genuinely welcome: <b>schema validation and serialisation are first-class</b>, where I
+    bolted Zod on; and <b>async errors are handled natively</b>, so I wouldn't need the
+    <code>asyncHandler</code> wrapper I put around every route. The encapsulated plugin scope looks like it
+    would have made my service layer cleaner than convention alone did."</p>
+  </div>
+
+  <h3>Step 6 &mdash; Redis</h3>
+  <p class="lede">Your biggest genuine gap &mdash; and the one where you can most clearly show you know
+  <em>why</em> it exists.</p>
+
+  <h5>The four things it does in a system like theirs</h5>
+  <ul>
+    <li><b>Cache</b> &mdash; cache-aside: check Redis, miss &rarr; hit Postgres &rarr; write back with a TTL. The hard
+    part is always invalidation, not lookup.</li>
+    <li><b>Shared rate limiting</b> &mdash; a counter every instance can see. <em>You have the perfect story
+    here.</em></li>
+    <li><b>Queues</b> &mdash; BullMQ on Redis, for invoice generation, emails, retries with backoff. Consumers
+    must be <b>idempotent</b>, because delivery is at-least-once.</li>
+    <li><b>Pub/sub</b> &mdash; how Socket.IO fans a message out across multiple server instances.</li>
+  </ul>
+
+  <div class="say">
+    <span class="lab">Say this &mdash; it turns the gap into a strength</span>
+    <p>"I haven't run Redis, but I know exactly where I needed it. Our rate limiter was <b>in-memory per
+    process</b>, which is fine on one instance and quietly wrong on two &mdash; the limits multiply by instance
+    count. Same with our cron jobs: they had to run on exactly one box, so scaling out meant either a shared
+    lock or leader election. Both of those are Redis-shaped problems, and I'd documented them as blockers to
+    horizontal scaling."</p>
+    <p>"For a billing platform I'd expect it in three more places: caching the config that's read constantly
+    and written rarely &mdash; for us that was commission and tax rules; a queue so invoice PDFs and emails leave
+    the request path; and pub/sub if real-time runs across more than one instance."</p>
+  </div>
+
+  <div class="warnbox">
+    <span class="lab">The follow-up to be ready for</span>
+    <p><b>"How would you use Redis for idempotency?"</b> &mdash; a billing team will ask this. Answer:
+    <code>SET key NX EX 86400</code>. <code>NX</code> writes only if the key is absent, so the first request
+    with a given idempotency key wins and duplicates are no-ops. <b>You already implemented this pattern</b> &mdash;
+    your webhook handler does it with a unique insert on the provider's event id. Say that.</p>
+  </div>
+
+  <h3>Step 7 &mdash; real-time and Socket.IO</h3>
+
+  <div class="say">
+    <span class="lab">Say this</span>
+    <p>"We used polling rather than sockets, and I'd defend the decision for that stage &mdash; the API was
+    stateless, chat wasn't the core loop, and sockets would have meant sticky sessions, a reconnection state
+    machine, and Redis pub/sub for fan-out. That's real infrastructure for a feature that wasn't the
+    product."</p>
+    <p>"But I know exactly what it cost: load proportional to users times endpoints divided by interval, paid
+    whether or not anything changed. My documented upgrade path was <b>SSE for notifications first</b> &mdash;
+    one-way, plain HTTP, no protocol change &mdash; then <b>WebSockets for chat</b> once concurrency justified
+    it."</p>
+    <p>"The part people skip is the scaling story: with more than one instance, a message published on server
+    A has to reach a client connected to server B. That needs a shared broker &mdash; which is the Redis adapter
+    in Socket.IO."</p>
+  </div>
+
+  <p><b>Also know:</b> Socket.IO isn't raw WebSockets &mdash; it adds reconnection, rooms, acknowledgements and a
+  long-polling fallback. <b>Rooms</b> are how you scope events to one customer or invoice.
+  <b>Authentication</b> happens at the handshake, since a browser WebSocket can't send an
+  <code>Authorization</code> header.</p>
+
+  <h3>Step 8 &mdash; Next.js</h3>
+
+  <p>You have an advantage most candidates don't: you <em>chose against it</em>, deliberately, and can say
+  why. That reads as judgement rather than ignorance &mdash; but only if you also know what you'd gain.</p>
+
+  <div class="say">
+    <span class="lab">Say this</span>
+    <p>"We used Vite rather than Next, and that was deliberate: the authenticated product is a dashboard
+    behind a login so SSR bought us nothing, and the API was a separate deployable in a separate repo, so
+    Next's server half would have been dead weight."</p>
+    <p>"For a billing platform I'd expect the calculus to flip. Server components mean invoice and usage data
+    can be fetched on the server and shipped as HTML with no client JavaScript for those parts &mdash; which
+    matters for a data-heavy dashboard. Route handlers put the API next to the UI. And server actions remove
+    a chunk of form plumbing."</p>
+  </div>
+
+  <p><b>Study before the interview:</b> App Router vs Pages Router; Server vs Client Components and when
+  <code>'use client'</code> is required; the four rendering strategies (already in the ecosystem section);
+  route handlers; <code>revalidatePath</code> and <code>revalidateTag</code>; and streaming with Suspense.</p>
+
+  <h3>Step 9 &mdash; billing domain questions</h3>
+  <p class="lede">This is your home ground. If the conversation goes here, you are the strongest candidate in
+  the pipeline.</p>
+
+  <div class="qa">
+    <p class="q">How would you design a billing schema?</p>
+    <div class="ans def"><span class="k">Definition</span>
+      <p>"Customers, subscriptions or plans, usage records, invoices with line items, payments, and an
+      append-only ledger. Invoices are immutable once issued &mdash; corrections are credit notes, never edits."</p>
+    </div>
+    <div class="ans mine"><span class="k">Your example</span>
+      <p>"That immutability rule is one I learned the hard way. Our invoices originally had a
+      <code>net</code> field that meant <em>gross + fee</em> on charge invoices and <em>gross &minus; fee</em>
+      on payouts &mdash; latent, but catastrophic once tax lines arrived."</p>
+      <p>"I replaced it with signed line items where each amount points toward the total, so one identity
+      holds for every invoice kind: <b><code>total === sum(lines)</code></b>, asserted in tests. The PDF
+      renderer just walks the lines and knows nothing about fees, refunds or tax. Unifying it immediately
+      surfaced a second bug &mdash; refunds were returning the platform fee unconditionally, so every refund
+      document overstated what the customer actually got back."</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you make billing operations idempotent?</p>
+    <div class="ans def"><span class="k">Definition</span>
+      <p>"An idempotency key from the client, stored with a uniqueness constraint. The first request wins;
+      retries return the original result instead of charging twice."</p>
+    </div>
+    <div class="ans mine"><span class="k">Your example</span>
+      <p>"We had two callers racing for the same settlement &mdash; the browser handoff after checkout and the
+      gateway's webhook. The handoff exists for latency, the webhook for truth, and either can arrive first."</p>
+      <p>"Both call the same settlement service, which claims the state transition in a <b>single conditional
+      update</b> &mdash; the expected current state is part of the filter. Exactly one wins; the loser returns
+      'already settled' having repeated no side effect. That's what stops one payment issuing two invoices or
+      opening two chat threads. On webhooks specifically, idempotency is a unique insert on the provider's
+      event id."</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you handle money in code?</p>
+    <div class="ans def"><span class="k">Definition</span>
+      <p>"Integer minor units, or <code>NUMERIC</code> in Postgres. Never floating point &mdash; 0.1 + 0.2 isn't
+      0.3, and in billing that becomes a reconciliation problem. Currency travels with every amount."</p>
+    </div>
+    <div class="ans mine"><span class="k">Your example</span>
+      <p>"We migrated to integer minor units with an explicit ISO-4217 currency across 30+ fields in 13
+      collections. The traps all failed <em>silently</em>: every max validator became 100&times; too small
+      overnight, and rounding had no test because every value had happened to be a whole number."</p>
+      <p>"The decision I'd defend hardest was doing the full multi-currency schema rather than just renaming
+      the fields. Renaming was cheaper that week and guaranteed a second migration later &mdash; on live money.
+      Pre-launch was the only moment that migration would ever be free."</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you make sure the numbers are right?</p>
+    <div class="ans mine"><span class="k">Your example</span>
+      <p>"Three layers. <b>Invariants as tests</b> rather than examples &mdash;
+      <code>gross &minus; fee = net</code>, <code>total === sum(lines)</code>, and
+      <code>customerPaid &minus; providerGot === platformKept</code>, across deliberately awkward rates."</p>
+      <p>"An <b>append-only ledger</b> with balance-before and balance-after on every row, so a balance is
+      reconstructible rather than just stored. And a <b>drift check</b> that recomputes from the ledger and
+      compares against the denormalised field &mdash; so a discrepancy is detectable rather than silent."</p>
+      <p>"That's what I mean when I say the money layer is auditable: every amount has a recorded reason, and
+      being wrong is something the system can notice."</p>
+    </div>
+  </div>
+
+  <h3>Step 10 &mdash; questions to ask them</h3>
+  <p class="lede">Pick three. These are specific to this role, which is the point &mdash; generic questions signal
+  generic interest.</p>
+  <ul>
+    <li>"Is billing usage-based, subscription, or both? Usage metering changes the data model a lot."</li>
+    <li>"How do you handle idempotency on payment operations today &mdash; keys, or something at the database
+    level?"</li>
+    <li>"Is Redis mostly cache, or are you running queues on it as well?"</li>
+    <li>"What's real-time actually used for &mdash; live usage counters, invoice status, something else?"</li>
+    <li>"Are you on the App Router, and are you using server components for the data-heavy screens?"</li>
+    <li>"How do migrations get run against production &mdash; is that automated in the pipeline?"</li>
+  </ul>
+
+  <h3>The week before</h3>
+  <ul class="checklist">
+    <li><input type="checkbox"><span>Install Postgres locally, create a table, write joins, run <code>EXPLAIN ANALYZE</code></span></li>
+    <li><input type="checkbox"><span>Write one transaction with <code>SELECT … FOR UPDATE</code> &mdash; the fix for your wallet race</span></li>
+    <li><input type="checkbox"><span>Run one migration with Prisma or Drizzle, including a rollback</span></li>
+    <li><input type="checkbox"><span>Build a tiny Fastify server with a JSON Schema on one route</span></li>
+    <li><input type="checkbox"><span>Run Redis in Docker: <code>SET/GET</code>, a TTL, <code>INCR</code>, and <code>SET NX</code> for idempotency</span></li>
+    <li><input type="checkbox"><span>Wire one BullMQ job with a retry</span></li>
+    <li><input type="checkbox"><span>Build a Socket.IO echo server, then read how the Redis adapter works</span></li>
+    <li><input type="checkbox"><span>Make one Next.js App Router page with a server component fetching data</span></li>
+    <li><input type="checkbox"><span>Rehearse the billing answers above &mdash; out loud, timed</span></li>
+  </ul>
+
+  <p>A weekend of that changes your answer from "I haven't used it" to <b>"I've built a small one, and here's
+  what surprised me"</b> &mdash; which is a different conversation entirely, and completely honest.</p>
+
+  <div class="hi">
+    <span class="lab">Hinglish &mdash; seedhi baat</span>
+    <p><b>Jhooth mat bolo.</b> "Postgres use kiya hai" bologe aur wo pooch lenge "connection pooling kaise
+    kiya?" ya "koi migration bigda tha?" &mdash; do sawaal mein pol khul jaayegi. Aur phir baaki sab sach pe bhi
+    unhe shak ho jaayega. Nuksan fayde se bahut zyada hai.</p>
+    <p><b>Sach wala jawaab zyada strong hai.</b> Tumne <b>billing system banaya hai</b> &mdash; escrow, ledger,
+    invoice, tax engine. JD mein wo "nice to have" mein likha hai, aur bahut kam logon ke paas hota hai.
+    React-TypeScript wale bahut milte hain; ledger banane wale nahi.</p>
+    <p><b>Postgres pe tumhara angle sabse achha hai:</b> "maine Mongo use kiya, aur mujhe pata chala ki paise
+    wale kaam ke liye Postgres behtar hota. Transaction ki jagah maine atomic conditional update se kaam
+    chalaya." Ye "maine Postgres use kiya hai" se <b>zyada impressive</b> hai, kyunki isme soch dikhti hai.</p>
+    <p><b>Redis wala gap</b> bhi taakat bana sakte ho: "hamara rate limiter memory mein tha, ek server pe
+    theek tha par do pe galat ho jaata &mdash; isi liye Redis chahiye hota hai." Matlab tumhe pata hai wo cheez
+    <em>kyun</em> banti hai.</p>
+    <p>Aur ek weekend nikaal ke upar wali checklist kar lo. Phir jawaab badal jaayega: "use nahi kiya" se
+    <b>"chhota banaya hai, aur ye seekha"</b> &mdash; aur ye bilkul sach bhi rahega.</p>
+  </div>
+
+  <div class="say">
+    <span class="lab">Using this for the next JD</span>
+    <p>The method, not the answers: <b>audit honestly</b> into direct / partial / gap; <b>find the one thing
+    they can't easily hire</b> and lead with it; <b>bridge the vocabulary</b> without inventing anything;
+    <b>prepare each gap</b> as "what it's for, where I needed it, what I'd do next"; and <b>build something
+    tiny</b> in the gap technologies so you're speaking from experience rather than reading.</p>
+  </div>
