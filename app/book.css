@@ -698,3 +698,50 @@
   .book .say, .book .warnbox, .book .hi { padding-left: 40px; }
   .book .say::before, .book .warnbox::before, .book .hi::before { left: 13px; top: 16px; width: 16px; height: 16px; }
 }
+
+/* ============================================================
+   NUMBERED TOPICS
+
+   A section runs to six thousand words across a dozen topics.
+   Numbering them gives the page a spine: you can see where you
+   are, say "topic 4" out loud, and find it again on paper.
+   ============================================================ */
+
+.book { counter-reset: topic q; }
+
+.book h3 {
+  counter-increment: topic;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 14px;
+  align-items: baseline;
+}
+.book h3::before {
+  content: counter(topic, decimal-leading-zero);
+  font: 600 .58em/1 "IBM Plex Mono", ui-monospace, monospace;
+  letter-spacing: .04em;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Sub-topics get a marker rather than a number — two levels of
+   numbering is a table of contents, not a heading. */
+.book h4 {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 11px;
+  align-items: baseline;
+}
+.book h4::before {
+  content: "";
+  width: 14px; height: 2px; border-radius: 1px;
+  background: var(--accent);
+  opacity: .55;
+  transform: translateY(-4px);
+}
+
+@media (max-width: 700px) {
+  .book h3 { gap: 0 11px; }
+  .book h4 { gap: 0 9px; }
+  .book h4::before { width: 11px; }
+}

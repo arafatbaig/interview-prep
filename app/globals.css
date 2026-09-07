@@ -604,7 +604,24 @@ main.content { min-width: 0; padding: 26px 18px 90px; }
 .sizectl .s1 { font-size: 12px; }
 .sizectl .s2 { font-size: 15px; }
 .sizectl .s3 { font-size: 18px; }
-@media (max-width: 860px) { .sizectl { display: none; } }
+/* Previously hidden below 860px — which removed it from the one device
+   where changing the reading size matters most. It stays, and the rest
+   of the bar gives up its labels instead. */
+@media (max-width: 860px) {
+  .sizectl .iconbtn { padding: 0 8px; }
+  .sizectl .s1 { font-size: 11px; }
+  .sizectl .s2 { font-size: 13.5px; }
+  .sizectl .s3 { font-size: 16px; }
+}
+@media (max-width: 700px) {
+  .topbar { gap: 6px; padding: 0 10px; }
+  .topbar .brand { font-size: 15px; }
+  .sizectl .iconbtn { height: 42px; padding: 0 9px; }
+}
+@media (max-width: 420px) {
+  .topbar .brand span { display: none; }
+  .sizectl .iconbtn { padding: 0 7px; }
+}
 
 /* ---- reading progress ---- */
 .readbar {
@@ -624,3 +641,90 @@ main.content { min-width: 0; padding: 26px 18px 90px; }
   font: 600 10px/1 "IBM Plex Mono", ui-monospace, monospace; color: var(--faint);
 }
 @media (min-width: 900px) { .kbd { display: inline-block; } }
+
+/* ============================================================
+   PRINT
+
+   For studying away from a screen. Chrome is dropped, colour is
+   reduced to black on white with the accent kept only where it
+   carries meaning, and blocks are kept off page breaks.
+   ============================================================ */
+
+@page { size: A4; margin: 15mm 14mm 18mm; }
+
+@media print {
+  :root {
+    --paper:#fff; --card:#fff; --card-2:#fff;
+    --ink:#000; --ink-soft:#1a1a1a; --muted:#444; --faint:#666;
+    --rule:#bbb; --rule-soft:#ddd;
+    --accent:#0C5D69; --accent-bg:#fff;
+    --warn:#6b4000; --warn-bg:#fff;
+    --alert:#8a1f38; --alert-bg:#fff;
+    --code-bg:#f4f4f4;
+    --shadow:none;
+    --read: 10.5pt;
+  }
+
+  /* Chrome goes. */
+  .topbar, .sidebar, .drawer, .drawer-backdrop,
+  .totop, .readbar, .searchwrap, .backlink, .pager,
+  .donebar, .sizectl, .nbar, .nactions, .notesform { display: none !important; }
+
+  body { background: #fff; font-size: 10.5pt; }
+  .layout { display: block; max-width: none; padding: 0; }
+  main.content { padding: 0; }
+
+  /* Every section starts on a fresh sheet. */
+  article { page-break-before: always; }
+  article:first-of-type { page-break-before: avoid; }
+
+  .secheader { border-bottom: 1.5pt solid #000; padding-bottom: 8pt; }
+  .secheader h1 { font-size: 20pt; }
+  .crumb { font-size: 8pt; color: #444; }
+  .secmeta { font-size: 8pt; }
+
+  .book { max-width: none; line-height: 1.5; }
+  .book h3 {
+    font-size: 15pt; margin-top: 20pt; padding-top: 8pt;
+    border-top: 1pt solid #000;
+    page-break-after: avoid; break-after: avoid;
+  }
+  .book h4, .book h5 { page-break-after: avoid; break-after: avoid; }
+  .book .qa > .q { font-size: 11.5pt; page-break-after: avoid; }
+  .book .qa > .q::before { background: none; border: .8pt solid var(--accent); }
+
+  /* Nothing should be split across a page break. */
+  .book .qa, .book .ans, .book .say, .book .hi, .book .warnbox,
+  .book figure, .book .tablewrap, .book .codewrap, .book details,
+  .book pre, .book tr { page-break-inside: avoid; break-inside: avoid; }
+
+  /* Code must not be clipped — no horizontal scroll on paper. */
+  .book pre {
+    white-space: pre-wrap; word-break: break-word;
+    font-size: 8.6pt; border: .5pt solid #ccc; background: #f6f6f6;
+  }
+  .book .codebar { display: none; }
+  .book .codewrap { border: 0; }
+
+  .book table { font-size: 9pt; }
+  .book th, .book td { border-bottom: .5pt solid #ccc; padding: 4pt 5pt; }
+  .book .tablewrap { overflow: visible; background: none; }
+
+  /* Collapsed answers must be open on paper. */
+  .book details { border-top: .5pt solid #ccc; }
+  .book details > .body { display: block !important; }
+  .book details summary::before { content: none; }
+
+  .book figure svg { max-width: 100%; }
+  .book figcaption { font-size: 9pt; color: #333; }
+
+  /* Keep the meaning that colour was carrying. */
+  .book .ans.mine { border-left: 2.5pt solid var(--accent); }
+  .book .hi { border-left: 2.5pt solid var(--warn); }
+  .book .warnbox { border-left: 2.5pt solid var(--alert); }
+  .book .say { border: .5pt solid #999; border-left: 2.5pt solid var(--accent); }
+
+  /* Links: the URL is noise on paper, but internal anchors are useless without it. */
+  a { text-decoration: none; color: #000; }
+  .book a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 8pt; color: #555; }
+}
