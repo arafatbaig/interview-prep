@@ -306,3 +306,153 @@
   html { scroll-behavior: auto; }
   * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* ============================================================
+   READABILITY PASS
+
+   The page had grown eight competing visual treatments — cards
+   inside cards inside tinted panels. This reduces it to a clear
+   hierarchy: headings separate topics, questions are headings
+   rather than boxes, and colour is spent on one thing only —
+   the answer drawn from real experience.
+   ============================================================ */
+
+/* ---- topic separation: a section must announce itself ---- */
+.book h3 {
+  font-size: 25px;
+  margin: 68px 0 4px;
+  padding-top: 26px;
+  border-top: 2px solid var(--ink);
+  letter-spacing: -.015em;
+}
+.book h3:first-child { margin-top: 8px; }
+
+.book h4 {
+  font-size: 17px;
+  margin: 38px 0 8px;
+  padding-top: 0;
+  border-top: 0;
+}
+.book h5 {
+  margin: 32px 0 10px;
+  border-bottom: 0;
+  padding-bottom: 0;
+  color: var(--muted);
+}
+
+/* ---- questions are headings, not cards ---- */
+.book .qa {
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--rule-soft);
+  border-radius: 0;
+  padding: 24px 0 4px;
+  margin: 0;
+}
+.book .qa:first-of-type { border-top: 0; }
+
+.book .qa > .q {
+  font-size: 17.5px;
+  font-weight: 600;
+  line-height: 1.42;
+  margin: 0 0 14px;
+  color: var(--ink);
+  display: block;
+}
+.book .qa > .q::before { content: none; }
+
+/* ---- answers: labelled prose, not stacked panels ---- */
+.book .ans {
+  margin: 0 0 16px;
+  padding: 0 0 0 15px;
+  border-left: 2px solid var(--rule);
+  background: none;
+  border-radius: 0;
+}
+.book .ans > .k {
+  font-size: 10px;
+  letter-spacing: .14em;
+  margin-bottom: 6px;
+  color: var(--faint);
+}
+
+/* Colour is spent here and nowhere else: the answer that gets you hired. */
+.book .ans.mine {
+  border-left: 2px solid var(--accent);
+  background: none;
+  border-radius: 0;
+  padding: 0 0 0 15px;
+}
+.book .ans.mine > .k { color: var(--accent); }
+.book .ans.mine p { color: var(--ink); }
+
+.book .ans.def,
+.book .ans.why { border-left-color: var(--rule-soft); }
+
+.book .ans.hin {
+  border-left: 2px solid var(--warn);
+  background: none;
+  border-radius: 0;
+  padding: 0 0 0 15px;
+}
+.book .ans.hin > .k { color: var(--warn); }
+
+/* ---- callouts: one border, no fill ---- */
+.book .warnbox {
+  background: none;
+  border-left: 2px solid var(--alert);
+  border-radius: 0;
+  padding: 2px 0 2px 15px;
+  margin: 22px 0;
+}
+.book .warnbox > .lab { color: var(--alert); }
+
+.book .say {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-left: 2px solid var(--accent);
+  border-radius: 4px;
+  box-shadow: none;
+  padding: 18px 20px;
+  margin: 24px 0;
+}
+
+/* The standalone Hinglish block keeps a wash — it is a genuine
+   change of voice, and the only remaining tinted panel. */
+.book .hi {
+  background: var(--warn-bg);
+  border-left: 2px solid var(--warn);
+  border-radius: 0 4px 4px 0;
+  padding: 18px 20px;
+  margin: 28px 0;
+}
+
+/* ---- follow-up lines read as an aside, not another box ---- */
+.book .qa .fu {
+  border-left: 0;
+  padding-left: 0;
+  margin-top: 14px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* ---- details blocks: quieter until opened ---- */
+.book details {
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--rule-soft);
+  border-radius: 0;
+  margin: 0;
+}
+.book details summary { padding: 14px 0; font-size: 15.5px; }
+.book details .body { padding: 0 0 18px 22px; }
+
+/* ---- tables sit on the page rather than floating ---- */
+.book .tablewrap { margin: 18px 0 22px; }
+
+@media (max-width: 560px) {
+  .book h3 { font-size: 21px; margin-top: 48px; padding-top: 20px; }
+  .book .qa > .q { font-size: 16.5px; }
+  .book .ans, .book .warnbox { padding-left: 12px; }
+  .book .say, .book .hi { padding: 15px 16px; }
+}
