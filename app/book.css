@@ -745,3 +745,38 @@
   .book h4 { gap: 0 9px; }
   .book h4::before { width: 11px; }
 }
+
+/* ============================================================
+   QUESTIONS-ONLY LIST
+
+   A recall list, not prose: the eye runs down it, so items are
+   separated by space and a rule rather than by card chrome.
+   Numbers stay quiet — they are for finding your place again.
+   ============================================================ */
+
+.book ol.qonly {
+  list-style: none;
+  counter-reset: qo;
+  margin: 0 0 8px;
+  padding: 0;
+  max-width: 68ch;
+}
+.book ol.qonly li {
+  counter-increment: qo;
+  display: grid;
+  grid-template-columns: 2.6em 1fr;
+  gap: 4px;
+  align-items: baseline;
+  font-size: calc(var(--read) * 1.02);
+  line-height: 1.55;
+  padding: 13px 0;
+  margin: 0;
+  border-bottom: 1px solid var(--rule-soft);
+}
+.book ol.qonly li::before {
+  content: counter(qo);
+  font: 600 calc(var(--read) * .78)/1.5 "IBM Plex Mono", ui-monospace, monospace;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+.book ol.qonly li:last-child { border-bottom: 0; }

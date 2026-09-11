@@ -1,0 +1,370 @@
+  <p class="lede">Every question in this book, with no answers &mdash; 295 of them, in the order
+  they appear. Cover the page, work down the list, and say each answer out loud. The ones you stumble on
+  are your revision list; go back to that section for the answer.</p>
+
+  <h3>Strategy & what's missing</h3>
+  <ol class="qonly">
+    <li>How every answer in this book is laid out</li>
+  </ol>
+
+  <h3>Must-know questions for the job description</h3>
+  <ol class="qonly">
+    <li>What is PostgreSQL and why choose a relational database here?</li>
+    <li>What does ACID mean?</li>
+    <li>What is a transaction?</li>
+    <li>Two requests spend the same balance at once. How do you prevent overspending?</li>
+    <li>What is an index, and what does it cost?</li>
+    <li>How do you find and fix a slow query?</li>
+    <li>Explain the types of join.</li>
+    <li>How do you run migrations safely against production?</li>
+    <li>How do you store money?</li>
+    <li>What is connection pooling and why does it matter?</li>
+    <li>What is Redis?</li>
+    <li>What are the main data types and what is each for?</li>
+    <li>If Redis is in memory, what happens when it restarts?</li>
+    <li>How would you use Redis as a cache?</li>
+    <li>What would you cache, and what would you never cache?</li>
+    <li>How do you implement idempotency with Redis?</li>
+    <li>How would you rate limit?</li>
+    <li>What would you put on a queue, and how do you make consumers safe?</li>
+    <li>How would you run a scheduled job across multiple instances?</li>
+    <li>What does Next.js add over React?</li>
+    <li>Server components vs client components?</li>
+    <li>CSR, SSR, SSG, ISR — what is the difference?</li>
+    <li>How do you fetch data in the App Router?</li>
+    <li>Why do React keys matter?</li>
+    <li>How does Fastify differ from Express?</li>
+    <li>How does schema validation work?</li>
+    <li>Explain plugins and hooks.</li>
+    <li>What is the Node event loop and why does it matter for an API?</li>
+    <li>What does TypeScript give you, and what can it not do?</li>
+    <li><code>any</code> vs <code>unknown</code> vs <code>never</code>?</li>
+    <li>What are generics, and what are the utility types you use?</li>
+    <li>What is a discriminated union and why use one?</li>
+    <li>What is a WebSocket, and how is Socket.IO different?</li>
+    <li>How do you scale Socket.IO across multiple servers?</li>
+    <li>How do you authenticate a socket?</li>
+    <li>Polling, SSE or WebSockets — how do you choose?</li>
+    <li>Which HTTP methods are safe, and which are idempotent?</li>
+    <li>Which status codes matter, and what is 401 versus 403?</li>
+    <li>How do you make a POST safe to retry?</li>
+    <li>How do you handle webhooks from a payment provider?</li>
+    <li>Design the schema for a billing system.</li>
+    <li>A customer is charged twice. How did it happen and how do you prevent it?</li>
+    <li>How do you know your ledger is correct?</li>
+    <li>Container versus VM, and why does Dockerfile order matter?</li>
+  </ol>
+
+  <h3>Questions for this role</h3>
+  <ol class="qonly">
+    <li>What is PostgreSQL?</li>
+    <li>What does ACID mean?</li>
+    <li>What is a transaction?</li>
+    <li>Explain isolation levels.</li>
+    <li>Two requests try to spend the same balance at once. How do you prevent overspending?</li>
+    <li>What is an index and how does it work?</li>
+    <li>How do you find and fix a slow query?</li>
+    <li>Explain the types of join.</li>
+    <li>What is normalisation? When would you denormalise?</li>
+    <li>What are constraints, and why prefer them to checks in application code?</li>
+    <li>How do you run migrations safely against production?</li>
+    <li>How do you store money in a database?</li>
+    <li>What is connection pooling and why does it matter?</li>
+    <li>Replication and sharding?</li>
+    <li>Postgres vs MySQL vs MongoDB?</li>
+    <li>What are CTEs and window functions?</li>
+    <li>What is Redis?</li>
+    <li>What are the data types and what is each used for?</li>
+    <li>If Redis is in memory, what happens when it restarts?</li>
+    <li>What happens when Redis runs out of memory?</li>
+    <li>How would you use Redis as a cache?</li>
+    <li>How do you implement idempotency with Redis?</li>
+    <li>How would you rate limit with Redis?</li>
+    <li>How do you implement a distributed lock?</li>
+    <li>How would you use Redis for a job queue?</li>
+    <li>Redis vs Memcached, and when would you not use Redis?</li>
+    <li>What is Fastify, and how does it differ from Express?</li>
+    <li>Explain plugins, hooks and decorators in Fastify.</li>
+    <li>What is Node's event loop, and why does it matter for an API?</li>
+    <li>Microtasks vs macrotasks? <code>process.nextTick</code> vs <code>setImmediate</code>?</li>
+    <li>How do you handle errors in a Node API?</li>
+    <li>What is Next.js and what does it add over React?</li>
+    <li>Server Components vs Client Components?</li>
+    <li>CSR, SSR, SSG and ISR — what is the difference?</li>
+    <li>How does caching work in the App Router?</li>
+    <li>What are route handlers and server actions?</li>
+    <li>Explain reconciliation and why keys matter.</li>
+    <li>How do you optimise a React application?</li>
+    <li>What is a WebSocket, and how is Socket.IO different?</li>
+    <li>How do you scale Socket.IO across multiple servers?</li>
+    <li>How do you authenticate a socket connection?</li>
+    <li>Polling, long polling, SSE or WebSockets — how do you choose?</li>
+    <li>What does TypeScript give you, and what can it not do?</li>
+    <li><code>interface</code> vs <code>type</code>?</li>
+    <li><code>any</code> vs <code>unknown</code> vs <code>never</code>?</li>
+    <li>Explain generics and the common utility types.</li>
+    <li>What is a discriminated union?</li>
+    <li>What makes an API RESTful?</li>
+    <li>Which HTTP methods are safe? Which are idempotent?</li>
+    <li>Which status codes should you know?</li>
+    <li>How do you paginate, version, and shape errors?</li>
+    <li>What is CORS, and why does an <code>OPTIONS</code> request appear?</li>
+    <li>What is Docker? Container vs VM?</li>
+    <li>Image, container, layers — and why does instruction order matter?</li>
+    <li>How would you deploy and scale this stack?</li>
+    <li>What would you monitor?</li>
+    <li>How would you design a billing schema?</li>
+    <li>A customer is charged twice. How does that happen, and how do you prevent it?</li>
+    <li>How do you make sure the ledger is correct?</li>
+    <li>How do you handle proration, refunds and credit notes?</li>
+    <li>How would you handle tax?</li>
+    <li>How would you design usage-based billing?</li>
+    <li>How do you keep card data out of PCI scope?</li>
+    <li>What would you use for charts, and what is the engineering concern?</li>
+  </ol>
+
+  <h3>Your Workzaa project</h3>
+  <ol class="qonly">
+    <li>Tell me about this project.<span class="ref">&sect;1.1</span></li>
+    <li>What problem does it solve?<span class="ref">&sect;1.3</span></li>
+    <li>What's the current status?<span class="ref">&sect;1.4</span></li>
+    <li>Why MongoDB and not Postgres?<span class="ref">&sect;2.3</span></li>
+    <li>Why a polyrepo and not a monorepo?<span class="ref">&sect;2.2</span></li>
+    <li>Why Express and not NestJS or Fastify?<span class="ref">&sect;2.4</span></li>
+    <li>Why Vite over CRA or Next.js?<span class="ref">&sect;3.1</span></li>
+    <li>How do you manage state? Why no Redux?<span class="ref">&sect;4.1</span></li>
+    <li>Describe your data-fetching layer.<span class="ref">&sect;4.2</span></li>
+    <li>How does refresh-on-401 work?<span class="ref">&sect;4.3</span></li>
+    <li>Do you use websockets?<span class="ref">&sect;4.4</span></li>
+    <li>How do you handle code splitting?<span class="ref">&sect;3.3</span></li>
+    <li>Is client-side role gating secure?<span class="ref">&sect;5.2</span></li>
+    <li>Walk me through the backend structure.<span class="ref">&sect;7.1</span></li>
+    <li>What conventions does the codebase enforce?<span class="ref">&sect;7.2</span></li>
+    <li>Why validate the environment with Zod at boot?<span class="ref">&sect;7.3</span></li>
+    <li>How do you keep route handlers thin?<span class="ref">&sect;7.4</span></li>
+    <li>Walk me through your auth system.<span class="ref">&sect;8.1</span></li>
+    <li>Explain refresh token rotation and reuse detection.<span class="ref">&sect;8.2</span></li>
+    <li>Tokens in localStorage &mdash; is that safe?<span class="ref">&sect;8.3</span></li>
+    <li>Why is logout different from logout-all?<span class="ref">&sect;8.4</span></li>
+    <li>How does authorization work?<span class="ref">&sect;8.5</span></li>
+    <li>Any subtle security details in the auth routes?<span class="ref">&sect;8.7</span></li>
+    <li>Explain the payment flow.<span class="ref">&sect;9.1</span></li>
+    <li>How does the commission work?<span class="ref">&sect;9.2</span></li>
+    <li>Why both a browser handoff and a webhook?<span class="ref">&sect;9.4</span></li>
+    <li>How did you harden the webhook?<span class="ref">&sect;9.5</span></li>
+    <li>What if the amount doesn't match?<span class="ref">&sect;9.6</span></li>
+    <li>How would you add Stripe or PayPal?<span class="ref">&sect;9.8</span></li>
+    <li>How do you store money?<span class="ref">&sect;10.1</span></li>
+    <li>How is tax handled?<span class="ref">&sect;10.3</span></li>
+    <li>What security measures are in place?<span class="ref">&sect;15.1</span></li>
+    <li>Explain your rate limiting.<span class="ref">&sect;15.2</span></li>
+    <li>Why encrypt tokens and PII, and how?<span class="ref">&sect;13.4</span></li>
+    <li>How do file uploads work?<span class="ref">&sect;14.1</span></li>
+    <li>What would break first at 100&times; traffic?<span class="ref">&sect;16.3</span></li>
+    <li>Is the app horizontally scalable?<span class="ref">&sect;16.4</span></li>
+    <li>How do you test this?<span class="ref">&sect;17.1&ndash;17.2</span></li>
+    <li>How is it deployed, and describe your CI/CD.<span class="ref">&sect;18.1&ndash;18.2</span></li>
+  </ol>
+
+  <h3>Your Onsite Movers project</h3>
+  <ol class="qonly">
+    <li>Tell me about this project.</li>
+    <li>What problem does it actually solve?</li>
+    <li>What was your role on it?</li>
+    <li>Why a monorepo?</li>
+    <li>Your CI isn't path-filtered. Isn't that wasteful?</li>
+    <li>Why MongoDB for something with money in it?</li>
+    <li>Three route trees in one app &mdash; how is that not a security problem?</li>
+    <li>How do you guarantee one tenant can't see another's data?</li>
+    <li>Tell me about a bug in that tenancy layer.</li>
+    <li>Walk me through the auth model.</li>
+    <li>Any subtle details in the auth flow?</li>
+    <li>How is the API structured?</li>
+    <li>How do you stop double submits and duplicate charges?</li>
+    <li>Tell me about a CORS bug.</li>
+    <li>How are list endpoints designed?</li>
+    <li>How do you stop duplicate notifications?</li>
+    <li>How do you manage status across so many entities?</li>
+    <li>Tell me about a business invariant you enforced.</li>
+    <li>How does the pricing engine resolve a rate?</li>
+    <li>Walk me through the quotation maths.</li>
+    <li>How do you handle sensitive data?</li>
+    <li>Why one link per vendor rather than one per customer?</li>
+    <li>How does the portal stay in sync with the dashboard?</li>
+    <li>What happens to the portal when a vendor is suspended?</li>
+    <li>What rules does the front end hold to?</li>
+    <li>Does the front end calculate anything?</li>
+    <li>How do you keep dashboard numbers honest?</li>
+    <li>How is the design system enforced?</li>
+    <li>How is this tested?</li>
+    <li>What would you do differently?</li>
+  </ol>
+
+  <h3>JavaScript</h3>
+  <ol class="qonly">
+    <li>What are the different data types?</li>
+    <li>Difference between <code>==</code> and <code>===</code>?</li>
+    <li>Difference between <code>null</code> and <code>undefined</code>?</li>
+    <li>Arrow functions vs regular functions?</li>
+    <li>Explain event bubbling and capturing.</li>
+    <li>Template literals and their advantages?</li>
+    <li>What are higher-order functions?</li>
+    <li>Destructuring, spread and rest?</li>
+    <li>Callback hell and how to avoid it?</li>
+    <li>Generators, iterators, currying, Symbols, WeakMap &mdash; the rarely-asked set</li>
+    <li>What are Promises and how do they work?</li>
+    <li>The four combinators &mdash; when do you use which?</li>
+    <li>What is async/await and how does it relate to Promises?</li>
+  </ol>
+
+  <h3>TypeScript</h3>
+  <ol class="qonly">
+    <li>What does TypeScript actually give you?</li>
+    <li><code>interface</code> vs <code>type</code></li>
+    <li><code>any</code> vs <code>unknown</code> vs <code>never</code></li>
+    <li>Generics &mdash; explain them without the jargon</li>
+    <li>Utility types &mdash; the ones you should know by name</li>
+    <li>Union types, narrowing, and discriminated unions</li>
+    <li>What does strict mode actually turn on?</li>
+    <li>Type assertions, <code>satisfies</code>, and enums</li>
+    <li>How do you type an API contract across two repos?</li>
+  </ol>
+
+  <h3>React</h3>
+  <ol class="qonly">
+    <li>What is React, and why use it?</li>
+    <li>What is JSX?</li>
+    <li>Props vs state?</li>
+    <li>What is the virtual DOM?</li>
+    <li>How do events work in React?</li>
+    <li>Why were hooks introduced?</li>
+    <li>Explain <code>useState</code> and <code>useEffect</code>.</li>
+    <li>When should you <em>not</em> use an effect?</li>
+    <li>What is a stale closure?</li>
+    <li>When do you use a ref instead of state?</li>
+    <li>What makes a good custom hook?</li>
+    <li>Context, HOCs and lifting state up.</li>
+    <li>Controlled vs uncontrolled components?</li>
+    <li>Error boundaries, portals and Suspense.</li>
+    <li>How does reconciliation work, and why do keys matter?</li>
+    <li>What causes a component to re-render?</li>
+    <li><code>React.memo</code>, <code>useMemo</code> and <code>useCallback</code>.</li>
+    <li>A list of ten thousand rows is janky. What do you do?</li>
+    <li>What is automatic batching?</li>
+    <li>What is a transition, and what does "concurrent" actually mean?</li>
+    <li>Why does everything render twice in development?</li>
+  </ol>
+
+  <h3>CSS, HTML & accessibility</h3>
+  <ol class="qonly">
+    <li>Flexbox vs Grid &mdash; when do you use which?</li>
+    <li>The box model, and <code>box-sizing</code></li>
+    <li><code>position</code>, and stacking</li>
+    <li>Specificity and the cascade</li>
+    <li>Tailwind vs custom CSS &mdash; why both?</li>
+    <li>Responsive design</li>
+    <li>Why does semantic HTML matter?</li>
+    <li>The accessibility basics you should be able to name</li>
+    <li>Core Web Vitals</li>
+    <li>How do you make a frontend fast?</li>
+    <li>Reflow vs repaint, and the critical rendering path</li>
+  </ol>
+
+  <h3>Redux, GraphQL, Next.js & WebSockets</h3>
+  <ol class="qonly">
+    <li>Explain Redux and its core principles.</li>
+    <li>What is GraphQL and how does it compare to REST?</li>
+    <li>CSR, SSR, SSG, ISR &mdash; explain the difference</li>
+    <li>How do WebSockets work, and what are the alternatives?</li>
+  </ol>
+
+  <h3>Node & Express</h3>
+  <ol class="qonly">
+    <li>What is Node.js and how does it differ from browser JavaScript?</li>
+    <li>Explain Node's event-driven architecture.</li>
+    <li>Blocking vs non-blocking. The <code>process</code> object.</li>
+    <li>CommonJS vs ES modules; <code>require</code> vs <code>import</code></li>
+    <li>Streams and buffers</li>
+    <li>EventEmitter and custom events</li>
+    <li>Clustering, child processes, worker threads</li>
+    <li>Express: <code>app.use()</code> vs <code>app.get()</code>, route vs query params</li>
+    <li>Express middleware, error handling, 404s</li>
+    <li>Caching strategies &mdash; the honest gap</li>
+  </ol>
+
+  <h3>MongoDB</h3>
+  <ol class="qonly">
+    <li>What is MongoDB and how does it differ from SQL?</li>
+    <li>Documents, collections and BSON</li>
+    <li>CRUD, and the update-operator trap</li>
+    <li>Mongoose: schemas, validation, middleware, population</li>
+    <li>Embed or reference? Schema design</li>
+    <li>Transactions in MongoDB</li>
+    <li>Pagination, sharding, replication, and the rest</li>
+  </ol>
+
+  <h3>Security & HTTP</h3>
+  <ol class="qonly">
+    <li>What is XSS and how do you prevent it?</li>
+    <li>Explain CSRF and its prevention.</li>
+    <li>SQL and NoSQL injection</li>
+    <li>Password storage &mdash; best practice</li>
+    <li>Security headers, and the OWASP shortlist</li>
+    <li>What is CORS, and why does an <code>OPTIONS</code> request appear?</li>
+    <li>Status codes &mdash; the ones to know cold</li>
+    <li>Cookies vs localStorage vs sessionStorage</li>
+    <li>HTTP caching headers</li>
+    <li>What happens when you type a URL and press enter?</li>
+    <li>HTTPS and TLS &mdash; how does it work?</li>
+  </ol>
+
+  <h3>AWS & system design</h3>
+  <ol class="qonly">
+    <li>Horizontal vs vertical scaling</li>
+    <li>Load balancing strategies</li>
+    <li>Caching layers &mdash; where can a cache live?</li>
+    <li>Message queues &mdash; what problem do they solve?</li>
+    <li>Microservices vs monolith &mdash; and defend your monolith</li>
+    <li>CAP theorem, and consistency models</li>
+    <li>Database scaling</li>
+  </ol>
+
+  <h3>Design patterns & SOLID</h3>
+  <ol class="qonly">
+    <li>Dependency injection &mdash; what and why?</li>
+    <li>Clean code, DRY, YAGNI &mdash; and when not to apply them</li>
+    <li>Technical debt &mdash; how do you manage it?</li>
+  </ol>
+
+  <h3>Docker, Git, Linux & CI/CD</h3>
+  <ol class="qonly">
+    <li>What is containerisation, and how is a container different from a VM?</li>
+    <li>Image vs container. What is a layer?</li>
+    <li>Multi-stage builds, and Compose</li>
+    <li>merge vs rebase</li>
+    <li><code>reset</code> vs <code>revert</code> vs <code>checkout</code></li>
+    <li>"You committed to the wrong branch. What do you do?"</li>
+    <li>Conflicts, stash, cherry-pick, and reading history</li>
+    <li>Branching strategy</li>
+    <li>What is CI/CD, and what belongs in each stage?</li>
+    <li>Deployment strategies</li>
+    <li>Infrastructure as Code, monitoring, and secrets</li>
+    <li>The Linux commands to have at your fingertips</li>
+    <li>What does nginx do in your stack?</li>
+    <li>npm, semver and lockfiles</li>
+  </ol>
+
+  <h3>Coding rounds & testing</h3>
+  <ol class="qonly">
+    <li>The testing pyramid, and what to test</li>
+    <li>Mocking, TDD, and coverage</li>
+  </ol>
+
+  <h3>Interview day</h3>
+  <ol class="qonly">
+    <li>What's your experience with agile?</li>
+    <li>"How do you estimate?" and "what if you'll miss a deadline?"</li>
+    <li>"Tell me about a disagreement with a colleague."</li>
+    <li>How to handle one so it actually helps you</li>
+    <li>What's different, and what they're screening for</li>
+  </ol>
