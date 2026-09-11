@@ -1,0 +1,240 @@
+{
+  "interview": [
+    {
+      "slug": "questions",
+      "title": "All questions, no answers",
+      "file": "interview-questions.html",
+      "order": 1
+    },
+    {
+      "slug": "strategy",
+      "title": "Strategy & what's missing",
+      "file": "interview-01-strategy.html",
+      "order": 2
+    },
+    {
+      "slug": "intro",
+      "title": "Your self-introduction",
+      "file": "interview-02-intro.html",
+      "order": 3
+    },
+    {
+      "slug": "jd",
+      "title": "PostgreSQL, Redis & real-time",
+      "file": "interview-03-jd.html",
+      "order": 4
+    },
+    {
+      "slug": "jd-questions",
+      "title": "Backend fundamentals — Postgres, Redis, Docker",
+      "file": "interview-03-jdq.html",
+      "order": 5
+    },
+    {
+      "slug": "project",
+      "title": "Your Workzaa project",
+      "file": "interview-02-project.html",
+      "order": 6
+    },
+    {
+      "slug": "onsite",
+      "title": "Your Onsite Movers project",
+      "file": "interview-06-onsite.html",
+      "order": 7
+    },
+    {
+      "slug": "js",
+      "title": "JavaScript",
+      "file": "interview-03-js.html",
+      "order": 8
+    },
+    {
+      "slug": "ts",
+      "title": "TypeScript",
+      "file": "interview-04-ts.html",
+      "order": 9
+    },
+    {
+      "slug": "react",
+      "title": "React",
+      "file": "interview-05-react.html",
+      "order": 10
+    },
+    {
+      "slug": "css",
+      "title": "CSS, HTML & accessibility",
+      "file": "interview-06-css.html",
+      "order": 11
+    },
+    {
+      "slug": "eco",
+      "title": "Redux, GraphQL, Next.js & WebSockets",
+      "file": "interview-07-eco.html",
+      "order": 12
+    },
+    {
+      "slug": "node",
+      "title": "Node & Express",
+      "file": "interview-08-node.html",
+      "order": 13
+    },
+    {
+      "slug": "mongo",
+      "title": "MongoDB",
+      "file": "interview-09-mongo.html",
+      "order": 14
+    },
+    {
+      "slug": "security",
+      "title": "Security & HTTP",
+      "file": "interview-10-security.html",
+      "order": 15
+    },
+    {
+      "slug": "aws",
+      "title": "AWS & system design",
+      "file": "interview-11-aws.html",
+      "order": 16
+    },
+    {
+      "slug": "patterns",
+      "title": "Design patterns & SOLID",
+      "file": "interview-12-patterns.html",
+      "order": 17
+    },
+    {
+      "slug": "devops",
+      "title": "Docker, Git, Linux & CI/CD",
+      "file": "interview-13-devops.html",
+      "order": 18
+    },
+    {
+      "slug": "coding",
+      "title": "Coding rounds & testing",
+      "file": "interview-14-coding.html",
+      "order": 19
+    }
+  ],
+  "dsa": [
+    {
+      "slug": "how",
+      "title": "How DSA rounds actually work",
+      "file": "dsa-01-how.html",
+      "order": 1
+    },
+    {
+      "slug": "bigo",
+      "title": "Big O & complexity",
+      "file": "dsa-02-bigo.html",
+      "order": 2
+    },
+    {
+      "slug": "js",
+      "title": "JavaScript for DSA",
+      "file": "dsa-03-js.html",
+      "order": 3
+    },
+    {
+      "slug": "ds",
+      "title": "Data structures",
+      "file": "dsa-04-ds.html",
+      "order": 4
+    },
+    {
+      "slug": "hash",
+      "title": "Hash map counting",
+      "file": "dsa-05-hash.html",
+      "order": 5
+    },
+    {
+      "slug": "two",
+      "title": "Two pointers",
+      "file": "dsa-06-two.html",
+      "order": 6
+    },
+    {
+      "slug": "window",
+      "title": "Sliding window",
+      "file": "dsa-07-window.html",
+      "order": 7
+    },
+    {
+      "slug": "prefix",
+      "title": "Prefix sum",
+      "file": "dsa-08-prefix.html",
+      "order": 8
+    },
+    {
+      "slug": "interval",
+      "title": "Sorting & intervals",
+      "file": "dsa-09-interval.html",
+      "order": 9
+    },
+    {
+      "slug": "stack",
+      "title": "Stack & queue",
+      "file": "dsa-10-stack.html",
+      "order": 10
+    },
+    {
+      "slug": "bsearch",
+      "title": "Binary search",
+      "file": "dsa-11-bsearch.html",
+      "order": 11
+    },
+    {
+      "slug": "list",
+      "title": "Linked lists",
+      "file": "dsa-12-list.html",
+      "order": 12
+    },
+    {
+      "slug": "tree",
+      "title": "Trees",
+      "file": "dsa-13-tree.html",
+      "order": 13
+    },
+    {
+      "slug": "graph",
+      "title": "Graphs & grids",
+      "file": "dsa-14-graph.html",
+      "order": 14
+    },
+    {
+      "slug": "recursion",
+      "title": "Recursion & backtracking",
+      "file": "dsa-15-recursion.html",
+      "order": 15
+    },
+    {
+      "slug": "heap",
+      "title": "Heaps & top-K",
+      "file": "dsa-16-heap.html",
+      "order": 16
+    },
+    {
+      "slug": "dp",
+      "title": "Dynamic programming",
+      "file": "dsa-17-dp.html",
+      "order": 17
+    },
+    {
+      "slug": "greedy",
+      "title": "Greedy",
+      "file": "dsa-18-greedy.html",
+      "order": 18
+    },
+    {
+      "slug": "round",
+      "title": "In the room",
+      "file": "dsa-19-round.html",
+      "order": 19
+    },
+    {
+      "slug": "plan",
+      "title": "The four-week plan",
+      "file": "dsa-20-plan.html",
+      "order": 20
+    }
+  ]
+}

@@ -15,19 +15,18 @@ const PRESETS: { key: string; label: string; hint: string; pick: (i: PrintItem) 
   {
     key: 'core',
     label: 'Rehearsal pack',
-    hint: 'The pages worth carrying — intro, the JD questions, both projects, interview day',
-    pick: (i) =>
-      i.book === 'interview' && ['intro', 'jd', 'project', 'onsite', 'day'].includes(i.id.split('/')[1]),
+    hint: 'The pages you actually rehearse — introduction and both projects',
+    pick: (i) => i.book === 'interview' && ['intro', 'project', 'onsite'].includes(i.id.split('/')[1]),
   },
   {
-    key: 'jd',
-    label: 'This job only',
-    hint: 'Must-know JD questions plus the wider set for the role',
-    pick: (i) => i.book === 'interview' && ['jd', 'jd-questions'].includes(i.id.split('/')[1]),
+    key: 'questions',
+    label: 'Question lists',
+    hint: 'Every skill question and every DSA problem, no answers',
+    pick: (i) => i.id.split('/')[1].includes('questions'),
   },
-  { key: 'interview', label: 'Interview book', hint: 'All 19 interview sections', pick: (i) => i.book === 'interview' },
-  { key: 'dsa', label: 'DSA book', hint: 'All 20 DSA sections', pick: (i) => i.book === 'dsa' },
-  { key: 'all', label: 'Everything', hint: 'Both books, front to back', pick: () => true },
+  { key: 'interview', label: 'Interview book', hint: 'Every interview section', pick: (i) => i.book === 'interview' },
+  { key: 'dsa', label: 'DSA', hint: 'The DSA problem list', pick: (i) => i.book === 'dsa' },
+  { key: 'all', label: 'Everything', hint: 'Both books', pick: () => true },
 ];
 
 export default function PrintPicker({ items }: { items: PrintItem[] }) {

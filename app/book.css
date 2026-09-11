@@ -785,3 +785,38 @@
 }
 .book ol.qonly li:last-child { border-bottom: 0; }
 .book ol.qonly li code { white-space: nowrap; }
+
+/* Reference links on a questions-only list.
+   The question is the content; the links are an escape hatch, so they
+   sit quietly under it and grow a border only on interaction. */
+.book ol.qonly li .qt { display: block; }
+.book .qdoc {
+  margin: -4px 0 14px;
+  font-size: calc(var(--read) * .84);
+}
+.book .qdoc a { color: var(--accent); text-decoration: none; font-weight: 600; }
+.book ol.qonly .qlinks {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  margin-top: 9px;
+}
+.book ol.qonly .qlinks a {
+  font: 500 calc(var(--read) * .76)/1 "IBM Plex Mono", ui-monospace, monospace;
+  letter-spacing: .04em;
+  color: var(--muted);
+  text-decoration: none;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  padding: 6px 12px;
+  background: var(--card);
+}
+.book ol.qonly .qlinks a:hover,
+.book ol.qonly .qlinks a:focus-visible {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+@media (max-width: 700px) {
+  /* Tap targets, not hover targets. */
+  .book ol.qonly .qlinks a { padding: 9px 15px; font-size: calc(var(--read) * .8); }
+  .book ol.qonly li { padding-top: 15px; padding-bottom: 15px; }
+}
