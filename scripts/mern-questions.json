@@ -1,0 +1,413 @@
+{
+  "title": "MERN Stack Prep 2026",
+  "lede": "A full MERN question bank, grouped by topic and level. No answers here — each question links to GeeksforGeeks and a wider search, each topic to the official documentation.",
+  "topics": [
+    {
+      "topic": "JavaScript Fundamentals",
+      "doc": "MDN JavaScript",
+      "levels": [
+        {
+          "level": "Basic",
+          "questions": [
+            "What are the different data types in JavaScript?",
+            "Explain the difference between <code>var</code>, <code>let</code> and <code>const</code>.",
+            "What is hoisting in JavaScript?",
+            "What are closures? Provide an example.",
+            "Explain the difference between <code>==</code> and <code>===</code>.",
+            "What is the <code>this</code> keyword and how does it work?",
+            "What are arrow functions and how do they differ from regular functions?",
+            "Explain event bubbling and event capturing.",
+            "What is the difference between <code>null</code> and <code>undefined</code>?",
+            "What are template literals and their advantages?"
+          ]
+        },
+        {
+          "level": "Intermediate",
+          "questions": [
+            "Explain prototypal inheritance in JavaScript.",
+            "What are Promises and how do they work?",
+            "What is async/await and how does it relate to Promises?",
+            "Explain callback hell and how to avoid it.",
+            "What is the event loop in JavaScript?",
+            "What are higher-order functions? Provide examples.",
+            "Explain destructuring assignment.",
+            "What is the spread operator, and what are rest parameters?",
+            "What are generators and iterators?",
+            "Explain currying in JavaScript."
+          ]
+        },
+        {
+          "level": "Advanced",
+          "questions": [
+            "What is the difference between microtasks and macrotasks?",
+            "Explain <code>WeakMap</code> and <code>WeakSet</code> and their use cases.",
+            "What are Symbols and when would you use them?",
+            "Explain the <code>Proxy</code> object and its practical applications.",
+            "What is memory management in JavaScript and how does garbage collection work?"
+          ]
+        }
+      ]
+    },
+    {
+      "topic": "Node.js Core Concepts",
+      "doc": "Node docs",
+      "levels": [
+        {
+          "level": "Basic",
+          "questions": [
+            "What is Node.js and how does it differ from browser JavaScript?",
+            "Explain the Node.js event-driven architecture.",
+            "What is npm, and what is <code>package.json</code>?",
+            "What are modules in Node.js? Explain CommonJS vs ES6 modules.",
+            "What is the purpose of the <code>process</code> object?",
+            "Explain blocking vs non-blocking operations in Node.js.",
+            "What is the difference between <code>require()</code> and <code>import</code>?",
+            "What are streams in Node.js and what are their types?",
+            "Explain the <code>fs</code> module and file operations.",
+            "What is middleware and how does it work?"
+          ]
+        },
+        {
+          "level": "Intermediate",
+          "questions": [
+            "How does Node.js handle child processes?",
+            "Explain clustering in Node.js and when to use it.",
+            "What is the difference between <code>setImmediate()</code>, <code>setTimeout()</code> and <code>process.nextTick()</code>?",
+            "How do you handle errors in Node.js applications?",
+            "What are buffers in Node.js and when are they used?",
+            "Explain the <code>EventEmitter</code> class and custom events.",
+            "What is the purpose of the <code>cluster</code> module?",
+            "How do you manage environment variables in Node.js?",
+            "What are the different types of streams and their use cases?",
+            "Explain worker threads in Node.js."
+          ]
+        },
+        {
+          "level": "Advanced",
+          "questions": [
+            "How does Node.js garbage collection work and how can you optimise it?",
+            "Explain the Node.js module loading mechanism in detail.",
+            "What are the best practices for Node.js performance optimisation?",
+            "How do you implement custom readable and writable streams?",
+            "Explain Node.js security best practices and common vulnerabilities."
+          ]
+        }
+      ]
+    },
+    {
+      "topic": "Express.js Framework",
+      "doc": "Express docs",
+      "levels": [
+        {
+          "level": "Basic",
+          "questions": [
+            "What is Express.js and why is it used?",
+            "How do you create a basic Express server?",
+            "What are routes in Express and how do you define them?",
+            "Explain middleware in Express with examples.",
+            "What is the difference between <code>app.use()</code> and <code>app.get()</code>?",
+            "How do you serve static files in Express?",
+            "What are route parameters and query parameters?",
+            "How do you handle POST requests and parse request bodies?",
+            "What is the purpose of the <code>next()</code> function in middleware?",
+            "How do you handle 404 errors in Express?"
+          ]
+        },
+        {
+          "level": "Intermediate",
+          "questions": [
+            "Explain error-handling middleware in Express.",
+            "What are Express routers and how do you use them?",
+            "How do you implement authentication middleware?",
+            "What is CORS and how do you handle it in Express?",
+            "Explain session management in Express applications.",
+            "How do you implement rate limiting in Express?",
+            "What are template engines and how do you use them with Express?",
+            "How do you handle file uploads in Express?",
+            "Explain request validation and sanitisation.",
+            "What is helmet.js and why does it matter in production?"
+          ]
+        },
+        {
+          "level": "Advanced",
+          "questions": [
+            "How do you implement custom middleware for logging and monitoring?",
+            "Explain Express application structure and best practices for large applications.",
+            "How do you handle database transactions in Express applications?",
+            "What are the security considerations for Express in production?",
+            "How do you implement caching strategies in Express?"
+          ]
+        }
+      ]
+    },
+    {
+      "topic": "React.js Fundamentals",
+      "doc": "react.dev",
+      "levels": [
+        {
+          "level": "Basic",
+          "questions": [
+            "What is React and what makes it different from other frameworks?",
+            "What is JSX and how does it work?",
+            "Explain the concept of components in React.",
+            "What is the difference between functional and class components?",
+            "What are props and how do you pass data between components?",
+            "What is state in React and how do you manage it?",
+            "Explain the component lifecycle methods.",
+            "What is the virtual DOM and how does it work?",
+            "How do you handle events in React?",
+            "What is conditional rendering in React?"
+          ]
+        },
+        {
+          "level": "Intermediate",
+          "questions": [
+            "What are React hooks and why were they introduced?",
+            "Explain <code>useState</code> and <code>useEffect</code> with examples.",
+            "What is the Context API and when would you use it?",
+            "What are higher-order components (HOCs)?",
+            "Explain lifting state up.",
+            "What are controlled vs uncontrolled components?",
+            "How do you optimise React application performance?",
+            "What is <code>React.memo</code> and when should you use it?",
+            "Explain the <code>useCallback</code> and <code>useMemo</code> hooks.",
+            "What is code splitting and lazy loading in React?"
+          ]
+        },
+        {
+          "level": "Advanced",
+          "questions": [
+            "How do you create custom hooks and what are their benefits?",
+            "Explain React's reconciliation algorithm.",
+            "What are render props and how do they compare to hooks?",
+            "How do you implement error boundaries in React?",
+            "What are the best practices for React application architecture?",
+            "Explain React Suspense and concurrent features.",
+            "How do you implement server-side rendering (SSR) with React?",
+            "What are React portals and their use cases?",
+            "How do you test React components effectively?",
+            "Explain React 18 features such as concurrent rendering and automatic batching."
+          ]
+        }
+      ]
+    },
+    {
+      "topic": "MongoDB & Database",
+      "doc": "MongoDB manual",
+      "levels": [
+        {
+          "level": "Basic",
+          "questions": [
+            "What is MongoDB and how does it differ from SQL databases?",
+            "What are documents and collections in MongoDB?",
+            "Explain BSON and its relationship to JSON.",
+            "What are the basic CRUD operations in MongoDB?",
+            "How do you connect to MongoDB from Node.js?",
+            "What is Mongoose and why is it used?",
+            "Explain schema definition in Mongoose.",
+            "What are MongoDB data types?",
+            "How do you perform queries in MongoDB?",
+            "What is the difference between <code>find()</code> and <code>findOne()</code>?"
+          ]
+        },
+        {
+          "level": "Intermediate",
+          "questions": [
+            "Explain indexing in MongoDB and its importance.",
+            "What are MongoDB aggregation pipelines?",
+            "How do you implement relationships in MongoDB?",
+            "What are the different types of joins in MongoDB?",
+            "Explain validation in Mongoose schemas.",
+            "What are middleware functions in Mongoose?",
+            "How do you handle pagination in MongoDB?",
+            "What is population in Mongoose and how does it work?",
+            "Explain transaction handling in MongoDB.",
+            "What are the best practices for MongoDB schema design?"
+          ]
+        },
+        {
+          "level": "Advanced",
+          "questions": [
+            "How do you optimise MongoDB queries and performance?",
+            "Explain MongoDB sharding and replication.",
+            "What are the different storage engines in MongoDB?",
+            "How do you implement full-text search in MongoDB?",
+            "What are the security considerations for MongoDB in production?",
+            "Explain GridFS and when to use it.",
+            "How do you handle database migrations in MongoDB?",
+            "What are the best practices for MongoDB backup and recovery?",
+            "Explain change streams and their use cases.",
+            "How do you monitor and analyse MongoDB performance?"
+          ]
+        }
+      ]
+    },
+    {
+      "topic": "Advanced MERN Concepts",
+      "doc": "Next.js docs",
+      "levels": [
+        {
+          "level": "Full-stack integration",
+          "questions": [
+            "How do you structure a MERN stack application?",
+            "Explain API design principles and RESTful services.",
+            "How do you implement authentication and authorisation in the MERN stack?",
+            "What is JWT and how do you implement it in a MERN application?",
+            "How do you handle state management in large React applications?",
+            "Explain Redux and its core principles.",
+            "What is Redux middleware and how do you use it?",
+            "How do you implement real-time features using WebSockets?",
+            "What is GraphQL and how does it compare to REST?",
+            "How do you implement file upload and storage in the MERN stack?"
+          ]
+        },
+        {
+          "level": "Testing & quality",
+          "questions": [
+            "How do you implement unit testing in Node.js applications?",
+            "What are the testing strategies for React components?",
+            "How do you perform integration testing in the MERN stack?",
+            "What is test-driven development (TDD) and how do you apply it?",
+            "How do you mock external dependencies in tests?",
+            "What are the best practices for API testing?",
+            "How do you implement end-to-end testing?",
+            "What tools do you use for code quality and linting?",
+            "How do you measure and improve test coverage?",
+            "What is continuous integration and continuous deployment (CI/CD)?"
+          ]
+        }
+      ]
+    },
+    {
+      "topic": "System Design & Architecture",
+      "doc": "AWS docs",
+      "levels": [
+        {
+          "level": "Scalability & performance",
+          "questions": [
+            "How do you design a scalable MERN stack application?",
+            "What are microservices and how do they apply to Node.js?",
+            "Explain load balancing strategies for Node.js applications.",
+            "How do you implement caching in a MERN stack application?",
+            "What are the different types of databases and when do you use each?",
+            "How do you handle database scaling and optimisation?",
+            "What is containerisation and how do you use Docker with the MERN stack?",
+            "Explain horizontal vs vertical scaling.",
+            "How do you implement message queues in Node.js applications?",
+            "What are Content Delivery Networks (CDNs) and their benefits?"
+          ]
+        },
+        {
+          "level": "Architecture patterns",
+          "questions": [
+            "What is the MVC pattern and how does it apply to the MERN stack?",
+            "Explain the Repository pattern and its implementation.",
+            "What design patterns are commonly used in Node.js applications?",
+            "How do you implement the Observer pattern in JavaScript?",
+            "What is dependency injection and what are its benefits?",
+            "Explain the Singleton pattern and its use cases.",
+            "What is the Factory pattern and how do you implement it?",
+            "How do you structure large-scale React applications?",
+            "What is clean architecture and what are its principles?",
+            "How do you implement event-driven architecture?"
+          ]
+        }
+      ]
+    },
+    {
+      "topic": "Performance & Security",
+      "doc": "OWASP Top 10",
+      "levels": [
+        {
+          "level": "Performance optimisation",
+          "questions": [
+            "How do you profile and optimise Node.js applications?",
+            "What are the techniques for React performance optimisation?",
+            "How do you implement lazy loading and code splitting?",
+            "What is memoisation and how do you apply it?",
+            "How do you optimise database queries and connections?",
+            "What are the best practices for memory management?",
+            "How do you implement efficient pagination?",
+            "What is bundling and minification in React applications?",
+            "How do you optimise images and static assets?",
+            "What are Progressive Web Apps (PWAs) and their benefits?"
+          ]
+        },
+        {
+          "level": "Security best practices",
+          "questions": [
+            "What are the common security vulnerabilities in web applications?",
+            "How do you prevent SQL injection and NoSQL injection attacks?",
+            "What is Cross-Site Scripting (XSS) and how do you prevent it?",
+            "Explain Cross-Site Request Forgery (CSRF) and its prevention.",
+            "How do you implement secure authentication and session management?",
+            "What are the best practices for password storage and validation?",
+            "How do you handle sensitive data and environment variables?",
+            "What is HTTPS and how do you implement SSL/TLS?",
+            "How do you implement input validation and sanitisation?",
+            "What are security headers and why do they matter?"
+          ]
+        }
+      ]
+    },
+    {
+      "topic": "DevOps & Deployment",
+      "doc": "Docker docs",
+      "levels": [
+        {
+          "level": "Production",
+          "questions": [
+            "How do you deploy MERN stack applications to production?",
+            "What are the considerations for cloud deployment (AWS, Azure, GCP)?",
+            "How do you implement monitoring and logging in production?",
+            "What is Infrastructure as Code and what are its benefits?",
+            "How do you handle database backups and disaster recovery?"
+          ]
+        }
+      ]
+    },
+    {
+      "topic": "Senior-level questions",
+      "levels": [
+        {
+          "level": "Beyond the code",
+          "questions": [
+            "How do you lead technical discussions and code reviews?",
+            "What is your approach to mentoring junior developers?",
+            "How do you evaluate and adopt new technologies?",
+            "What are your strategies for technical debt management?",
+            "How do you handle performance bottlenecks in production systems?",
+            "What is your experience with system design and architecture decisions?",
+            "How do you ensure code quality and maintainability in large teams?",
+            "What are your approaches to troubleshooting complex production issues?",
+            "How do you balance feature development with technical improvements?",
+            "What is your experience with agile development methodologies?"
+          ]
+        }
+      ]
+    }
+  ],
+  "tips": {
+    "Preparation strategy": [
+      "<b>Practice coding</b> — implement small projects that demonstrate each concept.",
+      "<b>Deep dive</b> — do not memorise answers, understand the underlying principles.",
+      "<b>Stay current</b> — keep up with the latest features and best practices.",
+      "<b>Real-world examples</b> — prepare specific examples from your own experience.",
+      "<b>System design</b> — practise designing scalable systems on a whiteboard."
+    ],
+    "Key areas to focus on": [
+      "<b>Fundamentals</b> — a strong JavaScript and Node.js foundation.",
+      "<b>Problem solving</b> — algorithms and data structures.",
+      "<b>Architecture</b> — design patterns and system design.",
+      "<b>Performance</b> — optimisation techniques and monitoring.",
+      "<b>Security</b> — common vulnerabilities and how to prevent them."
+    ],
+    "Mock interview topics": [
+      "Live coding sessions",
+      "System design discussions",
+      "Code review scenarios",
+      "Troubleshooting production issues",
+      "Technical leadership situations"
+    ]
+  }
+}
