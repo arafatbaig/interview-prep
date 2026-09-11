@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import './book.css';
+import './drawer-fix.css';
+import './drawer-fix.css';
 import Shell from '@/components/Shell';
 import { BOOKS, getSections } from '@/lib/content';
 

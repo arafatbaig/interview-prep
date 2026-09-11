@@ -1,0 +1,504 @@
+  <p class="lede">A frontend interview at three-plus years is not a React quiz. It is four rounds: React
+  under pressure, performance you can measure, the browser underneath, and one "how would you build this"
+  question. This is the must-know set for each.</p>
+
+  <h3>Rendering &mdash; what interviewers actually probe</h3>
+
+  <div class="qa">
+    <p class="q">What causes a React component to re-render?</p>
+    <p>Three things, and only three: its own state changed, its parent re-rendered, or a context it consumes
+    changed. Props changing is <em>not</em> a separate cause &mdash; props change because the parent
+    re-rendered.</p>
+    <p class="fu"><b>The follow-up:</b> "so does a parent re-render force the child to re-render?" Yes, by
+    default, even if the props are identical &mdash; React does not compare props unless you wrap the child in
+    <code>memo</code>. And a re-render is not a DOM update: React re-runs the function, diffs the result, and
+    often touches nothing.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">So is re-rendering a performance problem?</p>
+    <p>Usually not. Running a function and diffing a small tree is cheap. It becomes a problem when the
+    render does real work &mdash; a large list, an expensive computation, a chart &mdash; or when it happens
+    on every keystroke or scroll frame.</p>
+    <p>The honest answer is: measure with the Profiler first. Wrapping everything in <code>memo</code> adds
+    comparison cost and code noise for no benefit, and usually breaks anyway because a prop is a fresh object
+    or arrow function each render.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">When do you reach for <code>memo</code>, <code>useMemo</code> and <code>useCallback</code>?</p>
+    <p><code>memo</code> skips a child's re-render when props are shallow-equal. <code>useMemo</code> caches
+    a computed value. <code>useCallback</code> caches a function identity.</p>
+    <p>The two cases that are genuinely worth it: an <b>expensive computation</b> (sorting or filtering
+    thousands of rows), and <b>keeping a reference stable</b> so a memoised child or an effect dependency
+    does not fire every render.</p>
+<pre><code><span class="c">// pointless — memo compares props, and onPick is new every render</span>
+&lt;Row onPick={() =&gt; pick(id)} /&gt;
+
+<span class="c">// the pair works together, or neither does</span>
+const onPick = useCallback(() =&gt; pick(id), [id]);
+&lt;MemoRow onPick={onPick} /&gt;</code></pre>
+    <p class="fu"><b>Worth saying:</b> React Compiler now does most of this automatically, so the skill is
+    knowing <em>why</em> the memo is there, not sprinkling it everywhere.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Why do keys matter, and what is wrong with the array index?</p>
+    <p>Keys tell React which element in the new list is which element from the old list. Without them it
+    matches by position.</p>
+    <p>The real cost of index keys is <b>correctness, not speed</b>. Insert an item at the top and every
+    index shifts, so React reuses the wrong DOM nodes &mdash; the text typed into an input, the row that was
+    expanded, the checkbox that was ticked all stay with the <em>position</em> instead of with the item.</p>
+    <p class="fu"><b>When index keys are fine:</b> a list that is never reordered, filtered, or added to in
+    the middle, and whose rows hold no state.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Explain batching and why two <code>setState</code> calls only cause one render.</p>
+    <p>React collects the updates from an event and applies them once, at the end. Since React 18 this is
+    <b>automatic batching</b> &mdash; it happens in promises, timeouts and native handlers too, not just React
+    events.</p>
+<pre><code>setCount(count + 1);
+setCount(count + 1);   <span class="c">// count is still the old value — net +1</span>
+
+setCount(c =&gt; c + 1);
+setCount(c =&gt; c + 1);  <span class="c">// updater form queues both — +2</span></code></pre>
+    <p>Use the updater form whenever the next value depends on the previous one.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Why is state "stale" inside a closure, and how do you fix it?</p>
+    <p>Every render creates new variables. A callback registered in one render closes over <em>that</em>
+    render's values. If it runs later &mdash; inside a <code>setInterval</code>, a subscription, an async
+    <code>await</code> &mdash; it still sees the old value.</p>
+    <p>The fixes, in order of preference: the updater form (<code>setX(prev =&gt; &hellip;)</code>), correct
+    effect dependencies so the callback is recreated, or a ref when you genuinely need "the latest value"
+    without re-subscribing.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Controlled vs uncontrolled components?</p>
+    <p><b>Controlled</b> &mdash; React state is the source of truth, <code>value</code> plus
+    <code>onChange</code>. <b>Uncontrolled</b> &mdash; the DOM keeps the value, you read it with a ref or on
+    submit.</p>
+    <p>Controlled gives you validation as you type and dependent fields. Uncontrolled is cheaper because
+    keystrokes do not re-render the tree &mdash; which is why React Hook Form is uncontrolled by design and
+    why big forms feel faster with it.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">When do you use a ref instead of state?</p>
+    <p>When the value should <b>not</b> cause a re-render: a DOM node, a timer id, a previous value, a
+    "has this already run" flag, an AbortController. Mutating <code>ref.current</code> renders nothing.</p>
+    <p class="fu"><b>The trap:</b> anything the UI displays must be state. If you find yourself writing a ref
+    and then forcing an update, that was state.</p>
+  </div>
+
+  <h3>Effects &mdash; the round people fail</h3>
+
+  <div class="qa">
+    <p class="q">What is <code>useEffect</code> for, and when should you not use it?</p>
+    <p>It is for <b>synchronising with something outside React</b>: a subscription, an event listener, a
+    timer, a browser API, an imperative library.</p>
+    <p>It is <b>not</b> for deriving data. If a value can be computed from props and state during render,
+    compute it during render &mdash; an effect adds a second render, a flash of the wrong value, and a
+    dependency array to get wrong.</p>
+<pre><code><span class="c">// wrong — two renders and a stale flash</span>
+useEffect(() =&gt; setFull(`${first} ${last}`), [first, last]);
+
+<span class="c">// right — it is just a value</span>
+const full = `${first} ${last}`;</code></pre>
+  </div>
+
+  <div class="qa">
+    <p class="q">Why does an effect run twice in development?</p>
+    <p>Strict Mode mounts, unmounts and remounts every component in development to surface effects that are
+    not cleaned up. It is not a bug and it does not happen in production &mdash; but an effect that breaks
+    under it (a doubled event listener, a doubled subscription, a duplicate request) is genuinely broken and
+    would leak on any real remount.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What does the cleanup function do, and when does it run?</p>
+    <p>Before every re-run of the effect and on unmount. Every subscription, listener, timer and in-flight
+    request created in an effect needs one, or you leak and you get "setState on an unmounted component"
+    warnings and race conditions.</p>
+<pre><code>useEffect(() =&gt; {
+  const ac = new AbortController();
+  fetch(`/api/users/${id}`, { signal: ac.signal })
+    .then(r =&gt; r.json()).then(setUser)
+    .catch(e =&gt; { if (e.name !== 'AbortError') setError(e); });
+  return () =&gt; ac.abort();   <span class="c">// id changed fast — the old response must not win</span>
+}, [id]);</code></pre>
+  </div>
+
+  <div class="qa">
+    <p class="q">Why not remove a dependency to stop an effect from looping?</p>
+    <p>Because the loop is the symptom, not the disease. Removing the dependency freezes a stale value inside
+    the effect and produces a bug that appears only sometimes.</p>
+    <p>The real causes are an object, array or function recreated each render, or setting state that the
+    effect depends on. Fix by moving the object inside the effect, memoising it, using the updater form, or
+    deleting the effect because it was derived data.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you write a custom hook, and what makes a good one?</p>
+    <p>A function starting with <code>use</code> that calls other hooks. It shares <b>logic</b>, not state
+    &mdash; two components calling <code>useCart()</code> get two independent states, which is exactly why
+    shared state needs context or a store.</p>
+    <p>A good one owns a complete concern and its cleanup &mdash; <code>useDebounce</code>,
+    <code>useMediaQuery</code>, <code>useLocalStorage</code>, <code>useOnClickOutside</code> &mdash; and
+    returns a small, stable API.</p>
+  </div>
+
+  <h3>State &mdash; where it lives</h3>
+
+  <div class="qa">
+    <p class="q">How do you decide where state should live?</p>
+    <p>As close to where it is used as possible; lift only to the nearest common parent when two components
+    genuinely need it. Most "we need Redux" problems are state that was hoisted to the top of the app for no
+    reason.</p>
+    <p>The four kinds are worth naming out loud: <b>local UI state</b> (useState), <b>shared UI state</b>
+    (context or a store), <b>server state</b> (TanStack Query &mdash; it is a cache, not app state) and
+    <b>URL state</b> (filters, tabs, pagination belong in the query string so the page is shareable and the
+    back button works).</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Context vs Redux vs Zustand?</p>
+    <p><b>Context</b> is dependency injection, not a state manager. It has no selectors, so every consumer
+    re-renders when any part of the value changes &mdash; fine for a theme or the current user, bad for
+    anything that changes often.</p>
+    <p><b>Redux Toolkit</b> for large apps that need strict structure, devtools time travel and middleware.
+    <b>Zustand</b> for most things in between: a store with selectors, so a component subscribes only to the
+    slice it reads.</p>
+    <p class="fu"><b>The follow-up:</b> "how would you make context faster?" Split it into two providers
+    &mdash; one for the value, one for the dispatch functions &mdash; and memoise the value object, so
+    components that only dispatch never re-render.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Why is server data different from app state?</p>
+    <p>Because you do not own it. It is a cache of someone else's truth, so it needs staleness, refetching,
+    deduplication, retries, and invalidation after a mutation &mdash; none of which a
+    <code>useState</code> plus <code>useEffect</code> gives you. That is the whole argument for TanStack
+    Query or SWR, and it is the answer they are listening for.</p>
+  </div>
+
+  <h3>Performance you can measure</h3>
+
+  <div class="qa">
+    <p class="q">What are the Core Web Vitals and what fixes each?</p>
+    <table>
+      <thead><tr><th>Metric</th><th>Measures</th><th>Good</th><th>Usual fix</th></tr></thead>
+      <tbody>
+        <tr><td><b>LCP</b></td><td>Largest element painted</td><td>&lt; 2.5s</td>
+            <td>Preload the hero image, size it properly, cut render-blocking CSS/JS, server-render</td></tr>
+        <tr><td><b>INP</b></td><td>Responsiveness to input</td><td>&lt; 200ms</td>
+            <td>Break up long tasks, debounce, virtualise lists, move work off the main thread</td></tr>
+        <tr><td><b>CLS</b></td><td>Unexpected layout shift</td><td>&lt; 0.1</td>
+            <td>Width/height on images, reserve space for banners, <code>font-display: optional</code></td></tr>
+      </tbody>
+    </table>
+    <p class="fu"><b>Say this:</b> INP replaced FID in 2024 because FID only measured the delay before the
+    first handler started, not how long the page stayed frozen afterwards.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">A page feels slow. How do you find out why?</p>
+    <p>In order, because each step rules out a layer:</p>
+    <ul>
+      <li><b>Network tab</b> &mdash; is it one slow request, a waterfall, or 3&nbsp;MB of JavaScript?</li>
+      <li><b>Lighthouse</b> &mdash; a first pass at which vital is failing.</li>
+      <li><b>Performance tab</b> &mdash; long tasks, layout thrash, the flame chart.</li>
+      <li><b>React Profiler</b> &mdash; which component renders, how often, and why.</li>
+    </ul>
+    <p>Only then change something, and re-measure. The answer that fails is jumping straight to
+    "add <code>memo</code>".</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you reduce bundle size?</p>
+    <p>Measure first with <code>@next/bundle-analyzer</code> or <code>vite-bundle-visualizer</code>. Then:
+    route-level code splitting, <code>lazy</code> plus <code>Suspense</code> for heavy components (editors,
+    charts, maps), dynamic import of a library used on one path, replacing a heavy dependency (moment
+    &rarr; date-fns, lodash &rarr; per-method imports), and checking for a library bundled twice at two
+    versions.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you render a list of ten thousand rows?</p>
+    <p>Virtualisation &mdash; render only the visible window plus a small overscan, and translate a spacer to
+    keep the scrollbar honest. <code>@tanstack/react-virtual</code> or <code>react-window</code>.</p>
+    <p>Pair it with pagination or infinite scroll at the API, stable keys, memoised rows, and no inline arrow
+    functions per row. The point they want: the DOM cost is what kills you, not React.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you keep a search input responsive?</p>
+    <p><b>Debounce</b> the request &mdash; wait until typing pauses. <b>Throttle</b> anything on scroll or
+    resize &mdash; at most once per interval. Abort the previous request so an old response cannot overwrite
+    a newer one. For an expensive render triggered by typing, <code>useDeferredValue</code> keeps the input
+    itself instant while the results lag one frame behind.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you optimise images?</p>
+    <p>Modern format (WebP/AVIF), correct dimensions with <code>srcset</code> so a phone does not download a
+    2000px file, explicit width and height to prevent layout shift, <code>loading="lazy"</code> below the
+    fold and <b>eager plus preload</b> for the LCP image, and a CDN. The Next.js
+    <code>&lt;Image&gt;</code> component does most of it, but know what it is doing.</p>
+  </div>
+
+  <h3>Next.js</h3>
+
+  <div class="qa">
+    <p class="q">Server components vs client components?</p>
+    <p>Server components are the App Router default &mdash; they render on the server, can hit the database
+    directly, and ship <b>zero JavaScript</b>. Client components opt in with <code>'use client'</code> and
+    are for state, effects, and browser APIs.</p>
+    <p class="fu"><b>The follow-up they ask:</b> <code>'use client'</code> marks a boundary, not a file
+    &mdash; everything imported below it becomes client too. So push it to the leaves: keep the page a
+    server component and make the interactive widget the client component.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">CSR, SSR, SSG and ISR &mdash; which would you pick where?</p>
+    <p><b>SSG</b> for marketing and docs; built once, served from a CDN. <b>ISR</b> when that content changes
+    without a redeploy. <b>SSR</b> when the page is personalised and still needs SEO or a fast first paint.
+    <b>CSR</b> behind a login, where SEO is irrelevant and the shell can be cached.</p>
+    <p>Most real apps mix all four by route.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What is hydration, and what is a hydration mismatch?</p>
+    <p>The server sends HTML; React then attaches event listeners to that existing markup instead of
+    recreating it. Until hydration finishes, the page looks ready but does not respond.</p>
+    <p>A mismatch is server HTML that differs from the first client render &mdash;
+    <code>new Date()</code>, <code>Math.random()</code>, <code>window</code>, <code>localStorage</code>, or
+    a browser extension editing the DOM. React warns and re-renders the subtree. The fix is to render the
+    stable version and set the browser-specific value in an effect.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Where do you keep tokens in a Next.js app?</p>
+    <p>An <b>httpOnly, Secure, SameSite cookie</b> &mdash; JavaScript cannot read it, so an XSS bug cannot
+    steal it. <code>localStorage</code> is readable by any script on the page.</p>
+    <p>Short-lived access token, longer refresh token, refresh on the server. And never put a secret in a
+    <code>NEXT_PUBLIC_</code> variable &mdash; that prefix means "inlined into the browser bundle".</p>
+  </div>
+
+  <h3>The browser underneath</h3>
+
+  <div class="qa">
+    <p class="q">Explain the event loop, and where microtasks fit.</p>
+    <p>One thread runs JavaScript. Slow work is handed to browser APIs; their callbacks queue up. After each
+    task the loop <b>drains the entire microtask queue</b> &mdash; promises,
+    <code>queueMicrotask</code>, <code>MutationObserver</code> &mdash; before taking the next macrotask
+    (timers, events, I/O), then paints.</p>
+<pre><code>console.log(1);
+setTimeout(() =&gt; console.log(2), 0);
+Promise.resolve().then(() =&gt; console.log(3));
+console.log(4);
+<span class="c">// 1 4 3 2 — the promise callback beats the zero-delay timer</span></code></pre>
+    <p class="fu"><b>Why it matters for UI:</b> a long task blocks the paint, so the page freezes. That is
+    exactly what INP measures.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Event bubbling, capturing and delegation?</p>
+    <p>An event travels down (capture), reaches the target, then bubbles up. Listeners are on the bubble
+    phase unless you pass <code>{ capture: true }</code>.</p>
+    <p><b>Delegation</b> is one listener on the container that inspects <code>event.target</code> &mdash;
+    fewer listeners, and it works for rows added later. React does this internally at the root.</p>
+    <p class="fu"><b>The pair they ask about:</b> <code>preventDefault</code> stops the browser's default
+    action; <code>stopPropagation</code> stops the travel. Different things.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What is the critical rendering path, and what is reflow vs repaint?</p>
+    <p>HTML &rarr; DOM, CSS &rarr; CSSOM, combine into the render tree, layout, paint, composite.</p>
+    <p><b>Reflow</b> (layout) is recalculating geometry &mdash; expensive. <b>Repaint</b> is redrawing pixels
+    without a geometry change &mdash; cheaper. Animating <code>transform</code> and <code>opacity</code>
+    skips both because the compositor handles them on the GPU; animating <code>top</code> or
+    <code>width</code> reflows every frame.</p>
+    <p class="fu"><b>Layout thrash:</b> reading <code>offsetHeight</code> inside a loop that also writes
+    styles forces a synchronous reflow each iteration. Batch reads, then writes.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What is CORS, really?</p>
+    <p>A browser rule, not a server security feature. The browser blocks a page on origin A from reading a
+    response from origin B unless B says it is allowed, via
+    <code>Access-Control-Allow-Origin</code>.</p>
+    <p>Anything non-simple (a custom header, <code>PUT</code>, a JSON content type) triggers a
+    <b>preflight</b> <code>OPTIONS</code> first. Cookies need <code>credentials: 'include'</code> on the
+    client <em>and</em> <code>Allow-Credentials</code> plus an explicit origin &mdash; the wildcard is
+    rejected with credentials.</p>
+    <p class="fu"><b>Say this and you sound senior:</b> a CORS error is the browser refusing to hand you the
+    response &mdash; the request usually reached the server and ran.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">localStorage vs sessionStorage vs cookies?</p>
+    <p><b>localStorage</b> &mdash; ~5&nbsp;MB, synchronous, survives restarts, readable by any script.
+    <b>sessionStorage</b> &mdash; the same, cleared with the tab. <b>Cookies</b> &mdash; small, sent with
+    every request to that domain, and the only one that can be httpOnly.</p>
+    <p>So: preferences and drafts in localStorage, auth in an httpOnly cookie, and nothing sensitive in
+    either of the first two.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How does browser caching work?</p>
+    <p><code>Cache-Control</code> decides. Hashed asset filenames get
+    <code>max-age=31536000, immutable</code> because a change produces a new filename. HTML gets
+    <code>no-cache</code>, so the browser revalidates with <code>ETag</code> and gets a cheap
+    <code>304</code> when nothing changed.</p>
+  </div>
+
+  <h3>CSS, accessibility and UI</h3>
+
+  <div class="qa">
+    <p class="q">Flexbox or Grid?</p>
+    <p><b>Grid</b> for two-dimensional layout you define up front &mdash; page shells, card galleries,
+    dashboards. <b>Flexbox</b> for one-dimensional distribution along a line &mdash; toolbars, button rows, a
+    label beside a value. They compose: a grid page whose header is a flex row.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Explain the box model, and specificity.</p>
+    <p>Content, padding, border, margin. <code>box-sizing: border-box</code> makes width include padding and
+    border, which is why nearly every codebase sets it globally.</p>
+    <p>Specificity is counted as inline &gt; id &gt; class/attribute/pseudo-class &gt; element; ties go to the
+    later rule. <code>!important</code> wins and is a smell &mdash; it usually means the cascade was already
+    lost.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you make a component accessible?</p>
+    <p>Semantic elements first &mdash; a real <code>&lt;button&gt;</code> gives you focus, Enter, Space and
+    screen-reader semantics that a <code>div</code> with <code>onClick</code> does not. Then: labels tied to
+    inputs, visible focus styles, keyboard operability including Escape and focus trapping in a modal,
+    <code>aria-*</code> only where semantics are missing, alt text, and 4.5:1 contrast.</p>
+    <p class="fu"><b>The rule to quote:</b> no ARIA is better than bad ARIA.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How would you build a dark theme?</p>
+    <p>CSS custom properties for every colour on <code>:root</code>, overridden under a
+    <code>[data-theme="dark"]</code> attribute and <code>prefers-color-scheme</code>. Set the attribute from
+    an inline script in <code>&lt;head&gt;</code> before first paint &mdash; do it in an effect and every
+    navigation flashes white.</p>
+    <p class="fu">Worth mentioning that dark mode is not inverted colours: pure white on pure black smears,
+    so you soften both ends and re-check contrast.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you approach responsive design?</p>
+    <p>Mobile first, min-width media queries, fluid type with <code>clamp()</code>, and container queries
+    when a component's layout should depend on its own width rather than the viewport. Test on a real device
+    or throttled DevTools, and remember touch targets need about 44px.</p>
+  </div>
+
+  <h3>TypeScript in a React codebase</h3>
+
+  <div class="qa">
+    <p class="q">How do you type props, children and events?</p>
+<pre><code>type ButtonProps = {
+  variant?: 'primary' | 'ghost';
+  children: React.ReactNode;
+  onClick?: (e: React.MouseEvent&lt;HTMLButtonElement&gt;) =&gt; void;
+} &amp; React.ComponentPropsWithoutRef&lt;'button'&gt;;</code></pre>
+    <p>Extending the native element's props is the pattern interviewers look for &mdash; it means
+    <code>type</code>, <code>disabled</code> and <code>aria-*</code> all work without being re-declared.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What can TypeScript not protect you from?</p>
+    <p>Anything arriving at runtime. Types are erased at build, so an API response typed as
+    <code>User[]</code> is an assertion, not a check &mdash; if the backend changes a field you get
+    <code>undefined</code> at runtime with a green build. Validate at the boundary with Zod, and let the type
+    be inferred from the schema so there is one source of truth.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Give a discriminated union you would actually use in UI.</p>
+<pre><code>type State =
+  | { status: 'idle' }
+  | { status: 'loading' }
+  | { status: 'error'; error: string }
+  | { status: 'success'; data: Invoice[] };</code></pre>
+    <p>It kills the classic bug of <code>isLoading</code>, <code>error</code> and <code>data</code> as three
+    independent booleans that can contradict each other. Impossible states stop compiling.</p>
+  </div>
+
+  <h3>Testing</h3>
+
+  <div class="qa">
+    <p class="q">What do you test in a frontend app, and with what?</p>
+    <p><b>Vitest/Jest plus React Testing Library</b> for components and hooks, <b>MSW</b> to mock at the
+    network layer rather than mocking fetch, and <b>Playwright</b> for a handful of critical end-to-end
+    journeys &mdash; login, checkout, the one flow that must never break.</p>
+    <p>The principle behind RTL is the sentence to quote: <b>test what the user sees, not how the component
+    is implemented</b>. Query by role and label, not by class name; assert on rendered output, not on state.
+    A test that survives a refactor is the one worth writing.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you test something asynchronous?</p>
+    <p><code>findBy*</code> queries and <code>waitFor</code>, which retry until the assertion passes.
+    <code>userEvent</code> rather than <code>fireEvent</code>, because it reproduces the real sequence of
+    events a user generates. And no arbitrary <code>setTimeout</code> in tests &mdash; that is how flakiness
+    gets in.</p>
+  </div>
+
+  <h3>Errors and the real world</h3>
+
+  <div class="qa">
+    <p class="q">How do you handle errors so a user never sees a blank screen?</p>
+    <p><b>Error boundaries</b> at route level, and around any risky widget, so one crashing chart does not
+    take down the page. Note what they do not catch: event handlers, async code and SSR &mdash; those need
+    normal try/catch.</p>
+    <p>Then a retryable fallback UI, an error state per query, and Sentry with source maps so you get a real
+    stack trace rather than minified noise.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you handle loading states well?</p>
+    <p>Skeletons that match the final layout rather than a spinner, so there is no shift when data lands.
+    Optimistic updates for actions that almost always succeed, with a rollback path. And keep the previous
+    data visible while refetching instead of flashing back to a skeleton.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How would you design a reusable component library?</p>
+    <p>Design tokens as CSS variables so theming is one layer. Headless primitives (Radix) for behaviour and
+    accessibility, styled by you. A composition API rather than twenty boolean props &mdash;
+    <code>&lt;Card&gt;&lt;Card.Header/&gt;&lt;/Card&gt;</code> instead of <code>showHeader</code>. Forwarded
+    refs and spread rest props so the component behaves like the element it wraps. Storybook as the living
+    documentation, and a changelog, because other teams depend on it.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">"How would you build an autocomplete?" &mdash; the classic design question.</p>
+    <p>Answer in layers, out loud:</p>
+    <ul>
+      <li><b>Input</b> &mdash; controlled, debounced about 250ms, request aborted on the next keystroke so a
+      slow old response cannot overwrite a new one.</li>
+      <li><b>Cache</b> &mdash; keyed by query, so backspacing is instant.</li>
+      <li><b>Rendering</b> &mdash; virtualise if the list is long, highlight the match.</li>
+      <li><b>Accessibility</b> &mdash; <code>role="combobox"</code>, arrow keys, Enter, Escape,
+      <code>aria-activedescendant</code>, and an <code>aria-live</code> count of results.</li>
+      <li><b>Edge cases</b> &mdash; empty state, error state, minimum query length, mobile keyboard.</li>
+    </ul>
+    <p class="fu">The accessibility and the race condition are the two halves most candidates miss, and they
+    are the two the interviewer is waiting for.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What would you do first in a legacy React codebase?</p>
+    <p>Read before changing: find the routes, the data layer and the state. Add TypeScript incrementally with
+    <code>allowJs</code> rather than a big-bang rewrite. Put a test around anything you are about to touch.
+    Then improve on the paths you are already working in, and leave a written note of what you would fix
+    given a free week &mdash; rewrites nobody asked for are how frontend teams lose trust.</p>
+  </div>

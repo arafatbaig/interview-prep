@@ -1,0 +1,84 @@
+/* ============================================================
+   MOBILE DRAWER — the styling it never got
+
+   The contents list was styled as `.sidebar` only. The drawer
+   renders the same markup, so on a phone it fell back to browser
+   defaults: the ordered list drew its own "1." beside our "01",
+   and every link was underlined. It looked broken because it was.
+
+   Everything below is the sidebar's structural styling, applied
+   to the drawer too. Sizes stay in the later block that follows
+   the reading-size control.
+   ============================================================ */
+
+.drawer .group + .group { margin-top: 26px; }
+
+.drawer .grouptitle {
+  display: flex; align-items: center; gap: 8px;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-weight: 600; line-height: 1;
+  letter-spacing: .13em; text-transform: uppercase; color: var(--faint);
+  margin: 0 0 10px; padding-bottom: 8px; border-bottom: 1px solid var(--rule);
+}
+
+.drawer .dot { border-radius: 50%; flex: none; }
+
+/* The fix that matters: no native list numbering beside ours. */
+.drawer ol { list-style: none; margin: 0; padding: 0; }
+
+.drawer a {
+  display: flex; align-items: baseline;
+  border-radius: 8px;
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-left: 2px solid transparent;
+}
+
+.drawer a .n {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-weight: 600; line-height: 1.5;
+  color: var(--faint); flex: none;
+}
+
+.drawer a.on .n { color: var(--accent); }
+
+/* The drawer header is a link and a button, not body copy. */
+.drawer .drawerhead .brand { text-decoration: none; }
+.drawer .drawerhead .iconbtn {
+  font-size: 13px; padding: 7px 12px;
+  border: 1px solid var(--rule); border-radius: 8px; color: var(--muted);
+}
+
+/* ============================================================
+   PHONE READING SIZE
+
+   The mobile block hard-coded `.book { font-size: 16.6px }`,
+   which overrode `var(--read)` — so on a phone the size control
+   did nothing at all. Sizes now come from the variable, and the
+   default is a comfortable reading size rather than a compact one.
+   ============================================================ */
+
+@media (max-width: 700px) {
+  :root            { --read: 18px; }
+  :root[data-size="s"] { --read: 16.5px; }
+  :root[data-size="m"] { --read: 18px; }
+  :root[data-size="l"] { --read: 20px; }
+
+  .book       { font-size: var(--read); line-height: 1.75; }
+  .book p     { font-size: var(--read); margin-bottom: 20px; }
+  .book li    { font-size: var(--read); line-height: 1.7; margin-bottom: 10px; }
+  .book .lede { font-size: calc(var(--read) * .98); }
+
+  .book .qa > .q { font-size: calc(var(--read) * 1.06); line-height: 1.42; }
+  .book .ans p, .book .say p, .book .hi p, .book .warnbox p { font-size: var(--read); }
+
+  .book h3 { font-size: calc(var(--read) * 1.32); line-height: 1.24; }
+  .book h4 { font-size: calc(var(--read) * 1.04); }
+
+  /* Prose needs the margin back; code and tables keep scrolling. */
+  main.content { padding-left: 16px; padding-right: 16px; }
+
+  .drawer a { padding: 13px 12px; font-size: calc(var(--read) * .92); line-height: 1.45; gap: 12px; }
+  .drawer a .n { font-size: calc(var(--read) * .72); width: 24px; }
+  .drawer .grouptitle { font-size: calc(var(--read) * .68); }
+}
