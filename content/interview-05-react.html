@@ -1,164 +1,189 @@
-<h3>Fundamentals</h3>
+  <p class="lede">Every answer here is written the way you would <em>say</em> it in the room &mdash; a direct
+  claim first, then how it works, then something from your own code. Read them out loud once; that is the
+  only way the phrasing sticks.</p>
+
+  <h3>Fundamentals</h3>
 
   <div class="qa">
-    <p class="q">What is React and what makes it different?</p>
-    <p>A library for building UIs from components. The core idea is that the UI is a <b>function of
-    state</b> &mdash; you describe what the screen should look like for a given state, and React works out the
-    DOM changes. You never write "find this node and update its text".</p>
-    <p>Different from Angular in being a library, not a framework &mdash; routing, data fetching and forms are
-    your choice. Different from vanilla JS in being declarative rather than imperative.</p>
+    <p class="q">What is React, and why use it?</p>
+    <p>"React is a library for building UIs out of components. The idea that matters is that the UI is a
+    function of state &mdash; I describe what the screen should look like for a given state, and React works
+    out which DOM changes get it there. I never write 'find this node and change its text'."</p>
+    <p>"The practical benefit is that I reason about one thing, the state, instead of every possible path the
+    DOM took to get to its current shape. On Workzaa that is the difference between a form I can trust and
+    one I have to debug by clicking."</p>
+    <p class="fu"><b>If they push on library vs framework:</b> "React is deliberately only the view layer
+    &mdash; routing, data fetching and forms are my choice. That is why the React answer is always 'it
+    depends what you paired it with'."</p>
   </div>
 
   <div class="qa">
-    <p class="q">What is JSX and how does it work?</p>
-    <p>Syntax that looks like HTML inside JavaScript. The browser doesn't understand it &mdash; a compiler
-    (Babel, or Vite's esbuild in your case) turns it into function calls.</p>
-<pre><code>&lt;h1 className="x"&gt;Hi&lt;/h1&gt;
-<span class="c">// becomes roughly</span>
-React.createElement('h1', { className: 'x' }, 'Hi')</code></pre>
-    <p>That's why it's <code>className</code> not <code>class</code> (a reserved word), and why any
-    JavaScript expression works inside <code>{}</code> &mdash; it's all just arguments to a function call.</p>
-  </div>
-
-  <div class="qa">
-    <p class="q">Functional vs class components?</p>
-    <p>Class components were the old way of holding state and lifecycle, with <code>this.state</code>,
-    <code>setState</code> and <code>componentDidMount</code>. Since hooks (16.8), function components do all
-    of it with less ceremony and no <code>this</code> confusion. Everything new is functional &mdash; including
-    all of ours &mdash; but you should recognise class syntax in older codebases.</p>
+    <p class="q">What is JSX?</p>
+    <p>"JSX is syntax that looks like HTML but compiles to function calls. The browser never sees it &mdash;
+    the build step turns it into JavaScript."</p>
+<pre><code>&lt;h1 className="title"&gt;Hi&lt;/h1&gt;
+<span class="c">// compiles to roughly</span>
+React.createElement('h1', { className: 'title' }, 'Hi')</code></pre>
+    <p>"Once you see that, two things stop being arbitrary: it is <code>className</code> because
+    <code>class</code> is a reserved word in JavaScript, and anything inside curly braces works because it is
+    just an argument to a function call."</p>
   </div>
 
   <div class="qa">
     <p class="q">Props vs state?</p>
-    <p><b>Props</b> come from the parent, are read-only inside the component, and are how data flows down.
-    <b>State</b> is owned by the component, mutable through its setter, and causes a re-render when it
-    changes. One-liner worth memorising: <b>props are arguments, state is memory.</b></p>
-  </div>
-
-  <div class="qa">
-    <p class="q">Explain the component lifecycle.</p>
-    <p>Three phases: <b>mount</b>, <b>update</b>, <b>unmount</b>. In classes those were
-    <code>componentDidMount</code>, <code>componentDidUpdate</code>, <code>componentWillUnmount</code>. With
-    hooks all three are <code>useEffect</code>: empty dependency array = mount only, populated array = when
-    those change, returned cleanup function = unmount (and before every re-run).</p>
+    <p>"Props come from the parent and are read-only inside the component. State is owned by the component
+    and changing it triggers a re-render. The one-liner I use is: <b>props are arguments, state is
+    memory</b>."</p>
+    <p>"So the real question in any component is which of the two a value should be. If the parent already
+    knows it, it is a prop. If it only exists because of something the user did here, it is state."</p>
   </div>
 
   <div class="qa">
     <p class="q">What is the virtual DOM?</p>
-    <p>A lightweight JavaScript object tree mirroring the real DOM. On a state change React builds a new
-    tree, <b>diffs</b> it against the previous one, and applies only the differences to the real DOM in one
-    batch. Real DOM operations are expensive &mdash; each can trigger layout and paint &mdash; while comparing plain
-    objects is cheap.</p>
-    <p class="fu"><b>Be honest if pushed:</b> the virtual DOM isn't automatically faster than hand-written
-    DOM code. Its real value is making <em>declarative</em> UI affordable &mdash; describing the result instead
-    of the steps, without an unacceptable performance price.</p>
+    <p>"It is a lightweight JavaScript object tree that mirrors the real DOM. When state changes React builds
+    a new tree, compares it against the previous one, and applies only the differences &mdash; in one batch.
+    Comparing plain objects is cheap; touching the real DOM is not, because each change can trigger layout
+    and paint."</p>
+    <p class="fu"><b>Be honest if they push, it scores points:</b> "the virtual DOM is not automatically
+    faster than hand-written DOM code. A careful developer updating one node directly will win. What it buys
+    is <em>declarative</em> UI at an acceptable price &mdash; I describe the result instead of the steps, and
+    I do not pay for that in performance."</p>
   </div>
 
   <div class="qa">
-    <p class="q">How do you handle events? What is conditional rendering?</p>
-    <p>camelCase props taking a function: <code>onClick={handleClick}</code> &mdash; the function itself, not a
-    call. React wraps native events in a <b>SyntheticEvent</b> and attaches listeners at the root container
-    rather than each node &mdash; event delegation at scale.</p>
-    <p>Conditional rendering is just JavaScript: ternaries, <code>&amp;&amp;</code>, or early returns.</p>
-    <p class="fu"><b>The gotcha:</b> <code>{count &amp;&amp; &lt;List/&gt;}</code> renders a literal
-    <code>0</code> when count is zero, because <code>0</code> is falsy but still renderable. Use
-    <code>count &gt; 0 &amp;&amp; &hellip;</code>. Interviewers love this one.</p>
+    <p class="q">How do events work in React?</p>
+    <p>"You pass a function, not a call: <code>onClick={handleClick}</code>. React wraps the native event in
+    a SyntheticEvent so behaviour is consistent across browsers, and it attaches the real listener at the
+    root container rather than on each node &mdash; event delegation, done for you."</p>
+    <p class="fu"><b>The trap they like:</b> "<code>{count &amp;&amp; &lt;List/&gt;}</code> renders a literal
+    zero when count is 0, because 0 is falsy but still renderable. I write
+    <code>count &gt; 0 &amp;&amp; …</code>."</p>
   </div>
 
-  <h3>Hooks and optimisation</h3>
+  <h3>Hooks</h3>
 
   <div class="qa">
-    <p class="q">What are hooks and why were they introduced?</p>
-    <p>Functions that let function components use state and lifecycle. They exist because the class-based
-    solutions for sharing stateful logic &mdash; HOCs and render props &mdash; produced deeply nested "wrapper hell";
-    lifecycle methods bundled unrelated concerns together (a subscription set up in
-    <code>componentDidMount</code> and torn down in <code>componentWillUnmount</code>, far apart); and
-    <code>this</code> was a constant source of bugs.</p>
-    <p><b>The two rules:</b> call hooks only at the top level, never inside conditions or loops; and only
-    from React functions. React tracks hooks <em>by call order</em>, so a conditional hook shifts the whole
-    list and breaks state.</p>
+    <p class="q">Why were hooks introduced?</p>
+    <p>"Three problems with classes. Sharing stateful logic meant HOCs or render props, which produced
+    wrapper hell in the tree. Lifecycle methods bundled unrelated concerns &mdash; a subscription set up in
+    <code>componentDidMount</code> and torn down in <code>componentWillUnmount</code>, two hundred lines
+    apart. And <code>this</code> was a permanent source of bugs."</p>
+    <p>"Hooks group code by <em>concern</em> instead of by lifecycle. One effect owns its setup and its
+    cleanup, right next to each other."</p>
+    <p class="fu"><b>Then give the rules:</b> "top level only, never in a condition or a loop, and only from
+    React functions &mdash; because React tracks hooks by call order. A conditional hook shifts the whole
+    list and your state lands on the wrong hook."</p>
   </div>
 
   <div class="qa">
-    <p class="q">Explain useState and useEffect.</p>
+    <p class="q">Explain <code>useState</code> and <code>useEffect</code>.</p>
 <pre><code>const [count, setCount] = useState(0);
 
 useEffect(() =&gt; {
   const id = setInterval(tick, 1000);
-  return () =&gt; clearInterval(id);   <span class="c">// cleanup</span>
-}, [delay]);                         <span class="c">// re-run only when delay changes</span></code></pre>
-    <p><code>useState</code> returns the current value and a setter; calling the setter schedules a
-    re-render. <code>useEffect</code> runs <em>after</em> render, for side effects.</p>
-    <p>The dependency array is the whole game: <b>omitted</b> = every render, <b>empty</b> = once on mount,
-    <b>populated</b> = when those change. The returned function cleans up, running before every re-run as
-    well as on unmount.</p>
-    <p class="fu"><b>Say this and you sound senior:</b> "data fetching in <code>useEffect</code> needs care &mdash;
-    race conditions when params change fast, and no caching. That's exactly why we use TanStack Query
-    instead of hand-rolled effects."</p>
+  return () =&gt; clearInterval(id);   <span class="c">// cleanup — runs before every re-run and on unmount</span>
+}, [delay]);                         <span class="c">// re-runs only when delay changes</span></code></pre>
+    <p>"<code>useState</code> gives me the current value and a setter; calling the setter schedules a
+    re-render. <code>useEffect</code> runs <em>after</em> the render is painted, and it is for side effects
+    &mdash; things outside React."</p>
+    <p>"The dependency array is the whole game. Omitted means every render, empty means once on mount,
+    populated means when those values change. And the returned function is the cleanup &mdash; every
+    subscription, timer and listener I create needs one, or I leak."</p>
+    <p class="fu"><b>Say this and you sound senior:</b> "fetching inside <code>useEffect</code> by hand needs
+    care &mdash; race conditions when the id changes fast, no caching, no retry. That is exactly why I reach
+    for TanStack Query rather than hand-rolling it."</p>
   </div>
 
   <div class="qa">
-    <p class="q">Context API, HOCs, lifting state up</p>
-    <p><b>Context</b> passes data through the tree without prop-drilling &mdash; ours holds auth and toasts.
-    It's not a state manager: every consumer re-renders when the value changes, so it suits low-frequency
-    global values, not fast-changing data.</p>
-    <p><b>HOC</b> &mdash; a function taking a component and returning an enhanced one,
-    <code>withAuth(Profile)</code>. Pre-hooks pattern; it nests wrappers and obscures where props come from.
-    Custom hooks replaced it for almost every case.</p>
-    <p><b>Lifting state up</b> &mdash; when two siblings need the same data, move it to their nearest common
-    parent. When the lifting goes too many levels, that's the signal to use context or a query cache.</p>
+    <p class="q">When should you <em>not</em> use an effect?</p>
+    <p>"When the value can be computed from props and state during render. An effect to derive data costs a
+    second render, shows the wrong value for a frame, and gives me a dependency array to get wrong."</p>
+<pre><code><span class="c">// wrong — two renders and a flash of the stale name</span>
+useEffect(() =&gt; setFullName(`${first} ${last}`), [first, last]);
+
+<span class="c">// right — it was never state</span>
+const fullName = `${first} ${last}`;</code></pre>
+    <p>"My rule is that an effect is for synchronising with something <em>outside</em> React &mdash; the DOM,
+    a timer, a subscription, an imperative library. If nothing outside React is involved, it probably should
+    not be an effect."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What is a stale closure?</p>
+    <p>"Every render creates fresh variables, and a callback closes over the values from the render that
+    created it. If that callback runs later &mdash; inside an interval, a subscription, after an await
+    &mdash; it still sees the old values. That is the bug where a counter in a
+    <code>setInterval</code> sticks at 1."</p>
+    <p>"I fix it with the updater form, <code>setCount(c =&gt; c + 1)</code>, so I never read the old value;
+    or with correct dependencies so the callback is recreated; or with a ref when I genuinely need 'the
+    latest' without re-subscribing."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">When do you use a ref instead of state?</p>
+    <p>"When changing the value should not re-render. A DOM node, a timer id, a previous value, an
+    AbortController, a 'has this already run' flag. Writing to <code>ref.current</code> renders
+    nothing."</p>
+    <p class="fu"><b>And the boundary:</b> "anything the user sees must be state. If I write a ref and then
+    force an update to show it, that was state and I was being clever for no reason."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What makes a good custom hook?</p>
+    <p>"A function starting with <code>use</code> that calls other hooks. The thing people get wrong is what
+    it shares: it shares <b>logic, not state</b>. Two components calling <code>useCart()</code> get two
+    independent states &mdash; which is exactly why shared state needs context or a store."</p>
+    <p>"A good one owns a complete concern including its cleanup, and returns a small API.
+    <code>useDebounce</code>, <code>useMediaQuery</code>, <code>useOnClickOutside</code>. On our codebase it
+    is one hook per endpoint, so a component never touches fetch directly."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Context, HOCs and lifting state up.</p>
+    <p>"<b>Context</b> passes data through the tree without prop drilling &mdash; ours holds auth and toasts.
+    But I would be careful calling it a state manager: it has no selectors, so every consumer re-renders when
+    any part of the value changes. It suits low-frequency global values, not fast-changing data."</p>
+    <p>"<b>HOCs</b> are the pre-hooks pattern &mdash; a function taking a component and returning an enhanced
+    one, <code>withAuth(Profile)</code>. Custom hooks replaced them for nearly everything because they add no
+    wrapper and it stays obvious where a value came from."</p>
+    <p>"<b>Lifting state up</b> is what you do when two siblings need the same value &mdash; move it to their
+    nearest common parent. When you find yourself lifting four levels, that is the signal for context or a
+    query cache, not more lifting."</p>
+    <p class="fu"><b>The follow-up:</b> "how would you make context faster?" &mdash; "split it into two
+    providers, one for the value and one for the dispatch functions, and memoise the value object. Then
+    components that only dispatch never re-render."</p>
   </div>
 
   <div class="qa">
     <p class="q">Controlled vs uncontrolled components?</p>
-    <p><b>Controlled:</b> React state is the source of truth &mdash; <code>value={x}</code> plus
-    <code>onChange</code>. Every keystroke goes through state, making validation and formatting
-    straightforward. <b>Uncontrolled:</b> the DOM keeps the value and you read it with a ref. Less code, less
-    re-rendering, but you can't react as it changes.</p>
-    <p>Default to controlled; use uncontrolled for file inputs (always uncontrolled) and very large forms
-    where per-keystroke re-rendering hurts.</p>
+    <p>"Controlled means React state is the source of truth &mdash; <code>value</code> plus
+    <code>onChange</code>, every keystroke through state, which makes validation and dependent fields
+    straightforward. Uncontrolled means the DOM keeps the value and I read it with a ref or on submit."</p>
+    <p>"I default to controlled. I go uncontrolled for file inputs, which are always uncontrolled, and for
+    large forms where a re-render on every keystroke is felt &mdash; which is the reason React Hook Form is
+    uncontrolled by design."</p>
   </div>
 
   <div class="qa">
-    <p class="q"><code>React.memo</code>, <code>useMemo</code>, <code>useCallback</code></p>
-    <p><code>React.memo</code> skips re-rendering when props are shallowly equal. <code>useMemo</code> caches
-    a computed <b>value</b>; <code>useCallback</code> caches a <b>function reference</b>. In fact
-    <code>useCallback(fn, d)</code> is exactly <code>useMemo(() =&gt; fn, d)</code>.</p>
-    <p class="fu"><b>The answer they're actually testing:</b> when <code>memo</code> does <em>nothing</em>.
-    Pass an inline object, array or arrow function as a prop and a new reference is created every render, the
-    shallow comparison fails, and <code>memo</code> costs you a comparison for no benefit. Which is exactly
-    why <code>useCallback</code> and <code>useMemo</code> exist alongside it. And volunteer the downside:
-    they aren't free &mdash; memory plus a dependency check every render. Measure first.</p>
-  </div>
-
-  <div class="qa">
-    <p class="q">Custom hooks, error boundaries, portals, Suspense</p>
-    <p><b>Custom hook</b> &mdash; a function starting with <code>use</code> that calls other hooks. Unlike an HOC
-    it adds no wrapper to the tree, and each caller gets its <b>own independent state</b> &mdash; the logic is
-    shared, not the state. <em>Ours: one hook per endpoint in <code>queries.ts</code>.</em></p>
-    <p><b>Error boundary</b> &mdash; a class component with <code>componentDidCatch</code> /
-    <code>getDerivedStateFromError</code> that catches render errors in its subtree and shows a fallback.
-    It does <em>not</em> catch errors in event handlers or async code. <em>Ours: a route-level boundary plus
-    system pages, so a thrown render error isn't a white screen.</em></p>
-    <p><b>Portal</b> &mdash; renders children into a different DOM node while staying in the React tree (events
-    still bubble through React's tree). For modals and tooltips escaping <code>overflow: hidden</code>.</p>
-    <p><b>Suspense</b> &mdash; declaratively shows a fallback while something below is not ready. Today that's
-    mostly lazy-loaded components; with a supporting framework it also covers data.</p>
+    <p class="q">Error boundaries, portals and Suspense.</p>
+    <p>"<b>Error boundary</b> &mdash; a class component with <code>getDerivedStateFromError</code> that
+    catches render errors in its subtree and shows a fallback instead of a white screen. It does <em>not</em>
+    catch event handlers or async code; those need normal try/catch. We have one at route level so a single
+    broken widget does not take the page down."</p>
+    <p>"<b>Portal</b> &mdash; renders children into a different DOM node while staying in the React tree, so
+    events still bubble through React. That is how a modal escapes an
+    <code>overflow: hidden</code> parent."</p>
+    <p>"<b>Suspense</b> &mdash; declaratively shows a fallback while something below it is not ready. Today
+    that is mostly lazy-loaded components; with a framework behind it, data too."</p>
   </div>
 
   <h3>Reconciliation &mdash; and why keys matter</h3>
-  <p>Everyone can say "React uses a virtual DOM". Almost nobody can say <em>how it decides what changed</em>,
-  which is the actual question. Comparing two arbitrary trees properly is O(n&sup3;); React gets it to
-  <b>O(n)</b> with two assumptions:</p>
-  <ol>
-    <li><b>Different element types produce different trees.</b> If a <code>&lt;div&gt;</code> becomes a
-    <code>&lt;span&gt;</code>, React tears the whole subtree down and rebuilds it, <b>destroying its
-    state</b>.</li>
-    <li><b>Keys tell React which children are the same across renders.</b> Without them it can only compare
-    by position.</li>
-  </ol>
 
-  <div class="figwrap">
+  <p>Everyone can say "React uses a virtual DOM". Almost nobody can say <em>how it decides what changed</em>,
+  and that is the actual question. Comparing two arbitrary trees properly is O(n&sup3;); React gets it to
+  <b>O(n)</b> with two assumptions.</p>
+
+<div class="figwrap">
   <figure>
     <svg viewBox="0 0 740 300" role="img" aria-label="Comparing index keys and stable id keys when an item is inserted at the top of a list: with index keys every row shifts and React patches all of them, mismatching held state; with id keys React matches rows by identity and inserts only the new one">
       <defs>
@@ -229,74 +254,122 @@ useEffect(() =&gt; {
   </figure>
   </div>
 
-  <div class="say">
-    <span class="lab">Say this &mdash; 35 seconds</span>
-    <p>"Reconciliation is how React works out the minimum set of DOM operations between two renders. Diffing
-    two arbitrary trees is cubic, so React makes two assumptions to get it to linear."</p>
-    <p>"First, <b>different element types mean different trees</b> &mdash; if the type changes, React destroys the
-    subtree and rebuilds it, which also throws away that subtree's state."</p>
-    <p>"Second, <b>keys identify children across renders</b>. Without a key React compares by position, so
-    inserting at the top makes every position mean something different and it patches everything. With a
-    stable key it recognises the same item moved and only inserts the new node."</p>
-    <p>"<b>The real cost of index keys isn't performance, it's correctness</b> &mdash; state held inside a row
-    stays with the position rather than the item, so a checked checkbox ends up on the wrong row."</p>
+  <div class="qa">
+    <p class="q">How does reconciliation work, and why do keys matter?</p>
+    <p>"Comparing two arbitrary trees is cubic, so React makes two assumptions to get it down to linear."</p>
+    <p>"First, <b>different element types mean different trees</b>. If a <code>div</code> becomes a
+    <code>span</code>, React does not look inside &mdash; it destroys the subtree and rebuilds it, and that
+    throws away the subtree's state."</p>
+    <p>"Second, <b>keys identify children across renders</b>. Without a key React can only compare by
+    position, so inserting one row at the top makes every position mean something different and it patches
+    every row. With a stable key it recognises that the same item simply moved, and inserts one node."</p>
+    <p>"And the part worth landing: <b>the real cost of index keys is not performance, it is
+    correctness</b>. State held inside a row &mdash; a ticked checkbox, a half-typed input, an expanded panel
+    &mdash; stays with the position instead of the item. So the tick ends up on the wrong row."</p>
   </div>
 
   <div class="warnbox">
     <span class="lab">When index keys are fine</span>
     <p>If the list is <b>never reordered, filtered or inserted into</b>, and rows hold no state, index keys
-    are harmless. Saying this shows judgement rather than a memorised rule &mdash; "avoid index keys" as an
-    absolute is the junior answer.</p>
+    are harmless. Saying that shows judgement rather than a memorised rule &mdash; "never use index keys" as
+    an absolute is the junior answer.</p>
   </div>
 
   <div class="hi">
     <span class="lab">Hinglish</span>
-    <p>React ko har render pe decide karna hota hai: <b>kya kya badla?</b> Do shortcut leta hai. <b>Pehla:</b>
-    tag badal gaya to andar dekhta hi nahi &mdash; poora subtree naya banata hai, state bhi chala jaata hai.
-    <b>Doosra &mdash; key</b>, jo batati hai "ye wahi item hai jo pichli baar tha".</p>
-    <p>List ke <b>upar</b> naya item add karo. Index key ke saath: index 0 pe pehle Ana thi, ab Zed hai &mdash;
+    <p>React ko har render pe decide karna hota hai: <b>kya kya badla?</b> Do shortcut leta hai.
+    <b>Pehla:</b> tag hi badal gaya to andar dekhta hi nahi &mdash; poora subtree naya banata hai, state bhi
+    chala jaata hai. <b>Doosra &mdash; key</b>, jo batati hai "ye wahi item hai jo pichli baar tha".</p>
+    <p>List ke <b>upar</b> naya item daalo. Index key ke saath: index 0 pe pehle Ana thi, ab Zed hai &mdash;
     React ko lagta hai naam badal gaya, to har row update kar deta hai. Row ke andar checkbox tha to
-    <b>Ana ka tick Zed pe chala jaata hai</b>.</p>
-    <p>Yahi asli point hai &mdash; problem <b>slow hone ki nahi, galat hone ki</b> hai.</p>
+    <b>Ana ka tick Zed pe chala jaata hai</b>. Asli point yahi hai &mdash; problem <b>slow hone ki nahi,
+    galat hone ki</b> hai.</p>
   </div>
 
-  <h3>React 18: batching, transitions, StrictMode</h3>
+  <h3>Rendering and performance</h3>
 
-  <h5>Automatic batching</h5>
-  <p>Batching means several state updates cause <b>one</b> re-render. React 17 batched only inside React
-  event handlers. React 18 batches <b>everywhere</b> &mdash; including promises, <code>setTimeout</code> and
-  native handlers.</p>
-<pre><code>function handle() {
-  setCount(c =&gt; c + 1);
-  setFlag(f =&gt; !f);
-}
-<span class="c">// React 17 in a click handler: 1 render. Inside a fetch .then: 2 renders.</span>
-<span class="c">// React 18: 1 render in both cases.</span></code></pre>
+  <div class="qa">
+    <p class="q">What causes a component to re-render?</p>
+    <p>"Three things only: its own state changed, its parent re-rendered, or a context it consumes changed.
+    Props changing is not a separate reason &mdash; props change because the parent re-rendered."</p>
+    <p class="fu"><b>The follow-up:</b> "does a parent re-render force the child to re-render?" &mdash; "yes,
+    by default, even with identical props. React does not compare props unless the child is wrapped in
+    <code>memo</code>. But a re-render is not a DOM update &mdash; React runs the function, diffs the result,
+    and usually touches nothing."</p>
+  </div>
 
-  <h5>Transitions</h5>
-  <p>Some updates are urgent (typing must appear instantly) and some aren't (re-filtering ten thousand rows).
-  Before 18, React couldn't tell, so a slow update blocked the keystroke.</p>
+  <div class="qa">
+    <p class="q"><code>React.memo</code>, <code>useMemo</code> and <code>useCallback</code>.</p>
+    <p>"<code>memo</code> skips a child's re-render when its props are shallow-equal. <code>useMemo</code>
+    caches a computed value. <code>useCallback</code> caches a function reference &mdash; in fact
+    <code>useCallback(fn, d)</code> is exactly <code>useMemo(() =&gt; fn, d)</code>."</p>
+<pre><code><span class="c">// memo does nothing here — onPick is a new reference every render</span>
+&lt;MemoRow onPick={() =&gt; pick(id)} /&gt;
+
+<span class="c">// they work as a pair, or not at all</span>
+const onPick = useCallback(() =&gt; pick(id), [id]);
+&lt;MemoRow onPick={onPick} /&gt;</code></pre>
+    <p class="fu"><b>What they are really testing:</b> when <code>memo</code> does nothing. "Pass an inline
+    object, array or arrow function and a new reference is created every render, the shallow comparison
+    fails, and I have paid for a comparison that can never succeed. That is exactly why
+    <code>useCallback</code> exists next to it." Then volunteer the cost: "they are not free &mdash; memory
+    plus a dependency check every render. I measure with the Profiler first."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">A list of ten thousand rows is janky. What do you do?</p>
+    <p>"Virtualise it &mdash; render only the visible window plus a small overscan, with a spacer keeping the
+    scrollbar honest. <code>@tanstack/react-virtual</code> or <code>react-window</code>. Ten thousand DOM
+    nodes is the problem, and no amount of memo fixes that."</p>
+    <p>"Alongside that: paginate at the API, stable keys, memoised rows, and no new arrow function per row.
+    And if the jank is on typing rather than scrolling, that is <code>useDeferredValue</code> or a
+    transition, not virtualisation."</p>
+  </div>
+
+  <h3>React 18 and concurrent features</h3>
+
+  <div class="qa">
+    <p class="q">What is automatic batching?</p>
+    <p>"Batching means several state updates cause one re-render. React 17 only batched inside React event
+    handlers &mdash; so two updates inside a <code>.then</code> caused two renders. React 18 batches
+    everywhere: promises, timeouts, native handlers."</p>
+<pre><code>setCount(c =&gt; c + 1);
+setFlag(f =&gt; !f);
+<span class="c">// React 17 in a click handler: 1 render. Inside fetch().then: 2 renders.</span>
+<span class="c">// React 18: 1 render in both.</span></code></pre>
+    <p class="fu"><b>The classic trap alongside it:</b> "calling <code>setCount(count + 1)</code> twice adds
+    one, because both read the same stale value. The updater form queues both and adds two."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What is a transition, and what does "concurrent" actually mean?</p>
+    <p>"Some updates are urgent &mdash; a keystroke must appear now. Some are not &mdash; re-filtering ten
+    thousand rows can wait. Before 18, React could not tell the difference, so the slow update blocked the
+    keystroke."</p>
 <pre><code>const [isPending, startTransition] = useTransition();
 
-setQuery(value);                                    <span class="c">// urgent</span>
-startTransition(() =&gt; setResults(filter(value)));   <span class="c">// interruptible</span></code></pre>
-  <p>A transition update can be <b>interrupted and thrown away</b> if something more urgent arrives. That's
-  what "concurrent" means in practice.</p>
+setQuery(value);                                   <span class="c">// urgent — the input</span>
+startTransition(() =&gt; setResults(filter(value))); <span class="c">// interruptible — the results</span></code></pre>
+    <p>"A transition update can be interrupted and thrown away if something more urgent arrives. That is what
+    concurrent means in practice &mdash; React can start rendering, pause, and abandon that work."</p>
+  </div>
 
-  <h5>StrictMode double-rendering</h5>
-  <p>In development, StrictMode intentionally renders twice and runs effects twice (mount &rarr; unmount &rarr;
-  mount). Not a bug, doesn't happen in production. It exists to surface <b>impure render functions</b> and
-  <b>effects with no cleanup</b>.</p>
+  <div class="qa">
+    <p class="q">Why does everything render twice in development?</p>
+    <p>"StrictMode. In development React deliberately renders twice and mounts, unmounts and remounts every
+    component. It is not a bug and it does not happen in production."</p>
+    <p>"It exists to surface two real problems: impure render functions, and effects with no cleanup. If a
+    component breaks under StrictMode &mdash; a doubled listener, a duplicate request &mdash; it is genuinely
+    broken and would leak on any real remount."</p>
+  </div>
 
   <div class="hi">
     <span class="lab">Hinglish</span>
     <p><b>Batching:</b> pehle promise ke andar do state update = do render. React 18 mein <b>ek hi</b>, kahin
     se bhi karo.</p>
-    <p><b>Transition:</b> React ko batana ki "ye update zaroori nahi, ruk sakta hai". Typing zaroori hai,
-    10,000 results filter karna ruk sakta hai. <code>startTransition</code> ke andar daalo &mdash; React usko
-    beech mein chhod ke typing pehle dikha dega.</p>
+    <p><b>Transition:</b> React ko batana ki "ye update itna zaroori nahi, ruk sakta hai". Typing zaroori
+    hai, 10,000 results filter karna ruk sakta hai. <code>startTransition</code> ke andar daalo &mdash; React
+    usko beech mein chhod ke pehle typing dikhayega.</p>
     <p><b>StrictMode:</b> development mein do baar render &mdash; <b>bug nahi hai</b>, jaan-boojh ke hai.
     Production mein nahi hota. Ye pakadta hai ki tumne cleanup likha ya nahi.</p>
   </div>
-
-  <!-- ================= CSS / HTML / A11Y ================= -->
