@@ -223,6 +223,19 @@ export default function Shell({
               </button>
             </div>
             <NavList nav={nav} onNavigate={() => setDrawer(false)} />
+
+            {/* Notes and Print live here on a phone, where the top bar has no
+                room for them without overflowing the viewport. */}
+            <div className="drawerfoot">
+              <Link href="/notes" onClick={() => setDrawer(false)}>
+                <IconNote />
+                Notes
+              </Link>
+              <Link href="/print" onClick={() => setDrawer(false)}>
+                <IconPrint />
+                Print / PDF
+              </Link>
+            </div>
           </nav>
         </>
       )}
