@@ -763,20 +763,25 @@
 }
 .book ol.qonly li {
   counter-increment: qo;
-  display: grid;
-  grid-template-columns: 2.6em 1fr;
-  gap: 4px;
-  align-items: baseline;
+  /* Block, not grid: a grid item is created per child, so an inline
+     <code> in the question became its own 2.6em column and wrapped
+     one character at a time. The number is positioned instead. */
+  display: block;
+  position: relative;
   font-size: calc(var(--read) * 1.02);
   line-height: 1.55;
-  padding: 13px 0;
+  padding: 13px 0 13px 3.1em;
   margin: 0;
   border-bottom: 1px solid var(--rule-soft);
 }
 .book ol.qonly li::before {
   content: counter(qo);
+  position: absolute;
+  left: 0;
+  top: 13px;
   font: 600 calc(var(--read) * .78)/1.5 "IBM Plex Mono", ui-monospace, monospace;
   color: var(--faint);
   font-variant-numeric: tabular-nums;
 }
 .book ol.qonly li:last-child { border-bottom: 0; }
+.book ol.qonly li code { white-space: nowrap; }
