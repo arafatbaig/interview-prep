@@ -282,3 +282,21 @@ html, body { max-width: 100%; overflow-x: hidden; }
 @media (max-width: 700px) {
   .book .qa .qlinks a { padding: 9px 14px; }
 }
+
+/* ---------------------------------------------------------------
+   9. CODE ON A PHONE
+
+   The MERN answers carry trailing comments that explain the line,
+   and on a 412px screen those ran off the edge of the code box —
+   the explanation was exactly the part you had to scroll sideways
+   to read. Below 700px code wraps instead; indentation survives
+   because pre-wrap keeps leading spaces.
+   --------------------------------------------------------------- */
+
+@media (max-width: 700px) {
+  .book pre,
+  .book pre code {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}
