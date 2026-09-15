@@ -1,0 +1,400 @@
+  <h4>Basic</h4>
+
+  <div class="qa">
+    <p class="q">What is Express.js and why is it used?</p>
+    <p>Express is a <b>minimal web framework for Node.js</b>. Node's built-in <code>http</code> module can
+    build a server, but you would write routing, body parsing and error handling yourself. Express gives you
+    those as simple building blocks.</p>
+    <p>It is used because it is small, fast to learn, flexible, and has a huge ecosystem of middleware
+    &mdash; which is why it is the "E" in MERN and the default choice for REST APIs in Node.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you create a basic Express server?</p>
+<pre><code>const express = require("express");
+const app = express();
+
+app.use(express.json());                     <span class="c">// parse JSON bodies</span>
+
+app.get("/", (req, res) =&gt; {
+  res.send("Hello World");
+});
+
+app.listen(3000, () =&gt; console.log("Server on port 3000"));</code></pre>
+    <p>Create the app, add middleware, define routes, then call <code>listen</code> on a port.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What are routes in Express and how do you define them?</p>
+    <p>A route connects an <b>HTTP method and a URL path</b> to a handler function. When a request matches
+    both, the handler runs.</p>
+<pre><code>app.get("/users", listUsers);          <span class="c">// read</span>
+app.post("/users", createUser);        <span class="c">// create</span>
+app.put("/users/:id", replaceUser);    <span class="c">// replace</span>
+app.patch("/users/:id", updateUser);   <span class="c">// partial update</span>
+app.delete("/users/:id", deleteUser);  <span class="c">// delete</span></code></pre>
+    <p>For a larger app, related routes are grouped with <code>express.Router()</code>.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Explain middleware in Express with examples.</p>
+    <p>Middleware is a function with <code>(req, res, next)</code> that runs during the request. It can
+    change <code>req</code> or <code>res</code>, send a response, or call <code>next()</code> to continue.
+    They run in the order you register them.</p>
+<pre><code>app.use(express.json());                 <span class="c">// built-in: parses the body</span>
+app.use(cors());                         <span class="c">// third-party</span>
+
+function auth(req, res, next) {          <span class="c">// custom</span>
+  if (!req.headers.authorization) return res.status(401).json({ error: "Unauthorized" });
+  next();
+}
+app.get("/profile", auth, getProfile);   <span class="c">// route-level middleware</span></code></pre>
+    <p>Types: application-level, router-level, built-in, third-party and error-handling.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What is the difference between <code>app.use()</code> and <code>app.get()</code>?</p>
+    <ul>
+      <li><code>app.use()</code> mounts <b>middleware</b>. It matches <b>every HTTP method</b>, and it
+      matches any path that <b>starts with</b> the given path &mdash; <code>app.use("/api", …)</code> also
+      runs for <code>/api/users</code>.</li>
+      <li><code>app.get()</code> defines a <b>route</b>. It only matches <b>GET</b> requests to that
+      <b>exact</b> path.</li>
+    </ul>
+<pre><code>app.use("/api", logger);    <span class="c">// GET, POST… on /api and everything under it</span>
+app.get("/api/users", list); <span class="c">// only GET /api/users</span></code></pre>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you serve static files in Express?</p>
+    <p>With the built-in <code>express.static</code> middleware, which serves files from a folder as they
+    are.</p>
+<pre><code>app.use(express.static("public"));                 <span class="c">// /logo.png → public/logo.png</span>
+app.use("/assets", express.static("public"));      <span class="c">// /assets/logo.png</span>
+app.use(express.static("build", { maxAge: "1y" })); <span class="c">// with caching</span></code></pre>
+    <p>In production, static files are better served by a CDN or Nginx, so Node only handles API work.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What are route parameters and query parameters?</p>
+    <ul>
+      <li><b>Route parameters</b> are part of the path and identify a specific resource:
+      <code>/users/42</code> &rarr; <code>req.params.id</code>.</li>
+      <li><b>Query parameters</b> come after <code>?</code> and are for optional things like filtering,
+      sorting and pagination: <code>/users?page=2&amp;sort=name</code> &rarr; <code>req.query.page</code>.</li>
+    </ul>
+<pre><code>app.get("/users/:id", (req, res) =&gt; {
+  const { id } = req.params;          <span class="c">// "42"</span>
+  const { fields } = req.query;       <span class="c">// optional</span>
+});</code></pre>
+    <p>Both arrive as <b>strings</b>, so convert and validate them.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you handle POST requests and parse request bodies?</p>
+    <p>Add body-parsing middleware first, then read the data from <code>req.body</code>.</p>
+<pre><code>app.use(express.json({ limit: "1mb" }));            <span class="c">// JSON bodies</span>
+app.use(express.urlencoded({ extended: true }));    <span class="c">// HTML form bodies</span>
+
+app.post("/users", async (req, res) =&gt; {
+  const { name, email } = req.body;
+  const user = await User.create({ name, email });
+  res.status(201).json(user);
+});</code></pre>
+    <p>Without <code>express.json()</code>, <code>req.body</code> is <code>undefined</code>. For file uploads
+    you need <code>multer</code>. Always validate the body before using it.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What is the purpose of the <code>next()</code> function in middleware?</p>
+    <p><code>next()</code> passes control to the <b>next middleware or route</b> in line. If a middleware
+    neither sends a response nor calls <code>next()</code>, the request <b>hangs</b> forever.</p>
+    <ul>
+      <li><code>next()</code> &mdash; continue normally.</li>
+      <li><code>next(err)</code> &mdash; skip ahead to the error-handling middleware.</li>
+      <li><code>next("route")</code> &mdash; skip the remaining handlers on this route.</li>
+    </ul>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you handle 404 errors in Express?</p>
+    <p>Add a middleware <b>after all your routes</b>. If a request reaches it, no route matched.</p>
+<pre><code><span class="c">// …all routes above</span>
+
+app.use((req, res) =&gt; {
+  res.status(404).json({ error: `Route ${req.originalUrl} not found` });
+});
+
+app.use(errorHandler);   <span class="c">// error handler goes last</span></code></pre>
+    <p>For "the route exists but the record doesn't", like a user id not in the database, return 404 from
+    inside that handler.</p>
+  </div>
+
+  <h4>Intermediate</h4>
+
+  <div class="qa">
+    <p class="q">Explain error-handling middleware in Express.</p>
+    <p>Error-handling middleware has <b>four</b> parameters: <code>(err, req, res, next)</code>. Express
+    recognises it by that signature. It runs whenever something calls <code>next(err)</code> or throws, and
+    it is registered <b>last</b>.</p>
+<pre><code>app.use((err, req, res, next) =&gt; {
+  logger.error(err);
+  const status = err.statusCode || 500;
+  res.status(status).json({
+    error: status === 500 ? "Something went wrong" : err.message,  <span class="c">// no stack traces to users</span>
+  });
+});</code></pre>
+    <p>This gives <b>one place</b> for all errors, so every handler can just throw. In Express 4, async errors
+    must be passed to <code>next</code> or wrapped; Express 5 handles rejected promises automatically.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What are Express routers and how do you use them?</p>
+    <p><code>express.Router()</code> creates a <b>mini-app</b> for a group of related routes with its own
+    middleware. It keeps a large app organised by feature.</p>
+<pre><code><span class="c">// routes/users.js</span>
+const router = require("express").Router();
+router.use(auth);                    <span class="c">// applies to all user routes</span>
+router.get("/", listUsers);
+router.get("/:id", getUser);
+module.exports = router;
+
+<span class="c">// app.js</span>
+app.use("/api/users", require("./routes/users"));</code></pre>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you implement authentication middleware?</p>
+    <p>A middleware that reads the token, verifies it, attaches the user to the request, and blocks the
+    request if it is invalid.</p>
+<pre><code>const jwt = require("jsonwebtoken");
+
+function requireAuth(req, res, next) {
+  const token = req.cookies.token || req.headers.authorization?.split(" ")[1];
+  if (!token) return res.status(401).json({ error: "Not logged in" });
+  try {
+    req.user = jwt.verify(token, process.env.JWT_SECRET);
+    next();
+  } catch {
+    res.status(401).json({ error: "Invalid or expired token" });
+  }
+}
+
+const requireRole = (role) =&gt; (req, res, next) =&gt;
+  req.user.role === role ? next() : res.status(403).json({ error: "Forbidden" });
+
+router.delete("/:id", requireAuth, requireRole("admin"), deleteUser);</code></pre>
+    <p><b>401</b> means "we don't know who you are"; <b>403</b> means "we know, and you're not allowed".</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What is CORS and how do you handle it in Express?</p>
+    <p>CORS (Cross-Origin Resource Sharing) is a <b>browser security rule</b>. A page on one origin, like
+    <code>localhost:5173</code>, cannot read responses from another origin, like <code>localhost:3000</code>,
+    unless that server says it's allowed through response headers.</p>
+<pre><code>const cors = require("cors");
+app.use(cors({
+  origin: ["https://myapp.com"],   <span class="c">// specific origins, not "*" in production</span>
+  credentials: true,               <span class="c">// allow cookies</span>
+}));</code></pre>
+    <p>For non-simple requests the browser first sends a <b>preflight</b> <code>OPTIONS</code> request; the
+    cors package answers it. Note that CORS only affects browsers &mdash; it isn't server-side protection.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Explain session management in Express applications.</p>
+    <p>A session keeps a user logged in across requests. With <code>express-session</code>, the server
+    stores session data and the browser only holds a <b>session ID in a cookie</b>.</p>
+<pre><code>app.use(session({
+  secret: process.env.SESSION_SECRET,
+  store: new RedisStore({ client: redis }),   <span class="c">// not memory in production</span>
+  resave: false,
+  saveUninitialized: false,
+  cookie: { httpOnly: true, secure: true, sameSite: "lax", maxAge: 86400000 },
+}));
+
+req.session.userId = user.id;   <span class="c">// on login</span>
+req.session.destroy();          <span class="c">// on logout</span></code></pre>
+    <p>Sessions are stateful and easy to revoke. JWTs are stateless and scale easily but are harder to
+    revoke. Many MERN apps use JWTs.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you implement rate limiting in Express?</p>
+    <p>Rate limiting caps how many requests a client can make in a time window. It protects against brute
+    force login attempts, scraping and abuse.</p>
+<pre><code>const rateLimit = require("express-rate-limit");
+
+app.use("/api", rateLimit({ windowMs: 15 * 60 * 1000, max: 100 }));
+app.use("/api/auth/login", rateLimit({ windowMs: 15 * 60 * 1000, max: 5 }));  <span class="c">// stricter</span></code></pre>
+    <p>With more than one server, store the counters in <b>Redis</b> so the limit is shared; otherwise each
+    server counts separately. Clients over the limit get a <b>429</b>.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What are template engines and how do you use them with Express?</p>
+    <p>A template engine renders <b>HTML on the server</b> by filling a template with data. Popular ones are
+    EJS, Pug and Handlebars.</p>
+<pre><code>app.set("view engine", "ejs");
+app.get("/profile", (req, res) =&gt; res.render("profile", { user: req.user }));
+
+<span class="c">&lt;!-- views/profile.ejs --&gt;</span>
+&lt;h1&gt;Hello &lt;%= user.name %&gt;&lt;/h1&gt;</code></pre>
+    <p>In a MERN app React renders the UI, so Express mostly returns JSON. Template engines are still useful
+    for emails, PDFs and simple server-rendered pages.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you handle file uploads in Express?</p>
+    <p>Express can't parse <code>multipart/form-data</code> by itself, so you use <b>multer</b>.</p>
+<pre><code>const upload = multer({
+  limits: { fileSize: 5 * 1024 * 1024 },                         <span class="c">// 5 MB</span>
+  fileFilter: (req, file, cb) =&gt; cb(null, file.mimetype.startsWith("image/")),
+});
+
+app.post("/avatar", upload.single("avatar"), (req, res) =&gt; {
+  res.json({ name: req.file.originalname, size: req.file.size });
+});</code></pre>
+    <p>In production, don't keep files on the server disk: upload to S3 or Cloudflare R2. Better still, use
+    <b>presigned URLs</b> so the browser uploads directly to the bucket and the file never passes through
+    Node.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Explain request validation and sanitisation.</p>
+    <p><b>Validation</b> checks the data is what you expect &mdash; right type, format, length, required
+    fields &mdash; and rejects it otherwise. <b>Sanitisation</b> cleans data to make it safe &mdash; trimming,
+    escaping HTML, removing unexpected fields.</p>
+<pre><code>const schema = z.object({
+  email: z.string().email(),
+  age: z.number().int().min(18),
+});
+
+function validate(schema) {
+  return (req, res, next) =&gt; {
+    const result = schema.safeParse(req.body);
+    if (!result.success) return res.status(400).json(result.error.flatten());
+    req.body = result.data;           <span class="c">// only the validated fields remain</span>
+    next();
+  };
+}
+app.post("/users", validate(schema), createUser);</code></pre>
+    <p>Always validate on the <b>server</b>. Client-side validation is for user experience and can be
+    bypassed.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What is helmet.js and why does it matter in production?</p>
+    <p><code>helmet</code> is middleware that sets important <b>HTTP security headers</b> with one line.</p>
+<pre><code>app.use(helmet());</code></pre>
+    <p>It sets headers such as <code>Content-Security-Policy</code> (limits which scripts can run, reducing
+    XSS), <code>Strict-Transport-Security</code> (forces HTTPS), <code>X-Content-Type-Options</code>
+    (stops MIME sniffing) and <code>X-Frame-Options</code> (prevents clickjacking), and removes
+    <code>X-Powered-By</code> so attackers don't learn you run Express.</p>
+  </div>
+
+  <h4>Advanced</h4>
+
+  <div class="qa">
+    <p class="q">How do you implement custom middleware for logging and monitoring?</p>
+<pre><code>const { randomUUID } = require("crypto");
+
+function requestLogger(req, res, next) {
+  const start = process.hrtime.bigint();
+  req.id = req.headers["x-request-id"] || randomUUID();
+  res.setHeader("x-request-id", req.id);
+
+  res.on("finish", () =&gt; {                           <span class="c">// runs after the response is sent</span>
+    const ms = Number(process.hrtime.bigint() - start) / 1e6;
+    logger.info({ id: req.id, method: req.method, url: req.originalUrl,
+                  status: res.statusCode, ms: ms.toFixed(1) });
+  });
+  next();
+}</code></pre>
+    <p>It records method, path, status and duration for every request, with a <b>request ID</b> so you can
+    trace one request across logs. Use a structured logger like <b>pino</b> or winston, and send data to a
+    monitoring tool (Datadog, Grafana, Sentry) for dashboards and alerts on error rate and slow
+    responses.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Explain Express application structure and best practices for large applications.</p>
+    <p>Organise by <b>layers</b> so each part has one job:</p>
+<pre><code>src/
+  routes/        <span class="c">URL → controller</span>
+  controllers/   <span class="c">read request, call service, send response</span>
+  services/      <span class="c">business logic — no req/res here</span>
+  models/        <span class="c">Mongoose schemas</span>
+  middlewares/   <span class="c">auth, validation, errors</span>
+  config/        <span class="c">env, database</span>
+  utils/
+app.js           <span class="c">builds the app (easy to test)</span>
+server.js        <span class="c">starts listening</span></code></pre>
+    <ul>
+      <li>Keep controllers thin and business logic in services, so it's reusable and testable.</li>
+      <li>Validate at the edge, handle errors centrally, use a structured logger.</li>
+      <li>Separate <code>app</code> from <code>listen</code> so tests can import the app.</li>
+      <li>For very large codebases, group by <b>feature</b> (<code>users/</code>, <code>orders/</code>)
+      instead.</li>
+    </ul>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you handle database transactions in Express applications?</p>
+    <p>A transaction makes several database writes <b>all succeed or all fail</b> together &mdash; for
+    example, deducting stock and creating an order. In MongoDB this needs a replica set.</p>
+<pre><code>const session = await mongoose.startSession();
+try {
+  await session.withTransaction(async () =&gt; {
+    await Product.updateOne({ _id: id, stock: { $gte: qty } }, { $inc: { stock: -qty } }, { session });
+    await Order.create([{ product: id, qty }], { session });
+  });
+  res.status(201).json({ ok: true });
+} catch (err) {
+  next(err);                    <span class="c">// everything rolled back</span>
+} finally {
+  session.endSession();
+}</code></pre>
+    <p>Pass the <code>session</code> to every operation, and keep transaction logic in the service layer, not
+    the route.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What are the security considerations for Express in production?</p>
+    <ul>
+      <li><code>helmet()</code> for security headers and a strict CORS origin list.</li>
+      <li>Rate limiting, especially on login and signup.</li>
+      <li>Validate every input and limit body size (<code>express.json({ limit: "1mb" })</code>).</li>
+      <li>Prevent NoSQL injection &mdash; never pass raw <code>req.body</code> into a query.</li>
+      <li>Secure cookies: <code>httpOnly</code>, <code>secure</code>, <code>sameSite</code>.</li>
+      <li>HTTPS only; secrets in environment variables.</li>
+      <li>Don't leak stack traces; disable <code>x-powered-by</code>.</li>
+      <li>Keep dependencies patched with <code>npm audit</code>.</li>
+      <li>Set <code>NODE_ENV=production</code> and run behind a reverse proxy with <code>trust proxy</code>
+      configured.</li>
+    </ul>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you implement caching strategies in Express?</p>
+    <p>Caching avoids repeating expensive work. There are three main places to cache:</p>
+    <ul>
+      <li><b>HTTP / browser and CDN</b> &mdash; set <code>Cache-Control</code> and <code>ETag</code> headers
+      so clients and CDNs reuse responses.</li>
+      <li><b>In-memory</b> &mdash; a simple Map or <code>node-cache</code>. Fast, but lost on restart and not
+      shared across servers.</li>
+      <li><b>Redis</b> &mdash; shared across all servers, with expiry. The usual choice.</li>
+    </ul>
+<pre><code>async function getProduct(req, res) {
+  const key = `product:${req.params.id}`;
+  const cached = await redis.get(key);
+  if (cached) return res.json(JSON.parse(cached));
+
+  const product = await Product.findById(req.params.id).lean();
+  await redis.set(key, JSON.stringify(product), "EX", 300);  <span class="c">// 5 min</span>
+  res.json(product);
+}
+<span class="c">// on update: await redis.del(`product:${id}`)</span></code></pre>
+    <p>The hard part is <b>invalidation</b> &mdash; delete or update the cache when the data changes, and use
+    a TTL as a safety net.</p>
+  </div>

@@ -1,0 +1,170 @@
+  <p class="lede">These have no single right answer &mdash; the interviewer is listening for how you think. Each
+  answer below is a structure to follow. <b>Replace the general points with a real example from Workzaa or
+  Onsite Movers</b> wherever you can; a true story beats a perfect framework.</p>
+
+  <h4>Beyond the code</h4>
+
+  <div class="qa">
+    <p class="q">How do you lead technical discussions and code reviews?</p>
+    <p><b>Technical discussions:</b> I start by making sure everyone agrees on the <b>problem and the
+    constraints</b> before talking about solutions. Then I lay out two or three options with their
+    trade-offs, invite quieter people to speak, and aim for a clear decision with an owner. Important
+    decisions get written down briefly so we remember why.</p>
+    <p><b>Code reviews:</b></p>
+    <ul>
+      <li>Focus on what matters most: <b>correctness, security, readability</b> &mdash; and let linters
+      handle formatting.</li>
+      <li>Comment on the <b>code, not the person</b>, and explain the "why".</li>
+      <li>Mark small suggestions as optional so people know what's blocking.</li>
+      <li>Keep pull requests small and review quickly, so work doesn't wait.</li>
+      <li>Point out good work too.</li>
+    </ul>
+  </div>
+
+  <div class="qa">
+    <p class="q">What is your approach to mentoring junior developers?</p>
+    <ul>
+      <li><b>Understand where they are</b> &mdash; their current skills and what they want to grow in.</li>
+      <li><b>Guide, don't just give answers</b> &mdash; ask questions that lead them to the solution, so they
+      learn to solve it next time.</li>
+      <li><b>Give real, gradually bigger tasks</b> with support, not just small bug fixes.</li>
+      <li><b>Pair program</b> on tricky problems.</li>
+      <li><b>Use code reviews to teach</b>, explaining the reasoning behind feedback.</li>
+      <li><b>Make it safe to ask questions</b> and to make mistakes.</li>
+      <li><b>Regular short check-ins</b> and recognising their progress.</li>
+    </ul>
+    <p class="fu">Add a real example if you have one &mdash; someone you helped onboard or unblocked.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you evaluate and adopt new technologies?</p>
+    <p>I start from the <b>problem</b>, not the hype: what does our current tool fail to do, and what would it
+    cost us to keep living with that?</p>
+    <p>Then I check the candidate against practical questions:</p>
+    <ul>
+      <li>Does it actually solve our problem better?</li>
+      <li>Is it <b>mature</b> &mdash; active maintenance, community, documentation, security record?</li>
+      <li>What's the <b>learning curve</b> for the team, and can we hire for it?</li>
+      <li>How does it fit our existing stack, and how hard is it to <b>undo</b>?</li>
+      <li>What are the licence and cost implications?</li>
+    </ul>
+    <p>If it looks good, I build a <b>small proof of concept</b> or try it on a low-risk part of the system,
+    share the results with the team, and roll it out gradually with documentation.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What are your strategies for technical debt management?</p>
+    <ul>
+      <li><b>Make it visible</b> &mdash; record debt as tickets with its impact, so it isn't just complaints.</li>
+      <li><b>Prioritise by impact</b> &mdash; fix debt that slows the team down, causes bugs or creates
+      security risk; ignore debt in code nobody touches.</li>
+      <li><b>Pay it down continuously</b> &mdash; reserve a share of each sprint (for example 15&ndash;20%),
+      and follow the <b>boy scout rule</b>: leave code a bit better than you found it.</li>
+      <li><b>Bundle refactoring with feature work</b> in the same area.</li>
+      <li><b>Prevent new debt</b> with code reviews, tests, linting and CI.</li>
+      <li><b>Explain it in business terms</b> &mdash; slower delivery, more incidents &mdash; so product
+      managers support the time spent.</li>
+    </ul>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you handle performance bottlenecks in production systems?</p>
+    <ol>
+      <li><b>Confirm and measure</b> &mdash; look at monitoring: which endpoint, since when, how many users
+      affected. Check p95/p99 latency, not just averages.</li>
+      <li><b>Mitigate first if users are hurting</b> &mdash; scale up, roll back a recent deploy, or enable
+      caching to stabilise.</li>
+      <li><b>Find the root cause</b> &mdash; APM traces, slow query logs, <code>explain()</code>, CPU and
+      memory profiles. Usually it's the database, an external API, a blocked event loop, or a memory
+      leak.</li>
+      <li><b>Fix it</b> &mdash; add an index, cache, paginate, move work to a queue, remove N+1 queries.</li>
+      <li><b>Verify</b> with metrics and a load test that it's really better.</li>
+      <li><b>Prevent recurrence</b> &mdash; add an alert, a performance test, and a short post-mortem.</li>
+    </ol>
+    <p class="fu"><b>Your real example:</b> the Workzaa memory-exhaustion incident caused by concurrent builds
+    &mdash; diagnosed, fixed with swap and an instance resize, and the pipeline hardened. Tell it in these
+    steps.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What is your experience with system design and architecture decisions?</p>
+    <p>Answer with a <b>real decision</b>, using this structure:</p>
+    <ol>
+      <li><b>Context</b> &mdash; what problem and constraints (scale, team size, deadline, budget).</li>
+      <li><b>Options</b> you considered.</li>
+      <li><b>The decision and why</b> &mdash; the trade-off you accepted.</li>
+      <li><b>The result</b> &mdash; what improved, and what you'd do differently.</li>
+    </ol>
+    <p class="fu"><b>Examples you can use:</b> moving Workzaa file storage from base64-in-MongoDB to Cloudflare
+    R2 presigned uploads (smaller payloads, database freed from file bytes); migrating auth from Supabase to
+    native JWT with refresh tokens; exposing the dev environment through Cloudflare Tunnel so no inbound ports
+    were open; and writing the production roadmap covering S3/CloudFront, a container registry, multi-AZ
+    hosting and Secrets Manager.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you ensure code quality and maintainability in large teams?</p>
+    <ul>
+      <li><b>Shared standards, enforced by tools</b> &mdash; ESLint, Prettier and TypeScript, so style isn't
+      debated in reviews.</li>
+      <li><b>Mandatory pull request reviews</b>, with small focused PRs.</li>
+      <li><b>CI that blocks merging</b> unless lint, typecheck, tests and build pass.</li>
+      <li><b>Automated tests</b> at the right levels &mdash; unit, integration, a few end-to-end.</li>
+      <li><b>Clear architecture and folder conventions</b> so everyone knows where code belongs.</li>
+      <li><b>Documentation</b> &mdash; a good README, setup steps, and short records of major decisions.</li>
+      <li><b>Shared components and utilities</b> instead of duplicated code.</li>
+      <li><b>Regular refactoring</b> and tracking technical debt.</li>
+      <li><b>Knowledge sharing</b> &mdash; pairing, internal talks, rotating ownership.</li>
+    </ul>
+  </div>
+
+  <div class="qa">
+    <p class="q">What are your approaches to troubleshooting complex production issues?</p>
+    <ol>
+      <li><b>Stay calm and assess impact</b> &mdash; how many users, how severe. Communicate early to the team
+      and stakeholders.</li>
+      <li><b>Stabilise first</b> &mdash; roll back, disable a feature flag, or scale up before hunting the root
+      cause.</li>
+      <li><b>Gather evidence</b> &mdash; logs, metrics, traces, error tracking. Ask <b>what changed</b>:
+      deploys, config, traffic, dependencies.</li>
+      <li><b>Form a hypothesis and test it</b> &mdash; narrow down step by step; reproduce it in staging if
+      possible.</li>
+      <li><b>Fix and verify</b> with monitoring.</li>
+      <li><b>Write a blameless post-mortem</b> &mdash; timeline, root cause, and action items so it doesn't
+      happen again.</li>
+    </ol>
+    <p class="fu">Tell the Workzaa memory-exhaustion incident in this exact order.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you balance feature development with technical improvements?</p>
+    <ul>
+      <li><b>Treat technical work as part of delivery</b>, not a separate wish list &mdash; a regular share of
+      capacity (for example 20%) goes to improvements.</li>
+      <li><b>Connect improvements to business value</b> &mdash; faster releases, fewer bugs, lower cost,
+      better performance &mdash; so product owners can prioritise them fairly.</li>
+      <li><b>Improve while building features</b> in the same area, instead of big separate rewrites.</li>
+      <li><b>Prioritise by risk and impact</b> &mdash; security and reliability issues come first.</li>
+      <li><b>Accept short-term shortcuts consciously</b> when a deadline matters, but log them and schedule
+      the fix.</li>
+      <li><b>Avoid big-bang rewrites</b>; improve incrementally.</li>
+    </ul>
+  </div>
+
+  <div class="qa">
+    <p class="q">What is your experience with agile development methodologies?</p>
+    <p>Describe how your team actually worked. A typical Scrum setup:</p>
+    <ul>
+      <li><b>Sprints</b> of one or two weeks with <b>sprint planning</b> to pick and estimate work.</li>
+      <li><b>Daily stand-ups</b> &mdash; progress, plans and blockers.</li>
+      <li><b>Backlog grooming</b> &mdash; clarifying and breaking down user stories with acceptance
+      criteria.</li>
+      <li><b>Sprint review / demo</b> to stakeholders, and a <b>retrospective</b> to improve how the team
+      works.</li>
+      <li>Tools: Jira, Linear or GitHub Projects.</li>
+    </ul>
+    <p>Some teams use <b>Kanban</b> instead &mdash; continuous flow with limits on work in progress, which suits
+    support and maintenance work.</p>
+    <p class="fu">Say what <b>you</b> did in it: breaking features into tickets, estimating, demoing, and
+    something the team changed after a retrospective.</p>
+  </div>

@@ -1,0 +1,346 @@
+  <h4>Scalability &amp; performance</h4>
+
+  <div class="qa">
+    <p class="q">How do you design a scalable MERN stack application?</p>
+    <ul>
+      <li><b>Stateless API servers</b> &mdash; no sessions or files in server memory, so you can run many
+      copies behind a <b>load balancer</b>.</li>
+      <li><b>Frontend on a CDN</b> &mdash; React build served from S3 + CloudFront, Vercel or Netlify.</li>
+      <li><b>Caching</b> &mdash; Redis for hot data and sessions; HTTP caching for static responses.</li>
+      <li><b>Database</b> &mdash; proper indexes, a replica set, read replicas, sharding when needed.</li>
+      <li><b>Background jobs</b> &mdash; emails, reports and image processing go to a queue (BullMQ),
+      handled by workers.</li>
+      <li><b>File storage</b> in S3 / R2, not on the server.</li>
+      <li><b>Containers and auto-scaling</b> &mdash; Docker on ECS or Kubernetes.</li>
+      <li><b>Monitoring</b> &mdash; logs, metrics and alerts, so you know where the bottleneck is.</li>
+    </ul>
+    <p class="fu">Start simple and scale the part that's actually slow &mdash; usually the database first.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What are microservices and how do they apply to Node.js?</p>
+    <p>Microservices split an application into <b>small, independent services</b>, each owning one business
+    area &mdash; users, orders, payments &mdash; with its own database, deployed separately. They communicate
+    through APIs or message queues.</p>
+    <p>Node.js fits well because it's lightweight, starts fast, handles lots of I/O, and suits small focused
+    services.</p>
+    <p><b>Benefits:</b> scale and deploy each service independently, teams work separately, one failure
+    doesn't bring everything down. <b>Costs:</b> much more complexity &mdash; network calls, distributed data,
+    monitoring and deployment.</p>
+    <p class="fu">For most teams a well-organised <b>monolith</b> is the right start; split out services only
+    when there's a real reason.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Explain load balancing strategies for Node.js applications.</p>
+    <p>A load balancer <b>spreads incoming requests across multiple servers</b> so no single one is
+    overloaded, and routes around servers that fail health checks.</p>
+    <ul>
+      <li><b>Round robin</b> &mdash; each server in turn. Simple and common.</li>
+      <li><b>Least connections</b> &mdash; send to the server with the fewest active connections.</li>
+      <li><b>IP hash / sticky sessions</b> &mdash; the same client always reaches the same server. Needed for
+      Socket.IO with polling.</li>
+      <li><b>Weighted</b> &mdash; stronger servers get more traffic.</li>
+    </ul>
+    <p>Tools: <b>Nginx</b>, <b>AWS ALB</b>, HAProxy; within one machine, Node <b>cluster</b> or <b>PM2</b>.
+    Keep the app stateless so any server can handle any request.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you implement caching in a MERN stack application?</p>
+    <p>Cache at several layers:</p>
+    <ul>
+      <li><b>Browser / CDN</b> &mdash; static React assets with long <code>Cache-Control</code> and hashed
+      filenames.</li>
+      <li><b>Client</b> &mdash; TanStack Query caches API responses in the browser.</li>
+      <li><b>Server (Redis)</b> &mdash; cache expensive queries and frequently read data.</li>
+      <li><b>Database</b> &mdash; MongoDB keeps working data in memory; good indexes matter.</li>
+    </ul>
+<pre><code>const cached = await redis.get(key);
+if (cached) return JSON.parse(cached);
+const data = await Product.find(filter).lean();
+await redis.set(key, JSON.stringify(data), "EX", 600);   <span class="c">// cache-aside, 10 min</span></code></pre>
+    <p>Invalidate the cache when data changes, set TTLs, and don't cache personal or fast-changing data like
+    payment status.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What are the different types of databases and when do you use each?</p>
+    <ul>
+      <li><b>Relational (PostgreSQL, MySQL)</b> &mdash; structured, related data needing transactions:
+      banking, orders, inventory.</li>
+      <li><b>Document (MongoDB)</b> &mdash; flexible, nested data and fast iteration: user profiles, content,
+      catalogues.</li>
+      <li><b>Key-value (Redis)</b> &mdash; super fast lookups: caching, sessions, rate limits, queues.</li>
+      <li><b>Search engines (Elasticsearch)</b> &mdash; full-text search, logs.</li>
+      <li><b>Graph (Neo4j)</b> &mdash; highly connected data: social networks, recommendations.</li>
+      <li><b>Wide-column (Cassandra)</b> &mdash; huge write volumes across many servers.</li>
+      <li><b>Time-series (InfluxDB, TimescaleDB)</b> &mdash; metrics, IoT, monitoring.</li>
+      <li><b>Vector databases (Pinecone, pgvector)</b> &mdash; AI similarity search.</li>
+    </ul>
+    <p>Many real apps use more than one &mdash; for example MongoDB plus Redis.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you handle database scaling and optimisation?</p>
+    <p>In order &mdash; cheapest first:</p>
+    <ol>
+      <li><b>Optimise queries</b> &mdash; indexes, projections, pagination, avoid N+1 queries.</li>
+      <li><b>Connection pooling</b> &mdash; reuse connections.</li>
+      <li><b>Cache</b> hot reads in Redis.</li>
+      <li><b>Vertical scaling</b> &mdash; a bigger database server.</li>
+      <li><b>Read replicas</b> &mdash; send reads to secondaries, writes to the primary.</li>
+      <li><b>Archive old data</b> or split hot and cold data.</li>
+      <li><b>Sharding / partitioning</b> &mdash; spread data across servers when one can't hold it.</li>
+    </ol>
+    <p>Always measure first with slow query logs and <code>explain()</code>.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What is containerisation and how do you use Docker with the MERN stack?</p>
+    <p>Containerisation packages an app <b>with everything it needs</b> &mdash; code, runtime, libraries
+    &mdash; into a <b>container</b> that runs the same everywhere. It fixes "it works on my machine".</p>
+<pre><code><span class="c"># server/Dockerfile</span>
+FROM node:20-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY . .
+CMD ["node", "server.js"]</code></pre>
+<pre><code><span class="c"># docker-compose.yml — run the whole stack with one command</span>
+services:
+  client: { build: ./client, ports: ["5173:80"] }
+  server: { build: ./server, ports: ["3000:3000"], env_file: .env, depends_on: [mongo] }
+  mongo:  { image: mongo:7, volumes: ["mongo-data:/data/db"] }
+volumes: { mongo-data: {} }</code></pre>
+    <p>The React app is built and served by Nginx; in production the containers run on ECS, Kubernetes or a VM,
+    usually with managed MongoDB Atlas.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Explain horizontal vs vertical scaling.</p>
+    <ul>
+      <li><b>Vertical scaling (scale up)</b> &mdash; make one server <b>bigger</b>: more CPU, RAM or disk.
+      Simple, no code changes, but it has a hardware limit, gets expensive, and the server is still a single
+      point of failure.</li>
+      <li><b>Horizontal scaling (scale out)</b> &mdash; add <b>more servers</b> behind a load balancer. Almost
+      no limit and better reliability, but the app must be <b>stateless</b> and it adds complexity.</li>
+    </ul>
+    <p>Web servers usually scale horizontally. Databases often scale vertically first, then with replicas and
+    sharding.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you implement message queues in Node.js applications?</p>
+    <p>A message queue lets one part of the system <b>hand off work to be done later</b> by a separate worker.
+    The API responds fast, and slow or unreliable work happens in the background with retries.</p>
+<pre><code><span class="c">// BullMQ (Redis-backed)</span>
+const emailQueue = new Queue("emails", { connection });
+
+<span class="c">// in the API</span>
+await emailQueue.add("welcome", { userId }, { attempts: 3, backoff: { type: "exponential", delay: 5000 } });
+
+<span class="c">// in a worker process</span>
+new Worker("emails", async (job) =&gt; sendWelcome(job.data.userId), { connection });</code></pre>
+    <p>Use cases: emails, image processing, reports, webhooks, payment retries. Tools: <b>BullMQ</b>,
+    <b>RabbitMQ</b>, <b>AWS SQS</b>, <b>Kafka</b> for high-volume streams. Make workers <b>idempotent</b>,
+    because a job may run more than once.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What are Content Delivery Networks (CDNs) and their benefits?</p>
+    <p>A CDN is a network of servers around the world that <b>stores copies of your static content</b> &mdash;
+    JavaScript, CSS, images, videos &mdash; and serves each user from the <b>nearest location</b>.</p>
+    <p>Benefits:</p>
+    <ul>
+      <li><b>Faster loading</b> &mdash; less distance, lower latency.</li>
+      <li><b>Less load on your servers</b> &mdash; they don't serve static files.</li>
+      <li><b>Handles traffic spikes</b> and adds <b>DDoS protection</b>.</li>
+      <li><b>Lower bandwidth costs</b>, HTTPS and compression at the edge.</li>
+    </ul>
+    <p>Examples: Cloudflare, AWS CloudFront, Vercel's edge network. A React build is a perfect fit for a
+    CDN.</p>
+  </div>
+
+  <h4>Architecture patterns</h4>
+
+  <div class="qa">
+    <p class="q">What is the MVC pattern and how does it apply to the MERN stack?</p>
+    <p>MVC separates an app into three parts:</p>
+    <ul>
+      <li><b>Model</b> &mdash; data and rules. In MERN: <b>Mongoose models</b>.</li>
+      <li><b>View</b> &mdash; what the user sees. In MERN: <b>React</b>.</li>
+      <li><b>Controller</b> &mdash; handles input, uses the model, returns a response. In MERN: <b>Express
+      controllers</b>.</li>
+    </ul>
+    <p>Flow: React sends a request &rarr; an Express route calls a controller &rarr; the controller uses a
+    Mongoose model &rarr; it returns JSON &rarr; React updates the view. Many apps add a <b>service layer</b>
+    between controller and model to hold business logic.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Explain the Repository pattern and its implementation.</p>
+    <p>The Repository pattern puts all <b>data access code behind one class or module</b>. The rest of the app
+    calls methods like <code>findByEmail</code> without knowing whether the data comes from MongoDB, SQL or an
+    API.</p>
+<pre><code>class UserRepository {
+  findById(id)      { return User.findById(id).lean(); }
+  findByEmail(email){ return User.findOne({ email }).lean(); }
+  create(data)      { return User.create(data); }
+}
+
+class UserService {
+  constructor(repo) { this.repo = repo; }
+  async register(data) {
+    if (await this.repo.findByEmail(data.email)) throw new ConflictError("Email taken");
+    return this.repo.create(data);
+  }
+}</code></pre>
+    <p>Benefits: business logic isn't tied to the database, tests can use a fake repository, and switching
+    databases affects only one layer.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What design patterns are commonly used in Node.js applications?</p>
+    <ul>
+      <li><b>Module</b> &mdash; each file exposes a clear interface.</li>
+      <li><b>Singleton</b> &mdash; one shared database connection or logger (the module cache makes this
+      natural).</li>
+      <li><b>Factory</b> &mdash; create objects without naming exact classes (for example, choose a payment
+      provider).</li>
+      <li><b>Observer</b> &mdash; <code>EventEmitter</code>.</li>
+      <li><b>Middleware / Chain of Responsibility</b> &mdash; Express middleware.</li>
+      <li><b>Repository</b> and <b>Service layer</b> &mdash; separate data access from business logic.</li>
+      <li><b>Dependency injection</b> &mdash; pass dependencies in for easier testing.</li>
+      <li><b>Strategy</b> &mdash; interchangeable algorithms, like different auth methods in Passport.</li>
+      <li><b>Adapter</b> &mdash; wrap third-party APIs behind your own interface.</li>
+    </ul>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you implement the Observer pattern in JavaScript?</p>
+    <p>In the Observer pattern, a <b>subject</b> keeps a list of <b>observers</b> and notifies them all when
+    something happens. Observers don't need to know about each other.</p>
+<pre><code>class Subject {
+  #observers = new Set();
+  subscribe(fn)   { this.#observers.add(fn); return () =&gt; this.#observers.delete(fn); }
+  notify(data)    { this.#observers.forEach((fn) =&gt; fn(data)); }
+}
+
+const orderPlaced = new Subject();
+const unsubscribe = orderPlaced.subscribe((o) =&gt; sendEmail(o));
+orderPlaced.subscribe((o) =&gt; updateInventory(o));
+orderPlaced.notify({ id: 1 });</code></pre>
+    <p>In Node you'd normally use the built-in <code>EventEmitter</code>. The same idea appears in DOM events,
+    Redux subscriptions and RxJS.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What is dependency injection and what are its benefits?</p>
+    <p>Dependency injection means a class or function <b>receives what it needs from outside</b>, instead of
+    creating it itself.</p>
+<pre><code><span class="c">// without DI — hard to test, tied to one implementation</span>
+class OrderService { constructor() { this.payment = new StripeGateway(); } }
+
+<span class="c">// with DI</span>
+class OrderService { constructor(payment) { this.payment = payment; } }
+
+new OrderService(new StripeGateway());     <span class="c">// production</span>
+new OrderService(fakePaymentGateway);      <span class="c">// tests</span></code></pre>
+    <p>Benefits: <b>easy testing</b> with fakes, <b>loose coupling</b>, swapping implementations without
+    changing code, and clearer dependencies. Frameworks like NestJS do this automatically.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Explain the Singleton pattern and its use cases.</p>
+    <p>A Singleton ensures a class has <b>only one instance</b>, with one global point of access to it.</p>
+<pre><code><span class="c">// db.js — Node's module cache makes this a singleton</span>
+let connection;
+async function getDb() {
+  if (!connection) connection = await mongoose.connect(process.env.MONGO_URI);
+  return connection;
+}
+module.exports = { getDb };</code></pre>
+    <p>Use cases: <b>database connection pool</b>, <b>logger</b>, <b>configuration</b>, cache client. The
+    downside: it's global state, which can make testing harder &mdash; dependency injection is often
+    cleaner.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What is the Factory pattern and how do you implement it?</p>
+    <p>A Factory is a function or class that <b>creates objects for you</b>, deciding which type to create
+    based on input &mdash; so the calling code doesn't need to know the exact classes.</p>
+<pre><code>class StripePayment { charge(amount) { /* … */ } }
+class RazorpayPayment { charge(amount) { /* … */ } }
+
+function createPaymentGateway(provider) {
+  switch (provider) {
+    case "stripe":   return new StripePayment();
+    case "razorpay": return new RazorpayPayment();
+    default: throw new Error(`Unknown provider: ${provider}`);
+  }
+}
+
+const gateway = createPaymentGateway(process.env.PAYMENT_PROVIDER);
+gateway.charge(500);</code></pre>
+    <p>Use it when creation logic is complex or the type is chosen at runtime &mdash; payment providers,
+    notification channels, storage backends.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you structure large-scale React applications?</p>
+<pre><code>src/
+  app/              <span class="c">routes, providers, app-wide setup</span>
+  features/
+    auth/           <span class="c">components, hooks, api, store — everything for one feature</span>
+    products/
+    cart/
+  components/ui/    <span class="c">shared design-system pieces</span>
+  hooks/            <span class="c">shared hooks</span>
+  lib/              <span class="c">api client, utils</span>
+  types/</code></pre>
+    <ul>
+      <li><b>Feature-based folders</b> so related code lives together.</li>
+      <li>Each feature exposes a <b>public index</b>; other features don't import its internals.</li>
+      <li><b>Separate server state</b> (TanStack Query) from client state.</li>
+      <li><b>Lazy-load routes</b>; share a UI component library.</li>
+      <li><b>TypeScript</b>, absolute imports, and lint rules to enforce boundaries.</li>
+      <li>For multiple apps, a <b>monorepo</b> (Turborepo, Nx) with shared packages.</li>
+    </ul>
+  </div>
+
+  <div class="qa">
+    <p class="q">What is clean architecture and what are its principles?</p>
+    <p>Clean architecture organises code in <b>layers</b>, with <b>business logic at the centre</b>,
+    independent of frameworks, databases and UI.</p>
+    <ul>
+      <li><b>Entities</b> &mdash; core business rules.</li>
+      <li><b>Use cases</b> &mdash; application logic, like "place order".</li>
+      <li><b>Interface adapters</b> &mdash; controllers, repositories.</li>
+      <li><b>Frameworks and drivers</b> &mdash; Express, MongoDB, React.</li>
+    </ul>
+    <p><b>The key rule:</b> dependencies point <b>inward</b>. Inner layers never import outer ones, so
+    business logic doesn't know Express or Mongoose exist.</p>
+    <p>Benefits: easy to test, easy to swap the database or framework, and the logic stays clear. Cost: more
+    files and abstraction, so it suits larger, long-lived projects.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you implement event-driven architecture?</p>
+    <p>In event-driven architecture, services communicate by <b>publishing events</b> ("OrderPlaced") that
+    other services <b>react to</b>, instead of calling each other directly.</p>
+<pre><code><span class="c">// order service publishes</span>
+await bus.publish("order.placed", { orderId, userId, total });
+
+<span class="c">// other services subscribe independently</span>
+bus.subscribe("order.placed", sendConfirmationEmail);
+bus.subscribe("order.placed", reserveInventory);
+bus.subscribe("order.placed", updateAnalytics);</code></pre>
+    <ul>
+      <li>Inside one app: <code>EventEmitter</code>. Across services: <b>RabbitMQ, Kafka, AWS SNS/SQS, Redis
+      Streams</b>.</li>
+      <li>Benefits: loose coupling, easy to add new reactions, better scaling and resilience.</li>
+      <li>Challenges: eventual consistency, harder debugging, duplicate events &mdash; so handlers must be
+      <b>idempotent</b>, and use the <b>outbox pattern</b> to publish reliably.</li>
+    </ul>
+  </div>

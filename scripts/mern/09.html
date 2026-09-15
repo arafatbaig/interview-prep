@@ -1,0 +1,98 @@
+  <h4>Production</h4>
+
+  <div class="qa">
+    <p class="q">How do you deploy MERN stack applications to production?</p>
+    <p>Deploy the three parts separately:</p>
+    <ul>
+      <li><b>Frontend (React)</b> &mdash; run <code>npm run build</code> and host the static files on
+      <b>Vercel, Netlify</b> or <b>S3 + CloudFront</b>. Next.js apps usually go on Vercel.</li>
+      <li><b>Backend (Node/Express)</b> &mdash; package it in <b>Docker</b> and run it on <b>AWS ECS, EC2,
+      Render, Railway</b> or Kubernetes, with <b>PM2</b> or the container platform keeping it alive.</li>
+      <li><b>Database</b> &mdash; a managed service like <b>MongoDB Atlas</b>, with backups and network
+      restrictions.</li>
+    </ul>
+    <p>Around them:</p>
+    <ul>
+      <li><b>CI/CD</b> (GitHub Actions) to test, build and deploy on every merge.</li>
+      <li><b>Nginx or a load balancer</b> in front, with <b>HTTPS</b>, and a custom domain.</li>
+      <li><b>Environment variables</b> in the platform's secret store; <code>NODE_ENV=production</code>.</li>
+      <li><b>Health check endpoint</b>, logging and monitoring, and a way to <b>roll back</b>.</li>
+    </ul>
+  </div>
+
+  <div class="qa">
+    <p class="q">What are the considerations for cloud deployment (AWS, Azure, GCP)?</p>
+    <ul>
+      <li><b>Compute choice</b> &mdash; virtual machines (EC2), containers (ECS, Cloud Run, AKS), or
+      serverless (Lambda) &mdash; based on traffic, control needed and team skills.</li>
+      <li><b>Managed services</b> &mdash; managed databases, queues and caches save a lot of operations
+      work.</li>
+      <li><b>Scalability</b> &mdash; auto-scaling groups and load balancers.</li>
+      <li><b>High availability</b> &mdash; run across multiple <b>availability zones</b>.</li>
+      <li><b>Security</b> &mdash; private networks (VPC), security groups, IAM with least privilege, secrets
+      manager, encryption.</li>
+      <li><b>Cost</b> &mdash; right-size instances, set budgets and alerts, use reserved or spot
+      instances.</li>
+      <li><b>Monitoring</b> &mdash; CloudWatch, Azure Monitor, or Datadog.</li>
+      <li><b>Region and compliance</b> &mdash; choose regions close to users and meet data rules.</li>
+      <li><b>Backups and disaster recovery</b>, and <b>Infrastructure as Code</b> to keep environments
+      reproducible.</li>
+      <li><b>Vendor lock-in</b> &mdash; containers keep you more portable.</li>
+    </ul>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you implement monitoring and logging in production?</p>
+    <p>Think in three pillars:</p>
+    <ul>
+      <li><b>Logs</b> &mdash; structured JSON logs with <b>pino</b> or winston, including a request ID, sent to
+      a central place: CloudWatch, Datadog, ELK or Grafana Loki. Never log passwords or tokens.</li>
+      <li><b>Metrics</b> &mdash; request rate, error rate, response time (p95/p99), CPU, memory, database
+      latency. Tools: Prometheus + Grafana, Datadog, CloudWatch.</li>
+      <li><b>Traces</b> &mdash; follow one request across services with <b>OpenTelemetry</b>.</li>
+    </ul>
+    <p>Plus:</p>
+    <ul>
+      <li><b>Error tracking</b> with <b>Sentry</b> for both React and Node, with source maps.</li>
+      <li><b>Uptime checks</b> on a <code>/health</code> endpoint.</li>
+      <li><b>Alerts</b> on things that matter &mdash; high error rate, slow responses, service down &mdash;
+      sent to Slack or on-call.</li>
+      <li><b>Dashboards</b> for a quick view of system health.</li>
+    </ul>
+  </div>
+
+  <div class="qa">
+    <p class="q">What is Infrastructure as Code and what are its benefits?</p>
+    <p>Infrastructure as Code (IaC) means defining servers, networks, databases and other cloud resources in
+    <b>code files</b> instead of clicking in a console. You apply the files and the tool creates or updates
+    the infrastructure to match.</p>
+<pre><code><span class="c"># Terraform example</span>
+resource "aws_s3_bucket" "uploads" {
+  bucket = "myapp-uploads-prod"
+}</code></pre>
+    <p>Tools: <b>Terraform</b>, AWS CDK, CloudFormation, Pulumi; Ansible for configuring servers.</p>
+    <p>Benefits:</p>
+    <ul>
+      <li><b>Repeatable</b> &mdash; create identical dev, staging and production environments.</li>
+      <li><b>Version controlled</b> &mdash; changes are reviewed in pull requests, with history.</li>
+      <li><b>Fewer manual mistakes</b> and faster setup.</li>
+      <li><b>Easy recovery</b> &mdash; rebuild everything from code after a disaster.</li>
+      <li><b>Documentation</b> &mdash; the code shows exactly what exists.</li>
+    </ul>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you handle database backups and disaster recovery?</p>
+    <p>Start by defining two numbers: <b>RPO</b> &mdash; how much data you can afford to lose &mdash; and
+    <b>RTO</b> &mdash; how quickly you must be back up. They decide the rest.</p>
+    <ul>
+      <li><b>Automated backups</b> &mdash; daily snapshots plus <b>point-in-time recovery</b> (Atlas continuous
+      backup, or <code>mongodump</code> on a schedule).</li>
+      <li><b>Store copies elsewhere</b> &mdash; another region or account, encrypted.</li>
+      <li><b>Retention policy</b> &mdash; for example 7 daily, 4 weekly, 12 monthly.</li>
+      <li><b>Replication</b> across availability zones for automatic failover.</li>
+      <li><b>Test restores regularly</b> &mdash; an untested backup can't be trusted.</li>
+      <li><b>A written runbook</b> &mdash; clear steps for who does what during an incident.</li>
+      <li><b>Infrastructure as Code</b>, so servers can be rebuilt quickly too.</li>
+    </ul>
+  </div>

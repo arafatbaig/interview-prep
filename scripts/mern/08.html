@@ -1,0 +1,346 @@
+  <h4>Performance optimisation</h4>
+
+  <div class="qa">
+    <p class="q">How do you profile and optimise Node.js applications?</p>
+    <p><b>Profile first</b> to find the real bottleneck:</p>
+    <ul>
+      <li><code>node --inspect</code> + <b>Chrome DevTools</b> &mdash; CPU profiles and heap snapshots.</li>
+      <li><code>node --prof</code>, <b>clinic.js</b> (doctor, flame) and <b>0x</b> flame graphs.</li>
+      <li><b>APM tools</b> &mdash; Datadog, New Relic &mdash; for slow endpoints and database calls in
+      production.</li>
+      <li><b>Load testing</b> with autocannon or k6.</li>
+    </ul>
+    <p>Then fix what you find: slow queries (indexes), blocking code (async or worker threads), repeated work
+    (caching), sequential calls (<code>Promise.all</code>), large payloads (pagination, compression), and
+    memory leaks (heap snapshots).</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What are the techniques for React performance optimisation?</p>
+    <ul>
+      <li><b>Profile</b> with React DevTools Profiler and Lighthouse.</li>
+      <li><b>Reduce re-renders</b> &mdash; keep state local, split contexts, <code>React.memo</code>,
+      <code>useMemo</code>, <code>useCallback</code>.</li>
+      <li><b>Code splitting</b> &mdash; <code>lazy</code> and <code>Suspense</code>.</li>
+      <li><b>Virtualise long lists</b>.</li>
+      <li><b>Debounce and throttle</b> inputs and scroll handlers.</li>
+      <li><b><code>useTransition</code></b> for heavy updates.</li>
+      <li><b>Optimise images</b> &mdash; modern formats, sizes, lazy loading.</li>
+      <li><b>Cache API data</b> with TanStack Query.</li>
+      <li><b>Smaller bundles</b> &mdash; remove heavy libraries, tree-shake.</li>
+    </ul>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you implement lazy loading and code splitting?</p>
+    <p><b>Components and routes</b> &mdash; dynamic <code>import()</code> with <code>React.lazy</code>:</p>
+<pre><code>const Reports = lazy(() =&gt; import("./pages/Reports"));
+
+&lt;Suspense fallback={&lt;PageSkeleton /&gt;}&gt;
+  &lt;Route path="/reports" element={&lt;Reports /&gt;} /&gt;
+&lt;/Suspense&gt;</code></pre>
+    <p><b>Libraries</b> used only in one action:</p>
+<pre><code>async function exportPdf() {
+  const { jsPDF } = await import("jspdf");   <span class="c">// downloaded only when clicked</span>
+}</code></pre>
+    <p><b>Images</b> &mdash; <code>&lt;img loading="lazy"&gt;</code>. <b>Next.js</b> &mdash;
+    <code>next/dynamic</code> and automatic splitting per route. Bundlers like Vite and webpack create the
+    separate chunks automatically from dynamic imports.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What is memoisation and how do you apply it?</p>
+    <p>Memoisation <b>caches the result of a function</b> for given inputs. If it's called again with the same
+    inputs, it returns the saved result instead of recalculating.</p>
+<pre><code>function memoize(fn) {
+  const cache = new Map();
+  return (arg) =&gt; {
+    if (cache.has(arg)) return cache.get(arg);
+    const result = fn(arg);
+    cache.set(arg, result);
+    return result;
+  };
+}
+const slowSquare = memoize((n) =&gt; { /* expensive */ return n * n; });</code></pre>
+    <p>Applied in React with <code>useMemo</code>, <code>useCallback</code> and <code>React.memo</code>; in
+    algorithms as dynamic programming; on the server as caching. It only works for <b>pure functions</b>, and
+    it trades memory for speed.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you optimise database queries and connections?</p>
+    <p><b>Queries</b>:</p>
+    <ul>
+      <li>Add <b>indexes</b> for filters and sorts; check with <code>explain()</code>.</li>
+      <li><b>Select only needed fields</b>; use <code>.lean()</code> in Mongoose for reads.</li>
+      <li><b>Paginate</b>; avoid huge result sets.</li>
+      <li>Avoid <b>N+1 queries</b> &mdash; fetch related data in one query (<code>$in</code>,
+      <code>$lookup</code>) instead of in a loop.</li>
+      <li>Use <b>aggregation</b> in the database instead of processing in JavaScript.</li>
+    </ul>
+    <p><b>Connections</b>:</p>
+    <ul>
+      <li>Connect <b>once</b> at startup and reuse the <b>connection pool</b>; tune
+      <code>maxPoolSize</code>.</li>
+      <li>In serverless functions, cache the connection outside the handler.</li>
+      <li>Set timeouts, and close connections gracefully on shutdown.</li>
+    </ul>
+  </div>
+
+  <div class="qa">
+    <p class="q">What are the best practices for memory management?</p>
+    <ul>
+      <li><b>Clean up</b> &mdash; remove event listeners, clear timers and intervals, close sockets. In React,
+      return cleanup functions from effects.</li>
+      <li><b>Limit caches</b> &mdash; use an LRU cache with a maximum size or TTL, never an ever-growing
+      object.</li>
+      <li><b>Avoid global variables</b> that collect data.</li>
+      <li><b>Stream large data</b> instead of loading it all at once.</li>
+      <li><b>Paginate</b> database results.</li>
+      <li>Use <b>WeakMap</b> for data tied to objects.</li>
+      <li><b>Monitor memory</b> in production and use heap snapshots to find leaks.</li>
+    </ul>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you implement efficient pagination?</p>
+    <p><b>Offset pagination</b> (<code>skip</code>/<code>limit</code>, or <code>OFFSET</code> in SQL) is
+    simple and supports page numbers, but gets slower on deep pages and can skip or repeat items when data
+    changes.</p>
+    <p><b>Cursor pagination</b> is more efficient: continue after the last item seen, using an indexed
+    field.</p>
+<pre><code><span class="c">// GET /posts?limit=20&amp;cursor=66b1f...</span>
+const query = cursor ? { _id: { $lt: cursor } } : {};
+const posts = await Post.find(query).sort({ _id: -1 }).limit(limit + 1).lean();
+
+const hasMore = posts.length &gt; limit;
+if (hasMore) posts.pop();
+res.json({ data: posts, nextCursor: hasMore ? posts.at(-1)._id : null });</code></pre>
+    <p>Use cursors for feeds and infinite scroll; offset for admin tables that need page numbers. On the
+    frontend, <code>useInfiniteQuery</code> handles cursors nicely.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What is bundling and minification in React applications?</p>
+    <ul>
+      <li><b>Bundling</b> &mdash; combining many JavaScript and CSS files and their dependencies into a few
+      optimised files the browser can load. Tools: <b>Vite</b> (Rollup), webpack, esbuild, Turbopack.</li>
+      <li><b>Minification</b> &mdash; removing spaces, comments and long names to make files smaller, using
+      Terser or esbuild.</li>
+    </ul>
+    <p>Build tools also do <b>tree-shaking</b> (remove unused code), <b>code splitting</b> into chunks,
+    <b>hashed file names</b> for long-term caching, and compression (gzip or Brotli). Running
+    <code>npm run build</code> does all of this. Check bundle size with a visualiser.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you optimise images and static assets?</p>
+    <ul>
+      <li><b>Modern formats</b> &mdash; WebP or AVIF instead of large PNG/JPEG; SVG for icons.</li>
+      <li><b>Right size</b> &mdash; responsive images with <code>srcset</code>, so phones don't download
+      desktop images.</li>
+      <li><b>Compress</b> images.</li>
+      <li><b>Lazy load</b> below-the-fold images; <b>preload</b> the main hero image.</li>
+      <li><b>Set width and height</b> to avoid layout shift.</li>
+      <li><b>Serve from a CDN</b> with long cache headers and hashed filenames.</li>
+      <li><b>Use <code>next/image</code></b> in Next.js, which does most of this automatically.</li>
+      <li>Load fonts efficiently &mdash; subset them, use <code>font-display: swap</code>.</li>
+    </ul>
+  </div>
+
+  <div class="qa">
+    <p class="q">What are Progressive Web Apps (PWAs) and their benefits?</p>
+    <p>A PWA is a web app that <b>behaves like a native app</b>. It's built with normal web technologies plus
+    two key pieces:</p>
+    <ul>
+      <li><b>Web app manifest</b> &mdash; name, icons and colours, so it can be <b>installed</b> on the home
+      screen.</li>
+      <li><b>Service worker</b> &mdash; a background script that caches files and data for <b>offline</b>
+      support, and handles push notifications.</li>
+    </ul>
+    <p>Benefits: installable without an app store, works offline or on slow networks, fast repeat loads, push
+    notifications, one codebase for all devices, and it must run on HTTPS. Tools: Workbox,
+    <code>vite-plugin-pwa</code>.</p>
+  </div>
+
+  <h4>Security best practices</h4>
+
+  <div class="qa">
+    <p class="q">What are the common security vulnerabilities in web applications?</p>
+    <p>The <b>OWASP Top 10</b> is the standard list. The most common:</p>
+    <ul>
+      <li><b>Broken access control</b> &mdash; users reaching data or actions they shouldn't (for example,
+      changing an id in the URL).</li>
+      <li><b>Injection</b> &mdash; SQL, NoSQL and command injection.</li>
+      <li><b>XSS</b> &mdash; running malicious scripts in other users' browsers.</li>
+      <li><b>CSRF</b> &mdash; tricking a logged-in user's browser into making requests.</li>
+      <li><b>Broken authentication</b> &mdash; weak passwords, no rate limiting, poor session handling.</li>
+      <li><b>Security misconfiguration</b> &mdash; default settings, open databases, detailed error
+      messages.</li>
+      <li><b>Vulnerable dependencies</b>.</li>
+      <li><b>Sensitive data exposure</b> &mdash; no HTTPS, secrets in code.</li>
+      <li><b>SSRF</b> &mdash; the server tricked into requesting internal URLs.</li>
+    </ul>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you prevent SQL injection and NoSQL injection attacks?</p>
+    <p>Injection happens when <b>user input is treated as part of a query</b>.</p>
+    <p><b>SQL injection</b> &mdash; never build queries by joining strings. Use <b>parameterised queries</b>
+    or an ORM.</p>
+<pre><code><span class="c">// dangerous</span>
+db.query(`SELECT * FROM users WHERE email = '${email}'`);
+<span class="c">// safe</span>
+db.query("SELECT * FROM users WHERE email = $1", [email]);</code></pre>
+    <p><b>NoSQL injection</b> &mdash; an attacker sends an object instead of a string:</p>
+<pre><code><span class="c">// body: { "email": "a@b.com", "password": { "$ne": "" } }  → matches any password!</span>
+User.findOne({ email: req.body.email, password: req.body.password });</code></pre>
+    <p>Prevent it by <b>validating types</b> (Zod: <code>z.string()</code>), using
+    <b>express-mongo-sanitize</b> to strip <code>$</code> keys, never passing raw <code>req.body</code> into
+    queries, and comparing hashed passwords with bcrypt rather than querying by password.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What is Cross-Site Scripting (XSS) and how do you prevent it?</p>
+    <p>XSS is when an attacker gets <b>their own JavaScript to run in other users' browsers</b>, usually by
+    submitting input like <code>&lt;script&gt;…&lt;/script&gt;</code> that's later displayed on a page. It
+    can steal tokens, act as the user, or change the page.</p>
+    <p>Types: <b>stored</b> (saved in the database), <b>reflected</b> (in the URL), and <b>DOM-based</b>.</p>
+    <p>Prevention:</p>
+    <ul>
+      <li><b>Escape output</b> &mdash; React does this automatically for <code>{value}</code>.</li>
+      <li>Avoid <code>dangerouslySetInnerHTML</code>; if you must use it, sanitise with <b>DOMPurify</b>.</li>
+      <li>A <b>Content Security Policy</b> header (helmet) to block untrusted scripts.</li>
+      <li>Store tokens in <b>httpOnly cookies</b> so scripts can't read them.</li>
+      <li>Validate input, and watch for <code>javascript:</code> URLs in links.</li>
+    </ul>
+  </div>
+
+  <div class="qa">
+    <p class="q">Explain Cross-Site Request Forgery (CSRF) and its prevention.</p>
+    <p>CSRF tricks a <b>logged-in user's browser into sending a request they didn't intend</b>. For example,
+    a malicious site contains a hidden form posting to <code>bank.com/transfer</code>; because the browser
+    automatically sends the bank's cookies, the request looks legitimate.</p>
+    <p>It mainly affects apps that authenticate with <b>cookies</b>.</p>
+    <p>Prevention:</p>
+    <ul>
+      <li><b>SameSite cookies</b> &mdash; <code>SameSite=Lax</code> or <code>Strict</code> stop cookies on
+      cross-site requests. This is the main defence today.</li>
+      <li><b>CSRF tokens</b> &mdash; a random token the server checks on every state-changing request.</li>
+      <li>Never change data with <b>GET</b> requests.</li>
+      <li>Check <code>Origin</code> / <code>Referer</code> headers and keep CORS strict.</li>
+    </ul>
+    <p>Tokens sent in an <code>Authorization</code> header aren't sent automatically, so they aren't vulnerable
+    to CSRF &mdash; but they are more exposed to XSS.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you implement secure authentication and session management?</p>
+    <ul>
+      <li><b>Hash passwords</b> with bcrypt or argon2; never store plain text.</li>
+      <li><b>Rate limit</b> login and lock out after repeated failures.</li>
+      <li><b>Short-lived access tokens</b> (about 15 minutes) and <b>rotating refresh tokens</b> stored
+      server-side so they can be revoked.</li>
+      <li><b>Cookies</b>: <code>httpOnly</code>, <code>Secure</code>, <code>SameSite</code>.</li>
+      <li><b>Invalidate sessions</b> on logout and on password change.</li>
+      <li><b>MFA</b> for sensitive accounts; secure password-reset tokens that expire and work once.</li>
+      <li><b>HTTPS</b> everywhere.</li>
+      <li><b>Generic error messages</b> &mdash; "invalid email or password", so attackers can't discover which
+      emails exist.</li>
+      <li>Consider a proven provider (Auth0, Clerk) instead of building everything.</li>
+    </ul>
+  </div>
+
+  <div class="qa">
+    <p class="q">What are the best practices for password storage and validation?</p>
+    <p><b>Storage:</b></p>
+    <ul>
+      <li><b>Never store plain passwords</b> or use reversible encryption.</li>
+      <li>Use a <b>slow, salted hashing algorithm</b>: <b>argon2id</b> or <b>bcrypt</b> (cost 10&ndash;12).
+      Not MD5 or SHA-256, which are too fast to brute force.</li>
+      <li>Salting is built into bcrypt and argon2, so identical passwords get different hashes.</li>
+    </ul>
+<pre><code>const hash = await bcrypt.hash(password, 12);
+const ok = await bcrypt.compare(input, user.passwordHash);</code></pre>
+    <p><b>Validation:</b></p>
+    <ul>
+      <li>Require a <b>minimum length</b> (at least 8, better 12); length matters more than complex
+      rules.</li>
+      <li>Check against <b>known breached passwords</b> (Have I Been Pwned API).</li>
+      <li>Allow long passphrases and password managers; don't force frequent changes.</li>
+      <li>Rate limit login attempts.</li>
+    </ul>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you handle sensitive data and environment variables?</p>
+    <ul>
+      <li><b>Never commit secrets</b> &mdash; keep <code>.env</code> in <code>.gitignore</code>; commit a
+      <code>.env.example</code>.</li>
+      <li>Use a <b>secret manager</b> in production &mdash; AWS Secrets Manager, Vault, GitHub or Vercel
+      encrypted secrets.</li>
+      <li><b>Never expose secrets to the frontend</b> &mdash; anything in React's build (like
+      <code>VITE_</code> or <code>NEXT_PUBLIC_</code> variables) is visible to users.</li>
+      <li><b>Validate env variables</b> at startup.</li>
+      <li><b>Rotate secrets</b> regularly and immediately if leaked; scan repos with tools like
+      gitleaks.</li>
+      <li><b>Encrypt</b> sensitive data at rest and in transit.</li>
+      <li><b>Don't log</b> passwords, tokens or card numbers; mask sensitive fields.</li>
+      <li>Give each service the <b>least privilege</b> it needs.</li>
+    </ul>
+  </div>
+
+  <div class="qa">
+    <p class="q">What is HTTPS and how do you implement SSL/TLS?</p>
+    <p>HTTPS is HTTP over <b>TLS</b> (the modern version of SSL). It <b>encrypts</b> traffic between browser
+    and server so nobody in between can read or change it, and a <b>certificate</b> proves the server's
+    identity.</p>
+    <p>How it works, simply: the server presents a certificate signed by a trusted authority, the browser
+    verifies it, they agree on an encryption key, then all data is encrypted.</p>
+    <p>Implementation:</p>
+    <ul>
+      <li>Get a free certificate from <b>Let's Encrypt</b> (Certbot), or use your platform's automatic
+      certificates.</li>
+      <li>Usually <b>terminate TLS at a reverse proxy or load balancer</b> &mdash; Nginx, AWS ALB, Cloudflare
+      &mdash; rather than in Node.</li>
+      <li><b>Redirect HTTP to HTTPS</b> and add the <b>HSTS</b> header.</li>
+      <li>Use TLS 1.2+ and set cookies to <code>Secure</code>.</li>
+    </ul>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you implement input validation and sanitisation?</p>
+    <ul>
+      <li><b>Validate on the server</b> always &mdash; client validation is only for user experience.</li>
+      <li>Use a <b>schema library</b>: <b>Zod</b>, Joi or express-validator.</li>
+      <li><b>Allowlist</b> what's expected &mdash; types, formats, lengths, enums &mdash; and reject or
+      strip unknown fields.</li>
+      <li><b>Sanitise</b>: trim strings, normalise emails, strip <code>$</code> operators, and clean HTML with
+      DOMPurify if you accept rich text.</li>
+      <li>Validate <b>params, query and headers</b> as well as the body, and validate <b>file uploads</b>.</li>
+      <li>Return clear <b>400</b> errors.</li>
+    </ul>
+<pre><code>const createUser = z.object({
+  name: z.string().trim().min(2).max(50),
+  email: z.string().trim().toLowerCase().email(),
+  role: z.enum(["user", "admin"]).default("user"),
+}).strict();              <span class="c">// reject unexpected fields</span></code></pre>
+    <p class="fu">Bonus: share the same Zod schema between the React form and the Express API.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What are security headers and why do they matter?</p>
+    <p>Security headers are HTTP response headers that tell the browser to <b>turn on built-in
+    protections</b>.</p>
+    <ul>
+      <li><b>Content-Security-Policy</b> &mdash; which scripts, styles and images may load. Strong protection
+      against XSS.</li>
+      <li><b>Strict-Transport-Security (HSTS)</b> &mdash; always use HTTPS.</li>
+      <li><b>X-Content-Type-Options: nosniff</b> &mdash; stop the browser guessing file types.</li>
+      <li><b>X-Frame-Options</b> / CSP <code>frame-ancestors</code> &mdash; prevent clickjacking.</li>
+      <li><b>Referrer-Policy</b> &mdash; limit how much URL info is shared.</li>
+      <li><b>Permissions-Policy</b> &mdash; restrict camera, microphone and location.</li>
+    </ul>
+    <p>They matter because they're cheap to add and block whole categories of attacks. In Express,
+    <code>helmet()</code> sets them for you.</p>
+  </div>

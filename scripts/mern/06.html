@@ -1,0 +1,353 @@
+  <h4>Full-stack integration</h4>
+
+  <div class="qa">
+    <p class="q">How do you structure a MERN stack application?</p>
+    <p>Keep the <b>frontend and backend separate</b>, either as two folders in one repo or two repos.</p>
+<pre><code>client/                  <span class="c">React (Vite or Next.js)</span>
+  src/
+    features/            <span class="c">auth/, products/, cart/ — components, hooks, api per feature</span>
+    components/          <span class="c">shared UI: Button, Modal</span>
+    lib/api.js           <span class="c">one place that calls the backend</span>
+server/                  <span class="c">Node + Express</span>
+  src/
+    routes/  controllers/  services/  models/  middlewares/  config/
+  app.js  server.js</code></pre>
+    <ul>
+      <li>React talks to Express only through a <b>REST API</b> (or GraphQL), using an environment variable
+      for the API URL.</li>
+      <li>The backend is layered: routes &rarr; controllers &rarr; services &rarr; models.</li>
+      <li>Shared config in <code>.env</code> files, linting and formatting in both, and Docker Compose to run
+      everything locally.</li>
+    </ul>
+  </div>
+
+  <div class="qa">
+    <p class="q">Explain API design principles and RESTful services.</p>
+    <p>REST is a style for designing APIs around <b>resources</b> (nouns) that you act on with <b>HTTP
+    methods</b> (verbs).</p>
+    <ul>
+      <li><b>Nouns in URLs</b>: <code>GET /users</code>, not <code>/getUsers</code>.</li>
+      <li><b>Methods mean something</b>: GET read, POST create, PUT replace, PATCH update, DELETE remove.</li>
+      <li><b>Correct status codes</b>: 200, 201 Created, 204 No Content, 400, 401, 403, 404, 409, 500.</li>
+      <li><b>Stateless</b>: each request carries everything needed (like the auth token).</li>
+      <li><b>Nested resources</b> where it makes sense: <code>/users/5/orders</code>.</li>
+      <li><b>Filtering, sorting, pagination</b> via query parameters.</li>
+      <li><b>Versioning</b>: <code>/api/v1</code>.</li>
+      <li><b>Consistent JSON</b> for both data and errors.</li>
+    </ul>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you implement authentication and authorisation in the MERN stack?</p>
+    <p><b>Authentication</b> is proving who you are. <b>Authorisation</b> is deciding what you're allowed to
+    do.</p>
+    <ol>
+      <li><b>Sign up</b>: validate input, hash the password with bcrypt, save the user.</li>
+      <li><b>Log in</b>: find the user, compare with <code>bcrypt.compare</code>, create a short-lived
+      <b>access token</b> and a longer <b>refresh token</b> (JWT).</li>
+      <li><b>Store tokens</b> in <b>httpOnly, secure cookies</b> so JavaScript can't steal them.</li>
+      <li><b>Protect routes</b> with middleware that verifies the token and sets <code>req.user</code>.</li>
+      <li><b>Authorise</b> with role checks (<code>requireRole("admin")</code>) and ownership checks (users can
+      only edit their own data).</li>
+      <li><b>Frontend</b>: an auth context holds the user, protected routes redirect to login, and a 401
+      triggers a token refresh.</li>
+    </ol>
+  </div>
+
+  <div class="qa">
+    <p class="q">What is JWT and how do you implement it in a MERN application?</p>
+    <p>A JWT (JSON Web Token) is a <b>signed token</b> that carries user information. It has three parts
+    separated by dots: a <b>header</b>, a <b>payload</b> (like user id and role) and a <b>signature</b>. The
+    server can verify the signature without a database lookup, which makes it <b>stateless</b>.</p>
+<pre><code><span class="c">// login — create</span>
+const accessToken = jwt.sign({ id: user._id, role: user.role }, process.env.JWT_SECRET, { expiresIn: "15m" });
+res.cookie("token", accessToken, { httpOnly: true, secure: true, sameSite: "strict" });
+
+<span class="c">// middleware — verify</span>
+req.user = jwt.verify(req.cookies.token, process.env.JWT_SECRET);</code></pre>
+    <p>Important points: the payload is only <b>encoded, not encrypted</b> &mdash; never put passwords in it.
+    Keep access tokens short-lived, use a refresh token to get new ones, and store refresh tokens so they can
+    be revoked on logout.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you handle state management in large React applications?</p>
+    <p>Split state by <b>type</b>, and use the right tool for each:</p>
+    <ul>
+      <li><b>Server state</b> (data from the API) &mdash; <b>TanStack Query</b> or RTK Query. Handles
+      caching, loading, refetching and invalidation. This is usually most of an app's "state".</li>
+      <li><b>Global client state</b> (cart, user preferences, UI) &mdash; <b>Redux Toolkit</b> for large
+      teams needing structure, or <b>Zustand</b> for simpler setups.</li>
+      <li><b>Low-frequency shared values</b> (theme, auth user) &mdash; Context.</li>
+      <li><b>Local state</b> &mdash; <code>useState</code> / <code>useReducer</code>, kept close to where
+      it's used.</li>
+      <li><b>URL state</b> (filters, tabs, page) &mdash; the query string.</li>
+      <li><b>Form state</b> &mdash; React Hook Form.</li>
+    </ul>
+  </div>
+
+  <div class="qa">
+    <p class="q">Explain Redux and its core principles.</p>
+    <p>Redux is a <b>predictable state container</b>: all global state lives in one store, and it can only
+    change in a controlled way.</p>
+    <p>Three core principles:</p>
+    <ol>
+      <li><b>Single source of truth</b> &mdash; the whole app state is in one store.</li>
+      <li><b>State is read-only</b> &mdash; the only way to change it is to <b>dispatch an action</b>, an
+      object describing what happened.</li>
+      <li><b>Changes are made by pure functions</b> &mdash; <b>reducers</b> take the current state and an
+      action and return new state.</li>
+    </ol>
+<pre><code>const cartSlice = createSlice({                  <span class="c">// Redux Toolkit</span>
+  name: "cart",
+  initialState: { items: [] },
+  reducers: { addItem: (state, action) =&gt; { state.items.push(action.payload); } },
+});
+
+dispatch(addItem(product));                       <span class="c">// in a component</span>
+const items = useSelector((s) =&gt; s.cart.items);</code></pre>
+    <p>Redux Toolkit is the modern way &mdash; it removes most of the boilerplate.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What is Redux middleware and how do you use it?</p>
+    <p>Redux middleware sits <b>between dispatching an action and the reducer</b>. It can log actions, delay
+    them, or run async code like API calls &mdash; because reducers themselves must stay pure.</p>
+    <ul>
+      <li><b>redux-thunk</b> &mdash; dispatch functions for async logic (built into Redux Toolkit).</li>
+      <li><b>RTK Query</b> &mdash; data fetching and caching.</li>
+      <li><b>redux-saga</b> &mdash; complex async flows using generators.</li>
+      <li><b>logger</b> &mdash; logs every action.</li>
+    </ul>
+<pre><code>export const fetchUsers = createAsyncThunk("users/fetch", async () =&gt; {
+  const res = await api.get("/users");
+  return res.data;             <span class="c">// pending / fulfilled / rejected actions are created for you</span>
+});</code></pre>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you implement real-time features using WebSockets?</p>
+    <p>Normal HTTP is request-response. A <b>WebSocket</b> keeps one connection open so the server can
+    <b>push data instantly</b> &mdash; ideal for chat, notifications, live tracking and dashboards. In MERN
+    apps, <b>Socket.IO</b> is the usual choice because it adds reconnection, rooms and fallbacks.</p>
+<pre><code><span class="c">// server</span>
+io.use(authenticateSocket);                        <span class="c">// check the token on connect</span>
+io.on("connection", (socket) =&gt; {
+  socket.join(`user:${socket.user.id}`);
+  socket.on("message", (msg) =&gt; io.to(msg.roomId).emit("message", msg));
+});
+
+<span class="c">// client</span>
+const socket = io(API_URL, { withCredentials: true });
+socket.on("message", (msg) =&gt; setMessages((m) =&gt; [...m, msg]));</code></pre>
+    <p>To scale to several servers, use the <b>Redis adapter</b> so an event on one server reaches clients
+    connected to another.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What is GraphQL and how does it compare to REST?</p>
+    <p>GraphQL is a <b>query language for APIs</b>. There's usually a single endpoint, and the client
+    describes <b>exactly the data it wants</b> in the shape it wants.</p>
+<pre><code>query {
+  user(id: "5") { name  orders { total } }
+}</code></pre>
+    <table>
+      <thead><tr><th></th><th>REST</th><th>GraphQL</th></tr></thead>
+      <tbody>
+        <tr><td>Endpoints</td><td>Many, one per resource</td><td>Usually one</td></tr>
+        <tr><td>Data returned</td><td>Fixed by server &mdash; can over- or under-fetch</td><td>Exactly what's asked</td></tr>
+        <tr><td>Round trips</td><td>Often several</td><td>One query for related data</td></tr>
+        <tr><td>Caching</td><td>Easy with HTTP</td><td>Needs client tools (Apollo)</td></tr>
+        <tr><td>Types</td><td>Optional (OpenAPI)</td><td>Strong schema built in</td></tr>
+      </tbody>
+    </table>
+    <p>GraphQL fits apps with complex, related data and many clients. REST is simpler and a great default.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you implement file upload and storage in the MERN stack?</p>
+    <p>Don't store files in MongoDB. Store them in <b>object storage</b> (AWS S3, Cloudflare R2) and save
+    only the file <b>URL or key</b> in MongoDB.</p>
+    <p>The best approach is <b>presigned URLs</b>:</p>
+    <ol>
+      <li>React asks the backend for an upload URL, sending the file name and type.</li>
+      <li>Express validates it and returns a <b>presigned URL</b> that's valid for a few minutes.</li>
+      <li>React uploads the file <b>directly to S3</b> using that URL &mdash; the file never passes through
+      Node.</li>
+      <li>React tells the backend the upload finished; the backend saves the key in MongoDB.</li>
+    </ol>
+    <p>This keeps the server light and fast. For small, simple cases, <code>multer</code> can receive the file
+    in Express and forward it. Always check file type and size.</p>
+  </div>
+
+  <h4>Testing &amp; quality</h4>
+
+  <div class="qa">
+    <p class="q">How do you implement unit testing in Node.js applications?</p>
+    <p>A unit test checks <b>one small piece of logic in isolation</b>, like a service function, with
+    dependencies mocked. Tools: <b>Jest</b> or <b>Vitest</b> (or Node's built-in <code>node:test</code>).</p>
+<pre><code>const { calculateTotal } = require("./cart.service");
+
+describe("calculateTotal", () =&gt; {
+  it("applies the discount", () =&gt; {
+    expect(calculateTotal([{ price: 100, qty: 2 }], 0.1)).toBe(180);
+  });
+  it("returns 0 for an empty cart", () =&gt; {
+    expect(calculateTotal([], 0)).toBe(0);
+  });
+});</code></pre>
+    <p>Keep business logic in <b>services</b> (not route handlers) so it's easy to unit test, and cover edge
+    cases and error paths, not just the happy path.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What are the testing strategies for React components?</p>
+    <ul>
+      <li><b>Test behaviour, not implementation</b> &mdash; what the user sees and does.</li>
+      <li><b>React Testing Library</b> with Jest or Vitest; query by role, label and text.</li>
+      <li><b><code>user-event</code></b> to simulate real typing and clicking.</li>
+      <li><b>MSW</b> to mock API responses at the network level.</li>
+      <li>Test loading, error and empty states &mdash; not just success.</li>
+      <li>Test custom hooks with <code>renderHook</code>.</li>
+      <li>Add <b>end-to-end tests</b> (Playwright) for critical journeys.</li>
+      <li>Avoid snapshot tests for everything &mdash; they break often and catch little.</li>
+    </ul>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you perform integration testing in the MERN stack?</p>
+    <p>An integration test checks that <b>several parts work together</b> &mdash; for example a real route,
+    its middleware, the service and the database.</p>
+<pre><code>const request = require("supertest");
+const app = require("../app");
+
+beforeAll(() =&gt; connectTestDb());           <span class="c">// mongodb-memory-server or a test database</span>
+afterEach(() =&gt; clearDb());
+
+test("POST /api/users creates a user", async () =&gt; {
+  const res = await request(app).post("/api/users").send({ name: "Ali", email: "a@b.com" });
+  expect(res.status).toBe(201);
+  expect(await User.countDocuments()).toBe(1);
+});</code></pre>
+    <p>Use <b>Supertest</b> to call the API, <b>mongodb-memory-server</b> or a Docker database, and reset
+    data between tests so they stay independent.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What is test-driven development (TDD) and how do you apply it?</p>
+    <p>TDD means <b>writing the test before the code</b>, in a short cycle called <b>Red &rarr; Green &rarr;
+    Refactor</b>:</p>
+    <ol>
+      <li><b>Red</b> &mdash; write a test for the next small behaviour; it fails.</li>
+      <li><b>Green</b> &mdash; write the simplest code that makes it pass.</li>
+      <li><b>Refactor</b> &mdash; clean up the code while keeping tests green.</li>
+    </ol>
+    <p>Benefits: clearer requirements, better design, and a safety net for changes. It works especially well
+    for business logic, calculations and bug fixes &mdash; write a test that reproduces the bug first, then
+    fix it.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you mock external dependencies in tests?</p>
+    <p>Mocking replaces real dependencies &mdash; APIs, databases, email, payment gateways &mdash; with fakes,
+    so tests are <b>fast, reliable and don't cost money</b>.</p>
+<pre><code>jest.mock("../services/email");                 <span class="c">// mock a whole module</span>
+const email = require("../services/email");
+email.send.mockResolvedValue({ ok: true });
+
+test("sends a welcome email", async () =&gt; {
+  await registerUser(data);
+  expect(email.send).toHaveBeenCalledWith(expect.objectContaining({ to: data.email }));
+});</code></pre>
+    <ul>
+      <li><code>jest.fn()</code>, <code>jest.spyOn()</code> and <code>jest.mock()</code> in Jest (or
+      <code>vi</code> in Vitest).</li>
+      <li><b>MSW</b> or <b>nock</b> to mock HTTP calls.</li>
+      <li>In-memory MongoDB instead of a real database.</li>
+      <li>Fake timers for time-based code.</li>
+    </ul>
+    <p>Don't over-mock: if everything is mocked, the test proves very little.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What are the best practices for API testing?</p>
+    <ul>
+      <li>Test <b>status codes and response bodies</b>, not just "it didn't crash".</li>
+      <li>Cover <b>success, validation errors (400), auth (401/403), not found (404)</b> and conflicts.</li>
+      <li>Test <b>edge cases</b>: empty input, huge input, wrong types, duplicates.</li>
+      <li>Keep tests <b>independent</b> &mdash; reset the database between tests.</li>
+      <li>Use <b>Supertest</b> for automated tests and <b>Postman</b> or Bruno for manual and shared
+      collections.</li>
+      <li>Test <b>contracts</b> &mdash; the response shape should match the documented schema (OpenAPI).</li>
+      <li>Run tests automatically in <b>CI</b> on every pull request.</li>
+    </ul>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you implement end-to-end testing?</p>
+    <p>End-to-end tests run the <b>real app in a real browser</b> and act like a user &mdash; clicking,
+    typing, navigating &mdash; across frontend, backend and database.</p>
+    <p>Tools: <b>Playwright</b> (fast, multi-browser, the modern choice) or <b>Cypress</b>.</p>
+<pre><code>test("user can log in and see the dashboard", async ({ page }) =&gt; {
+  await page.goto("/login");
+  await page.getByLabel("Email").fill("test@example.com");
+  await page.getByLabel("Password").fill("secret123");
+  await page.getByRole("button", { name: "Log in" }).click();
+  await expect(page.getByText("Welcome back")).toBeVisible();
+});</code></pre>
+    <p>E2E tests are slow, so keep them to <b>critical flows</b>: sign up, login, checkout, payment. Run them
+    against a seeded test environment in CI.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What tools do you use for code quality and linting?</p>
+    <ul>
+      <li><b>ESLint</b> &mdash; finds bugs and bad patterns (with React hooks and TypeScript plugins).</li>
+      <li><b>Prettier</b> &mdash; consistent formatting, so reviews focus on logic.</li>
+      <li><b>TypeScript</b> &mdash; catches type errors before running.</li>
+      <li><b>Husky + lint-staged</b> &mdash; run lint and format on commit.</li>
+      <li><b>CI checks</b> &mdash; lint, typecheck and tests must pass before merging.</li>
+      <li><b>SonarQube / CodeQL</b> &mdash; code smells and security issues.</li>
+      <li><b>npm audit / Dependabot</b> &mdash; vulnerable dependencies.</li>
+      <li><b>Code reviews</b> through pull requests.</li>
+    </ul>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you measure and improve test coverage?</p>
+    <p>Coverage tools &mdash; <code>jest --coverage</code>, <code>vitest --coverage</code> (Istanbul or V8)
+    &mdash; report how much code runs during tests: <b>statements, branches, functions and lines</b>.</p>
+    <p>To improve it usefully:</p>
+    <ul>
+      <li>Focus on <b>branches</b> &mdash; the <code>if/else</code> and error paths people skip.</li>
+      <li>Prioritise <b>critical code</b>: auth, payments, business rules.</li>
+      <li>Add a test for <b>every bug fixed</b>.</li>
+      <li>Set a sensible <b>threshold in CI</b> (like 80%) so coverage doesn't drop.</li>
+    </ul>
+    <p class="fu"><b>Worth saying:</b> 100% coverage doesn't mean the code is correct &mdash; coverage shows
+    what ran, not whether the assertions are meaningful.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What is continuous integration and continuous deployment (CI/CD)?</p>
+    <ul>
+      <li><b>Continuous Integration (CI)</b> &mdash; every push or pull request automatically installs,
+      lints, typechecks, tests and builds the code, so problems are caught early.</li>
+      <li><b>Continuous Delivery</b> &mdash; the code is always ready to release with one click.</li>
+      <li><b>Continuous Deployment</b> &mdash; every change that passes is released to production
+      automatically.</li>
+    </ul>
+<pre><code><span class="c"># .github/workflows/ci.yml</span>
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+      - run: npm run lint &amp;&amp; npm test &amp;&amp; npm run build</code></pre>
+    <p>Tools: GitHub Actions, GitLab CI, Jenkins. Benefits: faster releases, fewer bugs in production, and no
+    manual deployment steps.</p>
+  </div>
