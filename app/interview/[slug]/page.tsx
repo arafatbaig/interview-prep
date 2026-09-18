@@ -13,6 +13,7 @@ import BackLink from '@/components/BackLink';
 import ChecklistHydrator from '@/components/ChecklistHydrator';
 import Enhance from '@/components/Enhance';
 import TopicNav from '@/components/TopicNav';
+import ReadAloud from '@/components/ReadAloud';
 
 const BOOK = 'interview' as const;
 
@@ -68,6 +69,7 @@ export default async function SectionPage({
       <TopicNav />
 
       <div className="book" dangerouslySetInnerHTML={{ __html: html }} />
+      <ReadAloud />
       <ChecklistHydrator sectionId={`${BOOK}/${slug}`} />
 
       <DoneToggle id={`${BOOK}/${slug}`} />
