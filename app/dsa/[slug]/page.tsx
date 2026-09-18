@@ -12,6 +12,7 @@ import DoneToggle from '@/components/DoneToggle';
 import BackLink from '@/components/BackLink';
 import ChecklistHydrator from '@/components/ChecklistHydrator';
 import Enhance from '@/components/Enhance';
+import TopicNav from '@/components/TopicNav';
 
 const BOOK = 'dsa' as const;
 
@@ -63,6 +64,8 @@ export default async function SectionPage({
           <span>~{Math.max(1, Math.round(section.words / 210))} min read</span>
         </p>
       </header>
+
+      <TopicNav />
 
       <div className="book" dangerouslySetInnerHTML={{ __html: html }} />
       <ChecklistHydrator sectionId={`${BOOK}/${slug}`} />

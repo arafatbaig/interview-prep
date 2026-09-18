@@ -300,3 +300,182 @@ html, body { max-width: 100%; overflow-x: hidden; }
     overflow-wrap: anywhere;
   }
 }
+
+/* ---------------------------------------------------------------
+   10. HORIZONTAL OVERFLOW — the real causes
+
+   Measured at 412px: inline <code> could not wrap, so a long
+   identifier like React.ComponentPropsWithoutRef pushed the whole
+   article sideways (content 382px, scroll width 460px). The
+   question rows added another 12px through negative margins, and
+   tables were forced to a 460px minimum.
+   --------------------------------------------------------------- */
+
+.book code,
+.book .qa code,
+.book ol.qonly li code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+@media (max-width: 700px) {
+  /* Rows sit inside the content padding rather than poking out of it. */
+  .book ol.qonly li {
+    margin: 0;
+    padding: 16px 0 16px 2.9em;
+    border-radius: 0;
+  }
+  .book ol.qonly li::before { left: 0; }
+
+  /* Let a table use the width it has; it may still scroll if it must. */
+  .book table { min-width: 0; }
+  .book .tablewrap { max-width: 100%; }
+}
+
+/* ---------------------------------------------------------------
+   11. COLLAPSIBLE TOPICS + TOPIC PICKER
+
+   210 answers is a 160,000px page on a phone. Topics collapse, and
+   the picker jumps straight to one — so reaching MongoDB is a tap
+   rather than a minute of scrolling.
+   --------------------------------------------------------------- */
+
+.book h3.topichead {
+  cursor: pointer;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  user-select: none;
+}
+/* A rotated square counts as visual overflow and widened the page by
+   4px, so the chevron is drawn with borders instead of a transform. */
+.book h3.topichead::after {
+  content: "";
+  margin-left: auto;
+  width: 0; height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 7px solid var(--muted);
+  flex: none;
+}
+.book h3.topichead[aria-expanded="false"]::after {
+  border-top: 6px solid transparent;
+  border-bottom: 6px solid transparent;
+  border-left: 7px solid var(--muted);
+  border-right: 0;
+}
+.book h3.topichead:hover { color: var(--accent); }
+.book h3.topichead:hover::after { border-top-color: var(--accent); }
+.book h3.topichead[aria-expanded="false"]:hover::after { border-top-color: transparent; border-left-color: var(--accent); }
+
+/* The bar that opens the picker. */
+.topicbar { margin: 18px 0 6px; }
+.topicpick {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%;
+  font: inherit; font-size: calc(var(--read) * .84); text-align: left;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: 13px 15px;
+  cursor: pointer;
+}
+.topicpick:hover { border-color: var(--accent); }
+.topicpick svg { width: 17px; height: 17px; flex: none; color: var(--accent); }
+.topicpick .lbl { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.topicpick .of { margin-left: auto; color: var(--muted); font-size: calc(var(--read) * .72); flex: none; }
+
+.topicback {
+  position: fixed; inset: 0; z-index: 80;
+  background: rgba(10, 14, 16, .55);
+}
+.topicsheet {
+  position: fixed; z-index: 81;
+  left: 0; right: 0; bottom: 0;
+  max-height: 82vh;
+  display: flex; flex-direction: column;
+  background: var(--paper);
+  border-top: 1px solid var(--rule);
+  border-radius: 18px 18px 0 0;
+  box-shadow: var(--shadow);
+  animation: sheetup .18s cubic-bezier(.2,.7,.3,1);
+}
+@keyframes sheetup { from { transform: translateY(100%); } }
+
+.topicsheet header {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 16px 16px 12px;
+  border-bottom: 1px solid var(--rule);
+}
+.topicsheet header b { display: block; font-size: calc(var(--read) * .94); }
+.topicsheet header span { font-size: calc(var(--read) * .74); color: var(--muted); }
+.topicsheet header button {
+  font: inherit; font-size: calc(var(--read) * .76);
+  color: var(--muted); background: none;
+  border: 1px solid var(--rule); border-radius: 8px;
+  padding: 8px 13px; cursor: pointer;
+}
+
+.topicsheet ol { list-style: none; margin: 0; padding: 8px; overflow-y: auto; flex: 1; }
+.topicsheet li button {
+  display: flex; align-items: center; gap: 12px;
+  width: 100%;
+  font: inherit; font-size: calc(var(--read) * .86); text-align: left;
+  color: var(--ink-soft); background: none; border: 0; border-radius: 10px;
+  padding: 14px 12px; cursor: pointer;
+}
+.topicsheet li button:hover { background: var(--card-2); }
+.topicsheet li button.on { color: var(--accent); background: var(--accent-bg); font-weight: 600; }
+.topicsheet li .n {
+  font: 600 calc(var(--read) * .68)/1 "IBM Plex Mono", ui-monospace, monospace;
+  color: var(--faint); flex: none;
+}
+.topicsheet li .t { flex: 1; }
+.topicsheet li .c { font-size: calc(var(--read) * .72); color: var(--muted); flex: none; }
+
+.topicsheet footer {
+  display: flex; gap: 8px;
+  padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--rule);
+}
+.topicsheet footer button {
+  flex: 1;
+  font: inherit; font-size: calc(var(--read) * .78);
+  color: var(--ink-soft); background: var(--card-2);
+  border: 1px solid var(--rule); border-radius: 10px;
+  padding: 12px; cursor: pointer;
+}
+.topicsheet footer button:hover { color: var(--accent); border-color: var(--accent); }
+
+/* On a wide screen the picker is a centred dialog, not a sheet. */
+@media (min-width: 701px) {
+  .topicsheet {
+    left: 50%; right: auto; bottom: auto; top: 12vh;
+    width: min(520px, 92vw);
+    transform: translateX(-50%);
+    border-radius: 16px;
+    border: 1px solid var(--rule);
+    animation: none;
+  }
+  .topicbar { max-width: 520px; }
+}
+
+@media print {
+  .topicbar, .topicsheet, .topicback { display: none !important; }
+  .book .topicbody { display: block !important; }   /* never print a collapsed topic */
+  .book h3.topichead::after { content: none; }
+}
+
+/* The topic heading carries a number, a title and a chevron. Flex let
+   the title push past the edge by a few pixels; a grid with a 1fr
+   middle column shrinks it instead. */
+.book h3.topichead {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 10px;
+  min-width: 0;
+}
+.book h3.topichead::after { margin-left: 0; align-self: center; }
