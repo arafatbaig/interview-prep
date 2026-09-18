@@ -650,3 +650,78 @@ body:has(.player) main.content { padding-bottom: 150px; }
 @media print {
   .player, .book .qa > .playbtn { display: none !important; }
 }
+
+/* ---------------------------------------------------------------
+   16. PRACTICE MODE
+
+   The answer is hidden until you have tried to say it. Marking
+   yourself builds a weak list you can drill on its own.
+   --------------------------------------------------------------- */
+
+.pracbarwrap {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  margin: 10px 0 2px;
+}
+.pracstart {
+  font: inherit; font-size: calc(var(--read) * .8); font-weight: 600;
+  color: var(--accent); background: var(--accent-bg);
+  border: 1px solid transparent; border-radius: 999px;
+  padding: 11px 18px; cursor: pointer;
+}
+.pracstart:hover { border-color: var(--accent); }
+.pracbarwrap.on .pracstart { color: var(--alert); background: var(--alert-bg); }
+
+.pracstats { font-size: calc(var(--read) * .76); color: var(--muted); }
+.pracstats b { color: var(--ink); }
+
+.pracfilter, .pracreset {
+  font: inherit; font-size: calc(var(--read) * .74);
+  color: var(--ink-soft); background: var(--card);
+  border: 1px solid var(--rule); border-radius: 999px;
+  padding: 9px 15px; cursor: pointer;
+}
+.pracfilter.on { color: var(--accent); border-color: var(--accent); background: var(--accent-bg); }
+.pracfilter:disabled { opacity: .45; cursor: not-allowed; }
+.pracreset { color: var(--muted); }
+
+/* The per-question controls only exist in practice mode. */
+.book .qa > .pracbar { display: none; }
+.book.practice .qa > .pracbar {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  margin-top: 14px;
+}
+.book.practice .qa > .pracbar button {
+  font: inherit; font-size: calc(var(--read) * .76);
+  border-radius: 10px; padding: 11px 16px; cursor: pointer;
+  border: 1px solid var(--rule); background: var(--card); color: var(--ink);
+}
+.book.practice .pracreveal { font-weight: 600; color: var(--accent); border-color: var(--accent); }
+.book.practice .qa:not(.revealed) .pracknew,
+.book.practice .qa:not(.revealed) .pracweak { display: none; }
+.book.practice .qa.revealed .pracreveal { display: none; }
+.book.practice .pracknew:hover { color: var(--accent); border-color: var(--accent); }
+.book.practice .pracweak:hover { color: var(--alert); border-color: var(--alert); }
+
+/* Hide everything in a question block except the question itself.
+
+   Scoped to :not(.revealed) rather than fighting a second rule: three
+   :not() classes made the hiding selector heavier than any reveal rule
+   could be, so "Show answer" did nothing. */
+.book.practice .qa:not(.revealed) > *:not(.q):not(.pracbar):not(.playbtn) { display: none; }
+
+/* A marked question keeps a quiet edge so progress is visible. */
+.book.practice .qa[data-mark] {
+  border-left: 3px solid var(--rule);
+  padding-left: 12px;
+  margin-left: -15px;
+}
+.book.practice .qa[data-mark="known"] { border-left-color: var(--accent); opacity: .62; }
+.book.practice .qa[data-mark="weak"] { border-left-color: var(--alert); }
+
+.book.weakonly .qa:not([data-mark="weak"]) { display: none; }
+.book.weakonly h4 { display: none; }
+
+@media print {
+  .pracbarwrap, .book .qa > .pracbar { display: none !important; }
+  .book.practice .qa > * { display: revert !important; }
+}

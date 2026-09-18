@@ -1,0 +1,1200 @@
+  <p class="lede">The must-know answers for everything the MERN section does not cover &mdash; PostgreSQL, Redis, TypeScript, Next.js, real-time, security, CSS and AWS. 84 questions, each with a full answer you can listen to. Nothing here repeats a MERN question.</p>
+
+  <h3>PostgreSQL</h3>
+  <p class="qdoc"><a href="https://www.postgresql.org/docs/current/" target="_blank" rel="noopener">PostgreSQL docs &rarr;</a></p>
+
+<div class="qa">
+    <p class="q">What is PostgreSQL and why choose a relational database here?</p>
+    <p>An open-source relational database — tables with a fixed schema, relationships enforced by foreign
+    keys, queried with SQL. It is fully ACID and uses MVCC, so readers and writers do not block each other.</p>
+    <p>Billing is relational: an invoice belongs to a customer, has many lines, and is settled by payments.
+    Those relationships need to be enforced, and the money operations need transactions across several rows.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">What does ACID mean?</p>
+    <p><b>Atomicity</b> — all of a transaction happens or none of it does. <b>Consistency</b> — constraints
+    always hold. <b>Isolation</b> — concurrent transactions do not corrupt each other's view.
+    <b>Durability</b> — once committed, it survives a crash.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">Two requests spend the same balance at once. How do you prevent overspending?</p>
+    <p>Read-check-write is the bug — both read, both pass the check, both write.</p>
+<pre><code>-- Option 1: lock the row, the second transaction waits
+BEGIN;
+  SELECT balance FROM wallets WHERE id = $1 FOR UPDATE;
+  UPDATE wallets SET balance = balance - $2 WHERE id = $1;
+COMMIT;
+
+-- Option 2: make the update itself conditional, then check rowCount
+UPDATE wallets SET balance = balance - $2
+WHERE id = $1 AND balance &gt;= $2;</code></pre>
+    <p>Add <code>CHECK (balance &gt;= 0)</code> so even a bug cannot produce a negative balance.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">What is an index, and what does it cost?</p>
+    <p>A sorted structure — a B-tree by default — mapping values to row locations. Without one the database
+    reads every row (sequential scan); with one it walks the tree (index scan).</p>
+    <p><b>The cost:</b> every insert and update maintains every index, and indexes consume RAM. So index the
+    queries you actually run. A <b>partial index</b> (<code>WHERE status = 'unpaid'</code>) is ideal for
+    billing, where you repeatedly query a small hot subset of a large table.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">How do you find and fix a slow query?</p>
+<pre><code>EXPLAIN ANALYZE SELECT * FROM invoices WHERE customer_id = 42 AND status = 'unpaid';</code></pre>
+    <p><b>Seq Scan</b> on a large table means a missing index. A <b>Sort</b> node means the index did not
+    cover the <code>ORDER BY</code>. Row estimates far from actual means stale statistics — run
+    <code>ANALYZE</code>. <code>pg_stat_statements</code> shows which queries cost most in aggregate.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">Explain the types of join.</p>
+    <p><b>INNER</b> — only rows matching on both sides. <b>LEFT</b> — every row from the left, nulls where
+    the right has no match. <b>RIGHT</b> — the mirror. <b>FULL</b> — everything from both. <b>CROSS</b> —
+    every combination.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">How do you run migrations safely against production?</p>
+    <p>Versioned, forward-only, in the repository, run as a separate pipeline step from the deploy.</p>
+    <ul>
+      <li><b>Adding <code>NOT NULL</code> with a default</b> rewrites and locks a large table. Add nullable →
+      backfill in batches → add the constraint.</li>
+      <li><b>Renaming a column</b> breaks running code. Add the new one, dual-write, migrate reads, drop the
+      old one later.</li>
+      <li><b>Adding an index</b> locks writes — use <code>CREATE INDEX CONCURRENTLY</code>.</li>
+    </ul>
+  </div>
+
+<div class="qa">
+    <p class="q">How do you store money?</p>
+    <p><code>NUMERIC(12,2)</code> or an integer count of minor units. <b>Never <code>float</code></b> —
+    binary floating point cannot represent 0.1, so sums drift, and a drift in billing is a reconciliation
+    problem. Store the currency beside every amount.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">What is connection pooling and why does it matter?</p>
+    <p>Each Postgres connection is a separate server process, so they are expensive and capped at a few
+    hundred. A pool keeps a small set open and lends them out — <code>pg-pool</code> in process, PgBouncer in
+    front when you run many instances.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">Explain isolation levels.</p>
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th>Level</th><th>Prevents</th><th>Still allows</th></tr></thead>
+      <tbody>
+        <tr><td>Read uncommitted</td><td>nothing</td><td>dirty reads (Postgres never actually does this)</td></tr>
+        <tr><td><b>Read committed</b> (default)</td><td>dirty reads</td><td>non-repeatable reads, phantoms</td></tr>
+        <tr><td>Repeatable read</td><td>+ non-repeatable reads</td><td>some phantoms</td></tr>
+        <tr><td>Serializable</td><td>everything</td><td>can abort and need a retry</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p><b>Dirty read</b> — seeing uncommitted work. <b>Non-repeatable read</b> — reading a row twice and
+    getting different values. <b>Phantom</b> — re-running a query and finding new rows.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">What is an index and how does it work?</p>
+    <p>A separate sorted structure — a B-tree by default — mapping column values to row locations. Without
+    one the database reads every row (<b>sequential scan</b>); with one it walks the tree (<b>index scan</b>).</p>
+    <p><b>Types:</b> B-tree for equality and ranges. <b>Partial</b> (<code>WHERE status = 'unpaid'</code>)
+    for a hot subset of a large table. <b>Composite</b> across several columns, where order matters.
+    <b>Unique</b>, which is a constraint as much as an index. <b>GIN</b> for JSONB and full-text.</p>
+    <p><b>The cost:</b> every write must update every index, and indexes consume RAM. Index the queries you
+    actually run.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">What is normalisation? When would you denormalise?</p>
+    <p>Structuring tables so each fact lives in one place. <b>1NF</b> atomic values, <b>2NF</b> no partial
+    dependency on a composite key, <b>3NF</b> no dependency between non-key columns. An update then touches
+    one row, so data cannot contradict itself.</p>
+    <p><b>Denormalise</b> deliberately for read performance — a cached count, a duplicated column to avoid a
+    join on a hot path — accepting you now keep two copies in step.</p>
+    <p>A third case is not about performance: <b>invoices should snapshot, not reference</b>. Copy the
+    customer name, address, tax number and applied rate onto the invoice at issue, so last year's invoice
+    does not change when the customer moves.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">What are constraints, and why prefer them to checks in application code?</p>
+    <p><code>PRIMARY KEY</code>, <code>FOREIGN KEY</code>, <code>UNIQUE</code>, <code>NOT NULL</code>,
+    <code>CHECK</code>, <code>DEFAULT</code>.</p>
+    <p>An application check runs where you remembered to write it. A constraint runs always — including from
+    a migration, a script, or a second service. A <code>UNIQUE</code> index on an idempotency key is a
+    guarantee; an application check for the same thing is a race.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">Postgres vs MySQL vs MongoDB?</p>
+    <p><b>Postgres vs MySQL</b> — both mature; Postgres is stricter about correctness and richer in types,
+    JSONB, CTEs and window functions.</p>
+    <p><b>Relational vs document</b> — documents suit data read as a whole with a varying shape; relational
+    suits data with relationships, reporting needs, and transactional integrity across rows.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">What are CTEs and window functions?</p>
+<pre><code>-- CTE: a named subquery, readable and reusable within one statement
+WITH monthly AS (
+  SELECT date_trunc('month', created_at) AS m, SUM(total) AS revenue
+  FROM invoices WHERE status = 'paid' GROUP BY 1
+)
+SELECT m, revenue,
+       SUM(revenue) OVER (ORDER BY m) AS running_total   -- window function
+FROM monthly ORDER BY m;</code></pre>
+    <p>A <b>CTE</b> (<code>WITH</code>) names a subquery. A <b>window function</b> computes across a set of
+    rows related to the current row without collapsing them the way <code>GROUP BY</code> does —
+    <code>ROW_NUMBER</code>, <code>RANK</code>, <code>LAG</code>, running totals.</p>
+  </div>
+
+  <h3>Redis</h3>
+  <p class="qdoc"><a href="https://redis.io/docs/latest/" target="_blank" rel="noopener">Redis docs &rarr;</a></p>
+
+<div class="qa">
+    <p class="q">What is Redis?</p>
+    <p>An in-memory data store. Everything lives in RAM, so operations are sub-millisecond, and commands are
+    single-threaded, which makes every operation atomic without any work on your part.</p>
+    <p>It is really a data-structure server — strings, hashes, lists, sets, sorted sets, streams — which is
+    why one process handles caching, rate limiting, queues, sessions, locks and pub/sub.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">What are the main data types and what is each for?</p>
+    <p><b>String</b> — cached JSON and counters; <code>INCR</code> is atomic, which is how rate limiting
+    works. <b>Hash</b> — an object where you update one field. <b>List</b> — a simple queue. <b>Set</b> —
+    membership and de-duplication. <b>Sorted set</b> — leaderboards and delayed queues scored by timestamp.
+    <b>Stream</b> — a durable append-only log with consumer groups.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">What would you cache, and what would you never cache?</p>
+    <p><b>Cache:</b> plan and pricing configuration, tax rules, feature flags, sessions, rate-limit counters
+    — anything read constantly and written rarely.</p>
+    <p><b>Never:</b> a balance, an invoice total, a payment status. Stale money is worse than slow money.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">How would you rate limit?</p>
+<pre><code>const n = await redis.incr(`rate:${userId}`);
+if (n === 1) await redis.expire(`rate:${userId}`, 60);
+if (n > 120) throw new RateLimited();</code></pre>
+    <p><code>INCR</code> is atomic, so there is no race. An in-process limiter is wrong the moment you run
+    two instances, because the limits multiply by instance count — which is the main reason a shared store
+    is needed.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">What would you put on a queue, and how do you make consumers safe?</p>
+    <p>Invoice PDF generation, emails, retrying failed charges, nightly usage aggregation, webhook delivery.
+    Anything slow, external or retryable leaves the request path.</p>
+    <p>BullMQ gives retries with exponential backoff, delayed jobs and a dead-letter queue. Delivery is
+    <b>at-least-once</b>, so <b>every consumer must be idempotent</b> — generating a PDF twice is harmless,
+    charging twice is not. A deterministic job id deduplicates.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">How would you run a scheduled job across multiple instances?</p>
+    <p>A distributed lock: <code>SET cron:invoices &lt;token&gt; NX PX 300000</code>. Only the instance that
+    acquires it runs the job, and the expiry means a crashed holder does not block the next run. Release only
+    if the token still matches. The job should be idempotent anyway.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">What are the data types and what is each used for?</p>
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th>Type</th><th>Used for</th></tr></thead>
+      <tbody>
+        <tr><td><b>String</b></td><td>cached JSON, counters. <code>INCR</code> is atomic — this is how rate limiting works</td></tr>
+        <tr><td><b>Hash</b></td><td>an object where you update one field without rewriting the whole value</td></tr>
+        <tr><td><b>List</b></td><td>a simple queue — <code>LPUSH</code> / <code>BRPOP</code></td></tr>
+        <tr><td><b>Set</b></td><td>membership and de-duplication</td></tr>
+        <tr><td><b>Sorted set</b></td><td>leaderboards, and delayed queues scored by timestamp</td></tr>
+        <tr><td><b>Stream</b></td><td>durable append-only log with consumer groups</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+<div class="qa">
+    <p class="q">How do you implement a distributed lock?</p>
+<pre><code>SET lock:name &lt;token&gt; NX PX 30000     -- acquire only if absent, auto-expire
+-- release only if the token still matches, so you cannot free someone else's lock</code></pre>
+    <p>The expiry stops a crashed holder deadlocking the system. For anything critical, Redlock or a
+    database-level lock is safer — a single-instance Redis lock is not safe across a failover.</p>
+    <p>Typical use: making sure a nightly invoice cron runs once, not once per instance.</p>
+  </div>
+
+  <h3>TypeScript</h3>
+  <p class="qdoc"><a href="https://www.typescriptlang.org/docs/handbook/intro.html" target="_blank" rel="noopener">TS handbook &rarr;</a></p>
+
+<div class="qa">
+    <p class="q">What does TypeScript actually give you?</p>
+    <div class="ans def"><span class="k">Definition</span>
+      <p>"Static types checked at compile time. It <b>erases completely</b> at build &mdash; the shipped
+      JavaScript contains no type information and no runtime cost. You get errors caught before running, safe
+      refactoring, and editor autocomplete that knows your shapes."</p>
+    </div>
+    <div class="ans mine"><span class="k">Your example</span>
+      <p>"The limit matters as much as the value: because it erases, <b>it can't validate data arriving at
+      runtime</b>. An API response typed as <code>User</code> is a promise from me, not a guarantee."</p>
+      <p>"Which is exactly why we validate request bodies and the environment with <b>Zod</b> at the boundary.
+      TypeScript covers everything inside the program; Zod covers what comes in from outside. They're
+      complementary, not redundant &mdash; and our env validation fails the server at boot rather than surfacing
+      as a 500 on the first request."</p>
+    </div>
+    <div class="ans why"><span class="k">Why this lands</span>
+      <p>Most candidates describe TypeScript as "types for JavaScript" and stop. Naming the <em>erasure</em>
+      and what it implies shows you understand the compile/runtime boundary &mdash; and the Zod pairing proves you
+      hit that limit in real code and solved it deliberately.</p>
+    </div>
+    <div class="ans hin"><span class="k">Hinglish</span>
+      <p>TypeScript build ke time <b>gayab</b> ho jaata hai &mdash; chalte hue code mein types hote hi nahi.
+      Isliye wo <b>bahar se aaye data ko check nahi kar sakta</b>. API se galat data aa gaya to TypeScript
+      chup rahega.</p>
+      <p>Isi liye <b>Zod</b> chahiye boundary pe. Ye jodi bolna &mdash; "andar TypeScript, bahar Zod" &mdash; sunke pata
+      chal jaata hai ki tumne ye problem asli mein face ki hai.</p>
+    </div>
+  </div>
+
+<div class="qa">
+    <p class="q"><code>interface</code> vs <code>type</code></p>
+<pre><code>interface User { id: string; name: string }
+interface User { email: string }        <span class="c">// declaration merging — now has all three</span>
+
+type Point = { x: number; y: number };
+type Id = string | number;              <span class="c">// only `type` can do unions</span>
+type WithTime = Point &amp; { at: Date };   <span class="c">// intersection</span></code></pre>
+    <div class="ans def"><span class="k">Definition</span>
+      <p>"<b>Interfaces</b> can be re-opened and merged, and are conventional for object shapes and public
+      APIs. <b>Types</b> can express unions, intersections, primitives, tuples and mapped types &mdash; strictly
+      more powerful."</p>
+    </div>
+    <div class="ans mine"><span class="k">Your example</span>
+      <p>"In practice I use interface for object shapes others might extend, and type for everything else &mdash;
+      especially unions. Our API response shapes are interfaces; things like
+      <code>type EscrowState = 'held' | 'released' | 'refunded'</code> have to be types."</p>
+      <p>"Honestly though, the difference matters far less than the consistency. Pick one convention per
+      codebase and stay in it &mdash; mixing both for the same kind of thing is the actual problem."</p>
+    </div>
+    <div class="ans why"><span class="k">Why this lands</span>
+      <p>This question is often a trap for over-claiming. The candidates who recite six differences sound
+      rehearsed. Saying "here's the real difference, and here's why it rarely matters in practice" reads as
+      someone who has actually maintained a codebase.</p>
+    </div>
+    <div class="ans hin"><span class="k">Hinglish</span>
+      <p>Sirf ek asli farak yaad rakho: <b>union sirf <code>type</code> se ban sakta hai</b>
+      (<code>'a' | 'b'</code>), aur <b>interface dobara khol ke badhaya ja sakta hai</b> (declaration
+      merging).</p>
+      <p>Baaki 90% cases mein dono same kaam karte hain. Isliye jawaab mein ye zaroor bolo: "jo bhi choose
+      karo, poore codebase mein <b>ek jaisa</b> rakho" &mdash; yahi asli practical baat hai.</p>
+    </div>
+  </div>
+
+<div class="qa">
+    <p class="q"><code>any</code> vs <code>unknown</code> vs <code>never</code></p>
+    <p><b><code>any</code></b> switches type checking off &mdash; it spreads silently and defeats the point.
+    <b><code>unknown</code></b> is the safe version: you can hold anything in it, but you must <b>narrow</b>
+    before using it. <b><code>never</code></b> means a value that can't exist &mdash; the return type of a function
+    that always throws, and what an exhaustive switch narrows to.</p>
+<pre><code>function handle(input: unknown) {
+  if (typeof input === 'string') return input.toUpperCase();  <span class="c">// narrowed</span>
+  <span class="c">// input.toUpperCase() here would be an error — good</span>
+}
+
+<span class="c">// exhaustiveness check — add a new status and this stops compiling</span>
+function label(s: 'held' | 'released' | 'refunded'): string {
+  switch (s) {
+    case 'held':     return 'In escrow';
+    case 'released': return 'Paid out';
+    case 'refunded': return 'Refunded';
+    default:         { const _x: never = s; return _x; }
+  }
+}</code></pre>
+    <div class="ans def"><span class="k">Definition</span>
+      <p>"<code>any</code> switches type checking off &mdash; it spreads silently and defeats the point.
+      <code>unknown</code> is the safe version: you can hold anything, but you must <b>narrow</b> before using
+      it. <code>never</code> is a value that can't exist &mdash; the return type of a function that always throws,
+      and what an exhaustive switch narrows to."</p>
+    </div>
+    <div class="ans mine"><span class="k">Your example</span>
+      <p>"The <code>never</code> exhaustiveness check is the one I actually rely on. Our escrow states are a
+      union &mdash; held, released, refunded, disputed. If someone adds a new state and forgets to handle it in a
+      switch, that <code>const _x: never = s</code> line <b>stops the build</b>."</p>
+      <p>"That turns 'we added a state and forgot it in four places' from a runtime bug into a compile error.
+      In a money path, that difference is everything &mdash; a missed state there isn't a rendering glitch, it's an
+      engagement stuck in a state nobody handles."</p>
+    </div>
+    <div class="ans why"><span class="k">Why this lands</span>
+      <p>Anyone can define <code>any</code> vs <code>unknown</code>. Almost nobody brings <code>never</code>
+      to life as a <em>safety mechanism</em>. And tying it to a money path shows you choose type strictness
+      based on what a bug would cost &mdash; which is judgement, not knowledge.</p>
+    </div>
+    <div class="ans hin"><span class="k">Hinglish</span>
+      <p><code>any</code> matlab "checking band karo" &mdash; aur wo chupke se poore code mein phail jaata hai.
+      <code>unknown</code> safe version hai: rakh sakte ho kuch bhi, par <b>use karne se pehle check karna
+      padega</b>.</p>
+      <p><code>never</code> wala switch trick sabse kaam ka hai. Nayi state add karo aur handle karna bhool
+      jao &mdash; to <b>compile hi nahi hoga</b>. Runtime ka bug compile error ban gaya.</p>
+      <p>Aur ye bolna: "paise wale code mein ye farak sabse zyada matter karta hai" &mdash; isse pata chalta hai ki
+      tum soch ke strict ho, bas shauk se nahi.</p>
+    </div>
+  </div>
+
+<div class="qa">
+    <p class="q">Generics &mdash; explain them without the jargon</p>
+    <p>"A generic is a type parameter &mdash; it lets a function or type work over many types while
+    <em>preserving</em> the relationship between input and output, instead of throwing it away with
+    <code>any</code>."</p>
+<pre><code>function first&lt;T&gt;(arr: T[]): T | undefined { return arr[0]; }
+first([1, 2, 3]);        <span class="c">// number | undefined — the type is kept</span>
+
+<span class="c">// constrained: T must have an id</span>
+function byId&lt;T extends { id: string }&gt;(items: T[], id: string) {
+  return items.find(i =&gt; i.id === id);
+}
+
+<span class="c">// your real one</span>
+async function apiFetch&lt;T&gt;(path: string, opts?: RequestInit): Promise&lt;T&gt; { … }
+const gigs = await apiFetch&lt;Gig[]&gt;('/api/gigs');</code></pre>
+    <div class="ans def"><span class="k">Definition</span>
+      <p>"A generic is a type parameter. It lets a function or type work over many types while
+      <b>preserving the relationship</b> between input and output, instead of throwing that relationship away
+      with <code>any</code>."</p>
+    </div>
+    <div class="ans mine"><span class="k">Your example</span>
+      <p>"Our <code>apiFetch</code> is generic over the response type &mdash;
+      <code>apiFetch&lt;Gig[]&gt;('/api/gigs')</code> comes back typed. One function, and every call site in the
+      app gets a typed result."</p>
+      <p>"That's actually <em>why</em> the rule in the codebase is no naked <code>fetch</code> anywhere. It
+      isn't style &mdash; it's that the single generic transport is the only place the token attach, the error
+      shape, the 401 refresh and the response type all live together."</p>
+    </div>
+    <div class="ans why"><span class="k">Why this lands</span>
+      <p>Generics are usually explained with <code>identity&lt;T&gt;</code>, which teaches nothing. Explaining
+      them through a real transport layer shows you reach for generics to solve an architecture problem, not
+      to look clever &mdash; and it lets you segue into your data-fetching design.</p>
+    </div>
+    <div class="ans hin"><span class="k">Hinglish</span>
+      <p>Generic ka matlab: <b>type ko parameter ki tarah bhejna</b>. Isse function har type pe chalta hai,
+      par <b>input aur output ka rishta bacha rehta hai</b>.</p>
+      <p><code>any</code> use karoge to rishta toot jaata hai &mdash; kuch bhi aa sakta hai, editor kuch nahi
+      bataayega. Generic se
+      <code>apiFetch&lt;Gig[]&gt;</code> likho aur poora typed result mil jaata hai.</p>
+      <p>Apna <code>apiFetch</code> ka example dena &mdash; textbook wale <code>identity&lt;T&gt;</code> se kahin
+      behtar hai.</p>
+    </div>
+  </div>
+
+<div class="qa">
+    <p class="q">Utility types &mdash; the ones you should know by name</p>
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th>Type</th><th>Does</th><th>Typical use</th></tr></thead>
+      <tbody>
+        <tr><td><code>Partial&lt;T&gt;</code></td><td>all properties optional</td><td>update/patch payloads</td></tr>
+        <tr><td><code>Required&lt;T&gt;</code></td><td>all properties required</td><td>after validation</td></tr>
+        <tr><td><code>Pick&lt;T, K&gt;</code></td><td>keep only these keys</td><td>a public DTO from an internal model</td></tr>
+        <tr><td><code>Omit&lt;T, K&gt;</code></td><td>drop these keys</td><td><code>Omit&lt;User, 'passwordHash'&gt;</code></td></tr>
+        <tr><td><code>Record&lt;K, V&gt;</code></td><td>an object map</td><td><code>Record&lt;Role, Permission[]&gt;</code></td></tr>
+        <tr><td><code>Readonly&lt;T&gt;</code></td><td>no reassignment</td><td>frozen config</td></tr>
+        <tr><td><code>ReturnType&lt;F&gt;</code></td><td>a function's return type</td><td>deriving a type instead of duplicating it</td></tr>
+        <tr><td><code>Awaited&lt;T&gt;</code></td><td>unwraps a Promise</td><td>the resolved type of an async function</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="ans mine"><span class="k">Your example</span>
+      <p>"<code>Omit&lt;User, 'passwordHash'&gt;</code> is the one I'd point at. It pairs with
+      <code>select: false</code> on the Mongoose schema &mdash; the schema stops the hash being <em>fetched</em>,
+      the type stops it being <em>returned</em>. Two different layers guarding the same mistake."</p>
+      <p>"<code>Partial&lt;T&gt;</code> is the other one we lean on, for patch payloads &mdash; an update endpoint
+      genuinely accepts a subset, and typing it as <code>Partial</code> says that precisely instead of
+      duplicating the interface with everything optional."</p>
+    </div>
+    <div class="ans why"><span class="k">Why this lands</span>
+      <p>Listing utility types is memorisation. Naming <em>one</em> and showing it sits alongside a database-
+      level control for the same risk is defence-in-depth thinking &mdash; and it quietly proves you've thought
+      about accidentally serialising a password hash, which is a real bug people ship.</p>
+    </div>
+    <div class="ans hin"><span class="k">Hinglish</span>
+      <p>Poori list ratne ki zaroorat nahi. <b>Do yaad rakho aur example ke saath bolo:</b></p>
+      <p><code>Omit&lt;User, 'passwordHash'&gt;</code> &mdash; password hash type se hi hata do, taaki galti se
+      response mein na chala jaaye. Aur schema mein <code>select: false</code> bhi lagaya hai &mdash; matlab
+      <b>do jagah se</b> rok rakha hai. Ye "defence in depth" wali soch dikhati hai.</p>
+      <p><code>Partial&lt;T&gt;</code> &mdash; update/patch ke liye, jahan saare fields nahi aate.</p>
+    </div>
+  </div>
+
+<div class="qa">
+    <p class="q">Union types, narrowing, and discriminated unions</p>
+    <p><b>Narrowing</b> is how TypeScript proves which member of a union you have: <code>typeof</code>,
+    <code>instanceof</code>, <code>in</code>, truthiness, or a literal check. A <b>discriminated union</b>
+    gives every member a shared literal tag so narrowing is trivial &mdash; and it's the single most useful
+    pattern in application TypeScript.</p>
+<pre><code>type Result&lt;T&gt; =
+  | { ok: true;  data: T }
+  | { ok: false; error: string };
+
+function render(r: Result&lt;Gig[]&gt;) {
+  if (r.ok) return list(r.data);   <span class="c">// TS knows `data` exists here</span>
+  return showError(r.error);       <span class="c">// and `error` only here</span>
+}</code></pre>
+    <div class="ans def"><span class="k">Definition</span>
+      <p>"<b>Narrowing</b> is how TypeScript proves which member of a union you have &mdash; <code>typeof</code>,
+      <code>instanceof</code>, <code>in</code>, or a literal check. A <b>discriminated union</b> gives every
+      member a shared literal tag, so narrowing is trivial."</p>
+    </div>
+    <div class="ans mine"><span class="k">Your example</span>
+      <p>"The payoff is that <b>impossible states become unrepresentable</b>. You can't accidentally read
+      <code>data</code> on a failure, because the type says it isn't there."</p>
+      <p>"Our escrow states work exactly this way. An engagement awaiting payment has no settlement data; one
+      that's booked does. Modelling that as a discriminated union rather than a bag of optional fields means
+      the compiler stops you reading a settlement that doesn't exist yet &mdash; instead of it being
+      <code>undefined</code> at runtime somewhere in the money path."</p>
+    </div>
+    <div class="ans why"><span class="k">Why this lands</span>
+      <p>"Make impossible states unrepresentable" is a phrase senior engineers recognise instantly. Backing it
+      with a state machine you actually built &mdash; where the wrong read would be a money bug &mdash; moves it from
+      slogan to experience.</p>
+    </div>
+    <div class="ans hin"><span class="k">Hinglish</span>
+      <p>Discriminated union matlab: har option pe ek <b>tag</b> lagao (<code>ok: true</code> /
+      <code>ok: false</code>). Ab TypeScript khud samajh jaata hai ki kaunse case mein kaunsa field hai.</p>
+      <p>Faayda: <b>galat cheez padhna possible hi nahi rehta</b>. Error wale case mein <code>data</code>
+      padhne ki koshish karoge to compile hi nahi hoga.</p>
+      <p>Apna escrow state ka example dena &mdash; "payment se pehle settlement hai hi nahi, aur type isi baat ko
+      enforce karta hai." Ye bahut strong lagta hai.</p>
+    </div>
+  </div>
+
+<div class="qa">
+    <p class="q">What does strict mode actually turn on?</p>
+    <p><code>strictNullChecks</code> &mdash; <code>null</code> and <code>undefined</code> are no longer assignable
+    to everything, which is the flag that eliminates most "cannot read property of undefined" crashes.
+    <code>noImplicitAny</code> &mdash; an untyped parameter is an error rather than a silent <code>any</code>.
+    <code>strictFunctionTypes</code>, <code>strictPropertyInitialization</code>, <code>noImplicitThis</code>,
+    <code>useUnknownInCatchVariables</code>.</p>
+    <div class="ans mine"><span class="k">Your example</span>
+      <p>"Strict on both apps, and <code>tsc --noEmit</code> is a <b>CI gate</b> &mdash; the frontend build is
+      literally <code>tsc -b &amp;&amp; vite build</code>, so a type error fails the deploy."</p>
+      <p>"And I'd own the limitation honestly: on the frontend there's no test runner, so typecheck plus a
+      successful build <em>is</em> the entire automated gate. That's a real gap. It's a deliberate
+      prioritisation &mdash; the testing budget went to the money layer, where failures are expensive and invisible &mdash;
+      but it's a prioritisation, not a principle."</p>
+    </div>
+    <div class="ans why"><span class="k">Why this lands</span>
+      <p>The question is about a compiler flag; you turn it into a statement about your quality gates, and
+      then volunteer a weakness with the reasoning behind it. Volunteering the gap before they find it is the
+      single most reliable way to sound senior rather than defensive.</p>
+    </div>
+    <div class="ans hin"><span class="k">Hinglish</span>
+      <p>Sabse important flag <code>strictNullChecks</code> hai &mdash; wahi "cannot read property of undefined"
+      wale crashes rokta hai.</p>
+      <p>Par asli jawaab ye hai: "hamare CI mein <code>tsc --noEmit</code> ek <b>gate</b> hai &mdash; type error
+      hua to deploy hi nahi hoga."</p>
+      <p>Aur saath mein khud bol dena: "frontend pe test nahi hain, sirf typecheck hi gate hai &mdash; ye kami
+      hai, jaan-boojh ke li gayi thi kyunki testing ka time paise wale code pe lagaya." <b>Khud bologe to
+      taakat, wo pakdenge to kamzori.</b></p>
+    </div>
+  </div>
+
+<div class="qa">
+    <p class="q">Type assertions, <code>satisfies</code>, and enums</p>
+    <p><b>Assertion</b> (<code>x as User</code>) tells the compiler to trust you &mdash; it does no checking and no
+    conversion. Treat every one as a small unsafe escape hatch. <b><code>satisfies</code></b> (TS 4.9+) checks
+    a value against a type <em>without</em> widening it, so you get validation and precise inference at once.</p>
+<pre><code>const config = {
+  retries: 3,
+  mode: 'production',
+} satisfies AppConfig;
+config.mode;   <span class="c">// type is 'production', not string — still validated</span></code></pre>
+    <div class="ans def"><span class="k">Definition</span>
+      <p>"An <b>assertion</b> (<code>x as User</code>) tells the compiler to trust you &mdash; no checking, no
+      conversion. <b><code>satisfies</code></b> checks a value against a type <em>without</em> widening it, so
+      you get validation and precise inference together. <b>Enums</b> are unusual in that they emit real
+      JavaScript rather than erasing."</p>
+    </div>
+    <div class="ans mine"><span class="k">Your example</span>
+      <p>"I treat every <code>as</code> as a small unsafe escape hatch &mdash; it's the one place TypeScript stops
+      protecting you. The honest place they show up is at boundaries, and that's exactly where we replaced
+      them with <b>Zod parsing</b> instead: parse and you get a <em>proven</em> type, assert and you get a
+      hoped-for one."</p>
+      <p>"On enums, we use unions of string literals. They erase cleanly, they serialise straight to Mongo
+      without a mapping layer, and they work with the <code>never</code> exhaustiveness check."</p>
+    </div>
+    <div class="ans why"><span class="k">Why this lands</span>
+      <p>"Assertion vs validation" is the distinction that separates people who use TypeScript from people who
+      understand it. Framing <code>as</code> as an escape hatch you deliberately minimised &mdash; rather than a
+      tool you reach for &mdash; is the answer a senior engineer gives.</p>
+    </div>
+    <div class="ans hin"><span class="k">Hinglish</span>
+      <p><code>as</code> ka matlab hai: "TypeScript, bharosa kar le, main jaanta hoon." Wo <b>kuch check nahi
+      karta</b>. Isliye har <code>as</code> ek chhota sa risk hai.</p>
+      <p>Jawaab mein ye farak bolo: <b>assert karne se type "umeed" hoti hai, Zod se parse karne pe type
+      "sabit" ho jaata hai.</b></p>
+      <p>Aur <b>enum ki jagah string union</b> use karo &mdash; wo erase ho jaata hai, database mein seedha jaata
+      hai, aur <code>never</code> wale exhaustive check ke saath kaam karta hai.</p>
+    </div>
+  </div>
+
+<div class="qa">
+    <p class="q">How do you type an API contract across two repos?</p>
+    <div class="ans def"><span class="k">Definition</span>
+      <p>"Three options, in order of cost: a <b>shared types package</b> both repos depend on; <b>generating
+      client types</b> from an OpenAPI or JSON Schema spec; or an end-to-end typed contract like <b>tRPC</b>
+      when both sides are TypeScript."</p>
+    </div>
+    <div class="ans mine"><span class="k">Your example</span>
+      <p>"Today we do none of them, and I'd say so plainly. We have TypeScript interfaces on the client that
+      <em>mirror</em> the backend DTOs <b>by hand</b>, with <code>tsc --noEmit</code> on both sides as the
+      gate."</p>
+      <p>"It works because one person spans both repos. It does not scale &mdash; there's no compile-time guarantee
+      the two agree, so a backend field rename is caught by <em>discipline</em>, not by the compiler. That's
+      the real cost of our polyrepo choice, and the fix is <b>codegen, not more discipline</b>."</p>
+    </div>
+    <div class="ans why"><span class="k">Why this lands</span>
+      <p>This question is aimed straight at your architecture, and the temptation is to defend it. Don't &mdash;
+      name the exact failure mode (a rename caught by a human, not a compiler) and the exact fix. "Discipline
+      doesn't scale, codegen does" is the sentence that ends the follow-up.</p>
+    </div>
+    <div class="ans hin"><span class="k">Hinglish</span>
+      <p>Abhi tumhare paas <b>do repo</b> hain aur types <b>haath se copy</b> kiye gaye hain. Matlab agar
+      backend mein field ka naam badla, to compiler nahi pakdega &mdash; sirf insaan pakdega.</p>
+      <p>Ye baat <b>chhupao mat, khud bolo</b>: "abhi chal raha hai kyunki dono repo main hi sambhaal raha
+      tha. Team badhi to nahi chalega."</p>
+      <p>Aur fix bol do: <b>shared types package</b> ya <b>OpenAPI se codegen</b>. Ek line mein: "iska jawaab
+      zyada discipline nahi, codegen hai."</p>
+    </div>
+  </div>
+
+<div class="qa">
+    <p class="q">What does TypeScript give you, and what can it not do?</p>
+    <p>Static types checked at compile time. It <b>erases completely</b> at build — no runtime cost and no
+    type information in the shipped JavaScript.</p>
+    <p>Which is also its limit: <b>it cannot validate data arriving at runtime</b>. An API response typed as
+    <code>Invoice</code> is an assertion, not a guarantee — so you validate at the boundary with Zod or JSON
+    Schema.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">What are generics, and what are the utility types you use?</p>
+    <p>A generic is a type parameter that preserves the relationship between input and output instead of
+    discarding it — <code>apiFetch&lt;Invoice[]&gt;('/invoices')</code> comes back typed.</p>
+    <p><b>Utility types:</b> <code>Partial&lt;T&gt;</code> for patch payloads,
+    <code>Omit&lt;User,'passwordHash'&gt;</code> so a hash cannot be serialised, <code>Pick</code>,
+    <code>Record&lt;K,V&gt;</code>, <code>ReturnType&lt;F&gt;</code>.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">What is a discriminated union and why use one?</p>
+<pre><code>type Invoice =
+  | { status: 'draft';  issuedAt?: never }
+  | { status: 'issued'; issuedAt: Date }
+  | { status: 'paid';   issuedAt: Date; paidAt: Date };</code></pre>
+    <p>A union where every member carries a literal tag, so narrowing is trivial. It makes impossible states
+    unrepresentable — reading <code>paidAt</code> on a draft fails at compile time rather than being
+    <code>undefined</code> somewhere in the payment path.</p>
+  </div>
+
+  <h3>Next.js, Redux & GraphQL</h3>
+  <p class="qdoc"><a href="https://nextjs.org/docs" target="_blank" rel="noopener">Next.js docs &rarr;</a></p>
+
+<div class="qa">
+    <p class="q">CSR, SSR, SSG, ISR &mdash; explain the difference</p>
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th>Strategy</th><th>HTML built</th><th>Best for</th></tr></thead>
+      <tbody>
+        <tr><td><b>CSR</b> &mdash; client-side</td><td>in the browser, after JS loads</td><td>dashboards behind a login. <em>Yours</em></td></tr>
+        <tr><td><b>SSR</b> &mdash; server-side</td><td>on the server, per request</td><td>personalised pages that also need SEO</td></tr>
+        <tr><td><b>SSG</b> &mdash; static</td><td>at build time</td><td>marketing, docs, blogs &mdash; fastest possible</td></tr>
+        <tr><td><b>ISR</b> &mdash; incremental static</td><td>at build, then re-generated on a schedule</td><td>content that changes occasionally but has huge traffic</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p><b>Trade-off in one line:</b> CSR gives a fast server and a slow first paint; SSR gives a fast first
+    paint and a working-harder server. SSG gives both, but only for content that doesn't depend on the user.</p>
+    <p><b>Also know:</b> React Server Components (App Router) render on the server and ship <em>no</em>
+    JavaScript for those components; <b>hydration</b> is React attaching to server-rendered HTML to make it
+    interactive, and a hydration mismatch error means the server and client rendered different markup.</p>
+    <p class="fu"><b>Your answer:</b> "we chose Vite over Next deliberately. The authenticated product is a
+    dashboard behind a login, so SSR buys nothing, and our API is a separate deployable in a separate repo, so
+    Next's server half would be dead weight. The marketing pages <em>do</em> want SEO &mdash; handled with per-page
+    meta tags and a server-generated sitemap. If organic acquisition became a primary channel, moving just the
+    marketing surface to SSG is the right call, and it can be done independently because it's already a
+    separate route group."</p>
+  </div>
+
+<div class="qa">
+    <p class="q">How do WebSockets work, and what are the alternatives?</p>
+    <p>A WebSocket starts as an HTTP request with an <code>Upgrade</code> header; if the server agrees, the
+    same TCP connection is switched to a persistent, <b>full-duplex</b> channel where either side can send at
+    any time.</p>
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th>Approach</th><th>Direction</th><th>Cost</th></tr></thead>
+      <tbody>
+        <tr><td><b>Polling</b></td><td>client asks repeatedly</td><td>simple; wasted requests, latency up to the interval. <em>Yours</em></td></tr>
+        <tr><td><b>Long polling</b></td><td>server holds the request open until it has news</td><td>lower latency, still a request per message</td></tr>
+        <tr><td><b>SSE</b></td><td>server &rarr; client only</td><td>plain HTTP, auto-reconnect built in, very simple. <em>Your next step</em></td></tr>
+        <tr><td><b>WebSocket</b></td><td>both ways</td><td>lowest latency; needs connection state, reconnection, and fan-out</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p><b>The scaling problem people miss:</b> with more than one server instance, a message published on
+    instance A must reach a client connected to instance B. That needs a shared broker &mdash; <b>Redis pub/sub</b>
+    is the standard answer. Plus sticky sessions or a shared connection store, heartbeats to detect dead
+    connections, and authentication at the handshake since you can't send a Bearer header on a browser
+    WebSocket.</p>
+    <p class="fu"><b>Your answer is already strong &mdash; give the full shape:</b> "polling, tiered by how live
+    each surface needs to feel. It's stateless and needs no extra infrastructure, which mattered because chat
+    isn't the core loop. It costs load we pay whether or not data changed. The upgrade path is SSE for
+    notifications first &mdash; one-way, plain HTTP, no protocol change &mdash; then WebSockets for chat when volume
+    justifies it, at which point we'd need Redis pub/sub for fan-out."</p>
+  </div>
+
+<div class="qa">
+    <p class="q">What does Next.js add over React?</p>
+    <p>Routing, server rendering, bundling, image and font optimisation, API routes and a deployment story.
+    The core addition is that components can render on the <b>server</b>, so data fetching happens there and
+    no client JavaScript ships for those parts.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">Server components vs client components?</p>
+    <p>Server components are the default in the App Router — they render on the server, can query the
+    database directly, and ship no JavaScript. Client components need <code>'use client'</code> and are for
+    state, effects and browser APIs.</p>
+    <p>On a billing dashboard: invoice tables and usage summaries are server; filters, date pickers and live
+    counters are client. Marking a parent <code>'use client'</code> makes its whole subtree client, so push
+    the boundary as deep as it goes.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">How do you fetch data in the App Router?</p>
+<pre><code>export default async function InvoicesPage() {
+  const invoices = await db.invoice.findMany({ where: { status: 'unpaid' } });
+  return &lt;InvoiceTable rows={invoices} /&gt;;
+}</code></pre>
+    <p>Directly in an async server component — no <code>useEffect</code>, no loading state, no client
+    JavaScript. For data that changes after load, TanStack Query on the client. Anything showing a balance
+    should be uncached or tag-invalidated on write.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">Why do React keys matter?</p>
+    <p>React diffs the new tree against the old; keys identify children across renders. <b>The real cost of
+    index keys is correctness, not performance</b> — insert a row at the top and state held inside a row
+    stays with the position instead of the item, so an expanded invoice ends up on the wrong one.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">How does caching work in the App Router?</p>
+    <p>Several layers: request memoisation within one render, a data cache across requests, and the full route
+    cache. Invalidate with <code>revalidatePath</code> or <code>revalidateTag</code>, or opt out with
+    <code>cache: 'no-store'</code>.</p>
+    <p>Anything reflecting a balance or invoice status should be uncached or tag-invalidated on write.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">What are route handlers and server actions?</p>
+    <p><b>Route handlers</b> are API endpoints living beside the UI (<code>app/api/…/route.ts</code>).
+    <b>Server actions</b> (<code>'use server'</code>) are functions callable from a form or client component
+    that run on the server, removing much of the mutation plumbing.</p>
+    <p>Server actions suit ordinary forms; keep payment operations behind explicit endpoints, which want an
+    idempotency key and an audit trail.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">Explain reconciliation and why keys matter.</p>
+    <p>React diffs the new tree against the old. Two assumptions make it linear: different element types mean
+    a whole new subtree, and keys identify children across renders.</p>
+    <p><b>The real cost of index keys is correctness, not performance.</b> Insert a row at the top and state
+    held inside a row stays with the <em>position</em> instead of the item — an expanded invoice or a checked
+    box ends up on the wrong row.</p>
+  </div>
+
+  <h3>Real-time & WebSockets</h3>
+  <p class="qdoc"><a href="https://socket.io/docs/v4/" target="_blank" rel="noopener">Socket.IO docs &rarr;</a></p>
+
+<div class="qa">
+    <p class="q">What is a WebSocket, and how is Socket.IO different?</p>
+    <p>A WebSocket starts as an HTTP request with an <code>Upgrade</code> header; the same connection then
+    becomes persistent and full-duplex. Socket.IO adds automatic reconnection, rooms, acknowledgements and a
+    long-polling fallback — at the cost of both ends needing Socket.IO.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">How do you scale Socket.IO across multiple servers?</p>
+    <p>With more than one instance, a message published on server A must reach a client connected to server
+    B — so you need a shared broker. That is the <b>Redis adapter</b>, using pub/sub across instances. You
+    also need sticky sessions, or long-polling disabled, because the handshake spans several requests that
+    must hit the same instance.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">How do you authenticate a socket?</p>
+    <p>At the handshake, in connection middleware — a token in the auth payload, because a browser WebSocket
+    cannot set an <code>Authorization</code> header. Verify there, attach the user to the socket, and
+    re-check authorisation when joining a room.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">Polling, SSE or WebSockets — how do you choose?</p>
+    <p><b>Polling</b> is simplest but pays for requests whether or not anything changed. <b>SSE</b> is
+    server-to-client only over plain HTTP, with automatic reconnection — the right choice for live counters
+    and notifications. <b>WebSockets</b> when the client also sends, at the cost of connection state,
+    reconnection and fan-out.</p>
+  </div>
+
+  <h3>Fastify & REST APIs</h3>
+  <p class="qdoc"><a href="https://fastify.dev/docs/latest/" target="_blank" rel="noopener">Fastify docs &rarr;</a></p>
+
+<div class="qa">
+    <p class="q">How does Fastify differ from Express?</p>
+    <p>Schema-based validation and serialisation are built in and <b>compiled</b>, which is where most of the
+    speed comes from. Async errors are handled natively rather than needing a wrapper. Logging is Pino out of
+    the box. And plugins give encapsulated scope rather than a flat middleware chain.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">How does schema validation work?</p>
+<pre><code>app.post('/invoices', {
+  schema: {
+    body: { type: 'object', required: ['customerId'],
+            properties: { customerId: { type: 'string', format: 'uuid' } } },
+    response: { 201: invoiceSchema },
+  },
+}, createInvoice);</code></pre>
+    <p>JSON Schema per route. Validation runs before the handler, and the response serialiser is compiled
+    from the schema — so fields not in the schema cannot leak out.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">Explain plugins and hooks.</p>
+    <p>A <b>plugin</b> is registered with <code>fastify.register</code> and gets an encapsulated context, so
+    its decorators and hooks do not leak to siblings. <b>Hooks</b> run at lifecycle points —
+    <code>onRequest</code>, <code>preValidation</code>, <code>preHandler</code>, <code>onSend</code>.
+    Authentication belongs in <code>onRequest</code>, the earliest point, before the body is parsed.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">What is the Node event loop and why does it matter for an API?</p>
+    <p>Node runs your JavaScript on one thread. Slow work — network, disk — is handed to libuv and its
+    callback queued. So one process serves thousands of concurrent connections cheaply, because connections
+    are mostly waiting. But a CPU-heavy function blocks <b>every</b> request, which is why heavy work goes to
+    a worker thread or a queue.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">Which HTTP methods are safe, and which are idempotent?</p>
+    <p><b>Safe</b> (no side effects): GET, HEAD, OPTIONS. <b>Idempotent</b> (same result however many times
+    sent): GET, PUT, DELETE, HEAD. <b>Neither:</b> POST and PATCH — which is exactly why a payment POST needs
+    an idempotency key.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">Which status codes matter, and what is 401 versus 403?</p>
+    <p>200 OK, 201 Created, 204 No Content. 400 malformed, <b>401 we do not know who you are</b>, <b>403 we
+    do and you still cannot</b>, 404 not found, 409 conflict — a duplicate or a state that has moved on, 422
+    semantically wrong, 429 rate limited. 500 our fault, 502 bad upstream, 503 dependency down.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">How do you make a POST safe to retry?</p>
+    <p>An <code>Idempotency-Key</code> header stored with a unique constraint, claimed <b>before</b> the
+    handler runs so a concurrent duplicate cannot execute. A completed original replays its stored response;
+    an in-flight duplicate gets a 409; a failed one releases the claim so a genuine retry works.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">How do you handle webhooks from a payment provider?</p>
+    <p>Verify the signature over the <b>raw bytes</b> before reading the payload — parsing and re-serialising
+    JSON reorders keys and breaks the digest. Deduplicate on the provider's event id with a unique insert.
+    Respond 200 quickly and do the work on a queue, because providers time out and retry. And exempt the
+    route from rate limiting, since all callbacks come from a few IPs.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">Microtasks vs macrotasks? <code>process.nextTick</code> vs <code>setImmediate</code>?</p>
+    <p>Every <b>microtask</b> (promise callbacks, <code>await</code> continuations) runs before the next
+    <b>macrotask</b> (timers, I/O). Only one macrotask runs per loop turn.</p>
+    <p><code>process.nextTick</code> runs before all promise microtasks. <code>setImmediate</code> is the
+    check phase, after poll. At the top level, <code>setTimeout(fn, 0)</code> versus
+    <code>setImmediate</code> is non-deterministic; inside an I/O callback, <code>setImmediate</code> always
+    wins.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">How do you handle errors in a Node API?</p>
+    <p>One central error handler shapes every response, so handlers throw rather than writing status codes by
+    hand. In Fastify that is <code>setErrorHandler</code>; in Express a four-argument middleware placed last.</p>
+    <p>Map known application errors to codes and messages; log unknown ones and return a generic 500 without
+    a stack trace. Handle <code>unhandledRejection</code> and <code>uncaughtException</code> at the process
+    level to log and exit rather than continue in an unknown state.</p>
+  </div>
+
+  <h3>Billing & money</h3>
+
+<div class="qa">
+    <p class="q">Design the schema for a billing system.</p>
+<pre><code>customers · plans · subscriptions · usage_records
+invoices · invoice_lines · payments · ledger_entries</code></pre>
+    <p>Two rules: <b>invoices are immutable once issued</b> — a correction is a credit note, never an edit,
+    because the customer already has that PDF. And <b>the ledger is append-only</b>, with the resulting
+    balance on each row, so a balance is reconstructible rather than merely stored.</p>
+    <p>Invoices snapshot the customer's details and the rate applied, rather than referencing them, so last
+    year's invoice does not change when the customer moves.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">A customer is charged twice. How did it happen and how do you prevent it?</p>
+    <p>Usually a retry without idempotency — a client timeout, a redelivered webhook, or a double submit.</p>
+    <p>Prevention is an idempotency key with a unique constraint, claimed before the work runs. And state
+    transitions claimed atomically — a single conditional update with the expected state in the filter, so
+    exactly one caller can win and the loser is a no-op.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">How do you know your ledger is correct?</p>
+    <p>Three layers. <b>Invariants as tests</b> rather than examples — <code>gross − fee = net</code>,
+    <code>total = sum(lines)</code> — run across deliberately awkward numbers. An <b>append-only ledger</b>
+    with balance-before and balance-after on every row. And a <b>drift check</b> that recomputes the balance
+    from the ledger and compares it against the stored figure, so a discrepancy is detectable rather than
+    silent.</p>
+  </div>
+
+  <h3>Security & HTTP</h3>
+  <p class="qdoc"><a href="https://owasp.org/www-project-top-ten/" target="_blank" rel="noopener">OWASP Top 10 &rarr;</a></p>
+
+<div class="qa">
+    <p class="q">Password storage &mdash; best practice</p>
+    <p>Hash with a <b>slow, salted</b> algorithm designed for passwords: bcrypt, scrypt or Argon2. Never
+    MD5/SHA-256 alone &mdash; they're fast, which is exactly wrong here. bcrypt salts automatically and the cost
+    factor is tunable as hardware improves.</p>
+    <p class="fu"><b>Your specifics:</b> bcrypt at 12 rounds, <code>select: false</code> on the hash field,
+    and the 72-byte cap &mdash; bcrypt only hashes the first 72 bytes, so without a length cap two different long
+    passwords could authenticate the same account. That last detail is memorable and almost nobody has it.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">Security headers, and the OWASP shortlist</p>
+    <p><b>Headers:</b> <code>Content-Security-Policy</code> (restricts what can load and execute),
+    <code>Strict-Transport-Security</code> (HTTPS only, remembered by the browser),
+    <code>X-Frame-Options</code> / <code>frame-ancestors</code> (anti-clickjacking),
+    <code>X-Content-Type-Options: nosniff</code>, <code>Referrer-Policy</code>. helmet sets sensible defaults
+    for all of them.</p>
+    <p><b>The categories worth naming</b> if asked "what vulnerabilities do you know": broken access control,
+    cryptographic failures, injection, insecure design, security misconfiguration, vulnerable dependencies,
+    authentication failures, SSRF.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">What is CORS, and why does an <code>OPTIONS</code> request appear?</p>
+    <p>CORS is a <b>browser</b> rule, not a server security feature. By default a page on origin A can't read
+    a response from origin B; CORS is the mechanism by which B <em>opts in</em> to being read by A, using
+    <code>Access-Control-Allow-Origin</code> and friends.</p>
+    <p>For anything beyond a "simple" request &mdash; a custom header like <code>Authorization</code>, or a
+    content type other than form/text/plain &mdash; the browser first sends a <b>preflight</b>
+    <code>OPTIONS</code> request asking "am I allowed to send this method with these headers?" Only if the
+    server answers affirmatively does the real request go.</p>
+    <p class="fu"><b>Two things that impress:</b> "CORS protects the <em>user</em>, not the server &mdash; curl
+    ignores it entirely, so it's never a substitute for authorisation." And "with
+    <code>credentials: true</code> you cannot use <code>*</code>, you must echo a specific origin &mdash; which
+    is why our allowlist comes from env rather than being a wildcard."</p>
+  </div>
+
+<div class="qa">
+    <p class="q">Status codes &mdash; the ones to know cold</p>
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th>Code</th><th>Means</th><th>Use when</th></tr></thead>
+      <tbody>
+        <tr><td>200 / 201 / 204</td><td>OK / Created / No Content</td><td>read / created a resource / success with no body (our logout)</td></tr>
+        <tr><td>301 vs 302</td><td>Moved permanently vs temporarily</td><td>301 is cached by browsers &mdash; hard to undo. Default to 302 unless you mean forever</td></tr>
+        <tr><td>304</td><td>Not Modified</td><td>the client's cached copy is still valid</td></tr>
+        <tr><td><b>400</b></td><td>Bad Request</td><td>malformed or failing validation</td></tr>
+        <tr><td><b>401 vs 403</b></td><td>Unauthenticated vs unauthorised</td><td><b>401 = we don't know who you are</b> (log in). <b>403 = we know, and you still can't.</b> The most commonly confused pair</td></tr>
+        <tr><td>404 / 409</td><td>Not Found / Conflict</td><td>409 for a duplicate email or a state that has already moved on</td></tr>
+        <tr><td>422</td><td>Unprocessable Entity</td><td>syntactically valid but semantically wrong</td></tr>
+        <tr><td><b>429</b></td><td>Too Many Requests</td><td>rate limited &mdash; you return this from three limiters</td></tr>
+        <tr><td>500 / 502 / 503</td><td>Server error / bad gateway / unavailable</td><td>502 from a proxy whose upstream failed; 503 when a dependency is down (your uploads with no R2 credentials)</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+<div class="qa">
+    <p class="q">Cookies vs localStorage vs sessionStorage</p>
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th></th><th>Cookies</th><th>localStorage</th><th>sessionStorage</th></tr></thead>
+      <tbody>
+        <tr><td>Sent to server</td><td>automatically, every request</td><td>never</td><td>never</td></tr>
+        <tr><td>Readable by JS</td><td>no if <code>httpOnly</code></td><td>yes</td><td>yes</td></tr>
+        <tr><td>Size</td><td>~4 KB</td><td>~5&ndash;10 MB</td><td>~5&ndash;10 MB</td></tr>
+        <tr><td>Lifetime</td><td>expiry you set</td><td>until cleared</td><td>until the tab closes</td></tr>
+        <tr><td>Main risk</td><td>CSRF</td><td>XSS</td><td>XSS</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="fu"><b>The whole trade-off in one line:</b> httpOnly cookies are safe from XSS but exposed to
+    CSRF; localStorage is the reverse. Which is why the strongest pattern is a <b>short-lived access token in
+    memory</b> plus a <b>refresh token in an httpOnly cookie</b> &mdash; and why that's on your roadmap.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">HTTP caching headers</p>
+    <p><code>Cache-Control</code> is the main control: <code>max-age</code> (seconds),
+    <code>no-cache</code> (cache but revalidate first), <code>no-store</code> (never cache &mdash; for anything
+    sensitive), <code>immutable</code> (never revalidate). <code>ETag</code> is a content fingerprint; the
+    browser sends <code>If-None-Match</code> and gets a cheap <b>304</b> if unchanged.</p>
+    <p class="fu"><b>The standard SPA pattern, which your Vite build already does:</b> hashed asset filenames
+    served with a one-year immutable cache, and <code>index.html</code> with <code>no-cache</code> so a new
+    deploy is picked up immediately.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">What happens when you type a URL and press enter?</p>
+    <ol>
+      <li><b>DNS resolution</b> &mdash; browser cache, OS cache, then a resolver walking root &rarr; TLD &rarr;
+      authoritative nameserver, returning an IP.</li>
+      <li><b>TCP handshake</b> (SYN, SYN-ACK, ACK), or QUIC over UDP for HTTP/3.</li>
+      <li><b>TLS handshake</b> &mdash; certificate presented and validated against a trusted CA, then a shared
+      symmetric key agreed.</li>
+      <li><b>HTTP request</b> sent; a CDN or reverse proxy may answer from cache before it reaches origin.</li>
+      <li><b>Server responds</b>; the browser parses HTML, builds the DOM and CSSOM, runs JavaScript, computes
+      layout, paints.</li>
+      <li>For a SPA, the HTML is a shell &mdash; then the JS bundle loads, React mounts, and it fetches data.</li>
+    </ol>
+    <p class="fu"><b>Tie it to your deployment</b> and you turn a stock question into a project answer:
+    "in our case DNS resolves to Cloudflare, TLS terminates at their edge, and the request travels down an
+    outbound tunnel to the origin &mdash; there's no public origin IP to connect to at all."</p>
+  </div>
+
+<div class="qa">
+    <p class="q">HTTPS and TLS &mdash; how does it work?</p>
+    <p>HTTP inside an encrypted TLS tunnel. The handshake: client sends supported ciphers, server returns its
+    certificate, client validates it against a trusted CA, they agree a shared symmetric key using asymmetric
+    crypto, and everything after is symmetrically encrypted because that's far faster.</p>
+    <p>It provides three things, and naming all three is the good answer: <b>encryption</b>,
+    <b>authentication</b> (you're talking to who you think), <b>integrity</b> (nothing altered in transit).</p>
+  </div>
+
+  <h3>CSS, HTML & accessibility</h3>
+  <p class="qdoc"><a href="https://developer.mozilla.org/en-US/docs/Web/CSS" target="_blank" rel="noopener">MDN CSS &rarr;</a></p>
+
+<div class="qa">
+    <p class="q">Flexbox vs Grid &mdash; when do you use which?</p>
+    <p><b>Flexbox is one-dimensional</b> &mdash; it distributes space along a single axis. <b>Grid is
+    two-dimensional</b> &mdash; rows and columns together.</p>
+    <p>Practical rule: <b>Flexbox when the content decides the layout</b> (a nav bar, a row of buttons, a card
+    footer pushed down). <b>Grid when the layout decides where content goes</b> (a page shell, a card gallery,
+    a dashboard).</p>
+<pre><code><span class="c">/* the card pattern from your design system */</span>
+.card { display: flex; flex-direction: column; height: 100%; }
+.card .footer { margin-top: auto; }   <span class="c">/* footers align across a row */</span>
+
+<span class="c">/* responsive gallery with no media queries at all */</span>
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}</code></pre>
+    <p class="fu"><b>Your story:</b> "our marketplace cards had drifted &mdash; different padding, ragged grids. I
+    consolidated them into one component with documented rules: title clamps to one line, description clamps
+    to three <em>and reserves three lines of min-height</em> so cards in a row align, and
+    <code>margin-top: auto</code> on the footer. The point was less about CSS and more about removing the
+    possibility of drift."</p>
+  </div>
+
+<div class="qa">
+    <p class="q">The box model, and <code>box-sizing</code></p>
+    <p>Every element is content, then padding, then border, then margin. By default <code>width</code> sets
+    the <b>content</b> width, so padding and border are added <em>on top</em> &mdash; which is why a 200px box with
+    20px padding is actually 240px wide.</p>
+    <p><code>box-sizing: border-box</code> makes <code>width</code> include padding and border, which is what
+    everyone actually wants. That's why almost every codebase starts with
+    <code>*{ box-sizing: border-box }</code>.</p>
+    <p class="fu"><b>Margin collapsing</b> is the follow-up: vertical margins between siblings collapse to the
+    larger of the two rather than adding. It's why layouts built with per-element margins behave unpredictably,
+    and why <code>gap</code> on a flex or grid container is the better tool.</p>
+  </div>
+
+<div class="qa">
+    <p class="q"><code>position</code>, and stacking</p>
+    <p><b>static</b> (default), <b>relative</b> (offset from its normal spot, still occupies space),
+    <b>absolute</b> (positioned against the nearest positioned ancestor, removed from flow), <b>fixed</b>
+    (against the viewport), <b>sticky</b> (relative until it hits a threshold, then fixed &mdash; needs a
+    <code>top</code> value and a scrollable ancestor).</p>
+    <p><b>The trap:</b> <code>z-index</code> only works on positioned elements, and it's scoped to the
+    <b>stacking context</b>. A new context is created by <code>position</code> + <code>z-index</code>, but also
+    by <code>transform</code>, <code>opacity</code> below 1, and <code>filter</code> &mdash; which is why "my modal
+    is behind something even though z-index is 9999" is almost always a parent creating a stacking context.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">Specificity and the cascade</p>
+    <p>Specificity is counted as <b>inline &gt; id &gt; class/attribute/pseudo-class &gt; element</b>. Equal
+    specificity means later in the source wins. <code>!important</code> overrides everything and is a sign the
+    architecture has gone wrong.</p>
+    <p class="fu"><b>Your real answer:</b> "our stylesheets load in a deliberate order in
+    <code>main.tsx</code> &mdash; base, then tokens, then components, then surfaces &mdash; so the design-system
+    classes win by source order rather than by escalating specificity. That's the discipline that stops a
+    codebase filling up with <code>!important</code>."</p>
+  </div>
+
+<div class="qa">
+    <p class="q">Tailwind vs custom CSS &mdash; why both?</p>
+    <p>"Tailwind for layout and one-off utilities; a hand-written layer for the <b>design system</b> &mdash; CSS
+    custom-property tokens and component classes."</p>
+    <p>"The reasoning: pure Tailwind reproduces the same twelve-class string in forty places, and there's no
+    single point of change when the design shifts. Tokens plus component classes give you one place to change
+    a radius or a status colour. We centralised the domain-to-tone mapping too, so 'disputed' is red in every
+    single place it appears."</p>
+  </div>
+
+<div class="qa">
+    <p class="q">Responsive design</p>
+    <p><b>Mobile-first</b>: write the base styles for small screens, then use <code>min-width</code> media
+    queries to add complexity. It's less code and it degrades better.</p>
+    <p>Units: <code>rem</code> for type and spacing (respects the user's font-size setting),
+    <code>%</code> and <code>fr</code> for layout, <code>px</code> for borders and hairlines,
+    <code>vh</code>/<code>vw</code> sparingly &mdash; and know that mobile browser chrome makes
+    <code>100vh</code> unreliable, which is what <code>dvh</code> fixes.</p>
+    <p>And <code>clamp(min, preferred, max)</code> gives fluid type with no media query at all.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">Why does semantic HTML matter?</p>
+    <p>Using <code>&lt;button&gt;</code>, <code>&lt;nav&gt;</code>, <code>&lt;main&gt;</code>,
+    <code>&lt;header&gt;</code> and <code>&lt;article&gt;</code> instead of <code>&lt;div&gt;</code>
+    everywhere gives you three things free: <b>screen readers</b> announce the role, <b>keyboard behaviour</b>
+    works (a real button is focusable and fires on Enter and Space), and <b>SEO</b> improves because crawlers
+    understand the structure.</p>
+    <p class="fu"><b>The one-line version:</b> "a <code>div</code> with an onClick is invisible to a keyboard
+    user and to a screen reader. A <code>button</code> is both, with no extra code. That's the whole argument."</p>
+  </div>
+
+<div class="qa">
+    <p class="q">The accessibility basics you should be able to name</p>
+    <ul>
+      <li><b>Every input needs a label</b> &mdash; a real <code>&lt;label htmlFor&gt;</code>, not just a
+      placeholder. Placeholders vanish when you type and aren't announced reliably.</li>
+      <li><b>Keyboard navigation</b> &mdash; everything interactive must be reachable with Tab and operable with
+      Enter or Space, in a sensible order, with a <b>visible focus style</b>. Never
+      <code>outline: none</code> without a replacement.</li>
+      <li><b>Colour contrast</b> &mdash; 4.5:1 for body text, 3:1 for large text. And never use colour alone to
+      convey meaning: a red border needs an error message beside it.</li>
+      <li><b>Images</b> &mdash; meaningful ones need <code>alt</code> text; decorative ones need
+      <code>alt=""</code> so screen readers skip them.</li>
+      <li><b>ARIA</b> &mdash; <code>aria-label</code>, <code>aria-live</code> for dynamic updates,
+      <code>role</code>. <b>The first rule of ARIA is not to use ARIA</b> &mdash; a native element is always better
+      than a div with a role bolted on.</li>
+      <li><b>Modals</b> &mdash; focus moves into the dialog, is trapped while open, Escape closes, and focus
+      returns to whatever opened it.</li>
+    </ul>
+  </div>
+
+<div class="qa">
+    <p class="q">Core Web Vitals</p>
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th>Metric</th><th>Measures</th><th>Fixed by</th></tr></thead>
+      <tbody>
+        <tr><td><b>LCP</b> &mdash; Largest Contentful Paint</td><td>when the main content appears (target &lt; 2.5s)</td><td>optimised images, preloading, less blocking JS, a CDN</td></tr>
+        <tr><td><b>INP</b> &mdash; Interaction to Next Paint</td><td>responsiveness to input (target &lt; 200ms)</td><td>breaking up long tasks, less work on the main thread</td></tr>
+        <tr><td><b>CLS</b> &mdash; Cumulative Layout Shift</td><td>unexpected movement (target &lt; 0.1)</td><td>width/height on images, reserved space for async content</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="fu"><b>CLS connects to your card system:</b> reserving three lines of min-height for a
+    description isn't only about alignment &mdash; it also stops the layout jumping as content loads.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">How do you make a frontend fast?</p>
+    <p><b>Ship less JavaScript</b> &mdash; route-level code splitting, tree shaking, analysing the bundle rather
+    than guessing. <b>Load it later</b> &mdash; lazy routes, <code>loading="lazy"</code> on below-fold images,
+    <code>defer</code> on scripts. <b>Serve it closer</b> &mdash; a CDN, hashed filenames with long cache lifetimes.
+    <b>Do less work</b> &mdash; cache server state, avoid re-rendering, virtualise very long lists.</p>
+    <p class="fu"><b>Yours, concretely:</b> "route-level splitting on every page and layout, a 30-second stale
+    time so navigating back is instant, focus-refetch disabled, and images served from object storage through
+    a CDN rather than from the API."</p>
+  </div>
+
+<div class="qa">
+    <p class="q">Reflow vs repaint, and the critical rendering path</p>
+    <p>The browser parses HTML into the DOM and CSS into the CSSOM, combines them into a render tree, computes
+    <b>layout</b> (where everything goes), then <b>paints</b>, then <b>composites</b> layers.</p>
+    <p><b>Reflow</b> (layout) is triggered by anything that changes geometry &mdash; width, position, adding a node &mdash;
+    and it's expensive because it can cascade. <b>Repaint</b> is a visual change with no geometry change, like
+    a colour. <b>Compositing</b> is cheapest.</p>
+    <p class="fu"><b>The practical takeaway:</b> animate <code>transform</code> and <code>opacity</code>, which
+    are composited on the GPU, rather than <code>top</code>/<code>left</code>/<code>width</code>, which force
+    reflow on every frame. That one sentence answers most "how do you make animations smooth" questions.</p>
+  </div>
+
+  <h3>AWS & system design</h3>
+  <p class="qdoc"><a href="https://docs.aws.amazon.com/" target="_blank" rel="noopener">AWS docs &rarr;</a></p>
+
+<div class="qa">
+    <p class="q">Caching layers &mdash; where can a cache live?</p>
+    <ol>
+      <li><b>Browser</b> &mdash; <code>Cache-Control</code> on static assets.</li>
+      <li><b>CDN / edge</b> &mdash; CloudFront or Cloudflare caching responses near the user.</li>
+      <li><b>Application</b> &mdash; in-process memory. Fast, but per-instance and lost on restart.</li>
+      <li><b>Distributed</b> &mdash; Redis, shared by all instances. The one that actually scales.</li>
+      <li><b>Database</b> &mdash; the working set held in RAM, which is why index size matters so much.</li>
+    </ol>
+    <p><b>Invalidation</b> is the hard part: TTL is the simple answer, explicit invalidation on write is the
+    correct one, and a version key lets you invalidate a whole group at once.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">Message queues &mdash; what problem do they solve?</p>
+    <p>They take slow or unreliable work <b>out of the request path</b>. Instead of sending an email inside
+    the HTTP handler, you push a job and return; a worker consumes it. Three benefits: the user's request is
+    fast, a spike is absorbed as queue depth instead of failed requests, and a failed job can be retried
+    without failing the user's action.</p>
+    <p><b>The cost:</b> eventual consistency, and every consumer must be <b>idempotent</b>, because delivery
+    is at-least-once &mdash; the same message can arrive twice.</p>
+    <p class="fu"><b>Where you'd use it, from your own roadmap:</b> "notification fan-out, transactional
+    emails and invoice PDF generation. All three are currently in the request path, and none of them need to
+    be." And you already understand idempotency deeply &mdash; your webhook handler does exactly this with a
+    unique insert on the provider's event id.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">Microservices vs monolith &mdash; and defend your monolith</p>
+    <p><b>Microservices</b> give independent deployment, independent scaling, and technology freedom per
+    service. <b>They cost</b> network calls where you used to have function calls, distributed transactions,
+    much harder debugging, and real operational overhead.</p>
+    <p class="fu"><b>Don't apologise for the monolith.</b> Say: "a well-structured monolith with a clear
+    service layer is the right default at our size &mdash; and it's the better starting point, because service
+    boundaries drawn before you understand the domain are the expensive kind of mistake. If we did split, the
+    first candidate would be the payments and ledger subsystem, because it has the clearest boundary and the
+    strictest correctness requirements." <b>That answer shows more seniority than enthusiasm for
+    microservices does.</b></p>
+  </div>
+
+<div class="qa">
+    <p class="q">CAP theorem, and consistency models</p>
+    <p>In a distributed system you can have at most two of <b>Consistency</b>, <b>Availability</b> and
+    <b>Partition tolerance</b> &mdash; and since network partitions <em>will</em> happen, the real choice is
+    between C and A during a partition.</p>
+    <p><b>Strong consistency</b> &mdash; every read sees the latest write (a Mongo primary, an RDS instance).
+    <b>Eventual consistency</b> &mdash; replicas converge over time (reading from a secondary, a CDN edge).</p>
+    <p class="fu"><b>The answer that lands:</b> "you pick per use case, not per system. Reading a creator's
+    profile from a replica seconds out of date is fine. Reading a wallet balance to authorise a withdrawal is
+    not &mdash; that one must be strongly consistent, which is exactly why our balance guard is a single atomic
+    conditional update on the primary."</p>
+  </div>
