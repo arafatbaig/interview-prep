@@ -67,8 +67,10 @@ export default async function SectionPage({
         </p>
       </header>
 
-      <TopicNav />
-      <Practice id={`interview/${slug}`} />
+      <div className="sectiontools">
+        <TopicNav />
+        <Practice id={`interview/${slug}`} />
+      </div>
 
       <div className="book" dangerouslySetInnerHTML={{ __html: html }} />
       <ReadAloud />

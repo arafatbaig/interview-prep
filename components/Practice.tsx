@@ -127,6 +127,7 @@ export default function Practice({ id }: { id: string }) {
     const book = document.querySelector('.book');
     if (!book) return;
     book.classList.toggle('practice', on);
+    document.querySelector('.sectiontools')?.classList.toggle('practising', on);
     book.classList.toggle('weakonly', on && weakOnly);
     if (on) {
       // Practising through collapsed topics would hide half the questions.

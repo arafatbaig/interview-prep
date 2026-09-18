@@ -725,3 +725,92 @@ body:has(.player) main.content { padding-bottom: 150px; }
   .pracbarwrap, .book .qa > .pracbar { display: none !important; }
   .book.practice .qa > * { display: revert !important; }
 }
+
+/* ---------------------------------------------------------------
+   17. SECTION TOOLBAR — one row, not two stacked cards
+
+   The topic picker and the practice button were separate blocks, so
+   they ate two rows of a phone screen, and the sticky picker sat on
+   top of the heading it was meant to help you find.
+
+   They are now one slim sticky toolbar, and anything scrolled to
+   lands below it instead of behind it.
+   --------------------------------------------------------------- */
+
+.sectiontools {
+  position: sticky;
+  top: calc(var(--nav-h) - 1px);
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 0 10px;
+  margin: 8px 0 4px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
+}
+
+/* No full-bleed ::before here: insetting it -20px each side made the
+   page 418px wide on a 412px screen. The toolbar's own background is
+   the same paper colour, so nothing shows through anyway. */
+
+/* The two children stop being blocks of their own. */
+.sectiontools .topicbar,
+.sectiontools .pracbarwrap { position: static; margin: 0; padding: 0; border: 0; }
+.sectiontools .topicbar { flex: 1; min-width: 0; }
+
+.sectiontools .topicpick {
+  box-shadow: none;
+  border-radius: 10px;
+  padding: 10px 13px;
+  gap: 9px;
+  font-size: calc(var(--read) * .8);
+}
+.sectiontools .topicpick .of { display: none; }         /* the sheet already says it */
+.sectiontools .topicpick::after {
+  content: "";
+  margin-left: auto;
+  width: 0; height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 6px solid var(--muted);
+  flex: none;
+}
+
+.sectiontools .pracstart {
+  padding: 10px 15px;
+  font-size: calc(var(--read) * .78);
+  white-space: nowrap;
+  flex: none;
+}
+
+/* In practice mode the counters get their own quiet line underneath. */
+.sectiontools .pracstats,
+.sectiontools .pracfilter,
+.sectiontools .pracreset { font-size: calc(var(--read) * .72); }
+.sectiontools .pracfilter,
+.sectiontools .pracreset { padding: 7px 12px; }
+
+@media (max-width: 700px) {
+  .sectiontools { flex-wrap: nowrap; gap: 6px; padding: 8px 0 9px; }
+  .sectiontools .topicbar { flex: 1 1 auto; min-width: 0; }
+  .sectiontools .topicpick { padding: 9px 11px; gap: 7px; }
+  .sectiontools .pracstart { padding: 9px 12px; font-size: calc(var(--read) * .74); }
+
+  /* Practice counters get a second row only while practising. */
+  .sectiontools.practising { flex-wrap: wrap; row-gap: 7px; }
+  .sectiontools .pracstats { flex: 1 1 100%; order: 3; }
+  .sectiontools .pracfilter, .sectiontools .pracreset { order: 4; }
+}
+
+/* Anything you jump to must clear the two sticky rows above it. */
+.book h3,
+.book .qa,
+.book ol.qonly li { scroll-margin-top: calc(var(--nav-h) + 76px); }
+.book.practice h3,
+.book.practice .qa { scroll-margin-top: calc(var(--nav-h) + 124px); }
+
+/* The level chip sat alone in a large empty gap. */
+.book h4 { margin: 22px 0 10px; }
+.book h3 + .qdoc { margin-top: 12px; }
+.book .qdoc + h4 { margin-top: 16px; }
