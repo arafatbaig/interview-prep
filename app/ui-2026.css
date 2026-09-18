@@ -479,3 +479,64 @@ html, body { max-width: 100%; overflow-x: hidden; }
   min-width: 0;
 }
 .book h3.topichead::after { margin-left: 0; align-self: center; }
+
+/* ---------------------------------------------------------------
+   12. QUESTION HEADINGS WITH INLINE CODE
+
+   .qa > .q was display:grid with a 30px first column for the number.
+   A grid makes every child its own grid item, so a question like
+   "the difference between <code>var</code>, <code>let</code> and
+   <code>const</code>" put each code element into that 30px column
+   and wrapped it one character per line.
+
+   Same fix as the question lists: a block with the number placed
+   absolutely, so the text and its inline code flow as one sentence.
+   --------------------------------------------------------------- */
+
+.book .qa > .q {
+  display: block;
+  position: relative;
+  padding-left: 42px;
+  min-height: 28px;
+}
+.book .qa > .q::before {
+  position: absolute;
+  left: 0;
+  top: 1px;
+}
+.book .qa > .q code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 700px) {
+  .book .qa > .q { padding-left: 38px; }
+  .book .qa > .q::before { width: 26px; height: 26px; }
+}
+
+/* ---------------------------------------------------------------
+   13. THE TOPIC PICKER FOLLOWS YOU
+
+   It sat at the top of the section, so once you were reading
+   question 40 there was no way to reach React or Node without
+   scrolling back up. It now sticks under the top bar.
+
+   Two sticky rows would eat a third of a phone screen, so on
+   small screens the topic heading gives up its stickiness — the
+   bar already names the topic you are in.
+   --------------------------------------------------------------- */
+
+.topicbar {
+  position: sticky;
+  top: calc(var(--nav-h) - 1px);
+  z-index: 8;
+  background: var(--paper);
+  padding: 8px 0 10px;
+  margin: 10px 0 2px;
+}
+.topicpick { box-shadow: var(--shadow); }
+
+@media (max-width: 700px) {
+  .book h3 { position: static; }
+  .topicbar { margin: 8px 0 0; }
+}
