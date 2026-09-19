@@ -39,7 +39,7 @@
     {
       "slug": "questions",
       "num": "Section 04",
-      "title": "All questions — answers on the web",
+      "title": "All questions",
       "order": 4,
       "file": "interview-questions.html",
       "words": 1686,
@@ -63,7 +63,7 @@
     {
       "slug": "mustknow",
       "file": "interview-mustknow.html",
-      "title": "Must-know answers — Postgres, Redis, TypeScript & more",
+      "title": "Must-know answers",
       "words": 8568,
       "questions": 84,
       "figures": 0,
@@ -77,7 +77,7 @@
     {
       "slug": "dsa-questions",
       "num": "Section 01",
-      "title": "All DSA problems — solutions on the web",
+      "title": "DSA problems",
       "order": 1,
       "file": "dsa-questions.html",
       "words": 356,

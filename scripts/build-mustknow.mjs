@@ -153,7 +153,7 @@ if (!entry) {
 }
 const text = strip(html.replace(/<pre[\s\S]*?<\/pre>/g, ' '));
 Object.assign(entry, {
-  title: 'Must-know answers — Postgres, Redis, TypeScript & more',
+  title: 'Must-know answers',
   words: text.split(' ').length,
   questions: total,
   figures: (html.match(/<figure/g) || []).length,
