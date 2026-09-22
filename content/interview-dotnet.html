@@ -1,0 +1,1283 @@
+  <p class="lede">Everything a .NET full-stack interview can ask you, written against the banking JD you are applying to &mdash; C#, ASP.NET MVC, Web API, SQL Server, jQuery and Bootstrap, plus the payments questions that are your home ground. The last two topics are the ones that decide the outcome: every question your own r&eacute;sum&eacute; invites, and the gaps they will find.</p>
+
+  <div class="warnbox">
+    <span class="lab">Read this first</span>
+    <p>Your r&eacute;sum&eacute; says you build ASP.NET MVC applications. The rest of this site is MERN. That
+    gap is the whole risk in this application, and it closes by knowing the material below cold &mdash; not by
+    rehearsing your introduction again.</p>
+    <p><b>Priority order if you are short on time:</b> the coding round, ASP.NET MVC, SQL Server, then
+    &ldquo;Your r&eacute;sum&eacute;, line by line&rdquo;. Those four are where a senior-level screen actually goes.</p>
+  </div>
+
+  <h3>C# and OOP</h3>
+  <p class="qdoc"><a href="https://learn.microsoft.com/en-us/dotnet/csharp/" target="_blank" rel="noopener">C# language docs &rarr;</a></p>
+
+<div class="qa">
+    <p class="q">What is the difference between a value type and a reference type?</p>
+    <p>A <b>value type</b> holds its data directly &mdash; <code>int</code>, <code>bool</code>,
+    <code>decimal</code>, <code>DateTime</code>, any <code>struct</code> or <code>enum</code>. Assigning it
+    copies the value. A <b>reference type</b> holds a reference to data on the heap &mdash;
+    <code>class</code>, <code>string</code>, arrays, delegates. Assigning it copies the reference, so both
+    variables see the same object.</p>
+    <p>Value types normally live on the stack or inline inside their containing object; reference types live
+    on the managed heap and are collected by the GC.</p>
+    <p class="fu">Follow-up they like: "so is a struct always on the stack?" No. A struct that is a field of a
+    class lives on the heap inside that object, and a boxed struct lives on the heap too. Stack versus heap is
+    an implementation detail, not part of the language definition.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">What is boxing and unboxing, and why does it matter?</p>
+    <p><b>Boxing</b> wraps a value type in an object on the heap so it can be treated as
+    <code>object</code>. <b>Unboxing</b> casts it back out. Both cost an allocation and a copy.</p>
+<pre><code>object o = 42;        // boxing: allocates
+int i = (int)o;       // unboxing: cast, can throw InvalidCastException</code></pre>
+    <p>It matters in loops and in old non-generic collections (<code>ArrayList</code>,
+    <code>Hashtable</code>). Generics exist largely to avoid it: <code>List&lt;int&gt;</code> stores ints
+    directly, <code>ArrayList</code> boxes every one.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">Why is string immutable, and what is StringBuilder for?</p>
+    <p>A <code>string</code> cannot be changed after creation. Every concatenation allocates a new string and
+    copies both operands, so building a string in a loop is quadratic.</p>
+<pre><code>// bad: allocates a new string every iteration
+var s = "";
+foreach (var row in rows) s += row + ",";
+
+// good: one growable buffer
+var sb = new StringBuilder();
+foreach (var row in rows) sb.Append(row).Append(',');
+var s = sb.ToString();</code></pre>
+    <p>Immutability buys safety: strings can be shared across threads, used as dictionary keys, and interned
+    without anyone mutating them underneath.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">Abstract class versus interface. When do you use each?</p>
+    <p>An <b>interface</b> is a contract: what a type can do, no state, and a class can implement many. An
+    <b>abstract class</b> is a partial implementation: it can hold fields, constructors and shared behaviour,
+    and a class can inherit only one.</p>
+    <p>Use an interface when unrelated types need to be substitutable (<code>IPaymentGateway</code>,
+    <code>IRepository&lt;T&gt;</code>) &mdash; it is also what makes code mockable for unit tests. Use an
+    abstract class when several types share real implementation and a common base makes sense.</p>
+    <p class="fu">Modern wrinkle worth knowing: C# 8 added default interface methods, so interfaces can carry
+    implementation now. They still cannot carry instance state, which is the real dividing line.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">Explain the four pillars of OOP with an example from something you built.</p>
+    <p><b>Encapsulation</b> &mdash; state is private and changed only through methods that keep it valid. A
+    wallet exposes <code>Credit()</code> and <code>Debit()</code>, never a public settable
+    <code>Balance</code>, so no caller can write an arbitrary number into it.</p>
+    <p><b>Abstraction</b> &mdash; callers depend on <code>IPaymentGateway</code>, not on the specific
+    provider's SDK.</p>
+    <p><b>Inheritance</b> &mdash; a base <code>LedgerEntry</code> with shared fields, specialised by
+    <code>CreditEntry</code> and <code>DebitEntry</code>.</p>
+    <p><b>Polymorphism</b> &mdash; the posting code calls <code>entry.Apply(balance)</code> and each subtype
+    does the right thing, so adding a new entry type does not touch the posting loop.</p>
+    <p class="fu">Always answer this one with your own domain, not with Animal/Dog/Cat. It is the cheapest way
+    to sound like someone who has shipped something.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">virtual, override, new and abstract &mdash; what is the difference?</p>
+    <p><code>virtual</code> marks a base method as replaceable. <code>override</code> replaces it, and the
+    call is dispatched on the runtime type. <code>abstract</code> declares a method with no body that a
+    derived class must override. <code>new</code> <em>hides</em> the base method rather than overriding it &mdash;
+    dispatch then depends on the compile-time type, which is almost always a bug.</p>
+<pre><code>Base b = new Derived();
+b.Method();   // override -&gt; Derived's version
+              // new      -&gt; Base's version, because b is typed Base</code></pre>
+  </div>
+
+<div class="qa">
+    <p class="q">const versus readonly versus static readonly.</p>
+    <p><code>const</code> is compile-time, implicitly static, and <b>baked into the calling assembly</b> &mdash;
+    change it in a library and callers keep the old value until they are recompiled. <code>readonly</code> is
+    set at runtime, in the declaration or the constructor, and can differ per instance.
+    <code>static readonly</code> is one runtime value shared by the type.</p>
+    <p>Rule of thumb: <code>const</code> only for things that are true forever &mdash; a mathematical constant, a
+    protocol string. Anything that might change, including a rate or a limit, should be
+    <code>static readonly</code> or configuration.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">What does IDisposable do, and why the using statement?</p>
+    <p>The GC reclaims managed memory but knows nothing about unmanaged resources &mdash; file handles, sockets,
+    database connections. <code>IDisposable.Dispose()</code> releases them deterministically, and
+    <code>using</code> guarantees the call even if the block throws.</p>
+<pre><code>using (var conn = new SqlConnection(cs))
+{
+    conn.Open();
+    // ...
+}   // Dispose() runs here, even on exception
+
+using var conn = new SqlConnection(cs);   // C# 8: disposed at end of scope</code></pre>
+    <p>Not disposing a <code>SqlConnection</code> is how a web app exhausts its connection pool under load and
+    starts timing out.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">== versus .Equals(), and what happens if you override one.</p>
+    <p>For reference types <code>==</code> is reference identity by default; <code>.Equals()</code> is
+    virtual and can be overridden for value semantics. <code>string</code> overloads <code>==</code> to
+    compare content, which is why strings feel like an exception.</p>
+    <p>If you override <code>Equals</code> you must override <code>GetHashCode</code> to match, or the object
+    breaks as a dictionary or <code>HashSet</code> key: two equal objects with different hash codes land in
+    different buckets and neither can find the other.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">What are ref and out?</p>
+    <p>Both pass by reference. <code>ref</code> requires the variable to be initialised first and the callee
+    may or may not change it. <code>out</code> does not require initialisation but the callee <b>must</b>
+    assign it before returning. <code>in</code> passes by reference as read-only, used to avoid copying large
+    structs.</p>
+<pre><code>if (decimal.TryParse(input, out var amount)) { /* use amount */ }</code></pre>
+  </div>
+
+<div class="qa">
+    <p class="q">IEnumerable versus IQueryable &mdash; the question that separates juniors from seniors.</p>
+    <p><code>IEnumerable&lt;T&gt;</code> iterates in memory with LINQ to Objects.
+    <code>IQueryable&lt;T&gt;</code> builds an expression tree that a provider (Entity Framework) translates
+    into SQL and runs on the server.</p>
+<pre><code>// IQueryable: becomes WHERE Status = 'Unpaid' in SQL, one row returned
+db.Invoices.Where(i =&gt; i.Status == "Unpaid").Take(1);
+
+// IEnumerable: pulls the WHOLE table into memory, then filters
+db.Invoices.AsEnumerable().Where(i =&gt; i.Status == "Unpaid").Take(1);</code></pre>
+    <p>One <code>.ToList()</code> or <code>.AsEnumerable()</code> too early is the classic production
+    performance bug: the filter silently moves from the database to the web server.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">What is deferred execution in LINQ?</p>
+    <p>A LINQ query is a description, not a result. Nothing runs until you enumerate it &mdash;
+    <code>foreach</code>, <code>ToList()</code>, <code>Count()</code>, <code>First()</code>. So the query sees
+    the data as it is <em>at enumeration time</em>, and enumerating twice runs it twice.</p>
+    <p>That is why you materialise once with <code>ToList()</code> when you need the results more than once,
+    and why a query captured in a variable can surprise you if the underlying collection changed in between.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">What is a delegate, and what is an event?</p>
+    <p>A <b>delegate</b> is a type-safe function pointer &mdash; <code>Func&lt;T, TResult&gt;</code>,
+    <code>Action&lt;T&gt;</code>, <code>Predicate&lt;T&gt;</code> are the built-in ones. An <b>event</b> is a
+    delegate with restricted access: outside code can only <code>+=</code> and <code>-=</code>, not invoke it
+    or replace the whole list. It is encapsulation applied to callbacks.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">What are extension methods, and when are they the right tool?</p>
+    <p>A static method in a static class whose first parameter is marked <code>this</code>, letting you call
+    it as if it were an instance method on a type you do not own. All of LINQ is extension methods on
+    <code>IEnumerable&lt;T&gt;</code>.</p>
+<pre><code>public static class MoneyExtensions
+{
+    public static string ToInr(this decimal amount) =&gt; $"&#8377;{amount:N2}";
+}
+
+var label = invoice.Total.ToInr();</code></pre>
+    <p>Right tool for adding convenience to types you cannot modify. Wrong tool for core domain behaviour,
+    which belongs on the type itself where it can be tested and overridden.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">Why decimal and not double for money?</p>
+    <p><code>double</code> is binary floating point, so values like 0.1 cannot be represented exactly and
+    errors accumulate. <code>decimal</code> is base-10 with 28&ndash;29 significant digits, which is what
+    currency needs.</p>
+<pre><code>0.1 + 0.2 == 0.3          // double:  false
+0.1m + 0.2m == 0.3m       // decimal: true</code></pre>
+    <p>In a banking interview this is not trivia &mdash; say it before they ask. Mention that the matching SQL
+    Server type is <code>DECIMAL(19,4)</code>, and that the C# and SQL types must agree or you get rounding
+    drift at the boundary.</p>
+  </div>
+
+  <h3>Core .NET and the CLR</h3>
+
+<div class="qa">
+    <p class="q">What is the CLR, and what happens between your C# and the CPU?</p>
+    <p>The C# compiler produces <b>IL</b> (intermediate language) plus metadata, packaged in an assembly. At
+    runtime the <b>CLR</b> loads it and the <b>JIT</b> compiles each method to native code the first time it
+    is called. The CLR also provides garbage collection, type safety, exception handling and security.</p>
+    <p>"Managed code" means code the CLR runs and accounts for; "unmanaged" is native code outside it, reached
+    through P/Invoke or COM.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">How does garbage collection work?</p>
+    <p>Generational mark-and-sweep with compaction. New objects start in <b>Gen 0</b>; whatever survives a
+    collection is promoted to <b>Gen 1</b>, then <b>Gen 2</b>. Gen 0 collections are frequent and cheap, Gen 2
+    is a full collection and expensive. Objects over 85 KB go on the <b>Large Object Heap</b>, which is not
+    compacted by default and so fragments.</p>
+    <p>The premise is that most objects die young, so collecting only the youngest generation reclaims most of
+    the garbage for a fraction of the work.</p>
+    <p class="fu">Good follow-up answer: you do not call <code>GC.Collect()</code> in application code. It
+    forces a full collection, defeats the generational heuristic, and usually makes things worse.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">If there is a GC, how do you still leak memory in .NET?</p>
+    <p>By keeping references alive. The common causes:</p>
+    <p><b>Event handlers</b> &mdash; a subscriber stays reachable through the publisher's invocation list until it
+    unsubscribes. <b>Static collections</b> that only ever grow, including naive caches.
+    <b>Undisposed</b> objects holding unmanaged handles. <b>Captured variables</b> in long-lived closures or
+    timers. In ASP.NET, <b>a singleton holding request-scoped state</b>.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">.NET Framework versus .NET Core / .NET 5+ &mdash; which are you on?</p>
+    <p><b>.NET Framework</b> (up to 4.8) is Windows-only, ships with the OS, and is in maintenance &mdash; security
+    fixes only. <b>.NET Core</b>, renamed to just <b>.NET</b> from version 5, is cross-platform, open source,
+    side-by-side versioned, and considerably faster. .NET 8 is the long-term-support release most teams are on.</p>
+    <p>The practical differences you will hit: <code>Web.config</code> becomes
+    <code>appsettings.json</code>, <code>Global.asax</code> becomes <code>Program.cs</code> with a middleware
+    pipeline, and dependency injection is built in rather than bolted on.</p>
+    <p class="fu">Banks run a lot of .NET Framework. If they ask which you have used, the honest and useful
+    answer names what you know and adds that the concepts &mdash; MVC, Web API, EF, SQL &mdash; carry across, which is
+    true.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">What is dependency injection and why does it matter?</p>
+    <p>A class declares what it needs in its constructor and something else supplies it, rather than the class
+    constructing its own dependencies. The container wires it up at startup.</p>
+<pre><code>builder.Services.AddScoped&lt;IPaymentGateway, RazorpayGateway&gt;();
+builder.Services.AddScoped&lt;IWalletService, WalletService&gt;();</code></pre>
+    <p>Three lifetimes: <b>Transient</b> &mdash; a new instance every time. <b>Scoped</b> &mdash; one per HTTP request,
+    the right default for a <code>DbContext</code> or a repository. <b>Singleton</b> &mdash; one for the
+    application lifetime, which must therefore be thread-safe.</p>
+    <p class="fu">The trap they test: injecting a scoped service into a singleton. The singleton captures the
+    first request's instance and holds it forever &mdash; a <code>DbContext</code> shared across every request,
+    which is both a leak and a correctness bug.</p>
+  </div>
+
+  <h3>async, await and threading</h3>
+
+<div class="qa">
+    <p class="q">What does async/await actually do?</p>
+    <p>It frees the thread while you wait. The compiler rewrites the method into a state machine; at the first
+    <code>await</code> on an incomplete task the method returns to its caller and the thread goes back to the
+    pool. When the awaited operation completes, the rest of the method is scheduled as a continuation.</p>
+    <p>The point is <b>throughput, not speed</b>. One request is not faster. But a server with 100 threads can
+    have thousands of requests in flight waiting on the database, instead of 100.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">What is the difference between a Task and a Thread?</p>
+    <p>A <code>Thread</code> is an OS thread &mdash; roughly 1 MB of stack, expensive to create. A
+    <code>Task</code> is a promise of future work, usually scheduled onto the thread pool, which reuses
+    threads. A Task may not use a thread at all: an async I/O task is a callback registered with the OS,
+    holding no thread while it waits.</p>
+    <p>Use <code>Task.Run</code> for CPU-bound work you want off the current thread. Do <b>not</b> use it to
+    "make" I/O async &mdash; that just burns a pool thread to sit and block.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">Why does calling .Result or .Wait() deadlock in ASP.NET?</p>
+    <p>Classic ASP.NET (MVC 5 and Web Forms) has a <code>SynchronizationContext</code> that allows one thread
+    in the request context at a time. <code>.Result</code> blocks that thread while it waits. The awaited
+    method finishes and tries to resume on the same context &mdash; which is still blocked by the caller. Neither
+    can proceed.</p>
+<pre><code>// deadlock in ASP.NET MVC 5
+var result = GetDataAsync().Result;
+
+// correct
+var result = await GetDataAsync();</code></pre>
+    <p>The rule is <b>async all the way down</b>. <code>ConfigureAwait(false)</code> in library code avoids
+    capturing the context and is a mitigation, not a licence to block. ASP.NET Core removed the
+    synchronisation context, so it does not deadlock this way &mdash; but blocking still wastes a thread.</p>
+    <p class="fu">This is the most-asked senior .NET question there is. Know it as a story, not as a rule.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">Why is async void dangerous?</p>
+    <p>An <code>async void</code> method cannot be awaited, so the caller cannot know when it finished, and an
+    exception inside it is raised on the synchronisation context rather than captured in a task &mdash; typically
+    crashing the process instead of surfacing as a failed request.</p>
+    <p>Only ever use it for event handlers, which must return void. Everything else returns
+    <code>Task</code> or <code>Task&lt;T&gt;</code>.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">How do you make code thread-safe?</p>
+    <p><code>lock</code> on a private readonly object for short critical sections. Concurrent collections
+    (<code>ConcurrentDictionary</code>) instead of locking a plain one.
+    <code>Interlocked.Increment</code> for simple counters. <code>SemaphoreSlim</code> when you need to limit
+    concurrency or await inside the guarded region &mdash; you cannot <code>await</code> inside a
+    <code>lock</code>.</p>
+    <p>The better answer for a web app: prefer designs with no shared mutable state. Make services stateless
+    and push contention to the database, where transactions and row locks already solve it correctly.</p>
+  </div>
+
+  <h3>ASP.NET MVC</h3>
+  <p class="qdoc"><a href="https://learn.microsoft.com/en-us/aspnet/core/mvc/overview" target="_blank" rel="noopener">ASP.NET MVC docs &rarr;</a></p>
+
+<div class="qa">
+    <p class="q">Explain the MVC pattern and the request lifecycle.</p>
+    <p><b>Model</b> is the data and the domain rules. <b>View</b> renders it. <b>Controller</b> takes the
+    request, calls into the services, and picks what to return. The point is separation: you can change the
+    view without touching the rules.</p>
+    <p>The lifecycle, in the order they want to hear it:</p>
+    <p><b>1.</b> Request arrives and <b>routing</b> matches a URL to a controller and action.
+    <b>2.</b> The controller is instantiated, with dependencies injected.
+    <b>3.</b> <b>Model binding</b> maps route values, query string and form fields onto the action's parameters.
+    <b>4.</b> <b>Validation</b> runs and fills <code>ModelState</code>.
+    <b>5.</b> <b>Filters</b> run around the action &mdash; authorization, then resource, then action filters.
+    <b>6.</b> The action executes and returns an <code>IActionResult</code>.
+    <b>7.</b> The result executes &mdash; a view is rendered by Razor, or an object is serialised to JSON.
+    <b>8.</b> The response goes back through the middleware pipeline.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">How does routing work? Conventional versus attribute routing.</p>
+    <p><b>Conventional</b> routing declares a pattern centrally and every controller follows it. Good for
+    classic server-rendered sites where URLs are uniform.</p>
+<pre><code>app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller=Home}/{action=Index}/{id?}");</code></pre>
+    <p><b>Attribute</b> routing puts the route on the action. Better for APIs, where URLs are resource-shaped
+    and do not follow one pattern.</p>
+<pre><code>[Route("api/wallets/{walletId:guid}")]
+public class WalletsController : ControllerBase
+{
+    [HttpGet("transactions")]
+    public async Task&lt;IActionResult&gt; GetTransactions(Guid walletId, int page = 1) { ... }
+}</code></pre>
+    <p>Routes are matched in order of specificity, and constraints (<code>:int</code>, <code>:guid</code>)
+    both disambiguate and reject bad input before your code runs.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">What is model binding, and how do you validate input?</p>
+    <p>Model binding maps incoming values &mdash; route data, query string, form body, JSON body &mdash; onto the
+    action's parameters by name, including nested objects and collections.</p>
+    <p>Validation is declarative with data annotations, and the controller checks
+    <code>ModelState.IsValid</code>:</p>
+<pre><code>public class TransferRequest
+{
+    [Required]
+    public Guid ToAccountId { get; set; }
+
+    [Range(1, 100000, ErrorMessage = "Amount must be between 1 and 100000")]
+    public decimal Amount { get; set; }
+}
+
+[HttpPost]
+public async Task&lt;IActionResult&gt; Transfer(TransferRequest request)
+{
+    if (!ModelState.IsValid) return BadRequest(ModelState);
+    ...
+}</code></pre>
+    <p class="fu">The senior point to add: annotations validate <em>shape</em>. They cannot know the account
+    has enough balance, or that the payee is active. Those are domain rules and belong in the service, checked
+    inside the same transaction that does the work &mdash; otherwise you have a race between the check and the write.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">What are filters, and what are the types?</p>
+    <p>Filters run code around stages of the pipeline, so cross-cutting concerns live in one place instead of
+    in every action.</p>
+    <p><b>Authorization</b> filters run first and short-circuit anonymous requests.
+    <b>Resource</b> filters wrap everything after authorization &mdash; caching lives here.
+    <b>Action</b> filters run immediately before and after the action.
+    <b>Exception</b> filters handle unhandled exceptions.
+    <b>Result</b> filters run around the result executing.</p>
+    <p>An exception filter or middleware that turns any unhandled exception into a consistent error response
+    is the one nearly every real codebase has.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">ViewBag, ViewData, TempData and a view model &mdash; when do you use which?</p>
+    <p><b>ViewData</b> is a dictionary, string-keyed, cast on use. <b>ViewBag</b> is the same thing behind a
+    <code>dynamic</code> wrapper, so typos compile fine and fail at runtime. <b>TempData</b> survives exactly
+    one redirect &mdash; backed by session or cookie &mdash; which is what you use for "Payment submitted successfully"
+    after a POST-redirect-GET.</p>
+    <p><b>A view model is the right answer for everything else.</b> A class per view, strongly typed, so the
+    compiler catches mistakes and the view declares what it needs.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">What is POST-redirect-GET and why does it matter for payments?</p>
+    <p>After a successful POST you return a redirect rather than rendering directly. Otherwise the browser's
+    back button or a refresh re-submits the form &mdash; which on a payment screen means charging twice.</p>
+    <p>Pair it with an idempotency key on the server so the duplicate submission is recognised and returns the
+    original result instead of creating a second transaction. The redirect is UX; the idempotency key is
+    correctness.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">What is Razor, and what are partial views?</p>
+    <p>Razor is the view engine: C# embedded in HTML with <code>@</code>. It HTML-encodes output by default,
+    which is your baseline XSS protection &mdash; <code>@Html.Raw()</code> opts out and should be rare and reviewed.</p>
+    <p>A <b>partial view</b> is a reusable fragment rendered inside another view &mdash; a transaction row, a
+    summary card. A <b>layout</b> is the outer shell. <b>Sections</b> let a view push content into a named
+    slot in the layout. In .NET Core, <b>view components</b> replace child actions for fragments that need
+    their own logic and data.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">How do you handle errors and logging in an MVC application?</p>
+    <p>Exception-handling middleware (or an exception filter) at the top catches anything unhandled, logs it
+    with a correlation id, and returns a generic error page or a problem-details JSON response. Never surface a
+    stack trace to the user &mdash; it leaks table names, paths and versions.</p>
+    <p>Log through <code>ILogger&lt;T&gt;</code> with structured properties rather than string concatenation,
+    so logs are searchable. In a banking context, add the rule that you never log card numbers, full account
+    numbers, tokens or passwords &mdash; say that out loud, it is a domain signal.</p>
+  </div>
+
+  <h3>ASP.NET Web API, REST and SOAP</h3>
+
+<div class="qa">
+    <p class="q">What makes an API RESTful?</p>
+    <p>Resources identified by URL, manipulated with the standard verbs, stateless between requests, with
+    representations (usually JSON) and appropriate status codes. Nouns in the path, verbs in the method:
+    <code>GET /api/accounts/42/transactions</code>, not <code>/api/getTransactions?id=42</code>.</p>
+    <p>The verbs and their properties: <b>GET</b> safe and idempotent. <b>PUT</b> and <b>DELETE</b> idempotent
+    but not safe. <b>POST</b> neither &mdash; which is exactly why payment endpoints need idempotency keys.
+    <b>PATCH</b> is a partial update.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">Which status codes do you actually use?</p>
+    <p><b>200</b> OK. <b>201</b> Created, with a <code>Location</code> header. <b>204</b> No Content, for a
+    delete. <b>400</b> Bad Request &mdash; validation failed. <b>401</b> Unauthenticated. <b>403</b>
+    Authenticated but not allowed. <b>404</b> Not found. <b>409</b> Conflict &mdash; a concurrency clash or a
+    duplicate. <b>422</b> well-formed but semantically invalid. <b>429</b> rate limited. <b>500</b> your bug.</p>
+    <p>The pair they probe is 401 versus 403: <em>who are you</em> versus <em>you may not</em>.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">REST versus SOAP. When would you still use SOAP?</p>
+    <p><b>SOAP</b> is a protocol: XML envelopes, a <code>WSDL</code> contract, transport-independent, with
+    formal standards for security (WS-Security), transactions and reliable messaging. <b>REST</b> is an
+    architectural style over HTTP, usually JSON, lighter and easier to consume from a browser.</p>
+    <p>SOAP persists exactly where this job is &mdash; banking. Core banking systems, payment networks and
+    government or regulatory interfaces publish SOAP endpoints, and WS-Security offers message-level signing
+    and encryption that survives intermediaries, which plain HTTPS does not.</p>
+    <p>In .NET you consume one by adding a service reference (WCF / <code>svcutil</code>), which generates a
+    typed client from the WSDL.</p>
+    <p class="fu"><b>Be careful here.</b> If you have not used SOAP, say so plainly and then say this &mdash; that
+    you understand the model, the WSDL contract and where it is used, and have consumed third-party XML APIs.
+    Claiming hands-on SOAP and then failing on WSDL specifics is much worse than the honest version.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">How do you integrate a third-party API safely?</p>
+    <p><b>Timeouts on every call</b> &mdash; the default of no timeout is how one slow vendor takes down your whole
+    site. <b>Retries with exponential backoff and jitter</b>, but only for safe or idempotent operations.
+    <b>A circuit breaker</b> so a failing dependency fails fast instead of queueing. <b>Idempotency keys</b> on
+    anything that moves money. <b>Log the correlation id</b> both sides so a dispute can be traced.</p>
+    <p>Use a typed <code>HttpClient</code> through <code>IHttpClientFactory</code>, not
+    <code>new HttpClient()</code> per call &mdash; that exhausts sockets &mdash; and not one static instance forever,
+    which never picks up DNS changes.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">How do you version an API?</p>
+    <p>URL segment (<code>/api/v1/...</code>) is the most common and the most visible. Alternatives are a
+    custom header or a media-type parameter. Whichever you choose, the rule is that you add rather than
+    change: new optional fields are backwards compatible, renaming or removing a field is not.</p>
+  </div>
+
+  <h3>Entity Framework and data access</h3>
+
+<div class="qa">
+    <p class="q">What is Entity Framework, and what is the DbContext?</p>
+    <p>EF is an ORM: it maps classes to tables and translates LINQ into SQL. <code>DbContext</code> is the
+    unit of work &mdash; it holds the connection, tracks changes to loaded entities, and writes them all in one
+    transaction on <code>SaveChanges()</code>.</p>
+    <p>It is registered scoped, one per request, because change tracking is per-unit-of-work and is not
+    thread-safe.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">What is the N+1 problem and how do you fix it?</p>
+    <p>You load a list, then touch a navigation property on each item, and each touch fires its own query. One
+    query for the list plus N for the children.</p>
+<pre><code>// N+1: one query for accounts, then one per account
+var accounts = db.Accounts.ToList();
+foreach (var a in accounts) Console.WriteLine(a.Customer.Name);
+
+// fixed: one query with a join
+var accounts = db.Accounts.Include(a =&gt; a.Customer).ToList();</code></pre>
+    <p>Fix with <code>Include</code> for eager loading, or better, project with <code>Select</code> to exactly
+    the fields you need so you never load entities you are not going to change.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">When do you use AsNoTracking?</p>
+    <p>On read-only queries. Change tracking snapshots every loaded entity so it can work out what changed;
+    for a list you are only rendering, that is pure overhead and memory. <code>AsNoTracking()</code> skips it
+    and is measurably faster on large result sets.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">EF or stored procedures? This JD asks for both.</p>
+    <p>Not a contest. EF for ordinary CRUD, where hand-written SQL is boilerplate and the compiler and
+    migrations earn their keep. <b>Stored procedures for set-based work that should not leave the database</b>
+    &mdash; end-of-day settlement, a reconciliation report over millions of rows, anything where the round trips
+    would dominate.</p>
+    <p>Procedures also matter in banks for a non-technical reason worth naming: permissions. The application
+    account can be granted <code>EXECUTE</code> on specific procedures and no direct table access at all,
+    which is a much smaller blast radius.</p>
+<pre><code>var rows = await db.Database
+    .SqlQuery&lt;SettlementRow&gt;($"EXEC dbo.GetDailySettlement {date}")
+    .ToListAsync();</code></pre>
+  </div>
+
+<div class="qa">
+    <p class="q">How do you handle concurrent updates to the same row?</p>
+    <p><b>Optimistic concurrency</b> is the default answer: add a <code>rowversion</code> column mapped as a
+    concurrency token. EF includes it in the <code>WHERE</code> clause on update; if no row matches, someone
+    else changed it and you get a <code>DbUpdateConcurrencyException</code> to handle or surface as a 409.</p>
+    <p><b>Pessimistic</b> locking (<code>SELECT ... WITH (UPDLOCK)</code>) is for the short, hot paths where a
+    retry is unacceptable &mdash; debiting a balance, for instance.</p>
+    <p>The third option, and the one you actually used, is a <b>conditional update</b>: put the precondition in
+    the <code>WHERE</code> clause and check the affected row count. Exactly one caller wins, with no lock held
+    across a round trip.</p>
+<pre><code>UPDATE Wallets SET Balance = Balance - @amt
+WHERE Id = @id AND Balance &gt;= @amt;
+-- @@ROWCOUNT = 0 means insufficient funds or someone beat us to it</code></pre>
+  </div>
+
+  <h3>SQL Server</h3>
+  <p class="qdoc"><a href="https://learn.microsoft.com/en-us/sql/t-sql/language-reference" target="_blank" rel="noopener">T-SQL reference &rarr;</a></p>
+
+<div class="qa">
+    <p class="q">Explain the types of join.</p>
+    <p><b>INNER</b> &mdash; only rows matching on both sides. <b>LEFT</b> &mdash; every row from the left, nulls where
+    the right has no match. <b>RIGHT</b> &mdash; the mirror. <b>FULL OUTER</b> &mdash; everything from both.
+    <b>CROSS</b> &mdash; every combination, the Cartesian product. <b>Self join</b> &mdash; a table joined to itself,
+    for hierarchies like manager and employee.</p>
+    <p class="fu">Favourite follow-up: "a LEFT JOIN with a condition on the right table in the WHERE clause
+    &mdash; what happens?" It silently becomes an INNER JOIN, because the null rows fail the predicate. The
+    condition has to go in the <code>ON</code> clause instead.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">Clustered versus non-clustered index.</p>
+    <p>A <b>clustered</b> index <em>is</em> the table &mdash; the rows are physically stored in its key order, so
+    there can be only one. A <b>non-clustered</b> index is a separate structure holding the key plus a pointer
+    back to the row; you can have many.</p>
+    <p>A non-clustered index that does not contain every column the query needs causes a <b>key lookup</b> back
+    into the table per row. <code>INCLUDE</code> the extra columns to make it a <b>covering index</b> and the
+    lookup disappears.</p>
+    <p><b>The cost:</b> every insert, update and delete maintains every index. Index the queries you actually
+    run, not every column.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">Stored procedure versus function.</p>
+    <p>A <b>procedure</b> can modify data, return multiple result sets, use transactions and output parameters,
+    and is called with <code>EXEC</code>. A <b>function</b> must be deterministic about side effects &mdash; it
+    cannot modify data &mdash; returns a value or a table, and can be used inline in a
+    <code>SELECT</code> or a <code>JOIN</code>.</p>
+    <p class="fu">Worth adding: scalar functions in a <code>WHERE</code> clause are a classic performance trap.
+    They run per row and, before SQL Server 2019 inlined them, blocked parallelism. An inline table-valued
+    function is the version that optimises well.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">What makes a query slow, and how do you find out?</p>
+    <p>Read the actual execution plan. What you are looking for:</p>
+    <p><b>Table or clustered index scan</b> on a big table where you expected a seek &mdash; missing index, or a
+    predicate the optimiser cannot use. <b>Key lookups</b> in the thousands &mdash; the index is not covering.
+    <b>A fat arrow</b> between operators &mdash; far more rows than estimated, usually stale statistics.
+    <b>Sort</b> or <b>Hash Match</b> spilling to tempdb &mdash; memory grant too small.</p>
+    <p>The most common cause in application code is a <b>non-SARGable</b> predicate: wrapping the column in a
+    function means the index cannot be seeked.</p>
+<pre><code>-- cannot use an index on CreatedAt
+WHERE YEAR(CreatedAt) = 2026
+
+-- can
+WHERE CreatedAt &gt;= '2026-01-01' AND CreatedAt &lt; '2027-01-01'</code></pre>
+  </div>
+
+<div class="qa">
+    <p class="q">What are ACID and the isolation levels?</p>
+    <p><b>Atomicity</b> &mdash; all or nothing. <b>Consistency</b> &mdash; constraints always hold.
+    <b>Isolation</b> &mdash; concurrent transactions do not corrupt each other's view. <b>Durability</b> &mdash; once
+    committed, it survives a crash.</p>
+    <p>Isolation levels, weakest to strongest: <b>Read Uncommitted</b> (dirty reads &mdash; this is what
+    <code>WITH (NOLOCK)</code> means, and it can read rows that are rolled back).
+    <b>Read Committed</b> (the default). <b>Repeatable Read</b> (no non-repeatable reads).
+    <b>Serializable</b> (no phantoms, effectively serial). <b>Snapshot</b> uses row versioning so readers never
+    block writers.</p>
+    <p class="fu">In a banking interview, be ready to say that <code>NOLOCK</code> on financial reporting is a
+    mistake &mdash; it can double-count or miss rows mid-transaction. Snapshot isolation is the right way to get
+    readers out of writers' way.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">What is a deadlock and how do you prevent it?</p>
+    <p>Two transactions each hold a lock the other needs, so neither can proceed. SQL Server detects the cycle
+    and kills the cheaper one as the deadlock victim, which surfaces as error 1205.</p>
+    <p>Prevention: <b>access tables in a consistent order everywhere</b>, keep transactions short, do not do
+    I/O or call an external API inside a transaction, use the right indexes so less is locked, and retry the
+    victim with backoff.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">Write a query for the second-highest salary. Then the Nth.</p>
+<pre><code>-- second highest
+SELECT MAX(Salary) FROM Employees
+WHERE Salary &lt; (SELECT MAX(Salary) FROM Employees);
+
+-- Nth, and handles ties explicitly
+SELECT Salary FROM (
+    SELECT Salary, DENSE_RANK() OVER (ORDER BY Salary DESC) AS rnk
+    FROM Employees
+) t
+WHERE rnk = @n;</code></pre>
+    <p class="fu">They are testing whether you know window functions. Mention the difference:
+    <code>ROW_NUMBER</code> gives every row a distinct number, <code>RANK</code> leaves gaps after ties,
+    <code>DENSE_RANK</code> does not. For "second-highest salary" with two people on the top salary, only
+    <code>DENSE_RANK</code> gives the answer a human would.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">Find and delete duplicate rows.</p>
+<pre><code>WITH d AS (
+    SELECT *, ROW_NUMBER() OVER (
+        PARTITION BY Email ORDER BY CreatedAt) AS rn
+    FROM Customers
+)
+DELETE FROM d WHERE rn &gt; 1;   -- keeps the oldest of each email</code></pre>
+  </div>
+
+<div class="qa">
+    <p class="q">What is a CTE, and when do you use one?</p>
+    <p>A common table expression is a named subquery declared with <code>WITH</code>, scoped to the statement.
+    It makes a multi-step query readable, and a <b>recursive</b> CTE walks hierarchies &mdash; an org chart, a
+    chain of linked transactions, a category tree.</p>
+    <p>It is readability, not performance: a CTE is not materialised and is generally inlined like a subquery.
+    A temp table <em>is</em> materialised, which is the tool when you need the intermediate result more than once.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">How do you prevent SQL injection?</p>
+    <p><b>Parameterised queries, always.</b> The parameter value is never parsed as SQL, so a quote in the
+    input is just a character.</p>
+<pre><code>// vulnerable
+var sql = "SELECT * FROM Users WHERE Email = '" + email + "'";
+
+// safe
+cmd.CommandText = "SELECT * FROM Users WHERE Email = @email";
+cmd.Parameters.AddWithValue("@email", email);</code></pre>
+    <p>EF parameterises automatically, which is most of why it is safe by default. A stored procedure is
+    <b>not</b> automatically safe &mdash; if it builds a string and runs <code>EXEC(@sql)</code>, it is just as
+    injectable. Use <code>sp_executesql</code> with parameters.</p>
+    <p class="fu">Add the second layer: the application's database account should have only the permissions it
+    needs. If it cannot <code>DROP</code>, a successful injection is much less catastrophic.</p>
+  </div>
+
+  <h3>HTML, CSS and Bootstrap</h3>
+
+<div class="qa">
+    <p class="q">What does the Bootstrap grid actually do?</p>
+    <p>A 12-column flexbox grid. A <code>.container</code> sets the max width, <code>.row</code> is a flex row
+    with negative margins, and <code>.col-*</code> children divide the twelve columns. Breakpoint infixes
+    (<code>sm md lg xl xxl</code>) change the split at each screen size, and it is mobile-first: a class with
+    no infix applies from the smallest screen upward.</p>
+<pre><code>&lt;div class="row"&gt;
+  &lt;div class="col-12 col-md-8"&gt;Transactions&lt;/div&gt;
+  &lt;div class="col-12 col-md-4"&gt;Balance summary&lt;/div&gt;
+&lt;/div&gt;
+&lt;!-- stacked on phones, 8/4 from medium up --&gt;</code></pre>
+  </div>
+
+<div class="qa">
+    <p class="q">What is responsive design, and how do you do it without a framework?</p>
+    <p>A fluid layout plus media queries, sized in relative units, with
+    <code>&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;</code> so a phone stops
+    pretending to be 980px wide.</p>
+    <p>Modern CSS does most of it with no breakpoints at all &mdash; flexbox with
+    <code>flex-wrap</code>, or grid with
+    <code>repeat(auto-fit, minmax(240px, 1fr))</code>, which reflows on content width rather than device
+    width.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">Explain the CSS box model and box-sizing.</p>
+    <p>Content, then padding, then border, then margin. By default <code>width</code> sets the
+    <em>content</em> width, so padding and border are added on top and a "300px" box is wider than 300px.
+    <code>box-sizing: border-box</code> makes <code>width</code> include padding and border, which is why
+    nearly every stylesheet, Bootstrap included, sets it globally.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">What are the semantic HTML5 elements and why use them?</p>
+    <p><code>header</code>, <code>nav</code>, <code>main</code>, <code>section</code>, <code>article</code>,
+    <code>aside</code>, <code>footer</code>, <code>figure</code>, <code>time</code>. They carry meaning that
+    <code>div</code> does not, which is what screen readers navigate by and what search engines read.</p>
+    <p>For forms specifically: every input needs a <code>&lt;label for&gt;</code>, related radios belong in a
+    <code>fieldset</code> with a <code>legend</code>, and the right <code>type</code> gives the right mobile
+    keyboard. That is accessibility and usability in the same change.</p>
+  </div>
+
+  <h3>JavaScript, jQuery and AJAX</h3>
+
+<div class="qa">
+    <p class="q">What is event delegation and why does jQuery's .on() have two forms?</p>
+    <p>Events bubble up the DOM, so one handler on a parent can serve many children &mdash; including children
+    added later. Binding directly to elements only binds what exists at that moment, which is why a handler
+    stops working on rows loaded by AJAX.</p>
+<pre><code>// direct: breaks for rows added later
+$('.row-delete').on('click', handler);
+
+// delegated: works for any current or future .row-delete
+$('#txn-table').on('click', '.row-delete', handler);</code></pre>
+  </div>
+
+<div class="qa">
+    <p class="q">Write an AJAX form submission with jQuery.</p>
+<pre><code>$('#transferForm').on('submit', function (e) {
+    e.preventDefault();
+    var $btn = $('#submitBtn').prop('disabled', true);   // stop double submit
+
+    $.ajax({
+        url: '/api/transfers',
+        type: 'POST',
+        contentType: 'application/json',
+        headers: { 'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val() },
+        data: JSON.stringify({
+            toAccountId: $('#toAccount').val(),
+            amount: parseFloat($('#amount').val())
+        }),
+        success: function (res) { window.location = '/transfers/' + res.id; },
+        error: function (xhr) {
+            $('#error').text(xhr.status === 400
+                ? 'Please check the details and try again.'
+                : 'Something went wrong. Your account has not been charged.');
+        },
+        complete: function () { $btn.prop('disabled', false); }
+    });
+});</code></pre>
+    <p class="fu">Three things an interviewer looks for here and most candidates miss:
+    <code>preventDefault</code>, <b>disabling the button</b> so an impatient user cannot submit twice, and an
+    <b>error branch that does not leak internals</b> to the user.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">Explain == versus === in JavaScript.</p>
+    <p><code>==</code> coerces types before comparing, which produces results like
+    <code>'' == 0</code> being true and <code>null == undefined</code> being true.
+    <code>===</code> compares type and value with no coercion. Use <code>===</code> unless you specifically
+    want the <code>null</code>/<code>undefined</code> check.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">What is a closure, and where does it bite you?</p>
+    <p>A function that keeps access to the variables of the scope it was defined in, after that scope has
+    returned. It is how callbacks remember their context.</p>
+    <p>The classic bug is <code>var</code> in a loop: all the callbacks share one binding and see the final
+    value. <code>let</code> creates a fresh binding per iteration and fixes it.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">What is the event loop, in one answer?</p>
+    <p>JavaScript runs on one thread with a queue. Synchronous code runs to completion; async callbacks wait in
+    a queue and only run when the stack is empty. Promise callbacks (microtasks) are drained before timers and
+    I/O callbacks (macrotasks), which is why a resolved promise runs before a
+    <code>setTimeout(fn, 0)</code>.</p>
+  </div>
+
+  <h3>Security and authentication</h3>
+
+<div class="qa">
+    <p class="q">How does JWT authentication work?</p>
+    <p>Three base64url parts separated by dots: <b>header</b> (algorithm), <b>payload</b> (claims &mdash; subject,
+    roles, expiry), <b>signature</b>. The server signs it; on each request it verifies the signature and trusts
+    the claims without a database lookup, which is what makes it stateless and horizontally scalable.</p>
+    <p class="fu">Say this and they will notice: <b>a JWT payload is encoded, not encrypted.</b> Anyone can
+    read it. Never put anything secret in the claims.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">Why have a refresh token at all?</p>
+    <p>Because a JWT cannot be revoked before it expires. So you make the access token short-lived &mdash; minutes
+    &mdash; which caps the damage of a leak, and use a long-lived refresh token, stored server-side, to get new
+    ones. The refresh token <em>can</em> be revoked, because checking it is a database lookup.</p>
+    <p><b>Rotation</b> means each refresh issues a new refresh token and invalidates the old one. If an old one
+    is ever presented again, it has been stolen and replayed, so you revoke the whole family and force a
+    re-login. That is reuse detection, and it is the part that makes rotation worth doing.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">XSS, CSRF and how you defend against each.</p>
+    <p><b>XSS</b> &mdash; attacker script runs in your page. Defence: encode on output (Razor does this by
+    default), validate input, a Content-Security-Policy header, and <code>HttpOnly</code> cookies so a script
+    cannot read the session.</p>
+    <p><b>CSRF</b> &mdash; a third-party site makes the user's browser send an authenticated request to you.
+    Defence: the antiforgery token (<code>@Html.AntiForgeryToken()</code> plus
+    <code>[ValidateAntiForgeryToken]</code>), and <code>SameSite</code> cookies.</p>
+    <p class="fu">The connection worth naming: CSRF is only a problem when the browser attaches credentials
+    automatically, which means cookies. A token in an <code>Authorization</code> header is not sent
+    automatically, so it is not CSRF-able &mdash; but storing that token in <code>localStorage</code> makes it
+    readable by any XSS. You are choosing which attack to defend against, not escaping both.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">How do you store passwords?</p>
+    <p>A slow, salted, adaptive hash &mdash; bcrypt, scrypt, Argon2, or PBKDF2 which is what ASP.NET Identity uses
+    by default. Never plain text, never MD5 or SHA-256 alone: those are fast, which is exactly wrong here,
+    because fast means billions of guesses per second on a GPU.</p>
+    <p>The salt is per user and stops one rainbow table breaking every account. The work factor is tuned so a
+    single hash takes a noticeable fraction of a second, and raised as hardware improves.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">Authentication versus authorization, and how you do the second one properly.</p>
+    <p>Authentication is who you are; authorization is what you may do. The failure mode interviewers probe is
+    <b>insecure direct object reference</b>: the user is authenticated, changes an id in the URL, and reads
+    someone else's account.</p>
+    <p>So every check is server-side and resource-scoped &mdash; not "is this user an admin?" but "does this user
+    own this account?". Hiding a button in the UI is not authorization.</p>
+  </div>
+
+  <h3>Banking and payments &mdash; your home ground</h3>
+
+  <div class="say">
+    <span class="lab">Why this topic decides the interview</span>
+    <p>Most candidates for this role have built portals and CRUD screens. You have built a money system. These
+    questions are where you stop being a .NET candidate they are unsure about and become the person who has
+    already thought about the problems their product has.</p>
+    <p><b>Steer the conversation here.</b> When they ask something open &mdash; "tell me about a hard problem" &mdash;
+    this is the ground you pick.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">What is idempotency and why does a payment API need it?</p>
+    <p>An idempotent operation has the same effect whether it runs once or five times. Networks time out,
+    users double-click, gateways retry webhooks &mdash; so a payment endpoint <em>will</em> be called twice, and
+    the second call must not move money again.</p>
+    <p>The implementation: the client sends an idempotency key, you store it with a unique constraint alongside
+    the result of the first successful attempt. A repeat with the same key returns the stored result instead of
+    executing. The unique index is what makes it safe under concurrency &mdash; the database, not your code,
+    arbitrates the race.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">How do you verify and handle a payment gateway webhook?</p>
+    <p><b>1.</b> Verify the signature over the <em>raw</em> body with the shared secret &mdash; parse after
+    verifying, never before. <b>2.</b> Check it is not a replay, by event id.
+    <b>3.</b> Return 200 fast and do the work asynchronously, or the gateway times out and retries.
+    <b>4.</b> Make the handler idempotent, because the gateway retries by design.
+    <b>5.</b> Never trust the amount in the callback alone &mdash; reconcile it against the order you created.</p>
+    <p>The trap is treating a webhook as trusted input because it came from a known vendor. It arrives over
+    the public internet and anyone can POST to that URL.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">What is a ledger, and why append-only?</p>
+    <p>A ledger records every movement as an immutable entry rather than mutating a balance in place. The
+    balance becomes a derived value &mdash; the sum of the entries &mdash; and a stored balance is a cache you can
+    verify against the truth.</p>
+    <p>Append-only because <b>mutation destroys evidence.</b> If a balance is simply overwritten, a wrong
+    number has no history and you cannot tell what happened. With entries that each record the balance before
+    and after, any discrepancy is detectable and any balance can be traced back to the entries that produced
+    it. That is what auditability means, and it is why finance works this way.</p>
+    <p class="fu">If they mention <b>double-entry</b>: every transaction writes equal debits and credits across
+    accounts, so the books always sum to zero and a single-sided error is structurally impossible. Say honestly
+    whether yours was full double-entry or a single-sided ledger with before/after balances &mdash; knowing the
+    difference is the signal they want.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">What is escrow, and what makes it hard?</p>
+    <p>The platform holds the payer's money until an agreed condition is met, then releases it to the payee.
+    Neither side has to trust the other, only the platform.</p>
+    <p>What makes it hard is that the held money is a <b>liability, not revenue</b> &mdash; it is other people's
+    money on your balance sheet, and in most jurisdictions it belongs in a segregated account. The state
+    machine has to be airtight: held, released, refunded, disputed, partially refunded, expired. Every
+    transition needs exactly one winner under concurrency, and every transition needs a reason recorded.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">Two requests spend the same balance at once. What happens?</p>
+    <p>Read-check-write is the bug: both read 100, both check "is 100 &gt;= 80", both write 20. You have spent
+    160 from a balance of 100.</p>
+<pre><code>-- Option 1: make the update itself conditional, then check @@ROWCOUNT
+UPDATE Wallets SET Balance = Balance - @amt
+WHERE Id = @id AND Balance &gt;= @amt;
+
+-- Option 2: lock the row so the second transaction waits
+BEGIN TRAN;
+  SELECT Balance FROM Wallets WITH (UPDLOCK, ROWLOCK) WHERE Id = @id;
+  UPDATE Wallets SET Balance = Balance - @amt WHERE Id = @id;
+COMMIT;</code></pre>
+    <p>Add <code>CHECK (Balance &gt;= 0)</code> as a backstop, so even a future bug cannot produce a negative
+    balance. Defence in depth: the constraint is the thing that is still true after someone writes new code.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">What is reconciliation?</p>
+    <p>Comparing your records against an external source of truth &mdash; the gateway's settlement file, the bank
+    statement &mdash; and explaining every difference. Run daily.</p>
+    <p>Differences are usually timing (a payment captured late in the day settles the next), fees deducted at
+    source, refunds in flight, or a genuine missed webhook. The point is not that differences never happen; it
+    is that each one has an explanation and nothing is silently lost.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">What do you know about PCI DSS?</p>
+    <p>The card-industry security standard. The practical rule for an application developer: <b>do not touch
+    card data.</b> Use the gateway's hosted page or tokenising widget so the card number never reaches your
+    server, and store only the token plus the last four digits and the brand.</p>
+    <p>That choice takes you from the hardest compliance scope to the easiest. Say it that way &mdash; it shows
+    you understand compliance as an architectural decision rather than a checklist.</p>
+    <p class="fu">Honest framing if you have not worked in a regulated environment: "I have not worked under a
+    formal PCI audit. I designed around it by never handling card data directly." That is a good answer.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">Why not just use float for money, and how do you store it?</p>
+    <p>Covered above for C# &mdash; <code>decimal</code>, never <code>double</code>. In SQL Server,
+    <code>DECIMAL(19,4)</code>. The alternative many payment systems use is storing <b>minor units as an
+    integer</b> &mdash; paise, cents &mdash; which removes decimal arithmetic entirely at the cost of formatting
+    everywhere.</p>
+    <p>Also worth naming: a currency code beside every amount, and never summing across currencies. And that
+    rounding needs a documented rule, because "round half up" and "round half to even" give different totals
+    over a million rows, and finance will notice.</p>
+  </div>
+
+  <h3>The coding round</h3>
+
+  <div class="warnbox">
+    <span class="lab">What to expect</span>
+    <p>For a role like this it is rarely hard algorithms. Expect string and collection manipulation in C#,
+    a LINQ question, a SQL query, and one "here is a broken method, fix it". Talk while you type &mdash; they are
+    hiring someone who can be understood, not someone who is silently fast.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">Reverse a string without using Array.Reverse.</p>
+<pre><code>public static string Reverse(string input)
+{
+    if (string.IsNullOrEmpty(input)) return input;
+
+    var chars = input.ToCharArray();
+    for (int i = 0, j = chars.Length - 1; i &lt; j; i++, j--)
+        (chars[i], chars[j]) = (chars[j], chars[i]);   // tuple swap
+
+    return new string(chars);
+}</code></pre>
+    <p class="fu">Bonus point if you mention this breaks on characters outside the basic plane &mdash; emoji and
+    some scripts are surrogate pairs, and reversing chars splits them. <code>StringInfo</code> iterates real
+    text elements. Nobody expects the fix; noticing is what scores.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">Find the first non-repeating character.</p>
+<pre><code>public static char? FirstUnique(string s)
+{
+    var counts = new Dictionary&lt;char, int&gt;();
+    foreach (var c in s)
+        counts[c] = counts.TryGetValue(c, out var n) ? n + 1 : 1;
+
+    foreach (var c in s)            // second pass preserves original order
+        if (counts[c] == 1) return c;
+
+    return null;
+}</code></pre>
+    <p>O(n) time, O(k) space. State that out loud &mdash; they are waiting for it.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">Check whether two strings are anagrams.</p>
+<pre><code>public static bool IsAnagram(string a, string b)
+{
+    if (a.Length != b.Length) return false;
+
+    var counts = new Dictionary&lt;char, int&gt;();
+    foreach (var c in a) counts[c] = counts.GetValueOrDefault(c) + 1;
+
+    foreach (var c in b)
+    {
+        if (!counts.TryGetValue(c, out var n) || n == 0) return false;
+        counts[c] = n - 1;
+    }
+    return true;
+}</code></pre>
+    <p>Sorting both and comparing is the one-liner but O(n log n); the counting version is O(n).</p>
+  </div>
+
+<div class="qa">
+    <p class="q">Group and aggregate with LINQ.</p>
+<pre><code>// total settled amount per currency, busiest first
+var summary = transactions
+    .Where(t =&gt; t.Status == TransactionStatus.Settled)
+    .GroupBy(t =&gt; t.Currency)
+    .Select(g =&gt; new
+    {
+        Currency = g.Key,
+        Count    = g.Count(),
+        Total    = g.Sum(t =&gt; t.Amount),
+        Largest  = g.Max(t =&gt; t.Amount)
+    })
+    .OrderByDescending(x =&gt; x.Count)
+    .ToList();</code></pre>
+    <p>Also know the joins: <code>Join</code> for inner, <code>GroupJoin</code> plus
+    <code>SelectMany(..., (x, y) =&gt; ...)</code> with <code>DefaultIfEmpty()</code> for a left join.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">Find duplicates in a collection.</p>
+<pre><code>var duplicates = items
+    .GroupBy(x =&gt; x.Email)
+    .Where(g =&gt; g.Count() &gt; 1)
+    .Select(g =&gt; g.Key)
+    .ToList();</code></pre>
+  </div>
+
+<div class="qa">
+    <p class="q">Here is a broken method. Fix it.</p>
+    <p>They will show you something like this. Say what is wrong before you type.</p>
+<pre><code>// Before: four separate bugs
+public decimal GetBalance(string accountId)
+{
+    var conn = new SqlConnection(_cs);                       // 1. never disposed
+    conn.Open();
+    var cmd = new SqlCommand(
+        "SELECT Balance FROM Accounts WHERE Id = '" + accountId + "'", conn);  // 2. injection
+    var result = cmd.ExecuteScalar();
+    return (decimal)result;                                  // 3. throws on null / DBNull
+}                                                            // 4. sync, blocks a thread
+
+// After
+public async Task&lt;decimal?&gt; GetBalanceAsync(string accountId, CancellationToken ct = default)
+{
+    await using var conn = new SqlConnection(_cs);
+    await using var cmd  = new SqlCommand(
+        "SELECT Balance FROM Accounts WHERE Id = @id", conn);
+    cmd.Parameters.Add("@id", SqlDbType.NVarChar, 64).Value = accountId;
+
+    await conn.OpenAsync(ct);
+    var result = await cmd.ExecuteScalarAsync(ct);
+
+    return result is null or DBNull ? null : (decimal)result;
+}</code></pre>
+    <p class="fu">Naming all four before writing the fix is worth more than the fix. That is what "senior"
+    means in a code review.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">FizzBuzz, in case they open with it.</p>
+<pre><code>for (int i = 1; i &lt;= 100; i++)
+    Console.WriteLine((i % 15, i % 5, i % 3) switch
+    {
+        (0, _, _) =&gt; "FizzBuzz",
+        (_, 0, _) =&gt; "Buzz",
+        (_, _, 0) =&gt; "Fizz",
+        _         =&gt; i.ToString()
+    });</code></pre>
+    <p>Write it plainly with if/else if you prefer &mdash; nobody is marking you down for that. Just do not get it
+    wrong, and do not check <code>% 3</code> first.</p>
+  </div>
+
+  <h3>Your r&eacute;sum&eacute;, line by line</h3>
+
+  <div class="say">
+    <span class="lab">How this topic works</span>
+    <p>Every bullet on your r&eacute;sum&eacute; is a question you have invited. These are the ones that bullet
+    invites, in the order an interviewer would reach them, with the answer you already have. Rehearse these out
+    loud &mdash; they are the highest-return thing on this page, because they are guaranteed to come up.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">Walk me through the application you built.</p>
+    <p>"It was a transactional platform with a public site, two logged-in user areas and an internal admin
+    console. Two sides transact with each other and the platform holds the money in the middle, so there is a
+    marketplace side, a delivery and approval workflow, and an admin console for disputes and moderation."</p>
+    <p>"I worked across the whole stack, but the part I owned most deeply was the money layer &mdash; the escrow
+    flow, the wallet ledger, and a commission and tax engine driven by configuration rather than hardcoded
+    rates. Alongside that I ran the deployment and CI/CD."</p>
+    <p class="fu">Name the money layer in the first thirty seconds. It is the strongest ground you have for a
+    banking role, and whatever you put in front of them becomes the agenda.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">You say you built a payment and escrow module. Walk me through the flow.</p>
+    <p>"The payer commits to a piece of work and pays up front. That money is captured and held against a
+    wallet balance rather than going to the payee &mdash; so it is on our books as a liability, not revenue. The
+    payee does the work and submits it. On approval, the hold is released and the funds move to the payee's
+    wallet, minus commission and tax. If it is rejected, it goes to dispute, and an admin can refund, release,
+    or split it."</p>
+    <p>"Every one of those transitions is a state change on the transaction plus an entry in the ledger. The
+    two happen in the same transaction, so a balance can never move without a recorded reason."</p>
+    <p class="fu">Expect "what states exist?" next. Have the list ready: created, held, released, refunded,
+    partially refunded, disputed, expired.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">How did you make sure a webhook could not credit an account twice?</p>
+    <p>"Two layers. First, the handler is keyed on the gateway's event id with a unique constraint, so a repeat
+    of the same event fails the insert and we return 200 without doing anything &mdash; the database arbitrates the
+    race, not my code. Second, the state transition itself is conditional: the update only applies if the
+    transaction is still in the expected state, and I check the affected row count. If it is zero, someone
+    already processed it."</p>
+    <p>"Before any of that, the signature is verified over the raw body. Parsing before verifying is how you
+    get owned."</p>
+  </div>
+
+<div class="qa">
+    <p class="q">Tell me about the ledger. Why append-only?</p>
+    <p>"Because mutating a balance destroys the evidence of how it got there. Every entry records the balance
+    before and after, so the balance is derivable from the entries and the stored balance is effectively a
+    cache you can verify against the truth. If the two ever disagree, that is detectable rather than silent."</p>
+    <p>"That is the property I cared about most: not that it never goes wrong, but that if it does, it is
+    visible and traceable to a specific entry."</p>
+    <p class="fu">If they ask whether it is double-entry, answer honestly. "It is single-sided with before and
+    after balances, not full double-entry. If I were building it today against an accounting team I would do
+    double-entry, because then the books structurally cannot be one-sided." Knowing the gap is the answer.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">What was the hardest bug you hit in the money layer?</p>
+    <p>Have one concrete story ready. The strongest shape is the concurrency one:</p>
+    <p>"Two requests could hit the same balance at once. The original code read the balance, checked it, then
+    wrote &mdash; which is a race: both read, both pass the check, both write, and you have spent more than
+    existed. I moved the precondition into the update itself so the database decides, and checked the affected
+    row count to see whether we won. Exactly one caller can win a transition now. I also added a check
+    constraint so the column cannot go negative even if someone writes new code that forgets."</p>
+  </div>
+
+<div class="qa">
+    <p class="q">You mention a commission and tax engine driven by configuration. Why?</p>
+    <p>"Because rates change and they change for business reasons, not engineering ones. Hardcoded rates mean a
+    code change, a review, a release and a deployment window every time finance adjusts a percentage &mdash; and
+    then no history of what the rate was when a given invoice was calculated."</p>
+    <p>"Configuration-driven means the rate is data, versioned with an effective date, so an old invoice can
+    still be recalculated with the rate that applied at the time. That last part matters for audit."</p>
+  </div>
+
+<div class="qa">
+    <p class="q">You say every permission check happens on the server. Why call that out?</p>
+    <p>"Because hiding a button is not authorization. The check that matters is resource-scoped &mdash; not 'is
+    this user an admin' but 'does this user own this account'. Otherwise an authenticated user changes an id in
+    the URL and reads someone else's data, which is the most common real vulnerability I have seen in
+    dashboards."</p>
+  </div>
+
+<div class="qa">
+    <p class="q">Tell me about the production outage on your r&eacute;sum&eacute;.</p>
+    <p>"The instance ran out of memory. The trigger was concurrent build processes on the same box as the
+    running application &mdash; a build would spike memory, the kernel would kill whatever was largest, and that was
+    usually the app."</p>
+    <p>"I confirmed it from the system logs rather than guessing, then fixed it in two steps: immediate, added
+    swap so a spike degrades instead of killing; then properly, resized the instance and stopped builds
+    competing with the running service. The real lesson was that building on the production host was the
+    mistake, not the memory limit."</p>
+    <p class="fu">This answers their "strong problem-solving and troubleshooting" requirement. Structure it as
+    symptom, evidence, immediate mitigation, real fix, lesson &mdash; that shape is what makes it sound senior.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">Your API layer refreshes expired tokens. How does that work without breaking?</p>
+    <p>"One transport layer wraps every call. On a 401, if the path is not itself an auth route and we have a
+    refresh token, it refreshes, stores the new pair, and retries the original request once &mdash; guarded so it
+    cannot loop."</p>
+    <p>"The part that matters is that the refresh is single-flight. When a dashboard mounts with an expired
+    token, ten calls 401 at the same moment. Without a shared in-flight promise, ten refreshes fire; because
+    refresh tokens rotate, nine of them present an already-consumed token, which trips reuse detection and logs
+    the user out everywhere. So single-flight is not an optimisation there, it is a correctness
+    requirement."</p>
+    <p class="fu">This is your single best technical answer. It shows concurrency thinking, security awareness
+    and a real consequence. Get it fluent.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">You list SQL tuning. Give me a specific example.</p>
+    <p>"The listing and reporting screens filtered and paged over a large table and were slow. I read the
+    execution plan rather than guessing: it was scanning where it should have been seeking, because the
+    predicate wrapped the date column in a function, so the index could not be used. Rewriting it as a range
+    comparison made it a seek."</p>
+    <p>"The other fix was a covering index &mdash; the existing one matched the filter but not the columns being
+    selected, so every row did a key lookup. Including those columns removed the lookups."</p>
+    <p class="fu">If you do not have a specific example, say that honestly and describe the method instead:
+    read the plan, look for scans and key lookups, check estimated versus actual rows. Method beats a vague
+    claim.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">The e-commerce project &mdash; what was yours and what was the team's?</p>
+    <p>Answer this one precisely and do not overclaim. Name the parts you wrote, name the parts you did not,
+    and say what you would do differently now. An interviewer who catches an inflated claim discounts
+    everything else on the page; one who hears a clean boundary trusts the rest.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">Why did you leave, and what have you been doing since March?</p>
+    <p>Your r&eacute;sum&eacute; ends in March and it is now September. They will ask. Answer it in two sentences,
+    without apology, and move forward: the honest reason you left, and what you have actually been doing &mdash;
+    studying, building, interviewing. A calm, specific answer closes the topic. A vague one keeps it open.</p>
+    <p class="fu">Prepare this one properly. It is the question most likely to be asked and least likely to be
+    rehearsed.</p>
+  </div>
+
+  <h3>The gaps they will find</h3>
+
+  <div class="warnbox">
+    <span class="lab">Do not improvise these</span>
+    <p>Three things on this application do not line up, and a good interviewer will find all three. Each has a
+    good answer and a bad one. The bad one is always bluffing.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">"This JD says senior. You have three years."</p>
+    <p>Do not argue the label. "Three years, but concentrated &mdash; I owned a money system end to end rather
+    than picking up tickets on someone else's. I am comfortable being measured on what I have actually
+    built." Then give an example of a decision you made and its trade-off, because that is what seniority
+    means to them.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">"We need mobile application experience."</p>
+    <p>You have none. Say so, and say what is adjacent: responsive web that works on phones, and APIs designed
+    to be consumed by any client. Then ask what they actually mean &mdash; for a lot of banking teams "mobile" is
+    a responsive web app or a WebView wrapper, not native development. Asking is better than guessing, and it
+    turns a gap into a conversation.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">"Have you worked in banking or financial services?"</p>
+    <p>"Not at a bank. I have built a payments system &mdash; escrow, wallet balances, a ledger, gateway
+    integration, refunds, disputes and reconciliation &mdash; so the domain problems are familiar even though the
+    regulatory environment is not."</p>
+    <p>Then be straight about what you have not done: no formal audit, no core banking integration, no
+    regulatory reporting. Naming the boundary accurately is what makes the rest of the claim credible.</p>
+  </div>
+
+<div class="qa">
+    <p class="q">"How much production .NET have you actually written?"</p>
+    <p>If this comes, answer it honestly. There is no version of bluffing this that survives a follow-up
+    question, and the follow-up always comes.</p>
+    <p>What is true and worth saying: the concepts transfer completely &mdash; MVC, REST, SQL, ORMs, auth,
+    concurrency, transactions &mdash; and the domain knowledge does not transfer, it is just rare. Then point at
+    the specific .NET material you know from this page and let that speak. Someone who is clearly ramping and
+    honest about it is a much better hire than someone who is caught overstating.</p>
+  </div>
+
+  <h3>Questions to ask them</h3>
+
+<div class="qa">
+    <p class="q">What should you ask at the end?</p>
+    <p>Ask things whose answers change whether you want the job. These also signal the way you think:</p>
+    <p><b>"Is this a greenfield build or an existing system I would be taking over?"</b> Their JD stresses
+    ramping up quickly on existing applications, so the honest answer is probably legacy &mdash; and knowing that
+    before you accept matters.</p>
+    <p><b>"Which .NET version is the codebase on?"</b> Framework 4.8 and .NET 8 are very different days.</p>
+    <p><b>"How does money movement get tested before it goes live?"</b> A payments team with a good answer is a
+    good team.</p>
+    <p><b>"What does the mobile side actually mean here &mdash; native, or responsive web?"</b></p>
+    <p><b>"What would the first ninety days look like, and what would success be?"</b></p>
+  </div>
+
+  <div class="say">
+    <span class="lab">The one thing to remember</span>
+    <p>You are not the strongest .NET candidate they will see. You may well be the only one who has built a
+    ledger and can explain why it is append-only. <b>Get the conversation onto money and keep it there.</b></p>
+  </div>
