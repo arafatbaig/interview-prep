@@ -814,3 +814,13 @@ body:has(.player) main.content { padding-bottom: 150px; }
 .book h4 { margin: 22px 0 10px; }
 .book h3 + .qdoc { margin-top: 12px; }
 .book .qdoc + h4 { margin-top: 16px; }
+
+/* A failure message is longer than a question title, so it wraps
+   instead of being cut off at one line. */
+.player.bad .plabel { color: var(--alert); }
+.player.bad .ptitle {
+  white-space: normal;
+  line-height: 1.4;
+  font-size: calc(var(--read) * .74);
+}
+.player.bad { align-items: flex-start; }

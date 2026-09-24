@@ -5,29 +5,31 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 /**
  * Reads answers out loud with the browser's speech synthesis.
  *
- * Audio files were the alternative: 551 answers is hours of MP3s to
- * generate, host and re-generate every time a section is rewritten.
- * This speaks what is on the page, works offline once a voice is
- * installed, and costs nothing to ship.
+ * Playback is deliberately conservative, because the engines differ in
+ * ways that each look like "the audio is broken":
  *
- * Three engine quirks are handled here, and each one alone is enough to
- * make playback look broken:
+ *  - ONE utterance is in flight at a time, chained through onend. A long
+ *    queue is what gets lost when the page is backgrounded or the engine
+ *    is interrupted.
+ *  - Chunks are short (~120 chars, roughly 6-8 seconds), which keeps
+ *    every utterance well under desktop Chrome's ~15s cut-off, so the
+ *    pause/resume keep-alive is not needed. That matters because
+ *    pause()/resume() is unreliable on Android — the previous version
+ *    nudged every 9 seconds and could silence playback mid-answer.
+ *  - cancel() is only called when something is actually speaking, and
+ *    the next utterance waits a tick afterwards; cancel-then-speak in
+ *    the same tick can leave the engine stuck with nothing playing.
+ *  - A run counter means a cancelled answer's callbacks cannot advance
+ *    the queue behind a newer one.
  *
- *  1. cancel() fires the pending utterance's onend *asynchronously*.
- *     A naive guard flag is already cleared by then, so the dead
- *     utterance advances the queue and fights the new one. Every run
- *     carries a generation number instead, and a stale run is ignored.
- *  2. Chrome stops speaking after roughly 15 seconds unless it is
- *     nudged, so a timer pauses and resumes while speech is active.
- *  3. getVoices() is often empty on the first call, and assigning an
- *     empty voice silences some engines — so a voice is only set when
- *     one actually exists.
+ * When it still fails, the player says why and names the voice it tried,
+ * so a broken device can be diagnosed instead of guessed at.
  */
 
 type Block = { el: HTMLElement; title: string; text: string };
 
 const RATES = [0.8, 1, 1.15, 1.3, 1.5];
-const CHUNK = 200;
+const CHUNK = 120;
 
 function collectBlocks(): Block[] {
   const root = document.querySelector('.book');
@@ -49,19 +51,25 @@ function collectBlocks(): Block[] {
   });
 }
 
-/** Android truncates long utterances, so speak sentence by sentence. */
+/** Split into short utterances: sentences first, then clauses if needed. */
 function toChunks(text: string): string[] {
   const out: string[] = [];
-  let buf = '';
-  for (const piece of text.split(/(?<=[.!?:;])\s+/)) {
-    if (buf && (buf + ' ' + piece).length > CHUNK) {
-      out.push(buf.trim());
-      buf = piece;
-    } else {
-      buf += ' ' + piece;
+  for (const sentence of text.split(/(?<=[.!?:;])\s+/)) {
+    if (sentence.length <= CHUNK) {
+      if (sentence.trim()) out.push(sentence.trim());
+      continue;
     }
+    let buf = '';
+    for (const piece of sentence.split(/(?<=,)\s+|\s+(?=—|--)/)) {
+      if (buf && (buf + ' ' + piece).length > CHUNK) {
+        out.push(buf.trim());
+        buf = piece;
+      } else {
+        buf += ' ' + piece;
+      }
+    }
+    if (buf.trim()) out.push(buf.trim());
   }
-  if (buf.trim()) out.push(buf.trim());
   return out.filter(Boolean);
 }
 
@@ -74,8 +82,7 @@ export default function ReadAloud() {
 
   const blocks = useRef<Block[]>([]);
   const voice = useRef<SpeechSynthesisVoice | null>(null);
-  const generation = useRef(0);
-  const keepAlive = useRef<ReturnType<typeof setInterval> | null>(null);
+  const run = useRef(0);
   const rateRef = useRef(rate);
   const playRef = useRef<(i: number) => void>(() => {});
 
@@ -93,7 +100,7 @@ export default function ReadAloud() {
 
     const pickVoice = () => {
       const all = speechSynthesis.getVoices();
-      if (!all.length) return;                       // keep the system default
+      if (!all.length) return;
       voice.current =
         all.find((v) => v.lang === 'en-IN') ||
         all.find((v) => v.lang === 'en-GB') ||
@@ -105,43 +112,71 @@ export default function ReadAloud() {
 
     return () => {
       speechSynthesis.removeEventListener('voiceschanged', pickVoice);
+      run.current++;
       speechSynthesis.cancel();
-      if (keepAlive.current) clearInterval(keepAlive.current);
     };
   }, []);
 
-  const stopKeepAlive = useCallback(() => {
-    if (keepAlive.current) {
-      clearInterval(keepAlive.current);
-      keepAlive.current = null;
+  /** Speak one chunk, then the next, then move to the next answer. */
+  const speakFrom = useCallback((i: number, chunks: string[], c: number, ticket: number) => {
+    if (ticket !== run.current) return;
+
+    const chunk = chunks[c];
+    if (chunk === undefined) {
+      blocks.current[i]?.el.classList.remove('speaking');
+      const next = i + 1;
+      if (blocks.current[next]) playRef.current(next);
+      else setIndex(null);
+      return;
+    }
+
+    const u = new SpeechSynthesisUtterance(chunk);
+    if (voice.current) u.voice = voice.current;
+    u.lang = voice.current?.lang || 'en-IN';
+    u.rate = rateRef.current;
+
+    let started = false;
+    u.onstart = () => {
+      started = true;
+    };
+    u.onend = () => speakFrom(i, chunks, c + 1, ticket);
+    u.onerror = (e) => {
+      if (ticket !== run.current) return;
+      if (e.error === 'interrupted' || e.error === 'canceled') return;
+      const names = speechSynthesis.getVoices().length;
+      setError(
+        e.error === 'not-allowed'
+          ? 'The browser blocked audio — tap Listen again.'
+          : `Speech failed: ${e.error} · ${names} voices · ${voice.current?.name ?? 'system default'}`
+      );
+    };
+
+    speechSynthesis.speak(u);
+
+    // Only the first chunk needs watching: if it never starts, nothing will.
+    if (c === 0) {
+      setTimeout(() => {
+        if (ticket !== run.current || started) return;
+        if (speechSynthesis.speaking || speechSynthesis.pending) return;
+        const all = speechSynthesis.getVoices();
+        setError(
+          all.length === 0
+            ? 'No text-to-speech voice found. Install Google Text-to-Speech, or enable it in Settings → Accessibility.'
+            : `Speech would not start on this browser (${all.length} voices available). Try Chrome — Brave blocks it on some devices.`
+        );
+      }, 2000);
     }
   }, []);
 
-  const startKeepAlive = useCallback(() => {
-    stopKeepAlive();
-    // Chrome gives up after ~15s of continuous speech unless nudged.
-    keepAlive.current = setInterval(() => {
-      if (speechSynthesis.speaking && !speechSynthesis.paused) {
-        speechSynthesis.pause();
-        speechSynthesis.resume();
-      }
-    }, 9000);
-  }, [stopKeepAlive]);
-
-  const speak = useCallback(
-    (i: number, atRate: number) => {
+  const play = useCallback(
+    (i: number) => {
       const block = blocks.current[i];
       if (!block) {
         setIndex(null);
-        stopKeepAlive();
         return;
       }
 
-      // Anything already queued belongs to an older run and must not
-      // advance the queue when cancel() fires its onend later.
-      const run = ++generation.current;
-      speechSynthesis.cancel();
-
+      const ticket = ++run.current;
       setIndex(i);
       setPaused(false);
       setError(null);
@@ -153,64 +188,23 @@ export default function ReadAloud() {
       const chunks = toChunks(`${block.title}. ${block.text}`);
       if (!chunks.length) return;
 
-      chunks.forEach((chunk, c) => {
-        const u = new SpeechSynthesisUtterance(chunk);
-        if (voice.current) u.voice = voice.current;   // only when one exists
-        u.lang = voice.current?.lang || 'en-IN';
-        u.rate = atRate;
-
-        u.onerror = (e) => {
-          if (run !== generation.current) return;
-          if (e.error === 'interrupted' || e.error === 'canceled') return;
-          setError(
-            e.error === 'not-allowed'
-              ? 'Your browser blocked audio. Tap Listen again.'
-              : `Speech failed (${e.error}). Check your phone's text-to-speech voice.`
-          );
-          stopKeepAlive();
-        };
-
-        if (c === chunks.length - 1) {
-          u.onend = () => {
-            if (run !== generation.current) return;   // a newer run owns playback
-            block.el.classList.remove('speaking');
-            if (blocks.current[i + 1]) speak(i + 1, rateRef.current);
-            else {
-              setIndex(null);
-              stopKeepAlive();
-            }
-          };
-        }
-        speechSynthesis.speak(u);
-      });
-
-      startKeepAlive();
-
-      // If the engine accepts the utterances but never actually starts —
-      // no voice data installed, TTS disabled in system settings — the
-      // page would just sit there looking broken. Say so instead.
-      setTimeout(() => {
-        if (run !== generation.current) return;
-        if (!speechSynthesis.speaking && !speechSynthesis.pending && !speechSynthesis.paused) {
-          setError(
-            speechSynthesis.getVoices().length === 0
-              ? 'No text-to-speech voice on this device. Install or enable Google Text-to-Speech in Settings.'
-              : 'Your browser would not start speech. Try Chrome, or check text-to-speech in Settings.'
-          );
-          stopKeepAlive();
-        }
-      }, 1500);
+      // cancel-then-speak in the same tick can wedge the engine, so the
+      // cancel only happens when it is needed, and the speak waits.
+      if (speechSynthesis.speaking || speechSynthesis.pending) {
+        speechSynthesis.cancel();
+        setTimeout(() => speakFrom(i, chunks, 0, ticket), 150);
+      } else {
+        speakFrom(i, chunks, 0, ticket);
+      }
     },
-    [startKeepAlive, stopKeepAlive]
+    [speakFrom]
   );
 
-  const play = useCallback((i: number) => speak(i, rateRef.current), [speak]);
   useEffect(() => {
     playRef.current = play;
   }, [play]);
 
-  /* A Listen button on every answer. The handler goes through playRef so
-     the buttons never need re-binding when play changes. */
+  /* A Listen button on every answer. */
   useEffect(() => {
     if (!supported) return;
     blocks.current = collectBlocks();
@@ -235,26 +229,23 @@ export default function ReadAloud() {
   }, [supported]);
 
   const stop = useCallback(() => {
-    generation.current++;              // orphan every queued utterance
+    run.current++;
     speechSynthesis.cancel();
-    stopKeepAlive();
     document.querySelectorAll('.qa.speaking').forEach((el) => el.classList.remove('speaking'));
     setIndex(null);
     setPaused(false);
     setError(null);
-  }, [stopKeepAlive]);
+  }, []);
 
   const togglePause = useCallback(() => {
     if (speechSynthesis.paused) {
       speechSynthesis.resume();
       setPaused(false);
-      startKeepAlive();
     } else {
       speechSynthesis.pause();
       setPaused(true);
-      stopKeepAlive();
     }
-  }, [startKeepAlive, stopKeepAlive]);
+  }, []);
 
   const changeRate = useCallback(() => {
     const next = RATES[(RATES.indexOf(rate) + 1) % RATES.length];
@@ -263,17 +254,17 @@ export default function ReadAloud() {
     try {
       localStorage.setItem('speech-rate', String(next));
     } catch {}
-    if (index !== null) speak(index, next);
-  }, [rate, index, speak]);
+    if (index !== null) play(index); // restart this answer at the new speed
+  }, [rate, index, play]);
 
   if (!supported || index === null) return null;
   const block = blocks.current[index];
 
   return (
-    <div className="player" role="region" aria-label="Now reading">
+    <div className={`player${error ? ' bad' : ''}`} role="region" aria-label="Now reading">
       <div className="pinfo">
         <span className="plabel">
-          {error ? 'Problem' : `Reading ${index + 1} of ${blocks.current.length}`}
+          {error ? 'Audio problem' : `Reading ${index + 1} of ${blocks.current.length}`}
         </span>
         <span className="ptitle">{error ?? block?.title}</span>
       </div>
