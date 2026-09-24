@@ -849,3 +849,52 @@ body:has(.player) main.content { padding-bottom: 150px; }
   padding: 9px 15px; cursor: pointer;
 }
 .book ul.voicelist button:hover { border-color: var(--accent); }
+
+/* ---------------------------------------------------------------
+   18. THE LISTEN BUTTON WAS NOT CLICKABLE
+
+   The button floated right inside the answer, and the question
+   paragraph above it is position:relative (it carries the number
+   badge). A positioned block paints above a float, so the question
+   covered the button: elementFromPoint at the button's own centre
+   returned the paragraph, and every real click or tap hit the text
+   instead. Scripted .click() ignores hit-testing, which is why it
+   passed every automated check while doing nothing on a device.
+
+   The button is now positioned in the answer's top-right corner,
+   above the text, with room reserved for it.
+   --------------------------------------------------------------- */
+
+.book .qa { position: relative; }
+
+.book .qa > .playbtn {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 3;
+  float: none;
+  margin: 0;
+}
+.book .qa > .q { padding-right: 104px; }
+
+.book .say { position: relative; }
+.book .say > .playbtn {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  z-index: 3;
+  float: none;
+  margin: 0;
+}
+.book .say > .lab { padding-right: 104px; }
+
+@media (max-width: 700px) {
+  .book .qa > .playbtn,
+  .book .say > .playbtn { padding: 8px 12px; font-size: calc(var(--read) * .66); }
+  .book .qa > .q { padding-right: 92px; }
+  .book .say > .lab { padding-right: 92px; }
+}
+
+/* Practice mode hides everything but the question — the Listen button
+   is positioned, so it needs to stay explicitly visible. */
+.book.practice .qa:not(.revealed) > .playbtn { display: inline-flex; }
