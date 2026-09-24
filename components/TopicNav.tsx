@@ -92,6 +92,22 @@ export default function TopicNav() {
     return () => spy.disconnect();
   }, []);
 
+  /* Escape closes the sheet, the way it already closes search, and the
+     page behind it stops scrolling under the finger while it is open. */
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = previous;
+    };
+  }, [open]);
+
   const jump = useCallback((id: string) => {
     const head = document.getElementById(id);
     if (!head) return;

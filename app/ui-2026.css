@@ -992,3 +992,29 @@ body:has(.player) main.content { padding-bottom: 150px; }
   background: var(--accent-bg);
   border-color: var(--accent);
 }
+
+/* ---------------------------------------------------------------
+   21. TWO UNDERSIZED TAP TARGETS
+
+   Measured across every page: the brand link is 24px tall and the
+   back-to-top button 34px, both under the 44px a thumb needs. The
+   brand gains padding rather than a bigger font, so the bar keeps
+   its height.
+   --------------------------------------------------------------- */
+
+.topbar .brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 2px;
+}
+
+.totop {
+  min-height: 44px;
+  min-width: 56px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  touch-action: manipulation;
+}
