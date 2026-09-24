@@ -147,7 +147,16 @@ export default function ReadAloud() {
     const pickVoice = () => {
       const all = speechSynthesis.getVoices();
       if (!all.length) return;
+
+      // A voice chosen on /audio-check wins: the automatic pick is only a
+      // guess, and on a device with odd voice data it can be the wrong one.
+      let saved: string | null = null;
+      try {
+        saved = localStorage.getItem('speech-voice');
+      } catch {}
+
       voice.current =
+        (saved && all.find((v) => v.name === saved)) ||
         all.find((v) => v.lang === 'en-IN') ||
         all.find((v) => v.lang === 'en-GB') ||
         all.find((v) => v.lang.startsWith('en')) ||
@@ -177,8 +186,17 @@ export default function ReadAloud() {
     }
 
     const u = new SpeechSynthesisUtterance(chunk);
-    if (voice.current) u.voice = voice.current;
-    u.lang = voice.current?.lang || 'en-IN';
+
+    // Only ever set a voice and language we know the device has. This
+    // used to fall back to 'en-IN' whenever no voice had loaded yet —
+    // which is the normal state on a slow voice list, and permanent in
+    // browsers that refuse to enumerate voices. A phone with no Indian
+    // English data then answers "language-unavailable", or says nothing
+    // at all. With neither set, the engine uses its own default voice.
+    if (voice.current) {
+      u.voice = voice.current;
+      u.lang = voice.current.lang;
+    }
     u.rate = rateRef.current;
 
     let started = false;

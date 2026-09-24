@@ -831,3 +831,21 @@ body:has(.player) main.content { padding-bottom: 150px; }
   float: right;
   margin: 0 0 8px 10px;
 }
+
+/* Voice picker on the audio check page. */
+.book ul.voicelist { list-style: none; margin: 14px 0; padding: 0; }
+.book ul.voicelist li {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rule-soft);
+  font-size: calc(var(--read) * .9);
+}
+.book ul.voicelist .vname { flex: 1; min-width: 0; }
+.book ul.voicelist .vbtns { display: flex; gap: 8px; flex: none; }
+.book ul.voicelist button {
+  font: inherit; font-size: calc(var(--read) * .76);
+  color: var(--accent); background: var(--accent-bg);
+  border: 1px solid transparent; border-radius: 999px;
+  padding: 9px 15px; cursor: pointer;
+}
+.book ul.voicelist button:hover { border-color: var(--accent); }
