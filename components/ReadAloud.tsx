@@ -31,24 +31,70 @@ type Block = { el: HTMLElement; title: string; text: string };
 const RATES = [0.8, 1, 1.15, 1.3, 1.5];
 const CHUNK = 120;
 
+function readableText(el: HTMLElement): string {
+  const parts: string[] = [];
+
+  // Rows are read as "cell, cell." — two answers here are nothing but a
+  // table (Redis data types, HTTP status codes), so skipping tables left
+  // them with no audio at all.
+  el.querySelectorAll<HTMLElement>('p, li, tr').forEach((node) => {
+    if (node.closest('pre') || node.classList.contains('qlinks')) return;
+    if (node.classList.contains('q') || node.classList.contains('lab')) return;
+
+    if (node.tagName === 'TR') {
+      const cells = [...node.querySelectorAll('th, td')]
+        .map((c) => c.textContent?.replace(/\s+/g, ' ').trim())
+        .filter(Boolean);
+      if (cells.length) parts.push(cells.join(', ') + '.');
+      return;
+    }
+
+    const t = node.textContent?.replace(/\s+/g, ' ').trim();
+    if (t) parts.push(t);
+  });
+
+  return parts.join(' ');
+}
+
+/** The heading a block sits under, used as its label in the player. */
+function nearestHeading(el: HTMLElement): string {
+  let node: Element | null = el;
+  while (node && !node.classList?.contains('book')) {
+    if (/^H[2-5]$/.test(node.tagName)) return node.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+    node = node.previousElementSibling ?? node.parentElement;
+  }
+  return 'This section';
+}
+
+/**
+ * Every block worth hearing: answers, and the "say this out loud" scripts
+ * that carry the introduction and both project sections.
+ *
+ * The introduction has no question blocks at all — it is prose and
+ * scripts — so with answers alone it had no audio, and it is the one
+ * section that exists to be spoken.
+ */
 function collectBlocks(): Block[] {
   const root = document.querySelector('.book');
   if (!root) return [];
 
-  return [...root.querySelectorAll<HTMLElement>('.qa')].map((el) => {
-    const parts: string[] = [];
-    el.querySelectorAll<HTMLElement>('p, li').forEach((node) => {
-      if (node.closest('pre') || node.classList.contains('qlinks')) return;
-      if (node.classList.contains('q')) return;
-      const t = node.textContent?.replace(/\s+/g, ' ').trim();
-      if (t) parts.push(t);
-    });
-    return {
-      el,
-      title: el.querySelector('.q')?.textContent?.replace(/\s+/g, ' ').trim() || 'Answer',
-      text: parts.join(' '),
-    };
-  });
+  const nodes = [...root.querySelectorAll<HTMLElement>('.qa, .say')].filter(
+    (el) => el.classList.contains('qa') || !el.closest('.qa')
+  );
+
+  return nodes
+    .map((el) => {
+      const isAnswer = el.classList.contains('qa');
+      const label = el.querySelector('.lab')?.textContent?.trim();
+      return {
+        el,
+        title: isAnswer
+          ? el.querySelector('.q')?.textContent?.replace(/\s+/g, ' ').trim() || 'Answer'
+          : `${nearestHeading(el)}${label ? ' — ' + label : ''}`,
+        text: readableText(el),
+      };
+    })
+    .filter((b) => b.text.length > 0);
 }
 
 /** Split into short utterances: sentences first, then clauses if needed. */

@@ -824,3 +824,10 @@ body:has(.player) main.content { padding-bottom: 150px; }
   font-size: calc(var(--read) * .74);
 }
 .player.bad { align-items: flex-start; }
+
+/* A Listen button on a spoken-script block sits inside the block's tint,
+   so it needs its own placement rather than the answer's float. */
+.book .say > .playbtn {
+  float: right;
+  margin: 0 0 8px 10px;
+}
