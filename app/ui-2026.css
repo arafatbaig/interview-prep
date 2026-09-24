@@ -982,3 +982,13 @@ body:has(.player) main.content { padding-bottom: 150px; }
   position: absolute;
   inset: -6px -8px;                    /* forgiving edge, invisible */
 }
+
+/* Continuous-play toggle in the player. Off by default, because reading
+   on into the next answer by itself feels like the page started talking
+   on its own. */
+.player .pauto { color: var(--muted); font-size: calc(var(--read) * .9) !important; }
+.player .pauto.on {
+  color: var(--accent);
+  background: var(--accent-bg);
+  border-color: var(--accent);
+}

@@ -125,11 +125,13 @@ export default function ReadAloud() {
   const [paused, setPaused] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [rate, setRate] = useState(1);
+  const [autoNext, setAutoNext] = useState(false);
 
   const blocks = useRef<Block[]>([]);
   const voice = useRef<SpeechSynthesisVoice | null>(null);
   const run = useRef(0);
   const rateRef = useRef(rate);
+  const autoRef = useRef(autoNext);
   const playRef = useRef<(i: number) => void>(() => {});
 
   useEffect(() => {
@@ -137,11 +139,16 @@ export default function ReadAloud() {
   }, [rate]);
 
   useEffect(() => {
+    autoRef.current = autoNext;
+  }, [autoNext]);
+
+  useEffect(() => {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
     setSupported(true);
     try {
       const saved = Number(localStorage.getItem('speech-rate'));
       if (RATES.includes(saved)) setRate(saved);
+      setAutoNext(localStorage.getItem('speech-auto') === '1');
     } catch {}
 
     const pickVoice = () => {
@@ -165,10 +172,23 @@ export default function ReadAloud() {
     pickVoice();
     speechSynthesis.addEventListener('voiceschanged', pickVoice);
 
-    return () => {
-      speechSynthesis.removeEventListener('voiceschanged', pickVoice);
+    /* Speech synthesis belongs to the browser, not to the page, so a
+       closed tab or a window that goes away leaves it still talking.
+       pagehide is the event that fires for both, and for navigations.
+       visibilitychange is deliberately not used: a phone with the screen
+       off should keep reading. */
+    const silence = () => {
       run.current++;
       speechSynthesis.cancel();
+    };
+    window.addEventListener('pagehide', silence);
+    window.addEventListener('beforeunload', silence);
+
+    return () => {
+      speechSynthesis.removeEventListener('voiceschanged', pickVoice);
+      window.removeEventListener('pagehide', silence);
+      window.removeEventListener('beforeunload', silence);
+      silence();
     };
   }, []);
 
@@ -179,8 +199,10 @@ export default function ReadAloud() {
     const chunk = chunks[c];
     if (chunk === undefined) {
       blocks.current[i]?.el.classList.remove('speaking');
+      // Only run on into the next answer when asked to. Rolling on by
+      // default reads as the page starting to speak by itself.
       const next = i + 1;
-      if (blocks.current[next]) playRef.current(next);
+      if (autoRef.current && blocks.current[next]) playRef.current(next);
       else setIndex(null);
       return;
     }
@@ -339,6 +361,23 @@ export default function ReadAloud() {
           {paused ? '▶' : '❚❚'}
         </button>
         <button type="button" onClick={() => play(index + 1)} aria-label="Next answer">⏭</button>
+        <button
+          type="button"
+          className={`pauto${autoNext ? ' on' : ''}`}
+          aria-pressed={autoNext}
+          aria-label={autoNext ? 'Stop after this answer' : 'Keep reading the next answers'}
+          title={autoNext ? 'Playing straight through' : 'Stops after this answer'}
+          onClick={() => {
+            const next = !autoNext;
+            setAutoNext(next);
+            autoRef.current = next;
+            try {
+              localStorage.setItem('speech-auto', next ? '1' : '0');
+            } catch {}
+          }}
+        >
+          ⟳
+        </button>
         <button type="button" className="prate" onClick={changeRate} aria-label="Change speed">{rate}×</button>
         <button type="button" className="pstop" onClick={stop} aria-label="Stop">✕</button>
       </div>
