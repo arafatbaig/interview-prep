@@ -15,6 +15,42 @@
   <h3>Your project, told for this job</h3>
 
   <div class="qa">
+    <p class="q">Tell me about yourself.</p>
+    <p>This is the first question and it decides the next hour. Whatever you put in front of them becomes
+    what they ask about, so name the money layer and the infrastructure early.</p>
+    <div class="say">
+      <span class="lab">Say this &mdash; about 60 seconds</span>
+      <p>"So &mdash; I am a full-stack engineer, a bit over three years, mostly React and TypeScript on the
+      front end and Node on the back."</p>
+      <p>"Most of that has been on a product called Workzaa. It is a marketplace where brands hire creators,
+      and the platform holds the payment until the work is approved &mdash; so there is a marketplace side, a
+      delivery and approval workflow, and an admin console for disputes."</p>
+      <p>"I worked across the whole stack, but the part I owned most deeply was the money layer &mdash; how
+      payments are held and released, the wallet, and a commission engine driven by configuration rather than
+      hardcoded rates. Alongside that I ran the infrastructure: Docker on an AWS server, and the CI/CD
+      pipelines for both repositories."</p>
+      <p>"I have also built a multi-tenant SaaS for a movers and packers business, where several companies
+      share one system and each only ever sees its own data."</p>
+      <p>"The thing I am proudest of is that the money layer is auditable &mdash; every rupee has a recorded
+      reason, so a problem is detectable rather than silent. That is the kind of work I am looking for more
+      of."</p>
+    </div>
+    <div class="say">
+      <span class="lab">The short version &mdash; about 30 seconds</span>
+      <p>"I am a full-stack engineer, three years, React and Node with TypeScript."</p>
+      <p>"Most of it on a marketplace product where the platform holds payments until work is approved. I
+      owned the money side &mdash; payments, the wallet, commission &mdash; and ran the Docker and AWS
+      deployment with the CI/CD pipelines."</p>
+      <p>"Before that, a multi-tenant SaaS for a movers business."</p>
+    </div>
+    <p class="fu"><b>Why it is shaped this way:</b> it opens casually, names the product early so they have
+    something to hold on to, then narrows to one thing you own. It ends pointing somewhere instead of fading
+    out. And it plants the words they will pick up next: escrow, wallet, auditable, Docker, CI/CD.</p>
+    <p class="fu"><b>Do not list technologies.</b> "React, Node, Express, MongoDB, Docker, AWS, Git" tells
+    them nothing about you and invites a quiz. One product, one thing you owned, is stronger.</p>
+  </div>
+
+  <div class="qa">
     <p class="q">Tell me about a project you have worked on.</p>
     <p>"It is a marketplace where two sides do business with each other &mdash; one side posts work, the
     other side does it. The important part is that <b>we hold the money in the middle</b>. The buyer pays up
@@ -40,16 +76,22 @@
 
   <div class="qa">
     <p class="q">What was the hardest problem you solved?</p>
-    <p>"A bug where two requests could spend the same money at once."</p>
-    <p>"The old code read the balance, checked there was enough, then subtracted. That looks fine, but if two
-    requests arrive at the same moment they both read the same balance, both pass the check, and both
-    subtract. You end up spending money that was never there."</p>
-    <p>"I fixed it by moving the check inside the update itself, so the database decides instead of my code.
-    Then I check how many records were actually changed &mdash; if it is zero, someone else got there first.
-    Only one request can win now. I also added a rule so the balance cannot go below zero even if someone
-    later writes code that forgets to check."</p>
-    <p class="fu"><b>They will ask how you found it.</b> A balance did not add up, and the ledger showed two
-    entries within the same second.</p>
+    <p>"Replacing the login system while people were using it."</p>
+    <p>"We were on a third-party auth provider and moved to our own. The hard part was not issuing tokens
+    &mdash; it was that sessions, password hashes and user records all lived in the old system, and I had to
+    end up somewhere better without a day where everyone is logged out."</p>
+    <p>"So both systems ran side by side. New logins went through the new path, and existing sessions kept
+    working until they expired on their own. Password hashes cannot be read back, so instead of one big
+    migration each password is re-hashed the next time that person logs in successfully."</p>
+    <p>"The part I am most glad about is refresh token rotation with reuse detection. Every refresh gives you
+    a new token and cancels the old one. If an old one is ever used again, there are two copies out there.
+    We cannot tell whether that is the real user or someone who stole it, so we end every session for that
+    account and make them log in again."</p>
+    <p class="fu"><b>They will ask how you knew nothing broke.</b> Watch the login and refresh failure rates
+    before, during and after, and keep the old path available until they stay flat.</p>
+    <p class="fu"><b>If they want a second one:</b> the wallet race &mdash; two requests could read the same
+    balance, both pass the check, and both subtract. I moved the check inside the update itself so the
+    database decides, then checked how many rows changed to see who won.</p>
   </div>
 
   <div class="qa">
