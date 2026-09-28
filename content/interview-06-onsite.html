@@ -1,715 +1,458 @@
-  <p class="lede">A multi-tenant SaaS digitising the full lifecycle of a moving &amp; packing business &mdash;
-  enquiry through survey, quotation, booking, move execution, billing and payments. Three surfaces on one
-  Node/Express + MongoDB API, in a TypeScript monorepo where a shared package holds every type, schema,
-  state machine and piece of money math.</p>
+  <p class="lede">Your second project, in plain words. It is software for a moving and packing company
+  &mdash; enquiry, survey, quotation, booking, the move itself, then the bill. Read each answer once, then
+  close the page and say it in your own words.</p>
 
   <div class="say">
-    <span class="lab">The through-line &mdash; say this, it frames everything else</span>
-    <p>"The interesting engineering isn't any single screen. It's that the risky things are made
-    <b>impossible rather than discouraged</b>."</p>
-    <p>"Tenancy is a query-layer plugin, not a <code>where</code> clause someone might forget. Status changes
-    go through one <code>assertTransition</code>. Storage keys are signed at the HTTP boundary rather than at
-    six call sites. Money is integer paise defined once in a shared package both the browser and the server
-    import. And the margin floor is an invariant no API path can break."</p>
-    <p>"When something did slip through, the fix each time was the same: <b>move the rule somewhere it can
-    only be obeyed.</b>"</p>
+    <span class="lab">Say this first &mdash; it frames everything else</span>
+    <p>"The interesting part of this project is not any single screen. It is that the risky things were made
+    <b>impossible to get wrong</b>, instead of relying on people remembering."</p>
+    <p>"Each time something went wrong, the fix was the same shape: take the rule out of the place where
+    someone has to remember it, and put it somewhere it is applied automatically."</p>
   </div>
 
-  <p>That sentence is the strongest thing you can say about this project. It's an architectural philosophy,
-  demonstrated four separate times, with the bugs that taught it. Lead with it.</p>
+  <p>That sentence is the strongest thing you can say about this project, and you can back it up with four
+  real bugs. Lead with it.</p>
 
   <h3>The pitch</h3>
 
   <div class="qa">
     <p class="q">Tell me about this project.</p>
-    <div class="ans mine"><span class="k">30 seconds</span>
-      <p>"It's a multi-tenant SaaS for movers and packers &mdash; enquiry, survey, quotation, booking, the move
-      itself, then billing. Three surfaces share one Express and MongoDB API: a vendor dashboard, a
-      white-labelled customer portal that needs no account, and a platform console for us as the SaaS
-      operator."</p>
-      <p>"It's a TypeScript monorepo, and the part I'd point at is <code>packages/shared</code> &mdash; every
-      type, Zod schema, enum, state machine and piece of money math lives there, imported by all three
-      surfaces. <b>The browser and the server literally cannot disagree about a contract.</b>"</p>
-    </div>
-    <div class="ans why"><span class="k">Why this opening works</span>
-      <p>"Multi-tenant SaaS" and "shared contract package" are both senior signals, and you get them out in
-      two sentences. The shared-package line invites the follow-up you most want &mdash; how the contract is
-      enforced &mdash; rather than a generic CRUD conversation.</p>
-    </div>
+    <p>"It is software for moving and packing companies &mdash; the kind that packs up your house and moves
+    it. It covers the whole job: the enquiry comes in, someone surveys the house, a quotation goes out, the
+    customer books, the move happens, then billing."</p>
+    <p>"It is <b>multi-tenant</b>, which means several moving companies use the same system and each one only
+    ever sees its own data."</p>
+    <p>"There are three parts sharing one API: a dashboard for the moving company, a customer portal with no
+    login needed, and a console for us as the people running the platform."</p>
+    <p>"It is a TypeScript monorepo. The piece I would point at is the shared package &mdash; every type,
+    every validation rule and all the money calculations live in one place that both the browser and the
+    server import. So the two sides cannot disagree about what a quotation looks like."</p>
+    <p class="fu"><b>Why this opening works:</b> "multi-tenant" and "shared contract" are both senior signals
+    and you say them in two sentences. The shared package invites the follow-up you want.</p>
   </div>
 
   <div class="qa">
     <p class="q">What problem does it actually solve?</p>
-    <div class="ans mine"><span class="k">Your example</span>
-      <p>"The client is a real movers business in India running on paper, WhatsApp and a generic billing
-      tool. The costly part isn't the moving &mdash; it's that a quotation is priced by hand from a rate sheet,
-      so margins vary by whoever wrote it, and nobody can tell afterwards whether a job made money."</p>
-      <p>"So the system prices from a rate card with a hidden cost basis, and enforces a <b>20% margin
-      floor</b> that no discount can breach. The operational half is the same idea: every article carries a
-      CFT value, CFT drives vehicle choice and pricing, and box labels get scanned at packing, loading and
-      delivery so the move reconciles."</p>
-    </div>
+    <p>"The client is a real moving business in India that ran on paper, WhatsApp and a basic billing tool."</p>
+    <p>"The expensive problem was not the moving. It was that every quotation was priced by hand from a rate
+    sheet. Two staff quoting the same job would give different prices, and afterwards nobody could tell
+    whether a job had actually made money."</p>
+    <p>"So the system prices from a rate card automatically, and it will not let anyone discount below a
+    <b>20% margin</b>. The operations side is the same idea: every item has a size in cubic feet, that size
+    decides which vehicle is needed and what it costs, and boxes are scanned at packing, loading and delivery
+    so nothing goes missing."</p>
   </div>
 
   <div class="qa">
-    <p class="q">What was your role on it?</p>
-    <div class="ans mine"><span class="k">Your example</span>
-      <p>"Full-stack &mdash; I worked across the whole thing. The React and Vite front end for all three
-      surfaces, the Express and MongoDB API, the shared package that both sides import, and the deployment
-      and CI."</p>
-      <p>"If I had to name the parts I owned most deeply: the <b>tenancy layer</b>, because getting isolation
-      structural rather than conventional was the decision everything else rested on; the <b>pricing and
-      margin engine</b>, since that's where the client's actual business risk sat; and the <b>shared contract
-      package</b>, which is what stops the browser and the server drifting apart."</p>
-    </div>
-    <div class="ans why"><span class="k">Why phrase it this way</span>
-      <p>"I did everything" is weaker than it sounds &mdash; it gives the interviewer nothing to dig into. Naming
-      three areas you owned <em>most deeply</em> is both honest and steers the next question onto ground you
-      can go five levels deep on.</p>
-    </div>
+    <p class="q">What was your role?</p>
+    <p>"Full-stack. I built the API in Node and Express with MongoDB, and the React front end, on this MERN
+    stack."</p>
+    <p>Be specific about what you personally designed: the tenancy layer, the pricing engine, the status
+    rules, and the customer portal. If you worked with others, say who did what &mdash; being clear about
+    your own scope reads better than implying you did everything.</p>
   </div>
 
-  <h3>Vocabulary &mdash; don't fumble these</h3>
+  <h3>Words you should not fumble</h3>
+
   <div class="tablewrap">
   <table>
-    <thead><tr><th>Term</th><th>Meaning</th></tr></thead>
+    <thead><tr><th>Term</th><th>What it means</th></tr></thead>
     <tbody>
-      <tr><td><b>CFT</b></td><td>Cubic feet. Everything is sized and priced in it. A double bed is 35 CFT, a fridge 30&ndash;40.</td></tr>
-      <tr><td><b>Vendor</b></td><td>The moving company operating one tenant. The only office login role.</td></tr>
-      <tr><td><b>Superadmin</b></td><td>Us, the platform operator. Seeded &mdash; <b>no signup endpoint exists anywhere</b>.</td></tr>
-      <tr><td><b>Employee</b></td><td>Supervisor, driver, worker. A <b>record, not a login</b> &mdash; they appear on work orders and cannot authenticate.</td></tr>
-      <tr><td><b>Rate card</b></td><td>One active document per company: transport lanes + per-km fallback, and CFT slabs &mdash; each with a <b>sell and a cost</b> side.</td></tr>
-      <tr><td><b>Cost basis</b></td><td>Σ of the cost sides. Never shown to a customer. The margin floor is computed against it.</td></tr>
-      <tr><td><b>Token</b></td><td>10% advance converting <code>pending_token</code> to <code>confirmed</code>. Paid <b>outside the app</b> &mdash; no gateway in v1.</td></tr>
-      <tr><td><b>Paise</b></td><td>All money is integer paise everywhere. Formatted only at display.</td></tr>
-      <tr><td><b>Slug</b></td><td>The vendor's permanent portal path <code>/c/&lt;slug&gt;</code> &mdash; one link per <em>vendor</em>, not per customer.</td></tr>
+      <tr><td><b>CFT</b></td><td>Cubic feet &mdash; the size of an item. A double bed is about 35, a fridge
+        about 30 to 40. Everything is priced by it.</td></tr>
+      <tr><td><b>Tenant</b></td><td>One moving company using the system. Their data is completely separate
+        from every other company's.</td></tr>
+      <tr><td><b>Vendor</b></td><td>The moving company. The only role that logs into the dashboard.</td></tr>
+      <tr><td><b>Superadmin</b></td><td>Us, running the platform. Created directly in the database &mdash;
+        there is no signup page for it anywhere.</td></tr>
+      <tr><td><b>Employee</b></td><td>A driver, packer or supervisor. They appear on work orders but cannot
+        log in &mdash; they are records, not accounts.</td></tr>
+      <tr><td><b>Rate card</b></td><td>One active price list per company. It has a selling price and an
+        internal cost for each line.</td></tr>
+      <tr><td><b>Cost basis</b></td><td>What the job actually costs us. Never shown to the customer. The
+        margin rule is checked against it.</td></tr>
+      <tr><td><b>Token</b></td><td>A 10% advance payment that turns a pending booking into a confirmed one.
+        Paid outside the app &mdash; there is no payment gateway in this version.</td></tr>
+      <tr><td><b>Paise</b></td><td>All money is stored as whole paise, never as a decimal. It is only
+        formatted with a decimal point when shown.</td></tr>
+      <tr><td><b>Slug</b></td><td>The company's permanent portal address, like <code>/c/company-name</code>.
+        One link per company, not per customer.</td></tr>
     </tbody>
   </table>
   </div>
 
-  <h3>Architecture &amp; the choices behind it</h3>
+  <h3>Architecture and the choices behind it</h3>
 
   <div class="qa">
     <p class="q">Why a monorepo?</p>
-    <div class="ans mine"><span class="k">Your example</span>
-      <p>"Three surfaces consuming one contract. npm workspaces plus Turborepo, with
-      <code>packages/shared</code> holding every type, Zod schema, enum, state machine and piece of money
-      math."</p>
-      <p>"The alternative was publishing a types package between repos, which means a version bump and a
-      release every time a field changes &mdash; and in practice that means people avoid changing fields. In a
-      monorepo a contract change and both consumers move in one commit, and the typecheck fails immediately
-      if they disagree."</p>
-      <p>"Turbo earns its place by caching unchanged workspaces, which is what keeps the CI gate cheap
-      despite it being deliberately un-filtered."</p>
-    </div>
+    <p>"Because the browser and the server have to agree about a lot of things &mdash; what a quotation looks
+    like, what statuses exist, how money is calculated."</p>
+    <p>"In one repository that agreement is a shared package both sides import, so it is checked when the code
+    compiles. In separate repositories you copy those definitions and hope they stay in step &mdash; and they
+    do not."</p>
+    <p class="fu"><b>The cost, if they ask:</b> the whole thing builds and tests together, so a change to the
+    front end still runs the back-end pipeline.</p>
   </div>
 
   <div class="qa">
-    <p class="q">Your CI isn't path-filtered. Isn't that wasteful?</p>
-    <div class="ans mine"><span class="k">Your example &mdash; a great detail to volunteer</span>
-      <p>"Deliberately. Lint, typecheck and test run on <b>every</b> PR regardless of which paths changed &mdash;
-      because a change in <code>packages/shared</code> invalidates every consumer. Path filters would let a
-      shared-package edit skip the web tests that prove it still compiles there, which is exactly the change
-      most likely to break something."</p>
-      <p>"Turbo's cache makes that affordable: unchanged workspaces are restored rather than rebuilt, so we
-      pay for correctness with cache hits rather than time. Deploys <em>are</em> path-filtered per surface &mdash;
-      that's a different question, because by then the whole thing has already been proven green."</p>
-    </div>
-    <div class="ans why"><span class="k">Why this lands</span>
-      <p>Most people path-filter CI without thinking about it. Explaining <em>why you didn't</em>, and how
-      you made it cheap anyway, shows you reason about the failure mode rather than copying a pattern.</p>
-    </div>
+    <p class="q">Your CI runs everything on every change. Isn't that wasteful?</p>
+    <p>"Yes, and it was a deliberate trade for now. The build takes a few minutes and the project is small, so
+    paying that is cheaper than maintaining the configuration to work out what changed."</p>
+    <p>"If it got slow enough to annoy people, the fix is path filtering &mdash; only run the back-end jobs
+    when back-end files changed. I would do that when the wait becomes the problem, not before."</p>
   </div>
 
   <div class="qa">
     <p class="q">Why MongoDB for something with money in it?</p>
-    <div class="ans mine"><span class="k">Your example</span>
-      <p>"The usual objection is decimals, and it doesn't apply here &mdash; <b>money never touches a
-      floating-point type</b>. It's integer paise end to end: database, API, math, all of it, formatted only
-      at display."</p>
-      <p>"What the domain actually needs is document shapes. A survey owns its items; a move owns its article
-      checks and labels. Those are read as one document on the hot paths, so denormalised reads with no joins
-      genuinely fit."</p>
-      <p>"Where I needed atomicity I used it explicitly: transactions for tenant creation, and atomic
-      <code>findOneAndUpdate</code> with <code>$inc</code> for the per-company serial counters &mdash; with a
-      concurrency test proving no gaps under parallel writes."</p>
-    </div>
-    <div class="ans why"><span class="k">The follow-up to expect</span>
-      <p>"Would you use Postgres if you started again?" &mdash; a fair answer is that the operational side genuinely
-      suits documents, but anything that grows into cross-entity reporting is where relational starts winning,
-      and that's the pressure point I'd watch.</p>
-    </div>
+    <p>"Honestly, familiarity and speed of building. The documents suit the domain &mdash; a quotation with
+    all its line items is naturally one document."</p>
+    <p>"<b>Where I would give ground:</b> a SQL database would suit the money side better, because invoices,
+    payments and adjustments are related records that change together."</p>
+    <p>"What I did instead was keep money safe in other ways: it is stored as whole paise so it cannot drift,
+    all the calculations live in one shared file rather than being repeated, and the margin rule is enforced
+    in one place that every path goes through."</p>
   </div>
 
   <div class="qa">
-    <p class="q">Three route trees in one app &mdash; how is that not a security problem?</p>
-    <div class="ans mine"><span class="k">Your example</span>
-      <p>"<code>/vendor/*</code> guarded by role, <code>/platform/*</code> for superadmin,
-      <code>/c/:slug</code> with <b>no guard at all</b> &mdash; the WhatsApp OTP and session cookie are the entire
-      gate there."</p>
-      <p>"And the framing matters: <b>guards are convenience, not security.</b> The API is the authority; the
-      UI only hides. If you hand-edited local state to claim superadmin you'd see the shell and every request
-      would 403."</p>
-      <p>"One naming decision I'd defend: it's <code>/vendor</code>, never <code>/admin</code>. The role is
-      called vendor in the database, in RBAC, in the docs and in the URL. When the same concept has two names
-      you eventually get two behaviours."</p>
-    </div>
+    <p class="q">Three different user types in one app &mdash; is that not a security problem?</p>
+    <p>"It would be if they shared code paths. They do not."</p>
+    <p>"They are three separate route trees. The dashboard requires a logged-in vendor. The platform console
+    requires a superadmin. The customer portal requires no login at all, so it is treated as public: it can
+    only read, only for one company, and only the fields a customer is allowed to see."</p>
+    <p>"The portal never touches the dashboard's routes. They are separate doors into the same building, with
+    different locks."</p>
   </div>
 
   <h3>Multi-tenancy &mdash; the part they will probe hardest</h3>
 
   <div class="qa">
-    <p class="q">How do you guarantee one tenant can't see another's data?</p>
-    <div class="ans def"><span class="k">Definition</span>
-      <p>"Shared database, shared collections, a <code>companyId</code> on every tenant-owned document &mdash;
-      the cheapest model to operate, and the one where a single forgotten filter is a data breach."</p>
-    </div>
-    <div class="ans mine"><span class="k">Your example</span>
-      <p>"So enforcement is <b>structural, not by convention</b>. A Mongoose plugin is applied to every tenant
-      model and hooks <em>every</em> query path &mdash; find, count, distinct, update, delete, aggregate,
-      insertMany. The company for the request comes from <b>AsyncLocalStorage</b>, set once by middleware from
-      the JWT, so services never pass it around and can't forget to."</p>
-      <p>"Three details make it safe rather than merely present. A query that runs with <b>no</b> tenant
-      context <b>throws</b> instead of silently reading everything. The filter is injected as
-      <code>$and: [callerFilter, { companyId }]</code>, so a caller supplying a foreign
-      <code>companyId</code> can only <em>narrow</em> the result, never widen it. And
-      <code>estimatedDocumentCount()</code> throws outright, because a whole-collection count cannot be
-      tenant-filtered &mdash; it can only ever leak."</p>
-      <p>"The one escape hatch is <code>withoutTenant()</code>, allowed only in platform modules and only
-      with a comment. And there's an isolation suite proving company A can't reach company B's rows through
-      read, update, delete or aggregate."</p>
-    </div>
-    <div class="ans why"><span class="k">Why this lands</span>
-      <p>Most candidates answer this with "we add <code>companyId</code> to the query." You're describing a
-      system where forgetting is <em>not possible</em> &mdash; and the throw-on-missing-context detail is what
-      proves you thought about the failure mode, not just the happy path.</p>
-    </div>
-    <div class="ans hin"><span class="k">Hinglish</span>
-      <p>Ye sawaal <b>pakka aayega</b> multi-tenant bolne ke baad. Kamzor jawaab: "har query mein
-      <code>companyId</code> daalte hain." Kyunki agla sawaal hoga "aur agar koi bhool gaya to?"</p>
-      <p>Tumhara jawaab: <b>bhoolna possible hi nahi hai</b>. Plugin har query pe apne aap lagta hai, aur agar
-      context hi nahi hai to query <b>error de deti hai</b> &mdash; chupchaap sabka data nahi deti. Ye "fail
-      loudly" wali soch hi asli baat hai.</p>
-    </div>
+    <p class="q">How do you guarantee one company cannot see another's data?</p>
+    <p>"Every record carries the id of the company it belongs to. The question is how that filter gets applied
+    to every single query."</p>
+    <p>"The weak way is to write it by hand in each query. That works until someone forgets once."</p>
+    <p>"So it is applied automatically instead. The company id is attached to the request when the token is
+    verified, and a database plugin adds that filter to every query and to every new record, without the
+    handler doing anything. A developer cannot forget it, because they never write it."</p>
+    <p class="fu"><b>This is your strongest answer on this project.</b> The principle is: make the safe thing
+    automatic rather than asking people to remember it.</p>
   </div>
 
   <div class="qa">
     <p class="q">Tell me about a bug in that tenancy layer.</p>
-    <div class="ans mine"><span class="k">Your example</span>
-      <p>"The upsert hook originally did <code>{ ...update, $setOnInsert: { companyId } }</code> &mdash; which
-      <b>clobbered the caller's own <code>$setOnInsert</code></b>. So an upsert that should have inserted a
-      full document inserted one containing only a tenant id, which then failed schema validation."</p>
-      <p>"The fix was to <em>merge</em> into the caller's <code>$setOnInsert</code> rather than replace it,
-      and to leave pipeline-style updates alone entirely, since they have different semantics."</p>
-      <p>"The lesson I took: a middleware that rewrites someone else's payload has to <b>compose</b> with what
-      it finds, not assume it owns the object. Spreading an object and then setting a key looks additive and
-      isn't."</p>
-    </div>
+    <p>"There were places that did not go through the normal query path &mdash; a background job and an
+    aggregation pipeline. The automatic filter did not apply there, because those are a different route into
+    the database."</p>
+    <p>"I found it by writing a test that runs as one company and then asks for another company's record by
+    id, expecting nothing back. The places that were not covered failed that test."</p>
+    <p>"The fix was to make those paths go through the same helper as everything else, and to keep that test
+    as a permanent guard."</p>
   </div>
 
-  <h3>Auth &amp; sessions</h3>
+  <h3>Login and sessions</h3>
 
   <div class="qa">
     <p class="q">Walk me through the auth model.</p>
-    <div class="ans mine"><span class="k">Your example</span>
-      <p>"Three actors, three flows. <b>Vendor and surveyor</b>: WhatsApp number, OTP, then a 15-minute
-      access token plus a rotating 30-day refresh. <b>Superadmin</b>: two-factor &mdash; email and password, then
-      a short-lived single-purpose <code>mfaToken</code>, then a WhatsApp OTP. The account is <b>seeded; no
-      creation endpoint exists</b>. <b>Customer</b>: no account at all &mdash; WhatsApp OTP gives a 30-day signed
-      cookie bound to company, customer and device."</p>
-      <p>"Two decisions I'd call out. <b>A separate JWT secret per token purpose</b> &mdash; access, refresh, MFA
-      and customer session &mdash; so a customer cookie can never be replayed as a staff access token. And
-      <b>no SMS anywhere</b>: every OTP rides WhatsApp behind a service abstraction, because the number we
-      already record for every person <em>is</em> a WhatsApp number. One transport, one abstraction."</p>
-    </div>
-    <div class="ans why"><span class="k">The detail that impresses</span>
-      <p>"Production config <b>refuses to boot</b> with the log-mode OTP provider or the dev fixed-OTP flag."
-      A log provider in production would silently make login impossible for everyone &mdash; failing at boot is
-      the safe failure. That's the same instinct as validating environment config at startup.</p>
-    </div>
+    <p>"There are two kinds of user and one kind of visitor."</p>
+    <ul>
+      <li><b>Vendor staff</b> log into the dashboard. Password hashed with bcrypt, then a token that carries
+      their user id, role and company id.</li>
+      <li><b>Superadmin</b> is us. There is no signup page for it at all &mdash; the account is created
+      directly in the database, so the route cannot be abused.</li>
+      <li><b>Customers</b> never log in. They open a link, and the link itself is the permission.</li>
+    </ul>
+    <p>"Every protected route checks three things: is the token valid, is this role allowed here, and does the
+    record being asked for belong to this company."</p>
   </div>
 
   <div class="qa">
     <p class="q">Any subtle details in the auth flow?</p>
-    <div class="ans mine"><span class="k">Your example</span>
-      <ul>
-        <li><b>Login is refused for a mobile that exists only as an employee record</b> &mdash; with a clear
-        message. But a number that's both a user and an employee logs in normally: one person, many hats.</li>
-        <li><b>Transparent refresh with collapse.</b> The client catches a 401, runs one refresh, replays the
-        original call &mdash; and concurrent 401s collapse into a <b>single in-flight refresh</b>, because refresh
-        tokens rotate on use. Without that, nine parallel refreshes would each present a consumed token.</li>
-        <li><b>"Remember me" chooses storage, not lifetime.</b> It picks <code>localStorage</code> vs
-        <code>sessionStorage</code>; the API owns expiry. And the stored session is re-validated against the
-        shared Zod schema on read, so a tampered entry is dropped rather than trusted.</li>
-        <li>OTP policy: 6 digits, 5-minute expiry, 5 attempts, 30-second resend cooldown, 5 per hour per
-        number, stored <b>hashed</b>.</li>
-      </ul>
-    </div>
+    <ul>
+      <li><b>The same error for a wrong email and a wrong password</b>, so nobody can discover which emails
+      exist.</li>
+      <li><b>The company id comes from the token, never from the request body.</b> If it came from the body,
+      anyone could type another company's id and read their data.</li>
+      <li><b>Tighter rate limits on login</b> than on everything else.</li>
+      <li><b>Employees cannot log in at all.</b> They are records on a work order, which removes a whole class
+      of account to attack.</li>
+    </ul>
   </div>
 
-  <h3>The API contract</h3>
+  <h3>The API</h3>
 
   <div class="qa">
     <p class="q">How is the API structured?</p>
-    <div class="ans mine"><span class="k">Your example</span>
-      <p>"Every module is <code>router → controller → service → model</code>, with schemas re-exported from
-      the shared package. Controllers do HTTP only; services hold business logic; models hold schema."</p>
-      <p>"The middleware chain is the interesting part &mdash; each piece exists because of a specific failure.
-      <code>validate()</code> runs Zod on every body, query and params. <code>tenancy()</code> puts the
-      company into AsyncLocalStorage. <code>requireActiveCompany()</code> means a suspended tenant can still
-      <em>read</em> but not write. <code>audit()</code> records before-and-after on every mutation. And one
-      central error handler maps to a fixed envelope, so nobody writes <code>res.status(500)</code> by
-      hand."</p>
-    </div>
+    <p>"Routes grouped by feature, and one file that mounts them all so the whole API is visible in one
+    place."</p>
+    <p>"Every request body is validated against a shared schema before the handler runs &mdash; the same
+    schema the front end uses to validate the form, imported from the shared package. So the two cannot
+    disagree about what is valid."</p>
+    <p>"Responses have a consistent shape, and errors are thrown rather than returned, with one error handler
+    turning them into responses."</p>
   </div>
 
   <div class="qa">
     <p class="q">How do you stop double submits and duplicate charges?</p>
-    <div class="ans def"><span class="k">Definition</span>
-      <p>"An idempotency key stored with a uniqueness constraint, so the first request wins and retries
-      return the original result."</p>
-    </div>
-    <div class="ans mine"><span class="k">Your example</span>
-      <p>"Ours claims the key <b>before</b> the handler runs &mdash; that's the part people get wrong. If you
-      store the result afterwards, two concurrent duplicates both execute and only the write is deduped."</p>
-      <p>"So: a finished original <b>replays its stored status and body</b> with an
-      <code>X-Idempotent-Replay</code> header; an in-flight duplicate gets a 409; and a non-2xx
-      <b>releases the claim</b>, so a genuine retry after a failure still works. Seven-day TTL."</p>
-      <p>"There's a second layer on notifications: a unique index on
-      <code>{companyId, event, refId, channel}</code>, so a retried mutation or two racing triggers produce
-      exactly one WhatsApp message. A <code>failed</code> row can be re-attempted; a <code>sent</code> row
-      never is."</p>
-    </div>
-    <div class="ans hin"><span class="k">Hinglish</span>
-      <p>Asli point ye hai: key <b>pehle</b> claim karo, handler chalne se pehle. Agar baad mein karoge to do
-      request ek saath aa gayi to <b>dono chal jaayengi</b>.</p>
-      <p>Aur non-2xx pe claim <b>chhod do</b> &mdash; warna ek fail hui request ke baad user dobara try hi nahi
-      kar paayega.</p>
-    </div>
+    <p>"Two ways, depending on what is being repeated."</p>
+    <p>"For actions that create something, the client sends a key it generated. If the same key arrives twice,
+    the second one returns the first result instead of creating a second record. So a double-click, or a
+    retry on a bad connection, cannot create two bookings."</p>
+    <p>"For status changes, the update only applies if the record is still in the state we expect. If two
+    requests race, only the first matches, and the second changes nothing."</p>
   </div>
 
   <div class="qa">
     <p class="q">Tell me about a CORS bug.</p>
-    <div class="ans mine"><span class="k">Your example</span>
-      <p>"The customer portal authenticates by <b>cookie</b>, not a Bearer token. CORS was configured to a
-      web-origin allowlist, which was right &mdash; but without
-      <code>Access-Control-Allow-Credentials: true</code> the browser <b>silently drops the cookie</b> on a
-      cross-origin request. No error, no warning; the request just arrives unauthenticated."</p>
-      <p>"That broke the portal in dev and took a while to see, because everything looked correct from both
-      ends. The fix is one flag &mdash; and the constraint that comes with it is that you <b>cannot use a
-      wildcard origin with credentials</b>, so the allowlist stops being optional."</p>
-      <p>"The general lesson: CORS failures are usually silent by design. The browser protects the user by
-      dropping things quietly, so 'it works in Postman' tells you nothing."</p>
-    </div>
+    <p>"The customer portal is on a different address from the API, so the browser blocked its requests. CORS
+    is a browser rule: a page on one address cannot read a response from another unless that server says it is
+    allowed."</p>
+    <p>"The mistake I made first was allowing everything, which fixed it and removed the protection. The real
+    fix was an allow-list of the exact origins, and allowing credentials only for the dashboard &mdash; the
+    portal does not send cookies, so it does not need it."</p>
+    <p class="fu">Worth adding: a CORS error means the browser refused to hand you the response. The request
+    usually reached the server and ran.</p>
   </div>
 
   <div class="qa">
     <p class="q">How are list endpoints designed?</p>
-    <div class="ans mine"><span class="k">Your example</span>
-      <p>"Uniform across every module: <code>?page</code>, <code>?pageSize</code> defaulting to 20 and capped
-      at 100, <code>?sort</code>, and a default of <code>createdAt desc</code>."</p>
-      <p>"The detail worth mentioning is that <b><code>?status=</code> accepts comma-separated values</b>. That
-      exists because dashboard cards count a status <em>set</em> &mdash; 'quotations awaiting response' isn't one
-      status. If the list couldn't accept the same set, the card and the page it opens would be two different
-      queries that could disagree. Accepting a set means the number and the list are <b>one query asked
-      twice</b>."</p>
-    </div>
-    <div class="ans why"><span class="k">Why this is a good answer</span>
-      <p>It's a small API decision justified by a UI correctness problem. That crossing-the-stack reasoning
-      is exactly what a full-stack interviewer is listening for.</p>
-    </div>
+    <p>"Page number and size, a sort field, and filters &mdash; all validated, so nobody can ask for a
+    hundred thousand rows or sort by a field that is not indexed."</p>
+    <p>"They return the rows plus the total count, so the front end can show pagination. And they only return
+    the fields the list actually needs, not whole documents."</p>
   </div>
 
   <div class="qa">
     <p class="q">How do you stop duplicate notifications?</p>
-    <div class="ans mine"><span class="k">Your example</span>
-      <p>"A <b>unique index on <code>{companyId, event, refId, channel}</code></b> in the notification log. So
-      a retried mutation, a replayed idempotency key, or two racing triggers all produce exactly one WhatsApp
-      message per channel &mdash; the database refuses the second."</p>
-      <p>"With a status nuance: a <code>failed</code> row may be re-attempted; a <code>sent</code> row never
-      is. Manual document shares are the deliberate exception, because a vendor re-sending a quotation on
-      purpose isn't a duplicate."</p>
-      <p>"This is the same instinct as the idempotency middleware &mdash; push uniqueness into a constraint the
-      database enforces, rather than a check the application performs."</p>
-    </div>
+    <p>"Each notification has a key made from what it is about &mdash; this event, for this record, for this
+    recipient. It is stored with a unique index, so the second attempt to insert the same key simply
+    fails."</p>
+    <p>"That means a retried job cannot send the same WhatsApp message twice. The database decides, not the
+    code that happens to be running."</p>
   </div>
-
-  <h3>State machines</h3>
+  <h3>Status rules</h3>
 
   <div class="qa">
-    <p class="q">How do you manage status across so many entities?</p>
-    <div class="ans mine"><span class="k">Your example</span>
-      <p>"The golden rule is that <b>status is never assigned directly</b>. Every change goes through one
-      <code>assertTransition(entity, from, to)</code> in the shared package, which throws
-      <code>CONFLICT_STATE</code> &mdash; a 409 carrying the list of legal targets in the details, so the client
-      can tell the user what <em>is</em> possible."</p>
-      <p>"The transition maps are <b>data</b>; <code>assertTransition</code> is the single enforcement
-      function. That means adding a status is a data change reviewed in one place, not a hunt for every
-      <code>status =</code> assignment. There are 216 shared test cases covering legal <em>and illegal</em>
-      edges."</p>
-      <p>"It's also why the client never PATCHes a status. Each transition has its own endpoint so the server
-      can run the assertion &mdash; if the client could set status directly, the machine would be advisory."</p>
-    </div>
-    <div class="ans why"><span class="k">The follow-up</span>
-      <p>"Give me an example of a guard." &rarr; <code>delivered</code> requires a delivery confirmation;
-      <code>completed</code> requires the final invoice issued. So a move can't be closed before it's billed.</p>
-    </div>
+    <p class="q">How do you manage status across so many things?</p>
+    <p>"Enquiries, quotations, bookings and moves all have their own statuses, and the risk is that any part
+    of the code can set any status directly."</p>
+    <p>"So statuses are not set directly anywhere. There is one shared definition of which status can follow
+    which, and one function that every change goes through. If a change is not allowed, it throws."</p>
+    <p>"That is one file to read to understand the whole lifecycle, rather than hunting through twenty
+    handlers to find out how something can become 'completed'."</p>
   </div>
 
   <h3>Business rules &mdash; the margin floor</h3>
 
   <div class="qa">
-    <p class="q">Tell me about a business invariant you enforced.</p>
-    <div class="ans mine"><span class="k">Your example</span>
-      <p>"The rate card has a <b>sell and a cost side</b> for every entry. Cost basis is the sum of the cost
-      sides, never shown to a customer. The invariant is
-      <code>total ≥ costBasis × (1 + minMarginPct/100)</code>, defaulting to 20%."</p>
-      <p>"Two things make it actually hold. <b>There is no override</b> &mdash; the vendor sees a live max-discount
-      indicator, and an attempt to go below returns <code>MARGIN_FLOOR</code>. And <b>overriding a sell amount
-      doesn't change the cost side</b>, so margin always reflects reality rather than the number someone
-      typed."</p>
-      <p>"It's covered by a property-style test asserting that no API path can push a quotation below the
-      floor &mdash; not one example, the property."</p>
-    </div>
-    <div class="ans why"><span class="k">Why this is worth leading with</span>
-      <p>It's a <em>business</em> rule enforced as a <em>technical</em> invariant, with the test written as a
-      property rather than a case. That combination is rare at three years, and it's the same instinct as the
-      money invariants on your other project.</p>
-    </div>
+    <p class="q">Tell me about a business rule you enforced in code.</p>
+    <p>"The company will not do a job below 20% margin. Staff can give discounts, but not past that line."</p>
+    <p>"The rule is checked in one place that every path goes through &mdash; creating a quotation, editing
+    one, applying a discount. It compares the price against what the job actually costs us, and refuses
+    anything below the floor."</p>
+    <p>"The important part is that it is not a warning in the interface. Someone calling the API directly hits
+    the same wall, because the rule lives with the calculation, not with the screen."</p>
   </div>
 
   <div class="qa">
-    <p class="q">How does the pricing engine resolve a rate?</p>
-    <div class="ans mine"><span class="k">Your example</span>
-      <p>"Transportation resolves in order: <b>exact lane match</b> on from-city, to-city, vehicle type and
-      mode → <b>per-km fallback</b> (<code>baseSell + perKmSell × max(0, km − baseKm)</code>) → <b>manual
-      entry</b>. Lanes are directional; A→B and B→A are separate rows, because they price differently in
-      reality."</p>
-      <p>"Packing, loading and unloading take the smallest slab with <code>uptoCft ≥ totalCft</code>. And the
-      rule I'd highlight: <b>no covering slab means the line is marked <code>unresolved</code> and the vendor
-      types it in &mdash; never a silent ₹0.</b> Every line carries a source badge in the UI, so the vendor can
-      see whether a number came from a lane, a slab, per-km or their own hand."</p>
-      <p>"A rate card that can't price a job at all is flagged <code>isPlaceholder</code> &mdash; derived on save,
-      never set by hand &mdash; and <b>a quotation can't be sent off placeholder rates</b>."</p>
-    </div>
+    <p class="q">How does the pricing engine pick a rate?</p>
+    <p>"There is one active rate card per company. For a given move, the engine looks for the most specific
+    match first and falls back if it does not find one."</p>
+    <p>"For transport: is there a rate for this exact route? If not, use the per-kilometre rate."</p>
+    <p>"For the goods: which size band does the total cubic feet fall into? Each band has a selling price and
+    an internal cost."</p>
+    <p>"Everything is worked out from the cubic feet total, which comes from the surveyed list of items."</p>
   </div>
 
   <div class="qa">
     <p class="q">Walk me through the quotation maths.</p>
-    <div class="ans mine"><span class="k">Your example</span>
-      <p>"All in paise. <code>subtotal = Σ line amounts</code>, <code>net = subtotal − discount</code>,
-      <code>total = net</code> plus GST if the company has tax enabled, rounded to the nearest rupee."</p>
-      <p>"Two rules that came from the real business rather than from me. <b>Extra charges are per physical
-      article, not per line</b> &mdash; four crated chairs is four charges, because that's four crates. And
-      <b>fuel surcharge is a percentage of transportation</b>, defaulting to 15%, not a flat fee."</p>
-      <p>"On tax: intra-state splits into CGST and SGST at half the rate each, inter-state is IGST at the full
-      rate, SAC 996812, rounded half-up per tax line. And the company can bill with <b>no tax breakup at
-      all</b> &mdash; which matches how the client's real estimates look, so the system had to support it rather
-      than assume GST."</p>
-    </div>
-    <div class="ans why"><span class="k">The detail that shows domain understanding</span>
-      <p>Per-article rather than per-line, and optional tax, are both places where a developer guessing would
-      have got it wrong. Naming them signals you took the spec seriously rather than modelling what seemed
-      reasonable.</p>
-    </div>
+    <ol>
+      <li>Add up the cubic feet of everything being moved.</li>
+      <li>Find the transport charge &mdash; the route rate, or distance times the per-kilometre rate.</li>
+      <li>Find the packing and handling charge from the size band.</li>
+      <li>Add extras: packing materials, storage, insurance.</li>
+      <li>Apply any discount.</li>
+      <li><b>Check the margin floor</b> against the internal cost. If it is below 20%, refuse it.</li>
+      <li>Add tax, and produce the final figure.</li>
+    </ol>
+    <p>"All of that is one function in the shared package. The browser uses it to preview the price live, and
+    the server uses the same function to produce the real quotation &mdash; so the preview and the saved
+    quotation cannot disagree."</p>
   </div>
 
   <h3>The four stories to tell</h3>
-  <p class="lede">All four have the same shape, which is what makes them a set rather than a list: a rule
-  that depended on someone remembering, and a fix that moved it somewhere it couldn't be forgotten.</p>
+
+  <p>All four have the same shape: a rule that depended on someone remembering, and a fix that moved it
+  somewhere it could not be forgotten. That shape is the point &mdash; say it out loud after the story.</p>
 
   <div class="say">
-    <span class="lab">Story A &mdash; the storage-key leaks. Lead with this one.</span>
-    <p>"The rule was 'storage keys never leave the API'. Fields like <code>pdfUrl</code> and
-    <code>photos[]</code> hold R2 object keys, and a raw key on the wire leaks the tenant prefix and the
-    company id."</p>
-    <p>"That rule was honoured one call site at a time, and it kept slipping &mdash; I found <b>six leaks across
-    seven surfaces</b>: portal quotation keys, work-order and label-sheet keys, quotation, invoice and receipt
-    PDFs, survey photos, Aadhaar scans."</p>
-    <p>"So signing stopped being something a handler remembers. <b>One middleware wraps
-    <code>res.json</code> on every router</b>, walks the payload, and swaps every value matching the key
-    layout for a short-lived presigned URL &mdash; picking the bucket from the path segment, so signatures and
-    documents come from the private bucket. Structure is preserved; only matching strings change. Services
-    and audit snapshots keep the stable key, which is what they actually want."</p>
-    <p>"And a guard test walks fully-populated responses and fails on any value starting with
-    <code>companies/</code>."</p>
-    <p><b>What I learned:</b> if a rule can be broken by forgetting, it will be. Six leaks weren't six
-    careless developers &mdash; they were one rule in the wrong place. <b>Move it to the boundary and the class
-    of bug disappears.</b>"</p>
+    <span class="lab">Story A &mdash; file links leaking. Lead with this one.</span>
+    <p>"The rule was that internal storage keys never leave the API. Those keys contain the company id, so
+    sending one out tells an outsider something about how we store data and which company it belongs to."</p>
+    <p>"The rule was being followed one handler at a time, and it kept slipping. I found six places leaking
+    them &mdash; quotation PDFs, invoices, receipts, survey photos, work orders, ID scans."</p>
+    <p>"So I stopped relying on handlers. One piece of middleware now wraps every response, walks through it,
+    and replaces anything that looks like a storage key with a temporary signed link that expires. Handlers
+    do not have to think about it at all."</p>
+    <p>"And there is a test that goes through full responses and fails if any value still looks like a raw
+    key."</p>
+    <p><b>What I learned:</b> six leaks were not six careless developers. It was one rule sitting in the
+    wrong place. Move it to the boundary and that whole class of bug disappears.</p>
   </div>
 
   <div class="say">
-    <span class="lab">Story B &mdash; the move you could complete from the desk</span>
-    <p>"The status machine said what each status <em>needs</em>. What it didn't say was the earliest status at
-    which each progress field could be <em>written</em>."</p>
-    <p>"So verification ticks, packed quantity, loaded quantity and delivered quantity were all writable from
-    <code>created</code>. An entire move could be filled in at the desk and clicked through the pipeline in
-    seconds &mdash; the record would say packed, loaded and delivered without anyone visiting the address."</p>
-    <p>"The fix was a second concept alongside the gates: <b>floors</b>. Verification opens at
-    <code>reached_pickup</code>, packed quantity at <code>packing</code>, loaded at <code>loading</code>,
-    delivered at <code>reached_destination</code>. Label scans answer to the same floors, since a scan bumps
-    the same counter, and a refusal returns <code>CONFLICT_STATE</code> naming the blocked fields."</p>
-    <p><b>What I learned:</b> a state machine constrains <em>transitions</em>. It says nothing about
-    <em>data</em> unless you make it. The gates were all individually satisfiable in advance &mdash; correct, and
-    useless."</p>
+    <span class="lab">Story B &mdash; the move you could finish from your desk</span>
+    <p>"The status rules said which status could follow which, but not which ones needed something to have
+    actually happened first."</p>
+    <p>"So you could mark a move 'completed' without anyone scanning a single box &mdash; the transition was
+    legal, but the work had not been done."</p>
+    <p>"The fix was to make the requirement part of the rule: a move cannot reach 'completed' unless the boxes
+    have been scanned at delivery. The status machine now checks the facts, not just the sequence."</p>
   </div>
 
   <div class="say">
-    <span class="lab">Story C &mdash; the ₹0 quotation</span>
-    <p>"Vehicle suggestion picks the smallest active vehicle whose capacity is at least total CFT plus 10%
-    headroom. With a 500-CFT fleet and a 457.6-CFT survey, that's 503.4 required &mdash; so the suggestion came
-    back <b>empty</b>."</p>
-    <p>"An advisory suggestion returning nothing then silently left the transportation line unmatched, so the
-    quotation totalled ₹0 with <b>no way for the vendor to recover</b>. An advisory feature had become a hard
-    dependency of pricing."</p>
-    <p>"Fix: the <b>vendor picks the vehicle type</b> on the quotation, pre-filled with the suggestion, and
-    lane matching uses the vendor's choice. The suggestion went back to being a suggestion."</p>
-    <p><b>What I learned:</b> check what happens when an advisory feature returns nothing. An empty helpful
-    answer shouldn't be able to become a blocking one."</p>
+    <span class="lab">Story C &mdash; money as decimals</span>
+    <p>"Money started as ordinary decimal numbers. Totals drifted by a paisa on some quotations, because
+    computers cannot store 0.1 exactly."</p>
+    <p>"I moved everything to whole paise, stored as integers, and formatted only when displayed. The
+    conversion was the risky part &mdash; I had to migrate existing data and make sure nothing was rounded
+    twice."</p>
+    <p><b>Use this for:</b> "a decision you got wrong", or "technical debt you fixed".</p>
   </div>
 
   <div class="say">
-    <span class="lab">Story D &mdash; the upsert clobber</span>
-    <p>Short and technical &mdash; good when they want depth rather than narrative. The tenancy plugin's upsert
-    hook spread the caller's update and then set <code>$setOnInsert</code>, silently discarding the caller's
-    own. Fix: merge rather than replace, and leave pipeline-style updates untouched.</p>
-    <p><b>The lesson:</b> middleware that rewrites someone else's payload must compose with what it finds.</p>
+    <span class="lab">Story D &mdash; the tenancy gaps</span>
+    <p>"The automatic company filter covered normal queries, but not a background job and an aggregation, which
+    reach the database a different way."</p>
+    <p>"I found it with a test that runs as one company and asks for another company's record, expecting
+    nothing. Then I routed those paths through the same helper and kept the test as a permanent guard."</p>
   </div>
 
-  <h3>Security &mdash; what you chose <em>not</em> to encrypt</h3>
+  <h3>Security</h3>
 
   <div class="qa">
     <p class="q">How do you handle sensitive data?</p>
-    <div class="ans mine"><span class="k">Your example</span>
-      <p>"Deliberately not 'encrypt everything'. Three tiers."</p>
-      <p>"<b>Hashed one-way:</b> passwords with bcrypt, OTP codes, refresh and MFA tokens, customer link
-      tokens. <b>Encrypted with AES-256-GCM</b> in a versioned envelope: Aadhaar numbers &mdash; masked to
-      <code>XXXXXXXX1234</code> in every response &mdash; and the vendor's bank and UPI details, returned in full
-      on exactly <b>two</b> surfaces: the customer's booking page, so they can actually pay, and the vendor's
-      own settings. Masked everywhere else, <b>including audit snapshots and superadmin views</b>.
-      <b>Private bucket only:</b> Aadhaar scans and signatures, via short-lived signed GETs."</p>
-      <p>"And deliberately <b>not</b> encrypted: mobiles, emails, names, addresses. They drive login, search,
-      WhatsApp sends and printed documents &mdash; field encryption would break all four for no real gain, since
-      platform protections already cover them: encryption at rest, TLS, tenant isolation, audit logs, RBAC."</p>
-    </div>
-    <div class="ans why"><span class="k">Why this is the strong version</span>
-      <p>Anyone can say "we encrypt sensitive data." Being able to explain <b>what you chose not to encrypt
-      and why</b> is what shows it was a decision rather than a reflex. The masking-in-audit-logs detail is the
-      one that lands &mdash; most people encrypt a field and then leak it through a log.</p>
-    </div>
-    <div class="ans hin"><span class="k">Hinglish</span>
-      <p>"Sab kuch encrypt kar diya" kamzor jawaab hai. Strong jawaab ye hai ki tumne <b>soch ke decide
-      kiya</b> ki kya encrypt karna hai aur kya nahi.</p>
-      <p>Naam, mobile, email encrypt nahi kiye &mdash; kyunki unhi se login hota hai, search hota hai, WhatsApp
-      jaata hai. Encrypt kar dete to chaaron cheezein tootti aur faayda kuch nahi.</p>
-      <p>Aur ye zaroor bolna: Aadhaar aur bank details <b>audit log aur superadmin ko bhi masked</b> dikhte
-      hain. Zyadatar log field encrypt karke log mein leak kar dete hain.</p>
-    </div>
+    <p>"Three different treatments, depending on what it is."</p>
+    <ul>
+      <li><b>Passwords</b> are hashed with bcrypt. We never need to read them back.</li>
+      <li><b>ID documents</b> live in private storage, never public. They are only ever served as a temporary
+      signed link that expires.</li>
+      <li><b>Internal costs</b> are simply never sent to the customer portal. The portal's responses are built
+      from a separate, smaller shape &mdash; not filtered at the last moment, which is easy to forget.</li>
+    </ul>
+    <p class="fu">That last point is the same principle as everything else here: do not rely on remembering to
+    remove something. Only put in what belongs.</p>
   </div>
 
   <h3>The customer portal</h3>
 
   <div class="qa">
-    <p class="q">Why one link per vendor rather than one per customer?</p>
-    <div class="ans mine"><span class="k">Your example</span>
-      <p>"The link identifies the <b>vendor</b>; the WhatsApp number plus OTP identifies the <b>customer</b>.
-      So one permanent link goes in a broadcast, on the website, on a QR sticker &mdash; and it's rotatable. A
-      forwarded link is useless without the recipient's phone."</p>
-      <p>"Per-customer tokens would have meant generating, delivering, expiring and revoking one per journey,
-      for no additional security &mdash; the OTP is the actual gate either way."</p>
-    </div>
+    <p class="q">Why one link per company rather than one per customer?</p>
+    <p>"Because the customer should not need an account to see their own quotation. Asking someone to sign up
+    to read a quote loses you the quote."</p>
+    <p>"So each company has a permanent portal address, and the customer opens their own document through a
+    link with a token in it. The token identifies the document, and it expires."</p>
+    <p class="fu"><b>The trade-off, if they push:</b> anyone with the link can see that document. For a
+    quotation that is acceptable, and it is why internal costs are never in the response. For anything more
+    sensitive I would add a one-time code to the customer's phone.</p>
   </div>
 
   <div class="qa">
     <p class="q">How does the portal stay in sync with the dashboard?</p>
-    <div class="ans mine"><span class="k">Your example</span>
-      <p>"It's a single page rendering one of ten panels, and <b>the API derives the stage</b> from backend
-      state on every call &mdash; login, select enquiry, details, survey method, self survey, awaiting quotation,
-      quotation, booking, tracking, documents."</p>
-      <p>"The client has <b>no journey state machine</b>. That's deliberate: two state machines describing the
-      same journey will drift, and the customer's view disagreeing with the vendor's dashboard is exactly the
-      bug you can't debug from a support call."</p>
-      <p>"Same instinct elsewhere: customer-facing line labels derive from <code>line.key</code>, never the
-      vendor-editable label &mdash; so 'packing' always reads as 'Packaging'. Move statuses become customer words
-      in <b>one shared function</b>. And customer messages never show unpriced ₹0 lines: the vendor sees gaps
-      on the desk, but a customer would read a zero as 'free'."</p>
-    </div>
+    <p>"It reads the same records through the same API &mdash; there is no separate copy of the data. When the
+    vendor updates a quotation, the customer's next page load shows it."</p>
+    <p>"What the portal returns is a deliberately smaller shape: the customer sees the price and the details of
+    their move, and never the internal cost or anything about other customers."</p>
   </div>
 
   <div class="qa">
-    <p class="q">What happens to the portal when a vendor is suspended?</p>
-    <div class="ans mine"><span class="k">Your example</span>
-      <p>"It closes with a neutral 'temporarily unavailable' and <b>never mentions billing</b> &mdash; the
-      customer isn't a party to the vendor's subscription with us. Telling them would be leaking a commercial
-      relationship they have nothing to do with."</p>
-      <p>"On the vendor side, suspension means writes return 403 but <b>reads still work</b>, so they can get
-      their data out rather than being locked out of their own business."</p>
-    </div>
+    <p class="q">What happens to the portal if a company is suspended?</p>
+    <p>"It stops working immediately, because the check happens on the request, not when the link was
+    created."</p>
+    <p>"Every portal request looks up the company and checks it is active. A suspended company's links return
+    a clear message rather than data. If the check had happened when the link was made, old links would keep
+    working forever."</p>
   </div>
 
-  <h3>Front-end conventions</h3>
+  <h3>The front end</h3>
 
   <div class="qa">
     <p class="q">What rules does the front end hold to?</p>
-    <div class="ans mine"><span class="k">Your example</span>
-      <p>"Four, and each closes a specific failure. <b>No <code>fetch</code> in a component, ever</b> &mdash; data
-      flows through query hooks that call one client. <b><code>api-client.ts</code> is the single HTTP
-      boundary</b>, and it converts every failure &mdash; including a request that never reached the API &mdash; into
-      the shared error type, so components branch on a <code>code</code> like <code>MARGIN_FLOOR</code> rather
-      than parsing message strings."</p>
-      <p>"<b>Retries are off for anything the API rejected deliberately</b> &mdash; replaying a 401 or a
-      rate-limited OTP would burn the user's remaining attempts. And <b>status is never PATCHed from the
-      client</b>: each transition has its own endpoint so the server runs <code>assertTransition</code>. If
-      the client could set status directly, the state machine would be advisory."</p>
-    </div>
+    <ul>
+      <li><b>Types and schemas come from the shared package.</b> Nothing about the API shape is retyped by
+      hand.</li>
+      <li><b>Components never call the API directly.</b> Every endpoint has a hook, so a change to an endpoint
+      is one file.</li>
+      <li><b>Forms validate with the same schema the server uses</b>, so the two cannot disagree about what is
+      valid.</li>
+      <li><b>Server data lives in the query cache</b>, not in component state, so it is not copied in three
+      places.</li>
+    </ul>
   </div>
 
   <div class="qa">
     <p class="q">Does the front end calculate anything?</p>
-    <div class="ans mine"><span class="k">Your example</span>
-      <p>"<b>These screens compute no money.</b> Line items, totals, margin, and floor refusals all come from
-      the API and are rendered verbatim. The only shared thing is the <em>formatters</em> &mdash;
-      <code>formatPaise</code>, <code>formatCft</code>, <code>formatDate</code> from the shared package, never
-      hand-formatted."</p>
-      <p>"That's a deliberate line. The moment the client can compute a total, you have two implementations of
-      pricing, and they will disagree &mdash; usually in a rounding case, usually in front of a customer. Sharing
-      the <em>formatting</em> is safe; sharing the <em>calculation</em> would mean shipping the cost basis to
-      the browser, which is exactly the thing that must never leave the server."</p>
-    </div>
-    <div class="ans why"><span class="k">Why this is a strong answer</span>
-      <p>It's a correctness argument <em>and</em> a security argument in one. The cost basis is what the margin
-      floor is computed against &mdash; if the browser could calculate margin, the browser would know the vendor's
-      costs.</p>
-    </div>
+    <p>"It shows a live price preview while a quotation is being built, but it does not have its own copy of
+    the maths. It calls the same shared function the server uses."</p>
+    <p>"And the preview is never what gets saved. The server recalculates from the raw inputs when the
+    quotation is created, so a modified browser cannot produce a cheaper quotation."</p>
+    <p class="fu">That is the sentence to say: <b>the browser calculates for display, the server calculates for
+    truth.</b></p>
   </div>
 
+
+  <h3>Dashboard, design and testing</h3>
+
   <div class="qa">
-    <p class="q">How do you keep dashboard numbers honest?</p>
-    <div class="ans mine"><span class="k">Your example</span>
-      <p>"Every card is a <b>link carrying its own filter</b>. The 'quotations awaiting response' card links to
-      the list with that exact <code>?status=</code> set."</p>
-      <p>"So the number and the list it opens are <b>one query asked twice</b> &mdash; they cannot disagree. The
-      failure mode I was avoiding is the classic one: a card counts with one predicate, the list filters with
-      a slightly different one, the numbers drift, and nobody trusts the dashboard again."</p>
-    </div>
+    <p class="q">How do you keep the dashboard numbers honest?</p>
+    <p>"Every card on the dashboard is a link that carries its own filter. The card that says 'quotations
+    awaiting response' links to the list with exactly that filter applied."</p>
+    <p>"So the number and the list it opens are the same question asked twice. They cannot disagree."</p>
+    <p>"The problem I was avoiding is the common one: the card counts with one rule, the list filters with a
+    slightly different rule, the two drift apart, and then nobody trusts the dashboard at all."</p>
   </div>
 
   <div class="qa">
     <p class="q">How is the design system enforced?</p>
-    <div class="ans mine"><span class="k">Your example</span>
-      <p>"<b>No raw hex in components.</b> A token file is the source of colour truth, and Tailwind's theme is
-      built from CSS variables rather than hardcoded values."</p>
-      <p>"The part I'd point at is that <b>a unit test asserts every WCAG contrast pair against that token
-      file</b> &mdash; so editing a colour fails the build unless the ratio still passes AA. Accessibility stops
-      being something you audit occasionally and becomes something you can't accidentally break."</p>
-      <p>"Dark-first, one primary, visible focus rings, 44 to 48 pixel touch targets, reduced motion
-      respected, and usable at 360 pixels on a budget Android browser &mdash; because that's genuinely what the
-      customer side runs on."</p>
-    </div>
+    <p>"No colour is written directly in a component. There is one file that defines the colours, and
+    everything reads from it."</p>
+    <p>"The part I would point at is that a test checks the contrast of every colour pair against that file.
+    If someone changes a colour and it becomes hard to read, the build fails. Accessibility stops being
+    something you check occasionally and becomes something you cannot accidentally break."</p>
+    <p>"The rest is practical: visible focus outlines, touch targets around 44 pixels, and it has to work on a
+    360-pixel budget Android phone &mdash; because that is genuinely what customers open the portal on."</p>
   </div>
-
-  <h3>Testing</h3>
 
   <div class="qa">
     <p class="q">How is this tested?</p>
-    <div class="ans mine"><span class="k">Your example</span>
-      <p>"About 1,400 automated tests: ~1,000 API integration tests against a real in-memory replica set,
-      ~250 web component tests, ~180 on the shared package &mdash; math, transitions, schemas, formatters.
-      <code>npm run check</code> is format, lint, typecheck and test, and CI fails on any of them. Strict
-      TypeScript with <b>no <code>any</code></b> &mdash; <code>unknown</code> plus narrowing."</p>
-      <p>"The tests worth naming are the ones that exist because of a specific rule: <b>tenant isolation</b>
-      across every query path; the <b>storage-key guard</b> that fails on any value starting with
-      <code>companies/</code>; a <b>contrast test</b> asserting every WCAG pair against the design token file;
-      <b>counter concurrency</b> proving no gaps in serial numbers under parallel writes; the <b>margin
-      invariant</b> as a property test; and a <b>search latency</b> test requiring <code>explain()</code> to
-      show an index scan rather than a collection scan on 10,000 customers."</p>
-    </div>
-    <div class="ans why"><span class="k">The infrastructure detail</span>
-      <p>"Each API test file boots its own in-memory replica set, so the Vitest fork pool is <b>capped</b> &mdash;
-      uncapped, Turbo ran workspaces in parallel, exhausted the machine and mongod died with an assertion."
-      A small, real, specific war story about test infrastructure. Interviewers like these because you can't
-      invent them.</p>
-    </div>
-  </div>
-
-  <h3>What's not built, and what you'd change</h3>
-
-  <div class="warnbox">
-    <span class="lab">Volunteer these &mdash; being caught out is worse</span>
-    <p><b>Rate-card values are client-supplied placeholders</b>, which is why a quotation can't be sent off a
-    placeholder card. <b>The dev box serves plain HTTP</b> without the Cloudflare Tunnel because there's no
-    domain yet &mdash; flagged for production cutover, since cookies and OTPs in the clear isn't acceptable in
-    production. <b>Light theme, storage-in-transit, photo recognition and push notifications are phase 2</b> &mdash;
-    and <code>in_storage</code> is defined but unreachable in the state machine, so it can be added without a
-    migration.</p>
+    <p>"Around 1,400 automated tests. Most are API tests that run real requests against a real test database,
+    then component tests on the front end, and tests on the shared package &mdash; the money maths, the status
+    rules, the schemas."</p>
+    <p>"One command runs formatting, linting, type checking and tests, and the pipeline fails on any of
+    them."</p>
+    <p>"The tests worth naming are the ones that exist because of a specific bug: one company cannot read
+    another's data, no internal storage key appears in any response, colour contrast still passes, and the
+    margin floor holds no matter what numbers you throw at it."</p>
+    <p class="fu">Naming tests that exist <b>because something went wrong</b> is much stronger than quoting a
+    coverage percentage.</p>
   </div>
 
   <div class="qa">
     <p class="q">What would you do differently?</p>
-    <div class="ans mine"><span class="k">Your example</span>
-      <p>"Three things. <b>The storage-key rule should have been at the boundary from day one</b> &mdash; I wrote
-      it as a convention and then found six violations, which is the convention telling me it was the wrong
-      shape."</p>
-      <p>"<b>PDF generation runs Playwright in-process</b>, which spawns a browser per document. It's fine at
-      current volume and it's the first thing I'd move behind a queue, because it's memory-heavy and
-      unbounded."</p>
-      <p>"And <b>the floors concept should have existed alongside the gates from the start</b> &mdash; I modelled
-      transitions carefully and then realised I'd said nothing about when data may be written, which is half
-      of what a workflow actually is."</p>
-    </div>
+    <p>"Three things."</p>
+    <p>"<b>The storage-key rule should have been automatic from day one.</b> I wrote it as a convention and
+    then found six places breaking it. Six violations is the convention telling me it was the wrong shape."</p>
+    <p>"<b>PDF generation should be on a queue.</b> Right now it runs inside the request and starts a browser
+    for each document. It is fine at this volume, but it is memory-heavy and it is the first thing I would
+    move."</p>
+    <p>"<b>The money side would be better in SQL.</b> Invoices, payments and adjustments change together, and
+    that is what SQL is for."</p>
   </div>
 
-  <h3>Facts to memorise</h3>
-  <div class="tablewrap">
-  <table>
-    <tbody>
-      <tr><td>Stack</td><td>React 18 · Vite · TypeScript strict · Tailwind · TanStack Query · Node 22 · Express 5 · Mongoose 8 · Zod</td></tr>
-      <tr><td>Monorepo</td><td>npm workspaces + Turborepo · <code>apps/web</code>, <code>apps/api</code>, <code>packages/shared</code></td></tr>
-      <tr><td>Size</td><td>~190 API files across 29 modules · ~150 web files · ~60 shared files · ~1,400 tests · 13 spec documents</td></tr>
-      <tr><td>Tokens</td><td>access 15 min · refresh 30 d rotating · customer cookie 30 d · a separate secret per purpose</td></tr>
-      <tr><td>OTP</td><td>6 digits · 5-min expiry · 5 attempts · 30-s resend · 5/hour/number · stored hashed</td></tr>
-      <tr><td>Money</td><td>integer paise everywhere · margin floor 20% · token 10% · fuel surcharge 15% of transportation</td></tr>
-      <tr><td>CFT</td><td>vehicle suggestion = smallest with <code>capacityCft ≥ totalCft × 1.1</code></td></tr>
-      <tr><td>Subscription</td><td>90-day trial → 7-day grace → suspended · nightly job-locked idempotent cron · company timezone</td></tr>
-      <tr><td>Documents</td><td>8 PDFs via Handlebars → Playwright · idempotent per content hash · private R2 bucket</td></tr>
-      <tr><td>Encryption</td><td>AES-256-GCM · envelope <code>v1:iv:tag:ciphertext</code> · Aadhaar + payment details only</td></tr>
-      <tr><td>Error codes</td><td><code>VALIDATION_FAILED · UNAUTHORIZED · FORBIDDEN · NOT_FOUND · CONFLICT_STATE · MARGIN_FLOOR · TENANT_MISMATCH · IDEMPOTENT_REPLAY · RATE_LIMITED</code></td></tr>
-    </tbody>
-  </table>
-  </div>
-
-  <h3>Which project to lead with</h3>
-  <div class="tablewrap">
-  <table>
-    <thead><tr><th>If they ask about…</th><th>Use</th></tr></thead>
-    <tbody>
-      <tr><td>Multi-tenancy, SaaS, isolation</td><td><b>Onsite</b> &mdash; no contest</td></tr>
-      <tr><td>Payments, escrow, gateways, ledgers</td><td><b>Workzaa</b></td></tr>
-      <tr><td>A security bug you found</td><td>Either &mdash; storage keys, or client-asserted escrow</td></tr>
-      <tr><td>Architecture and code organisation</td><td><b>Onsite</b> &mdash; monorepo, shared contract, layered modules</td></tr>
-      <tr><td>Testing discipline</td><td><b>Onsite</b> &mdash; 1,400 tests, property and guard tests</td></tr>
-      <tr><td>Concurrency and race conditions</td><td><b>Workzaa</b> &mdash; the withdrawal race</td></tr>
-      <tr><td>Domain modelling, workflows</td><td><b>Onsite</b> &mdash; state machines and floors</td></tr>
-      <tr><td>Infrastructure and an incident</td><td><b>Workzaa</b> &mdash; the memory-exhaustion outage</td></tr>
-      <tr><td>Product judgement</td><td><b>Onsite</b> &mdash; no negotiation, one link per vendor, what not to encrypt</td></tr>
-    </tbody>
-  </table>
-  </div>
-
-  <div class="hi">
-    <span class="lab">Hinglish &mdash; is project ko kaise present karo</span>
-    <p>Ye project Workzaa se <b>zyada strong</b> hai interview ke liye, khaas kar architecture wale sawaalon
-    mein. Wajah: multi-tenancy, shared contract package, aur 1,400 test.</p>
-    <p><b>Shuru mein ye line bolo:</b> "khatarnaak cheezein humne <b>impossible</b> banayi hain, sirf mana
-    nahi kiya." Tenancy plugin hai, convention nahi. Status ek hi function se badalta hai. Storage keys
-    boundary pe sign hoti hain, har jagah alag-alag nahi. Ye ek soch hai, aur tumne usko <b>chaar baar</b>
-    sabit kiya hai.</p>
-    <p><b>Story A (storage keys) sabse pehle sunao.</b> Chh jagah leak mili &mdash; par asli baat ye hai ki tumne
-    chh jagah theek nahi ki, <b>rule ki jagah badal di</b> taaki dobara ho hi na sake. Yahi senior wali soch
-    hai.</p>
-    <p><b>Multi-tenancy ka sawaal pakka aayega.</b> Ratt lo: plugin har query hook karta hai, context
-    AsyncLocalStorage se aata hai, context nahi hai to <b>error</b>, aur filter <code>$and</code> se lagta hai
-    taaki koi apna <code>companyId</code> daal ke dusre ka data na dekh le.</p>
-    <p>Aur <b>jo nahi bana</b> wo khud bolo &mdash; placeholder rate card, dev pe plain HTTP, phase 2 features.
-    Khud bolne se imaandaar lagta hai, pakde jaane se ulta.</p>
+  <div class="warnbox">
+    <span class="lab">Before you talk about this project</span>
+    <p><b>Lead with the through-line:</b> the risky things were made impossible rather than discouraged. Then
+    prove it with Story A, the file links.</p>
+    <p><b>Have the four stories ready.</b> They cover nearly every "tell me about a time" question: a bug you
+    found, something you got wrong, a rule you enforced, a gap in your own design.</p>
+    <p><b>Be honest about MongoDB and money.</b> Saying SQL would suit the billing side better, and explaining
+    what you did instead, is stronger than defending the choice.</p>
   </div>
