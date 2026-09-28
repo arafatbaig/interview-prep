@@ -14,7 +14,6 @@ import ChecklistHydrator from '@/components/ChecklistHydrator';
 import Enhance from '@/components/Enhance';
 import TopicNav from '@/components/TopicNav';
 import Practice from '@/components/Practice';
-import ReadAloud from '@/components/ReadAloud';
 
 const BOOK = 'dsa' as const;
 
@@ -73,7 +72,6 @@ export default async function SectionPage({
       </div>
 
       <div className="book" dangerouslySetInnerHTML={{ __html: html }} />
-      <ReadAloud />
       <ChecklistHydrator sectionId={`${BOOK}/${slug}`} />
 
       <DoneToggle id={`${BOOK}/${slug}`} />
