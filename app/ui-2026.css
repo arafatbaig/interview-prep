@@ -758,3 +758,91 @@ html, body { max-width: 100%; }
   border-radius: 12px;
   touch-action: manipulation;
 }
+
+/* ---------------------------------------------------------------
+   22. ONE SHAPE FOR EVERY ANSWER
+
+   Answers were arriving in different shapes — some opening with a
+   paragraph, some straight into a bullet list — so two questions
+   side by side looked like two different documents.
+
+   Now every answer reads the same way: the opening line is the
+   biggest thing after the question, and whatever follows (more
+   paragraphs, bullets, code) is visibly secondary and evenly
+   spaced.
+   --------------------------------------------------------------- */
+
+/* The opening line of an answer — the part you would actually say. */
+/* The question is itself a <p class="q">, so :first-of-type selects the
+   question and the rule matched nothing. The opening line is simply the
+   element straight after the question. */
+.book .qa > .q + p,
+.book .qa > .q + ul > li:first-child,
+.book .qa > .q + ol > li:first-child {
+  font-size: calc(var(--read) * 1.02);
+  font-weight: 500;
+  color: var(--ink);
+  line-height: 1.6;
+}
+
+/* Everything after it sits one step quieter, at one rhythm. */
+.book .qa > p:not(.q):not(.fu):not(.qlinks) {
+  margin: 0 0 14px;
+}
+.book .qa > ul,
+.book .qa > ol {
+  margin: 0 0 16px;
+  padding-left: 0;
+  list-style: none;
+}
+.book .qa > ul > li,
+.book .qa > ol > li {
+  position: relative;
+  padding-left: 26px;
+  margin: 0 0 10px;
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+/* A marker that lines up with the text, rather than a stray dot. */
+.book .qa > ul > li::before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: calc(var(--read) * 0.62);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: .65;
+}
+.book .qa > ol {
+  counter-reset: astep;
+}
+.book .qa > ol > li {
+  counter-increment: astep;
+}
+.book .qa > ol > li::before {
+  content: counter(astep);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 19px;
+  text-align: center;
+  font: 600 calc(var(--read) * .74)/1.75 "IBM Plex Mono", ui-monospace, monospace;
+  color: var(--accent);
+}
+
+/* Code sits between paragraphs at the same rhythm, not jammed against them. */
+.book .qa pre { margin: 4px 0 16px; }
+
+/* The follow-up note is the quietest thing in the block. */
+.book .qa > .fu {
+  font-size: calc(var(--read) * .92);
+  margin: 4px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule-soft);
+}
+
+/* Nothing in an answer should sit flush against the next question. */
+.book .qa { padding-bottom: 6px; }
