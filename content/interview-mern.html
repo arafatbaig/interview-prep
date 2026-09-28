@@ -7,118 +7,120 @@
 
   <div class="qa">
     <p class="q">What are the different data types in JavaScript?</p>
-    <p>JavaScript has <b>eight</b> data types. Seven are <b>primitives</b>: <code>string</code>,
-    <code>number</code>, <code>bigint</code>, <code>boolean</code>, <code>undefined</code>,
-    <code>null</code> and <code>symbol</code>. The eighth is <b>object</b>, which covers arrays, functions,
-    dates and plain objects.</p>
-    <p>The difference that matters: primitives are copied <b>by value</b> and cannot be changed, while
-    objects are passed <b>by reference</b> &mdash; two variables can point at the same object, so changing it
-    through one changes it for both.</p>
+    <p>There are eight. Seven are <b>primitives</b>: <code>string</code>, <code>number</code>,
+    <code>bigint</code>, <code>boolean</code>, <code>undefined</code>, <code>null</code> and
+    <code>symbol</code>. The eighth is <b>object</b>, which covers arrays, functions and dates too.</p>
+    <p>The difference that matters in an interview is how they are copied.</p>
+    <p>A primitive is copied by value. If you assign it to another variable, you get a separate copy.</p>
+    <p>An object is copied by reference. Both variables point at the same thing, so changing it through one
+    changes it for the other.</p>
 <pre><code>typeof "hi"      <span class="c">// "string"</span>
 typeof 42        <span class="c">// "number"</span>
-typeof null      <span class="c">// "object"  ← a famous old bug, null is a primitive</span>
-typeof []        <span class="c">// "object"  ← use Array.isArray() for arrays</span></code></pre>
+typeof null      <span class="c">// "object" — a famous old bug. null is a primitive.</span>
+typeof []        <span class="c">// "object" — use Array.isArray() to check for arrays</span></code></pre>
     <p class="qlinks"><span>Read more</span><a href="https://duckduckgo.com/?q=site%3Ageeksforgeeks.org%20JavaScript%20Fundamentals%20What%20are%20the%20different%20data%20types%20in%20JavaScript%3F" target="_blank" rel="noopener">GfG</a><a href="https://duckduckgo.com/?q=JavaScript%20Fundamentals%20What%20are%20the%20different%20data%20types%20in%20JavaScript%3F%20interview%20answer" target="_blank" rel="noopener">Search</a></p>
   </div>
 
   <div class="qa">
     <p class="q">Explain the difference between <code>var</code>, <code>let</code> and <code>const</code>.</p>
-    <p><code>var</code> is <b>function-scoped</b>, can be re-declared, and is hoisted with the value
-    <code>undefined</code>. <code>let</code> and <code>const</code> are <b>block-scoped</b> &mdash; they only
-    exist inside the <code>{ }</code> they were declared in &mdash; and cannot be used before the line that
-    declares them.</p>
-    <p><code>let</code> can be reassigned; <code>const</code> cannot. But <code>const</code> does not make an
-    object frozen &mdash; you can still change its properties, you just cannot point the variable at a new
-    value.</p>
+    <p><code>var</code> is function-scoped. It exists everywhere inside the function it was declared in, even
+    outside the <code>if</code> or loop you wrote it in.</p>
+    <p><code>let</code> and <code>const</code> are block-scoped. They only exist inside the nearest
+    <code>{ }</code> braces.</p>
+    <p><code>let</code> can be given a new value. <code>const</code> cannot.</p>
+    <p>But <code>const</code> does not freeze an object. You can still change what is inside it. You just
+    cannot point the variable at something else.</p>
 <pre><code>const user = { name: "Ali" };
-user.name = "Sara";   <span class="c">// allowed — the object changed</span>
-user = {};            <span class="c">// TypeError — the binding cannot change</span></code></pre>
-    <p class="fu"><b>What I use:</b> <code>const</code> by default, <code>let</code> when the value must
-    change, and never <code>var</code> in new code.</p>
+user.name = "Sara";   <span class="c">// fine — the object changed</span>
+user = {};            <span class="c">// error — the variable cannot be reassigned</span></code></pre>
+    <p class="fu"><b>What to say you use:</b> <code>const</code> by default, <code>let</code> when the value
+    has to change, and never <code>var</code> in new code.</p>
     <p class="qlinks"><span>Read more</span><a href="https://duckduckgo.com/?q=site%3Ageeksforgeeks.org%20JavaScript%20Fundamentals%20Explain%20the%20difference%20between%20var%2C%20let%20and%20const." target="_blank" rel="noopener">GfG</a><a href="https://duckduckgo.com/?q=JavaScript%20Fundamentals%20Explain%20the%20difference%20between%20var%2C%20let%20and%20const.%20interview%20answer" target="_blank" rel="noopener">Search</a></p>
   </div>
 
   <div class="qa">
     <p class="q">What is hoisting in JavaScript?</p>
-    <p>Hoisting means JavaScript registers declarations <b>before</b> it runs the code, so it behaves as if
-    they were moved to the top of their scope.</p>
-    <p>Function declarations are fully hoisted &mdash; you can call them before they appear. <code>var</code>
-    is hoisted but set to <code>undefined</code>. <code>let</code> and <code>const</code> are hoisted too,
-    but you get an error if you touch them before the declaration &mdash; that gap is called the
-    <b>temporal dead zone</b>.</p>
-<pre><code>sayHi();              <span class="c">// works — function declarations are hoisted</span>
+    <p>Before JavaScript runs your code, it first goes through and registers all the declarations. So it
+    behaves as if they were moved to the top.</p>
+    <p>Function declarations are fully hoisted, so you can call one before the line that defines it.</p>
+    <p><code>var</code> is hoisted, but its value is not. Until the assignment runs, it is
+    <code>undefined</code>.</p>
+    <p><code>let</code> and <code>const</code> are hoisted too, but you cannot use them before their line.
+    Trying throws an error. That gap has a name: the <b>temporal dead zone</b>.</p>
+<pre><code>sayHi();              <span class="c">// works</span>
 function sayHi() {}
 
 console.log(a);       <span class="c">// undefined</span>
 var a = 1;
 
-console.log(b);       <span class="c">// ReferenceError — temporal dead zone</span>
+console.log(b);       <span class="c">// ReferenceError</span>
 let b = 2;</code></pre>
     <p class="qlinks"><span>Read more</span><a href="https://duckduckgo.com/?q=site%3Ageeksforgeeks.org%20JavaScript%20Fundamentals%20What%20is%20hoisting%20in%20JavaScript%3F" target="_blank" rel="noopener">GfG</a><a href="https://duckduckgo.com/?q=JavaScript%20Fundamentals%20What%20is%20hoisting%20in%20JavaScript%3F%20interview%20answer" target="_blank" rel="noopener">Search</a></p>
   </div>
 
   <div class="qa">
     <p class="q">What are closures? Provide an example.</p>
-    <p>A closure is a function that <b>remembers the variables from where it was created</b>, even after that
-    outer function has finished running.</p>
+    <p>A closure is a function that remembers the variables around it, even after the outer function has
+    already finished.</p>
 <pre><code>function makeCounter() {
-  let count = 0;                 <span class="c">// private — nothing outside can touch it</span>
+  let count = 0;            <span class="c">// nothing outside can touch this</span>
   return () =&gt; ++count;
 }
+
 const next = makeCounter();
-next(); <span class="c">// 1</span>
-next(); <span class="c">// 2  ← it still remembers count</span></code></pre>
-    <p>They are used everywhere: private data, function factories, event handlers, and in React every hook
-    callback is a closure over that render's props and state.</p>
+next();  <span class="c">// 1</span>
+next();  <span class="c">// 2  ← it still remembers count</span></code></pre>
+    <p>Why it matters: it is how you get private data in JavaScript. It is also why event handlers and
+    callbacks can still see the variables they were created with.</p>
+    <p class="fu">In React, every function inside a component is a closure over that render's props and
+    state. That is the cause of the classic "stale value" bug.</p>
     <p class="qlinks"><span>Read more</span><a href="https://duckduckgo.com/?q=site%3Ageeksforgeeks.org%20JavaScript%20Fundamentals%20What%20are%20closures%3F%20Provide%20an%20example." target="_blank" rel="noopener">GfG</a><a href="https://duckduckgo.com/?q=JavaScript%20Fundamentals%20What%20are%20closures%3F%20Provide%20an%20example.%20interview%20answer" target="_blank" rel="noopener">Search</a></p>
   </div>
 
   <div class="qa">
     <p class="q">Explain the difference between <code>==</code> and <code>===</code>.</p>
-    <p><code>===</code> is <b>strict equality</b>: it checks the value and the type, with no conversion.
-    <code>==</code> is <b>loose equality</b>: it converts the types first and then compares, which gives
-    surprising results.</p>
-<pre><code>0 == "0"            <span class="c">// true  — string converted to number</span>
+    <p><code>===</code> compares the value and the type. No conversion happens.</p>
+    <p><code>==</code> converts the types first, then compares. That gives results people do not expect.</p>
+<pre><code>0 == "0"            <span class="c">// true  — the string became a number</span>
 0 === "0"           <span class="c">// false — different types</span>
 null == undefined   <span class="c">// true</span>
 null === undefined  <span class="c">// false</span></code></pre>
-    <p class="fu"><b>My rule:</b> always <code>===</code>. The one common exception is
-    <code>x == null</code>, which checks for both <code>null</code> and <code>undefined</code> in one go.</p>
+    <p class="fu"><b>The rule:</b> always use <code>===</code>. The one useful exception is
+    <code>x == null</code>, which checks for <code>null</code> and <code>undefined</code> together.</p>
     <p class="qlinks"><span>Read more</span><a href="https://duckduckgo.com/?q=site%3Ageeksforgeeks.org%20JavaScript%20Fundamentals%20Explain%20the%20difference%20between%20%3D%3D%20and%20%3D%3D%3D." target="_blank" rel="noopener">GfG</a><a href="https://duckduckgo.com/?q=JavaScript%20Fundamentals%20Explain%20the%20difference%20between%20%3D%3D%20and%20%3D%3D%3D.%20interview%20answer" target="_blank" rel="noopener">Search</a></p>
   </div>
 
   <div class="qa">
     <p class="q">What is the <code>this</code> keyword and how does it work?</p>
-    <p><code>this</code> refers to the object that is <b>calling</b> the function, and it is decided at the
-    moment the function is called, not where it is written.</p>
+    <p><code>this</code> refers to whatever object called the function. It is decided when the function is
+    called, not where it was written.</p>
     <ul>
-      <li><b>Method call</b> <code>user.greet()</code> &rarr; <code>this</code> is <code>user</code>.</li>
-      <li><b>Plain call</b> <code>greet()</code> &rarr; <code>undefined</code> in strict mode.</li>
-      <li><b>With <code>new</code></b> &rarr; the newly created object.</li>
-      <li><b><code>call</code>, <code>apply</code>, <code>bind</code></b> &rarr; whatever you pass in.</li>
-      <li><b>Arrow functions</b> have no <code>this</code> of their own &mdash; they use the one from the
-      surrounding code.</li>
+      <li><code>user.greet()</code> &rarr; <code>this</code> is <code>user</code>.</li>
+      <li><code>greet()</code> on its own &rarr; <code>undefined</code> in strict mode.</li>
+      <li>Called with <code>new</code> &rarr; the new object being created.</li>
+      <li>With <code>call</code>, <code>apply</code> or <code>bind</code> &rarr; whatever you pass in.</li>
+      <li>An arrow function has no <code>this</code> of its own. It uses the one from the code around it.</li>
     </ul>
 <pre><code>const user = { name: "Ali", greet() { return this.name; } };
 const fn = user.greet;
-fn();   <span class="c">// undefined — lost its object when detached</span></code></pre>
+fn();   <span class="c">// undefined — it lost its object when we pulled it out</span></code></pre>
     <p class="qlinks"><span>Read more</span><a href="https://duckduckgo.com/?q=site%3Ageeksforgeeks.org%20JavaScript%20Fundamentals%20What%20is%20the%20this%20keyword%20and%20how%20does%20it%20work%3F" target="_blank" rel="noopener">GfG</a><a href="https://duckduckgo.com/?q=JavaScript%20Fundamentals%20What%20is%20the%20this%20keyword%20and%20how%20does%20it%20work%3F%20interview%20answer" target="_blank" rel="noopener">Search</a></p>
   </div>
 
   <div class="qa">
     <p class="q">What are arrow functions and how do they differ from regular functions?</p>
-    <p>Arrow functions are a shorter way to write functions: <code>(a, b) =&gt; a + b</code>. The real
-    differences are in behaviour, not just syntax:</p>
+    <p>Arrow functions are a shorter way to write a function: <code>(a, b) =&gt; a + b</code>.</p>
+    <p>The real differences are not about length.</p>
     <ul>
-      <li>No own <code>this</code> &mdash; they take it from the surrounding scope. That makes them perfect
-      for callbacks, and wrong for object methods.</li>
-      <li>No <code>arguments</code> object &mdash; use rest parameters <code>(...args)</code> instead.</li>
-      <li>Cannot be used as constructors with <code>new</code>.</li>
+      <li>They have no <code>this</code> of their own, so they take it from the surrounding code. That makes
+      them good for callbacks and wrong for object methods.</li>
+      <li>They have no <code>arguments</code> object. Use <code>(...args)</code> instead.</li>
+      <li>They cannot be used with <code>new</code>.</li>
     </ul>
 <pre><code>class Timer {
   seconds = 0;
   start() {
-    setInterval(() =&gt; this.seconds++, 1000);  <span class="c">// arrow keeps "this" = the Timer</span>
+    setInterval(() =&gt; this.seconds++, 1000);   <span class="c">// arrow keeps "this" as the Timer</span>
   }
 }</code></pre>
     <p class="qlinks"><span>Read more</span><a href="https://duckduckgo.com/?q=site%3Ageeksforgeeks.org%20JavaScript%20Fundamentals%20What%20are%20arrow%20functions%20and%20how%20do%20they%20differ%20from%20regular%20functions%3F" target="_blank" rel="noopener">GfG</a><a href="https://duckduckgo.com/?q=JavaScript%20Fundamentals%20What%20are%20arrow%20functions%20and%20how%20do%20they%20differ%20from%20regular%20functions%3F%20interview%20answer" target="_blank" rel="noopener">Search</a></p>
@@ -126,43 +128,43 @@ fn();   <span class="c">// undefined — lost its object when detached</span></c
 
   <div class="qa">
     <p class="q">Explain event bubbling and event capturing.</p>
-    <p>When you click an element, the event travels in three phases. First <b>capturing</b>: from the window
-    down to the target. Then the <b>target</b> itself. Then <b>bubbling</b>: back up from the target to the
-    window.</p>
-    <p>By default listeners run during <b>bubbling</b>, so a click on a button also triggers a click listener
-    on its parent div. You can listen during capturing by passing <code>{ capture: true }</code>, and stop the
-    event travelling with <code>event.stopPropagation()</code>.</p>
-<pre><code><span class="c">// event delegation — one listener handles every row, even rows added later</span>
-list.addEventListener("click", (e) =&gt; {
+    <p>When you click something, the event travels in three stages.</p>
+    <p>First it goes <b>down</b> from the window to the element you clicked. That is capturing. Then it
+    reaches the target. Then it travels back <b>up</b> to the window. That is bubbling.</p>
+    <p>Listeners run on the way up by default. So clicking a button also triggers a click listener on the div
+    around it.</p>
+    <p><b>Event delegation</b> uses this on purpose: put one listener on the container and check what was
+    actually clicked. Fewer listeners, and it works for rows added later.</p>
+<pre><code>list.addEventListener("click", (e) =&gt; {
   const row = e.target.closest("li");
   if (row) select(row.dataset.id);
 });</code></pre>
+    <p class="fu"><code>stopPropagation()</code> stops the travelling. <code>preventDefault()</code> stops
+    the browser's default action, like following a link. Different things.</p>
     <p class="qlinks"><span>Read more</span><a href="https://duckduckgo.com/?q=site%3Ageeksforgeeks.org%20JavaScript%20Fundamentals%20Explain%20event%20bubbling%20and%20event%20capturing." target="_blank" rel="noopener">GfG</a><a href="https://duckduckgo.com/?q=JavaScript%20Fundamentals%20Explain%20event%20bubbling%20and%20event%20capturing.%20interview%20answer" target="_blank" rel="noopener">Search</a></p>
   </div>
 
   <div class="qa">
     <p class="q">What is the difference between <code>null</code> and <code>undefined</code>?</p>
-    <p><code>undefined</code> means <b>a value was never assigned</b> &mdash; it is what JavaScript gives you
-    for a declared variable with no value, a missing function argument, or a property that does not exist.</p>
-    <p><code>null</code> means <b>"intentionally empty"</b> &mdash; a developer set it on purpose to say there
-    is no value.</p>
-<pre><code>let a;              <span class="c">// undefined — nobody set it</span>
-let b = null;       <span class="c">// null — deliberately empty</span>
-typeof undefined    <span class="c">// "undefined"</span>
-typeof null         <span class="c">// "object" (historical bug)</span></code></pre>
+    <p><code>undefined</code> means nobody has set a value. You get it from a variable that was declared but
+    not assigned, a missing function argument, or a property that does not exist.</p>
+    <p><code>null</code> means someone set it to empty on purpose.</p>
+<pre><code>let a;           <span class="c">// undefined — nobody set it</span>
+let b = null;    <span class="c">// null — deliberately empty</span></code></pre>
+    <p class="fu">If asked why <code>typeof null</code> is <code>"object"</code>: it is a bug from the first
+    version of JavaScript that can never be fixed, because too much code depends on it.</p>
     <p class="qlinks"><span>Read more</span><a href="https://duckduckgo.com/?q=site%3Ageeksforgeeks.org%20JavaScript%20Fundamentals%20What%20is%20the%20difference%20between%20null%20and%20undefined%3F" target="_blank" rel="noopener">GfG</a><a href="https://duckduckgo.com/?q=JavaScript%20Fundamentals%20What%20is%20the%20difference%20between%20null%20and%20undefined%3F%20interview%20answer" target="_blank" rel="noopener">Search</a></p>
   </div>
 
   <div class="qa">
     <p class="q">What are template literals and their advantages?</p>
-    <p>Template literals are strings written with backticks. They let you put variables and expressions
-    directly inside with <code>${ }</code>, write multi-line strings without <code>\n</code>, and avoid messy
-    <code>+</code> concatenation.</p>
+    <p>Strings written with backticks. They let you put variables straight inside with <code>${ }</code>, and
+    write across several lines without <code>\n</code>.</p>
 <pre><code>const name = "Ali", items = 3;
 const msg = `Hi ${name}, you have ${items * 2} points.
 See you soon.`;</code></pre>
-    <p>There are also <b>tagged templates</b>, where a function processes the string &mdash; that is how
-    libraries like styled-components work.</p>
+    <p>The advantage is readability. Joining strings with <code>+</code> gets hard to read quickly, and this
+    does not.</p>
     <p class="qlinks"><span>Read more</span><a href="https://duckduckgo.com/?q=site%3Ageeksforgeeks.org%20JavaScript%20Fundamentals%20What%20are%20template%20literals%20and%20their%20advantages%3F" target="_blank" rel="noopener">GfG</a><a href="https://duckduckgo.com/?q=JavaScript%20Fundamentals%20What%20are%20template%20literals%20and%20their%20advantages%3F%20interview%20answer" target="_blank" rel="noopener">Search</a></p>
   </div>
 
@@ -170,65 +172,67 @@ See you soon.`;</code></pre>
 
   <div class="qa">
     <p class="q">Explain prototypal inheritance in JavaScript.</p>
-    <p>Every object has a hidden link to another object called its <b>prototype</b>. When you read a property
-    that the object does not have, JavaScript looks at the prototype, then the prototype's prototype, and so
-    on &mdash; this is the <b>prototype chain</b>.</p>
-    <p>That is how inheritance works in JavaScript: objects inherit directly from other objects. The
-    <code>class</code> keyword is just nicer syntax on top of this.</p>
+    <p>Every object has a hidden link to another object, called its <b>prototype</b>.</p>
+    <p>When you ask for a property the object does not have, JavaScript looks at the prototype. If it is not
+    there either, it looks at that object's prototype, and so on. That chain is how inheritance works here:
+    objects inherit from other objects.</p>
 <pre><code>const animal = { eats: true };
 const dog = Object.create(animal);   <span class="c">// dog's prototype is animal</span>
 dog.barks = true;
-dog.eats;   <span class="c">// true — found on the prototype</span>
-
-[1, 2].map  <span class="c">// map lives on Array.prototype, shared by every array</span></code></pre>
+dog.eats;   <span class="c">// true — found further up the chain</span></code></pre>
+    <p>It is also why every array has <code>map</code> without storing its own copy: <code>map</code> lives
+    on <code>Array.prototype</code>, shared by all arrays.</p>
+    <p class="fu">The <code>class</code> keyword does not change any of this. It is nicer syntax over the same
+    prototype system.</p>
     <p class="qlinks"><span>Read more</span><a href="https://duckduckgo.com/?q=site%3Ageeksforgeeks.org%20JavaScript%20Fundamentals%20Explain%20prototypal%20inheritance%20in%20JavaScript." target="_blank" rel="noopener">GfG</a><a href="https://duckduckgo.com/?q=JavaScript%20Fundamentals%20Explain%20prototypal%20inheritance%20in%20JavaScript.%20interview%20answer" target="_blank" rel="noopener">Search</a></p>
   </div>
 
   <div class="qa">
     <p class="q">What are Promises and how do they work?</p>
-    <p>A Promise is an object representing a value that will be available <b>later</b> &mdash; the result of
-    an async task like an API call. It is in one of three states: <b>pending</b>, <b>fulfilled</b> (success)
-    or <b>rejected</b> (failure). Once settled, it never changes.</p>
+    <p>A Promise is an object that stands for a value you do not have yet &mdash; usually the result of
+    something slow, like an API call.</p>
+    <p>It is in one of three states: <b>pending</b>, <b>fulfilled</b> (it worked) or <b>rejected</b> (it
+    failed). Once it settles, it never changes again.</p>
 <pre><code>fetch("/api/user")
-  .then(res =&gt; res.json())       <span class="c">// runs on success</span>
+  .then(res =&gt; res.json())        <span class="c">// runs if it worked</span>
   .then(user =&gt; show(user))
-  .catch(err =&gt; showError(err))  <span class="c">// catches any failure above</span>
-  .finally(() =&gt; hideSpinner());</code></pre>
-    <p>Useful helpers: <code>Promise.all</code> (wait for all, fail if one fails),
-    <code>Promise.allSettled</code> (wait for all, never fails), <code>Promise.race</code> and
-    <code>Promise.any</code>.</p>
+  .catch(err =&gt; showError(err))   <span class="c">// catches any failure above</span>
+  .finally(() =&gt; hideSpinner());  <span class="c">// runs either way</span></code></pre>
+    <p>Useful helpers: <code>Promise.all</code> waits for all of them and fails if any one fails.
+    <code>Promise.allSettled</code> waits for all and never fails. <code>Promise.race</code> takes whichever
+    finishes first.</p>
     <p class="qlinks"><span>Read more</span><a href="https://duckduckgo.com/?q=site%3Ageeksforgeeks.org%20JavaScript%20Fundamentals%20What%20are%20Promises%20and%20how%20do%20they%20work%3F" target="_blank" rel="noopener">GfG</a><a href="https://duckduckgo.com/?q=JavaScript%20Fundamentals%20What%20are%20Promises%20and%20how%20do%20they%20work%3F%20interview%20answer" target="_blank" rel="noopener">Search</a></p>
   </div>
 
   <div class="qa">
     <p class="q">What is async/await and how does it relate to Promises?</p>
-    <p><code>async</code>/<code>await</code> is a cleaner way to <b>use Promises</b>. It lets async code read
-    like normal step-by-step code. It is not a replacement &mdash; an <code>async</code> function always
-    returns a Promise, and <code>await</code> just pauses until a Promise settles.</p>
+    <p>It is a nicer way to use Promises, not a replacement for them.</p>
+    <p>An <code>async</code> function always returns a Promise. <code>await</code> just pauses inside that
+    function until a Promise settles, so the code reads top to bottom.</p>
 <pre><code>async function loadUser() {
   try {
     const res = await fetch("/api/user");
     return await res.json();
   } catch (err) {
-    console.error(err);          <span class="c">// errors are caught with normal try/catch</span>
+    console.error(err);      <span class="c">// ordinary try/catch now works</span>
   }
 }</code></pre>
-    <p class="fu"><b>Common mistake:</b> awaiting things one by one when they don't depend on each other.
-    Use <code>await Promise.all([a(), b()])</code> to run them in parallel.</p>
+    <p class="fu"><b>The common mistake:</b> awaiting things one after another when they do not depend on each
+    other. Use <code>await Promise.all([a(), b()])</code> so they run at the same time.</p>
     <p class="qlinks"><span>Read more</span><a href="https://duckduckgo.com/?q=site%3Ageeksforgeeks.org%20JavaScript%20Fundamentals%20What%20is%20async%2Fawait%20and%20how%20does%20it%20relate%20to%20Promises%3F" target="_blank" rel="noopener">GfG</a><a href="https://duckduckgo.com/?q=JavaScript%20Fundamentals%20What%20is%20async%2Fawait%20and%20how%20does%20it%20relate%20to%20Promises%3F%20interview%20answer" target="_blank" rel="noopener">Search</a></p>
   </div>
 
   <div class="qa">
     <p class="q">Explain callback hell and how to avoid it.</p>
-    <p>Callback hell is when async steps are written as callbacks nested inside callbacks, so the code keeps
-    moving right into a pyramid that is hard to read, hard to handle errors in, and hard to change.</p>
+    <p>Callback hell is when each async step is a callback inside the previous one. The code keeps moving
+    right, and it becomes hard to read and hard to handle errors in.</p>
 <pre><code>getUser(id, (user) =&gt; {
   getOrders(user, (orders) =&gt; {
-    getDetails(orders[0], (details) =&gt; { <span class="c">/* … deeper and deeper */</span> });
+    getDetails(orders[0], (details) =&gt; { <span class="c">/* deeper and deeper */</span> });
   });
 });</code></pre>
-    <p>You avoid it with <b>Promises</b> or, better, <b>async/await</b>, which flattens the same logic into
-    straight lines with one <code>try/catch</code>. Splitting steps into small named functions also helps.</p>
+    <p>You avoid it with async/await, which flattens the same logic into straight lines with one
+    <code>try/catch</code> for all of it.</p>
 <pre><code>const user = await getUser(id);
 const orders = await getOrders(user);
 const details = await getDetails(orders[0]);</code></pre>
@@ -237,98 +241,97 @@ const details = await getDetails(orders[0]);</code></pre>
 
   <div class="qa">
     <p class="q">What is the event loop in JavaScript?</p>
-    <p>JavaScript runs on <b>one thread</b>, so it can only do one thing at a time. The event loop is how it
-    still handles async work without freezing.</p>
-    <p>Slow tasks like timers and network calls are handed to the browser or Node. When they finish, their
-    callbacks wait in a queue. The event loop keeps checking: <b>is the call stack empty?</b> If yes, it takes
-    the next callback from the queue and runs it.</p>
+    <p>JavaScript runs on one thread, so it can only do one thing at a time. The event loop is how it still
+    handles slow work without freezing.</p>
+    <p>Slow things like timers and network calls are handed to the browser or Node. When they finish, their
+    callbacks wait in a queue. The event loop checks whether JavaScript is busy, and if not, runs the next
+    one.</p>
 <pre><code>console.log("1");
 setTimeout(() =&gt; console.log("2"), 0);
 Promise.resolve().then(() =&gt; console.log("3"));
 console.log("4");
 <span class="c">// prints 1, 4, 3, 2</span></code></pre>
-    <p>Sync code runs first, then all <b>microtasks</b> (promises), then the next <b>macrotask</b>
-    (timer).</p>
+    <p>Normal code runs first. Then all the promise callbacks. Then the timer. That order is the answer they
+    are listening for.</p>
     <p class="qlinks"><span>Read more</span><a href="https://duckduckgo.com/?q=site%3Ageeksforgeeks.org%20JavaScript%20Fundamentals%20What%20is%20the%20event%20loop%20in%20JavaScript%3F" target="_blank" rel="noopener">GfG</a><a href="https://duckduckgo.com/?q=JavaScript%20Fundamentals%20What%20is%20the%20event%20loop%20in%20JavaScript%3F%20interview%20answer" target="_blank" rel="noopener">Search</a></p>
   </div>
 
   <div class="qa">
     <p class="q">What are higher-order functions? Provide examples.</p>
-    <p>A higher-order function is a function that <b>takes a function as an argument, or returns a
-    function</b>. It is possible because functions in JavaScript are values like any other.</p>
+    <p>A function that either takes a function as an argument, or returns one.</p>
+    <p>It works because functions in JavaScript are values, like numbers or strings.</p>
 <pre><code><span class="c">// takes a function</span>
-[1, 2, 3].map(n =&gt; n * 2);          <span class="c">// [2, 4, 6]</span>
+[1, 2, 3].map(n =&gt; n * 2);      <span class="c">// [2, 4, 6]</span>
 users.filter(u =&gt; u.active);
 
 <span class="c">// returns a function</span>
 const multiply = (x) =&gt; (y) =&gt; x * y;
 const double = multiply(2);
-double(5);  <span class="c">// 10</span></code></pre>
-    <p>Everyday examples: <code>map</code>, <code>filter</code>, <code>reduce</code>, <code>setTimeout</code>,
-    Express middleware, and React's <code>memo</code>.</p>
+double(5);   <span class="c">// 10</span></code></pre>
+    <p>You use them constantly: <code>map</code>, <code>filter</code>, <code>reduce</code>,
+    <code>setTimeout</code>, Express middleware.</p>
     <p class="qlinks"><span>Read more</span><a href="https://duckduckgo.com/?q=site%3Ageeksforgeeks.org%20JavaScript%20Fundamentals%20What%20are%20higher-order%20functions%3F%20Provide%20examples." target="_blank" rel="noopener">GfG</a><a href="https://duckduckgo.com/?q=JavaScript%20Fundamentals%20What%20are%20higher-order%20functions%3F%20Provide%20examples.%20interview%20answer" target="_blank" rel="noopener">Search</a></p>
   </div>
 
   <div class="qa">
     <p class="q">Explain destructuring assignment.</p>
-    <p>Destructuring lets you pull values out of arrays or objects into variables in one line, instead of
-    reading them one at a time.</p>
-<pre><code>const { name, age = 18 } = user;        <span class="c">// object, with a default</span>
-const { name: userName } = user;         <span class="c">// rename</span>
-const [first, second] = [10, 20];        <span class="c">// array, by position</span>
-[a, b] = [b, a];                         <span class="c">// swap two values</span>
+    <p>It pulls values out of an object or array into variables in one line.</p>
+<pre><code>const { name, age = 18 } = user;      <span class="c">// with a default</span>
+const { name: userName } = user;      <span class="c">// renamed</span>
+const [first, second] = [10, 20];     <span class="c">// by position</span>
+[a, b] = [b, a];                      <span class="c">// swap two values</span>
 
-function Card({ title, onClick }) {}     <span class="c">// in function parameters — used all over React</span></code></pre>
+function Card({ title, onClick }) {}  <span class="c">// in parameters — used all over React</span></code></pre>
+    <p>It saves writing <code>user.</code> five times, and in function parameters it documents what the
+    function actually needs.</p>
     <p class="qlinks"><span>Read more</span><a href="https://duckduckgo.com/?q=site%3Ageeksforgeeks.org%20JavaScript%20Fundamentals%20Explain%20destructuring%20assignment." target="_blank" rel="noopener">GfG</a><a href="https://duckduckgo.com/?q=JavaScript%20Fundamentals%20Explain%20destructuring%20assignment.%20interview%20answer" target="_blank" rel="noopener">Search</a></p>
   </div>
 
   <div class="qa">
     <p class="q">What is the spread operator, and what are rest parameters?</p>
-    <p>Both use <code>...</code> but do opposite jobs. <b>Spread</b> expands an array or object into
-    individual items. <b>Rest</b> collects many items into one array or object.</p>
-<pre><code><span class="c">// spread — expands</span>
+    <p>Both are written <code>...</code> but they do opposite things.</p>
+    <p><b>Spread</b> takes something apart into individual items.</p>
+    <p><b>Rest</b> collects many items into one array or object.</p>
+<pre><code><span class="c">// spread — takes apart</span>
 const all = [...a, ...b];
 const updated = { ...user, name: "Sara" };   <span class="c">// copy with one change</span>
-Math.max(...numbers);
 
 <span class="c">// rest — collects</span>
 function sum(...nums) { return nums.reduce((t, n) =&gt; t + n, 0); }
 const { password, ...safeUser } = user;      <span class="c">// everything except password</span></code></pre>
-    <p class="fu"><b>Worth mentioning:</b> spread makes a <b>shallow</b> copy &mdash; nested objects are still
-    shared.</p>
+    <p class="fu">Worth adding: spread makes a <b>shallow</b> copy. Nested objects inside are still shared.</p>
     <p class="qlinks"><span>Read more</span><a href="https://duckduckgo.com/?q=site%3Ageeksforgeeks.org%20JavaScript%20Fundamentals%20What%20is%20the%20spread%20operator%2C%20and%20what%20are%20rest%20parameters%3F" target="_blank" rel="noopener">GfG</a><a href="https://duckduckgo.com/?q=JavaScript%20Fundamentals%20What%20is%20the%20spread%20operator%2C%20and%20what%20are%20rest%20parameters%3F%20interview%20answer" target="_blank" rel="noopener">Search</a></p>
   </div>
 
   <div class="qa">
     <p class="q">What are generators and iterators?</p>
-    <p>An <b>iterator</b> is any object with a <code>next()</code> method that returns
-    <code>{ value, done }</code>. It is what <code>for...of</code> and spread use under the hood.</p>
-    <p>A <b>generator</b> is a special function, written <code>function*</code>, that makes creating
-    iterators easy. It can <b>pause</b> at each <code>yield</code> and resume later.</p>
+    <p>An <b>iterator</b> is any object with a <code>next()</code> method that returns the next value and
+    whether it is done. That is what <code>for...of</code> uses behind the scenes.</p>
+    <p>A <b>generator</b> is a function that makes iterators easily. You write <code>function*</code>, and it
+    can pause at each <code>yield</code> and continue later.</p>
 <pre><code>function* ids() {
   let id = 1;
-  while (true) yield id++;     <span class="c">// pauses here each time</span>
+  while (true) yield id++;   <span class="c">// pauses here each time</span>
 }
+
 const gen = ids();
-gen.next().value; <span class="c">// 1</span>
-gen.next().value; <span class="c">// 2</span></code></pre>
-    <p>Used for lazy sequences, paginating through large data one page at a time, and in libraries like
-    redux-saga.</p>
+gen.next().value;  <span class="c">// 1</span>
+gen.next().value;  <span class="c">// 2</span></code></pre>
+    <p>Used for sequences you do not want to build all at once, like paging through a large result set.</p>
     <p class="qlinks"><span>Read more</span><a href="https://duckduckgo.com/?q=site%3Ageeksforgeeks.org%20JavaScript%20Fundamentals%20What%20are%20generators%20and%20iterators%3F" target="_blank" rel="noopener">GfG</a><a href="https://duckduckgo.com/?q=JavaScript%20Fundamentals%20What%20are%20generators%20and%20iterators%3F%20interview%20answer" target="_blank" rel="noopener">Search</a></p>
   </div>
 
   <div class="qa">
     <p class="q">Explain currying in JavaScript.</p>
-    <p>Currying turns a function that takes several arguments into a chain of functions that each take
-    <b>one</b> argument. It lets you fix some arguments now and supply the rest later.</p>
-<pre><code>const add = (a) =&gt; (b) =&gt; (c) =&gt; a + b + c;
-add(1)(2)(3);   <span class="c">// 6</span>
+    <p>Currying turns a function that takes several arguments into a chain of functions that each take one.</p>
+    <p>The point is that you can fix some arguments now and supply the rest later.</p>
+<pre><code>const withTax = (rate) =&gt; (price) =&gt; price * (1 + rate);
 
-const withTax = (rate) =&gt; (price) =&gt; price * (1 + rate);
-const withGST = withTax(0.18);
-withGST(100);   <span class="c">// 118</span></code></pre>
-    <p>It is useful for building reusable, pre-configured functions &mdash; like a logger with the level
-    already set, or a validator with the rule already set.</p>
+const withGST = withTax(0.18);   <span class="c">// the rate is now fixed</span>
+withGST(100);                    <span class="c">// 118</span>
+withGST(250);                    <span class="c">// 295</span></code></pre>
+    <p>It is useful for building ready-made versions of a general function &mdash; a logger with the level
+    already set, or a validator with the rule already chosen.</p>
     <p class="qlinks"><span>Read more</span><a href="https://duckduckgo.com/?q=site%3Ageeksforgeeks.org%20JavaScript%20Fundamentals%20Explain%20currying%20in%20JavaScript." target="_blank" rel="noopener">GfG</a><a href="https://duckduckgo.com/?q=JavaScript%20Fundamentals%20Explain%20currying%20in%20JavaScript.%20interview%20answer" target="_blank" rel="noopener">Search</a></p>
   </div>
 
@@ -336,51 +339,53 @@ withGST(100);   <span class="c">// 118</span></code></pre>
 
   <div class="qa">
     <p class="q">What is the difference between microtasks and macrotasks?</p>
-    <p>They are two different queues the event loop takes work from.</p>
-    <ul>
-      <li><b>Microtasks</b> &mdash; promise callbacks (<code>.then</code>, <code>await</code>),
-      <code>queueMicrotask</code>, and <code>process.nextTick</code> in Node.</li>
-      <li><b>Macrotasks</b> &mdash; <code>setTimeout</code>, <code>setInterval</code>, I/O, UI events.</li>
-    </ul>
-    <p>The key rule: after each macrotask, the event loop runs <b>every</b> microtask in the queue before
-    moving to the next macrotask. That is why a resolved promise runs before a <code>setTimeout(fn, 0)</code>.
-    It also means an endless chain of microtasks can freeze the page.</p>
+    <p>They are two queues the event loop takes work from, and one has priority.</p>
+    <p><b>Microtasks</b> are promise callbacks, <code>queueMicrotask</code>, and
+    <code>process.nextTick</code> in Node.</p>
+    <p><b>Macrotasks</b> are <code>setTimeout</code>, <code>setInterval</code>, I/O and UI events.</p>
+    <p>The rule: after each macrotask, the event loop empties the <b>entire</b> microtask queue before taking
+    the next macrotask. That is why a resolved promise always runs before a <code>setTimeout(fn, 0)</code>.</p>
+    <p class="fu">It also means an endless chain of promises can freeze the page, because the loop never gets
+    back to the other queue.</p>
     <p class="qlinks"><span>Read more</span><a href="https://duckduckgo.com/?q=site%3Ageeksforgeeks.org%20JavaScript%20Fundamentals%20What%20is%20the%20difference%20between%20microtasks%20and%20macrotasks%3F" target="_blank" rel="noopener">GfG</a><a href="https://duckduckgo.com/?q=JavaScript%20Fundamentals%20What%20is%20the%20difference%20between%20microtasks%20and%20macrotasks%3F%20interview%20answer" target="_blank" rel="noopener">Search</a></p>
   </div>
 
   <div class="qa">
     <p class="q">Explain <code>WeakMap</code> and <code>WeakSet</code> and their use cases.</p>
-    <p>They are like <code>Map</code> and <code>Set</code>, but the keys must be <b>objects</b> and are held
-    <b>weakly</b> &mdash; if nothing else in the program references that object, it can be garbage collected
-    and the entry disappears automatically.</p>
-    <p>Because of that they are not iterable and have no <code>size</code>.</p>
+    <p>They work like <code>Map</code> and <code>Set</code>, with two differences: the keys must be objects,
+    and they are held <b>weakly</b>.</p>
+    <p>Weakly means that if nothing else in the program uses that object any more, it can be cleaned up and
+    the entry disappears by itself.</p>
+    <p>Because of that you cannot loop over them or ask for their size.</p>
 <pre><code>const cache = new WeakMap();
+
 function getData(el) {
   if (!cache.has(el)) cache.set(el, expensive(el));
-  return cache.get(el);      <span class="c">// when el is removed from the page, the entry goes too</span>
+  return cache.get(el);     <span class="c">// when el is removed from the page, this entry goes too</span>
 }</code></pre>
-    <p>Use cases: caching data per object, storing private data for objects, and tracking DOM nodes &mdash;
-    all without causing memory leaks.</p>
+    <p>Use them to attach data to an object without causing a memory leak &mdash; caching per DOM element, or
+    keeping private data for an object.</p>
     <p class="qlinks"><span>Read more</span><a href="https://duckduckgo.com/?q=site%3Ageeksforgeeks.org%20JavaScript%20Fundamentals%20Explain%20WeakMap%20and%20WeakSet%20and%20their%20use%20cases." target="_blank" rel="noopener">GfG</a><a href="https://duckduckgo.com/?q=JavaScript%20Fundamentals%20Explain%20WeakMap%20and%20WeakSet%20and%20their%20use%20cases.%20interview%20answer" target="_blank" rel="noopener">Search</a></p>
   </div>
 
   <div class="qa">
     <p class="q">What are Symbols and when would you use them?</p>
-    <p>A Symbol is a primitive value that is <b>guaranteed to be unique</b>. Even two symbols with the same
-    description are different.</p>
+    <p>A Symbol is a value that is guaranteed to be unique. Two symbols with the same description are still
+    different.</p>
 <pre><code>const id = Symbol("id");
 const user = { [id]: 123, name: "Ali" };
-Object.keys(user);   <span class="c">// ["name"] — symbol keys are hidden from normal loops</span></code></pre>
-    <p>Used for property keys that will never clash with other code, and for <b>well-known symbols</b> that
-    customise language behaviour &mdash; for example <code>Symbol.iterator</code> makes an object work with
-    <code>for...of</code>.</p>
+
+Object.keys(user);   <span class="c">// ["name"] — symbol keys stay out of normal loops</span></code></pre>
+    <p>Two real uses. A property key that can never clash with someone else's code. And the built-in symbols
+    that change how the language treats your object &mdash; for example <code>Symbol.iterator</code> makes it
+    work with <code>for...of</code>.</p>
     <p class="qlinks"><span>Read more</span><a href="https://duckduckgo.com/?q=site%3Ageeksforgeeks.org%20JavaScript%20Fundamentals%20What%20are%20Symbols%20and%20when%20would%20you%20use%20them%3F" target="_blank" rel="noopener">GfG</a><a href="https://duckduckgo.com/?q=JavaScript%20Fundamentals%20What%20are%20Symbols%20and%20when%20would%20you%20use%20them%3F%20interview%20answer" target="_blank" rel="noopener">Search</a></p>
   </div>
 
   <div class="qa">
     <p class="q">Explain the <code>Proxy</code> object and its practical applications.</p>
-    <p>A Proxy wraps an object and lets you <b>intercept</b> operations on it &mdash; reading a property,
-    setting one, deleting one, calling a function &mdash; using handler functions called <b>traps</b>.</p>
+    <p>A Proxy wraps an object and lets you intercept what happens to it &mdash; reading a property, setting
+    one, deleting one. The functions that intercept are called traps.</p>
 <pre><code>const user = new Proxy({}, {
   set(target, key, value) {
     if (key === "age" &amp;&amp; value &lt; 0) throw new Error("Invalid age");
@@ -388,27 +393,28 @@ Object.keys(user);   <span class="c">// ["name"] — symbol keys are hidden from
     return true;
   },
 });
+
 user.age = -5;   <span class="c">// throws</span></code></pre>
-    <p>Practical uses: validation, logging, default values, and reactivity &mdash; Vue 3 and MobX use
-    Proxies to detect when data changes and update the UI.</p>
+    <p>Practical uses: validation, logging, default values, and reactivity &mdash; Vue 3 uses Proxies to
+    notice when your data changes and update the screen.</p>
     <p class="qlinks"><span>Read more</span><a href="https://duckduckgo.com/?q=site%3Ageeksforgeeks.org%20JavaScript%20Fundamentals%20Explain%20the%20Proxy%20object%20and%20its%20practical%20applications." target="_blank" rel="noopener">GfG</a><a href="https://duckduckgo.com/?q=JavaScript%20Fundamentals%20Explain%20the%20Proxy%20object%20and%20its%20practical%20applications.%20interview%20answer" target="_blank" rel="noopener">Search</a></p>
   </div>
 
   <div class="qa">
     <p class="q">What is memory management in JavaScript and how does garbage collection work?</p>
-    <p>JavaScript manages memory <b>automatically</b>. It allocates memory when you create values, and a
-    <b>garbage collector</b> frees it when those values are no longer reachable.</p>
-    <p>Engines use <b>mark-and-sweep</b>: starting from roots like global variables and the current call
-    stack, it marks everything it can reach; anything not marked is unreachable and gets freed.</p>
-    <p>Common causes of memory leaks:</p>
+    <p>JavaScript manages memory for you. It gives memory when you create values, and frees it when those
+    values can no longer be reached.</p>
+    <p>"Reachable" is the key word. Starting from things like global variables and the current function calls,
+    the engine marks everything it can still get to. Anything it cannot reach is freed.</p>
+    <p>So memory leaks are things you accidentally keep reachable:</p>
     <ul>
-      <li>Event listeners and <code>setInterval</code> that are never removed.</li>
-      <li>Global variables and caches that keep growing.</li>
-      <li>Closures holding on to large objects.</li>
-      <li>References to DOM nodes that were removed from the page.</li>
+      <li>Event listeners and <code>setInterval</code> you never removed.</li>
+      <li>A cache or global array that only ever grows.</li>
+      <li>A closure holding on to something large.</li>
+      <li>References to DOM elements that were removed from the page.</li>
     </ul>
-    <p class="fu"><b>In React:</b> this is why every effect that adds a listener or timer returns a cleanup
-    function.</p>
+    <p class="fu">In React this is exactly why an effect returns a cleanup function &mdash; to remove the
+    listener or timer it created.</p>
     <p class="qlinks"><span>Read more</span><a href="https://duckduckgo.com/?q=site%3Ageeksforgeeks.org%20JavaScript%20Fundamentals%20What%20is%20memory%20management%20in%20JavaScript%20and%20how%20does%20garbage%20collection%20work%3F" target="_blank" rel="noopener">GfG</a><a href="https://duckduckgo.com/?q=JavaScript%20Fundamentals%20What%20is%20memory%20management%20in%20JavaScript%20and%20how%20does%20garbage%20collection%20work%3F%20interview%20answer" target="_blank" rel="noopener">Search</a></p>
   </div>
 
@@ -419,63 +425,59 @@ user.age = -5;   <span class="c">// throws</span></code></pre>
 
   <div class="qa">
     <p class="q">What is Node.js and how does it differ from browser JavaScript?</p>
-    <p>Node.js is a <b>runtime that runs JavaScript outside the browser</b>, on a server. It uses Chrome's V8
-    engine plus a library called libuv that handles files, network and timers.</p>
-    <p>The language is the same, but the environment is different:</p>
+    <p>Node.js lets you run JavaScript outside the browser, on a server. It uses Chrome's V8 engine plus a
+    library called libuv that handles files, networking and timers.</p>
+    <p>The language is the same. The environment is not.</p>
     <ul>
-      <li>The browser has <code>window</code>, <code>document</code> and the DOM. Node has none of those.</li>
-      <li>Node has <code>fs</code>, <code>http</code>, <code>process</code> and <code>Buffer</code> &mdash;
-      it can read files, open ports and talk to databases, which a browser page cannot.</li>
-      <li>Node uses modules (<code>require</code> / <code>import</code>) from npm.</li>
+      <li>The browser has <code>window</code>, <code>document</code> and the page. Node has none of those.</li>
+      <li>Node can read files, open network ports and talk to a database. A browser page cannot.</li>
+      <li>Node has its own globals: <code>process</code>, <code>Buffer</code>, <code>__dirname</code>.</li>
     </ul>
     <p class="qlinks"><span>Read more</span><a href="https://duckduckgo.com/?q=site%3Ageeksforgeeks.org%20Node.js%20Core%20Concepts%20What%20is%20Node.js%20and%20how%20does%20it%20differ%20from%20browser%20JavaScript%3F" target="_blank" rel="noopener">GfG</a><a href="https://duckduckgo.com/?q=Node.js%20Core%20Concepts%20What%20is%20Node.js%20and%20how%20does%20it%20differ%20from%20browser%20JavaScript%3F%20interview%20answer" target="_blank" rel="noopener">Search</a></p>
   </div>
 
   <div class="qa">
     <p class="q">Explain the Node.js event-driven architecture.</p>
-    <p>Node runs your code on <b>one main thread</b> and is built around <b>events</b>. Instead of waiting
-    for slow work like a database query, it starts the work, moves on to handle other requests, and runs a
-    callback when an event says "the work is done".</p>
-    <p>That is why one Node process can handle thousands of connections: most requests spend their time
-    waiting on I/O, and Node does not block while waiting. The event loop picks up each finished task in
-    turn.</p>
-    <p class="fu"><b>The trade-off:</b> it is great for I/O-heavy apps like APIs and chat, but a CPU-heavy
-    task blocks every request, so that work goes to worker threads or a queue.</p>
+    <p>Node runs your code on one thread and is built around events.</p>
+    <p>Instead of waiting for something slow, like a database query, Node starts it and moves on to the next
+    request. When the slow thing finishes, it raises an event and Node runs the callback for it.</p>
+    <p>That is why one process can serve thousands of users at once: most of them are waiting on a database or
+    a network call, not using the CPU.</p>
+    <p class="fu"><b>The trade-off to name:</b> it is excellent for work that waits, and bad for work that
+    calculates. A heavy calculation blocks every request, which is why that goes to a worker thread or a
+    queue.</p>
     <p class="qlinks"><span>Read more</span><a href="https://duckduckgo.com/?q=site%3Ageeksforgeeks.org%20Node.js%20Core%20Concepts%20Explain%20the%20Node.js%20event-driven%20architecture." target="_blank" rel="noopener">GfG</a><a href="https://duckduckgo.com/?q=Node.js%20Core%20Concepts%20Explain%20the%20Node.js%20event-driven%20architecture.%20interview%20answer" target="_blank" rel="noopener">Search</a></p>
   </div>
 
   <div class="qa">
     <p class="q">What is npm, and what is <code>package.json</code>?</p>
-    <p><b>npm</b> is Node's package manager &mdash; a tool and an online registry for installing and
-    sharing libraries.</p>
-    <p><code>package.json</code> is the project's manifest. It lists the name and version, the
-    <b>dependencies</b> the app needs to run, the <b>devDependencies</b> needed only for development, and
-    <b>scripts</b> like <code>npm run dev</code>.</p>
+    <p>npm is Node's package manager. It is both the command you run and the online registry the packages come
+    from.</p>
+    <p><code>package.json</code> describes your project: its name, its scripts, and what it depends on.</p>
 <pre><code>{
   "scripts": { "dev": "nodemon server.js", "test": "jest" },
-  "dependencies": { "express": "^4.19.2" },
-  "devDependencies": { "jest": "^29.7.0" }
+  "dependencies":    { "express": "^4.19.2" },   <span class="c">// needed to run</span>
+  "devDependencies": { "jest": "^29.7.0" }       <span class="c">// only needed while developing</span>
 }</code></pre>
-    <p><code>package-lock.json</code> pins the exact versions installed, so every machine gets the same
-    tree. Use <code>npm ci</code> in CI.</p>
+    <p><code>package-lock.json</code> records the exact versions that were installed, so every machine gets
+    the same ones. In CI you run <code>npm ci</code>, which installs strictly from that lock file.</p>
     <p class="qlinks"><span>Read more</span><a href="https://duckduckgo.com/?q=site%3Ageeksforgeeks.org%20Node.js%20Core%20Concepts%20What%20is%20npm%2C%20and%20what%20is%20package.json%3F" target="_blank" rel="noopener">GfG</a><a href="https://duckduckgo.com/?q=Node.js%20Core%20Concepts%20What%20is%20npm%2C%20and%20what%20is%20package.json%3F%20interview%20answer" target="_blank" rel="noopener">Search</a></p>
   </div>
 
   <div class="qa">
     <p class="q">What are modules in Node.js? Explain CommonJS vs ES6 modules.</p>
-    <p>A module is a file whose variables are private unless you export them. It keeps code organised and
-    avoids global name clashes.</p>
-    <ul>
-      <li><b>CommonJS</b> &mdash; Node's original system: <code>require()</code> and
-      <code>module.exports</code>. Loaded <b>synchronously</b> at runtime.</li>
-      <li><b>ES modules</b> &mdash; the JavaScript standard: <code>import</code> and <code>export</code>.
-      Analysed <b>before</b> running, which enables tree-shaking and top-level <code>await</code>.</li>
-    </ul>
+    <p>A module is just a file. Everything inside it is private unless you export it, so files cannot
+    accidentally overwrite each other's variables.</p>
+    <p>There are two module systems.</p>
+    <p><b>CommonJS</b> is Node's original one: <code>require()</code> and <code>module.exports</code>. It
+    loads files as it runs, one at a time.</p>
+    <p><b>ES modules</b> are the standard JavaScript ones: <code>import</code> and <code>export</code>. They
+    are worked out before the code runs, which lets build tools drop code you never use.</p>
 <pre><code><span class="c">// CommonJS</span>
 const express = require("express");
 module.exports = { start };
 
-<span class="c">// ES modules ("type": "module" in package.json, or .mjs)</span>
+<span class="c">// ES modules — needs "type": "module" in package.json</span>
 import express from "express";
 export function start() {}</code></pre>
     <p class="qlinks"><span>Read more</span><a href="https://duckduckgo.com/?q=site%3Ageeksforgeeks.org%20Node.js%20Core%20Concepts%20What%20are%20modules%20in%20Node.js%3F%20Explain%20CommonJS%20vs%20ES6%20modules." target="_blank" rel="noopener">GfG</a><a href="https://duckduckgo.com/?q=Node.js%20Core%20Concepts%20What%20are%20modules%20in%20Node.js%3F%20Explain%20CommonJS%20vs%20ES6%20modules.%20interview%20answer" target="_blank" rel="noopener">Search</a></p>
@@ -483,90 +485,95 @@ export function start() {}</code></pre>
 
   <div class="qa">
     <p class="q">What is the purpose of the <code>process</code> object?</p>
-    <p><code>process</code> is a global object that gives information about, and control over, the running
-    Node process.</p>
+    <p>It is a global object that tells you about the running program and lets you control it.</p>
     <ul>
-      <li><code>process.env</code> &mdash; environment variables like <code>PORT</code> or database URLs.</li>
-      <li><code>process.argv</code> &mdash; command-line arguments.</li>
-      <li><code>process.exit(code)</code> &mdash; stop the process.</li>
-      <li><code>process.on("SIGTERM", …)</code> &mdash; handle shutdown signals for a graceful stop.</li>
-      <li><code>process.memoryUsage()</code>, <code>process.cwd()</code>, <code>process.nextTick()</code>.</li>
+      <li><code>process.env</code> &mdash; environment variables, like the port or the database URL.</li>
+      <li><code>process.argv</code> &mdash; arguments passed on the command line.</li>
+      <li><code>process.exit(code)</code> &mdash; stop the program.</li>
+      <li><code>process.on("SIGTERM", ...)</code> &mdash; react to a shutdown signal, so you can finish
+      current requests before closing.</li>
+      <li><code>process.memoryUsage()</code> &mdash; how much memory you are using.</li>
     </ul>
     <p class="qlinks"><span>Read more</span><a href="https://duckduckgo.com/?q=site%3Ageeksforgeeks.org%20Node.js%20Core%20Concepts%20What%20is%20the%20purpose%20of%20the%20process%20object%3F" target="_blank" rel="noopener">GfG</a><a href="https://duckduckgo.com/?q=Node.js%20Core%20Concepts%20What%20is%20the%20purpose%20of%20the%20process%20object%3F%20interview%20answer" target="_blank" rel="noopener">Search</a></p>
   </div>
 
   <div class="qa">
     <p class="q">Explain blocking vs non-blocking operations in Node.js.</p>
-    <p>A <b>blocking</b> operation stops everything until it finishes. A <b>non-blocking</b> operation
-    starts the work and lets Node carry on; the result arrives later through a callback or Promise.</p>
+    <p>Blocking means the code stops and waits. Non-blocking means it starts the work and carries on, and the
+    result arrives later.</p>
 <pre><code><span class="c">// blocking — the whole server waits for this file</span>
 const data = fs.readFileSync("big.json");
 
-<span class="c">// non-blocking — the server keeps serving other requests</span>
+<span class="c">// non-blocking — other requests keep being served</span>
 const data = await fs.promises.readFile("big.json");</code></pre>
-    <p>Because Node has one main thread, blocking code in a request handler slows down <b>every</b> user.
-    Sync methods are fine at startup, never inside a request.</p>
+    <p>Because there is one thread, a blocking call does not just slow down that request. It slows down
+    everybody's request at that moment.</p>
+    <p class="fu"><b>The practical rule:</b> synchronous calls are fine when the app starts up. Never inside a
+    request handler.</p>
     <p class="qlinks"><span>Read more</span><a href="https://duckduckgo.com/?q=site%3Ageeksforgeeks.org%20Node.js%20Core%20Concepts%20Explain%20blocking%20vs%20non-blocking%20operations%20in%20Node.js." target="_blank" rel="noopener">GfG</a><a href="https://duckduckgo.com/?q=Node.js%20Core%20Concepts%20Explain%20blocking%20vs%20non-blocking%20operations%20in%20Node.js.%20interview%20answer" target="_blank" rel="noopener">Search</a></p>
   </div>
 
   <div class="qa">
     <p class="q">What is the difference between <code>require()</code> and <code>import</code>?</p>
     <ul>
-      <li><code>require()</code> is <b>CommonJS</b>; <code>import</code> is <b>ES modules</b>.</li>
-      <li><code>require()</code> runs at runtime and can be called anywhere, even inside an
-      <code>if</code>. Static <code>import</code> must be at the top level and is resolved before the code
-      runs.</li>
-      <li><code>require()</code> loads synchronously. ES modules load asynchronously and support top-level
-      <code>await</code>.</li>
-      <li>Because <code>import</code> is static, bundlers can <b>tree-shake</b> unused code.</li>
+      <li><code>require()</code> is CommonJS. <code>import</code> is the JavaScript standard.</li>
+      <li><code>require()</code> runs when the code reaches it, so you can put it inside an <code>if</code>.
+      A normal <code>import</code> must be at the top of the file.</li>
+      <li><code>require()</code> loads one file at a time and waits. ES modules are loaded together, and
+      support <code>await</code> at the top level of a file.</li>
+      <li>Because imports are known before running, bundlers can remove unused code. They cannot do that
+      reliably with <code>require</code>.</li>
     </ul>
-    <p>For loading something conditionally with ES modules there is dynamic
+    <p>If you need to load something conditionally with ES modules, use dynamic import:
     <code>await import("./x.js")</code>.</p>
     <p class="qlinks"><span>Read more</span><a href="https://duckduckgo.com/?q=site%3Ageeksforgeeks.org%20Node.js%20Core%20Concepts%20What%20is%20the%20difference%20between%20require()%20and%20import%3F" target="_blank" rel="noopener">GfG</a><a href="https://duckduckgo.com/?q=Node.js%20Core%20Concepts%20What%20is%20the%20difference%20between%20require()%20and%20import%3F%20interview%20answer" target="_blank" rel="noopener">Search</a></p>
   </div>
 
   <div class="qa">
     <p class="q">What are streams in Node.js and what are their types?</p>
-    <p>A stream processes data <b>piece by piece</b> instead of loading all of it into memory at once. That
-    lets you handle a 5&nbsp;GB file with a few megabytes of RAM.</p>
+    <p>A stream handles data in small pieces instead of loading it all into memory at once. That is how you
+    process a 5&nbsp;GB file on a server with 1&nbsp;GB of RAM.</p>
     <ul>
-      <li><b>Readable</b> &mdash; you read from it: <code>fs.createReadStream</code>, an HTTP request.</li>
-      <li><b>Writable</b> &mdash; you write to it: <code>fs.createWriteStream</code>, an HTTP response.</li>
-      <li><b>Duplex</b> &mdash; both, like a TCP socket.</li>
-      <li><b>Transform</b> &mdash; a duplex that changes data as it passes, like gzip.</li>
+      <li><b>Readable</b> &mdash; you read from it. A file being read, an incoming request.</li>
+      <li><b>Writable</b> &mdash; you write to it. A file being written, the response.</li>
+      <li><b>Duplex</b> &mdash; both, independently. A network socket.</li>
+      <li><b>Transform</b> &mdash; changes the data as it passes through. Compression, encryption.</li>
     </ul>
-<pre><code>const { pipeline } = require("stream/promises");
-await pipeline(fs.createReadStream("in.log"), zlib.createGzip(), fs.createWriteStream("in.log.gz"));</code></pre>
+<pre><code>await pipeline(
+  fs.createReadStream("in.log"),
+  zlib.createGzip(),
+  fs.createWriteStream("in.log.gz")
+);</code></pre>
     <p class="qlinks"><span>Read more</span><a href="https://duckduckgo.com/?q=site%3Ageeksforgeeks.org%20Node.js%20Core%20Concepts%20What%20are%20streams%20in%20Node.js%20and%20what%20are%20their%20types%3F" target="_blank" rel="noopener">GfG</a><a href="https://duckduckgo.com/?q=Node.js%20Core%20Concepts%20What%20are%20streams%20in%20Node.js%20and%20what%20are%20their%20types%3F%20interview%20answer" target="_blank" rel="noopener">Search</a></p>
   </div>
 
   <div class="qa">
     <p class="q">Explain the <code>fs</code> module and file operations.</p>
-    <p><code>fs</code> is Node's built-in module for working with the file system: reading, writing,
-    appending, deleting, renaming files and creating folders.</p>
-    <p>It comes in three styles: callback (<code>fs.readFile</code>), synchronous
-    (<code>fs.readFileSync</code>) and promise-based (<code>fs/promises</code>), which is the one to use
-    with async/await.</p>
+    <p><code>fs</code> is Node's built-in module for working with files: reading, writing, appending,
+    deleting, and creating folders.</p>
+    <p>It comes in three flavours: callbacks, synchronous, and promises. Use the promise one with
+    async/await.</p>
 <pre><code>const fs = require("fs/promises");
+
 const text = await fs.readFile("data.txt", "utf8");
 await fs.writeFile("out.txt", "hello");
 await fs.mkdir("uploads", { recursive: true });</code></pre>
-    <p>For large files use streams instead of reading the whole file.</p>
+    <p>For anything large, use a stream instead of reading the whole file into memory.</p>
     <p class="qlinks"><span>Read more</span><a href="https://duckduckgo.com/?q=site%3Ageeksforgeeks.org%20Node.js%20Core%20Concepts%20Explain%20the%20fs%20module%20and%20file%20operations." target="_blank" rel="noopener">GfG</a><a href="https://duckduckgo.com/?q=Node.js%20Core%20Concepts%20Explain%20the%20fs%20module%20and%20file%20operations.%20interview%20answer" target="_blank" rel="noopener">Search</a></p>
   </div>
 
   <div class="qa">
     <p class="q">What is middleware and how does it work?</p>
-    <p>Middleware is a function that sits <b>between the incoming request and the final response</b>. Each
-    one can read or change the request, end the response, or pass control to the next function by calling
-    <code>next()</code>.</p>
+    <p>Middleware is a function that runs between the request arriving and your handler answering it.</p>
+    <p>Each one can read or change the request, answer it and stop, or call <code>next()</code> to pass it
+    along.</p>
 <pre><code>function logger(req, res, next) {
   console.log(req.method, req.url);
-  next();                      <span class="c">// hand over to the next middleware</span>
+  next();                      <span class="c">// hand over to the next one</span>
 }
 app.use(logger);</code></pre>
-    <p>Requests flow through middleware in the order they are registered, like a pipeline. Typical jobs:
-    logging, parsing JSON, authentication, validation and error handling.</p>
+    <p>They run in the order you register them, like a pipeline: log, parse the body, check the token,
+    validate, then the handler, then error handling at the end.</p>
     <p class="qlinks"><span>Read more</span><a href="https://duckduckgo.com/?q=site%3Ageeksforgeeks.org%20Node.js%20Core%20Concepts%20What%20is%20middleware%20and%20how%20does%20it%20work%3F" target="_blank" rel="noopener">GfG</a><a href="https://duckduckgo.com/?q=Node.js%20Core%20Concepts%20What%20is%20middleware%20and%20how%20does%20it%20work%3F%20interview%20answer" target="_blank" rel="noopener">Search</a></p>
   </div>
 
@@ -574,135 +581,127 @@ app.use(logger);</code></pre>
 
   <div class="qa">
     <p class="q">How does Node.js handle child processes?</p>
-    <p>The <code>child_process</code> module lets Node start <b>separate operating-system processes</b>, so
-    heavy or external work does not block the main app.</p>
+    <p>The <code>child_process</code> module starts a separate operating-system process, so heavy or external
+    work does not block your app.</p>
     <ul>
-      <li><code>spawn</code> &mdash; runs a command and <b>streams</b> its output. Best for long-running or
-      large output.</li>
-      <li><code>exec</code> &mdash; runs a shell command and buffers the whole output. Fine for small
+      <li><code>spawn</code> &mdash; runs a command and streams its output. Best for long jobs or large
+      output.</li>
+      <li><code>exec</code> &mdash; runs a command and waits for all the output at once. Fine for small
       results.</li>
-      <li><code>execFile</code> &mdash; like exec but without a shell; safer.</li>
-      <li><code>fork</code> &mdash; starts another Node script with a message channel between them.</li>
+      <li><code>execFile</code> &mdash; like exec but without a shell, which is safer.</li>
+      <li><code>fork</code> &mdash; starts another Node script with a message channel between the two.</li>
     </ul>
-<pre><code>const { spawn } = require("child_process");
-const ff = spawn("ffmpeg", ["-i", "in.mp4", "out.webm"]);
+<pre><code>const ff = spawn("ffmpeg", ["-i", "in.mp4", "out.webm"]);
 ff.on("close", (code) =&gt; console.log("done", code));</code></pre>
     <p class="qlinks"><span>Read more</span><a href="https://duckduckgo.com/?q=site%3Ageeksforgeeks.org%20Node.js%20Core%20Concepts%20How%20does%20Node.js%20handle%20child%20processes%3F" target="_blank" rel="noopener">GfG</a><a href="https://duckduckgo.com/?q=Node.js%20Core%20Concepts%20How%20does%20Node.js%20handle%20child%20processes%3F%20interview%20answer" target="_blank" rel="noopener">Search</a></p>
   </div>
 
   <div class="qa">
     <p class="q">Explain clustering in Node.js and when to use it.</p>
-    <p>A Node process uses <b>one CPU core</b>. Clustering starts <b>several copies</b> of your app &mdash;
-    usually one per core &mdash; that all share the same port, so an 8-core server can handle roughly eight
-    times the load.</p>
-<pre><code>const cluster = require("cluster");
-const os = require("os");
-
-if (cluster.isPrimary) {
+    <p>One Node process uses one CPU core. Clustering starts several copies of your app, usually one per core,
+    all sharing the same port.</p>
+<pre><code>if (cluster.isPrimary) {
   os.cpus().forEach(() =&gt; cluster.fork());
-  cluster.on("exit", () =&gt; cluster.fork());   <span class="c">// restart a crashed worker</span>
+  cluster.on("exit", () =&gt; cluster.fork());   <span class="c">// restart a dead worker</span>
 } else {
   require("./server");
 }</code></pre>
-    <p>Use it when a single server needs to use all its cores. In practice PM2 (<code>pm2 start -i max</code>)
-    or running several containers behind a load balancer does the same job with less code. Workers do not
-    share memory, so sessions and caches must live in Redis or a database.</p>
+    <p>Use it when one server should use all its cores. In practice PM2 or running several containers does the
+    same job with less code.</p>
+    <p class="fu"><b>The catch:</b> the copies do not share memory. Sessions, caches and rate-limit counters
+    have to move to Redis, or each copy will have its own.</p>
     <p class="qlinks"><span>Read more</span><a href="https://duckduckgo.com/?q=site%3Ageeksforgeeks.org%20Node.js%20Core%20Concepts%20Explain%20clustering%20in%20Node.js%20and%20when%20to%20use%20it." target="_blank" rel="noopener">GfG</a><a href="https://duckduckgo.com/?q=Node.js%20Core%20Concepts%20Explain%20clustering%20in%20Node.js%20and%20when%20to%20use%20it.%20interview%20answer" target="_blank" rel="noopener">Search</a></p>
   </div>
 
   <div class="qa">
     <p class="q">What is the difference between <code>setImmediate()</code>, <code>setTimeout()</code> and <code>process.nextTick()</code>?</p>
-    <p>All three schedule a function to run later, but at different points in the event loop:</p>
+    <p>All three schedule a function for later, but at different points.</p>
     <ul>
-      <li><code>process.nextTick()</code> &mdash; runs <b>immediately after the current operation</b>,
-      before promises and before the event loop continues. Highest priority.</li>
-      <li><code>setTimeout(fn, 0)</code> &mdash; runs in the <b>timers</b> phase, after at least the delay.</li>
-      <li><code>setImmediate()</code> &mdash; runs in the <b>check</b> phase, right after I/O callbacks.</li>
+      <li><code>process.nextTick()</code> runs as soon as the current operation finishes, before anything
+      else. Highest priority.</li>
+      <li><code>setTimeout(fn, 0)</code> runs in the timers stage of the next loop.</li>
+      <li><code>setImmediate()</code> runs straight after I/O callbacks.</li>
     </ul>
 <pre><code>setTimeout(() =&gt; console.log("timeout"), 0);
 setImmediate(() =&gt; console.log("immediate"));
 Promise.resolve().then(() =&gt; console.log("promise"));
 process.nextTick(() =&gt; console.log("nextTick"));
-<span class="c">// nextTick, promise, then timeout/immediate</span></code></pre>
-    <p>Overusing <code>nextTick</code> recursively can starve I/O, so it should be used sparingly.</p>
+<span class="c">// nextTick, then promise, then the other two</span></code></pre>
+    <p class="fu">Calling <code>nextTick</code> repeatedly can starve everything else, because it always jumps
+    the queue. Use it sparingly.</p>
     <p class="qlinks"><span>Read more</span><a href="https://duckduckgo.com/?q=site%3Ageeksforgeeks.org%20Node.js%20Core%20Concepts%20What%20is%20the%20difference%20between%20setImmediate()%2C%20setTimeout()%20and%20process.nextTick()%3F" target="_blank" rel="noopener">GfG</a><a href="https://duckduckgo.com/?q=Node.js%20Core%20Concepts%20What%20is%20the%20difference%20between%20setImmediate()%2C%20setTimeout()%20and%20process.nextTick()%3F%20interview%20answer" target="_blank" rel="noopener">Search</a></p>
   </div>
 
   <div class="qa">
     <p class="q">How do you handle errors in Node.js applications?</p>
     <ul>
-      <li><b>Sync and async/await code</b> &mdash; <code>try/catch</code>.</li>
-      <li><b>Promises</b> &mdash; <code>.catch()</code>, and never leave a promise without handling.</li>
-      <li><b>Callbacks</b> &mdash; the error-first convention, <code>(err, data) =&gt; {}</code>.</li>
-      <li><b>Event emitters</b> &mdash; always listen for the <code>"error"</code> event, or the process
+      <li><b>async/await</b> &mdash; ordinary <code>try/catch</code>.</li>
+      <li><b>Promises</b> &mdash; <code>.catch()</code>, and never leave one unhandled.</li>
+      <li><b>Callbacks</b> &mdash; the error comes first: <code>(err, data) =&gt; {}</code>.</li>
+      <li><b>Streams and emitters</b> &mdash; always listen for <code>"error"</code>, or the process
       crashes.</li>
-      <li><b>Express</b> &mdash; one central error middleware, so handlers just throw.</li>
+      <li><b>Express</b> &mdash; one error handler at the end, so handlers can just throw.</li>
     </ul>
 <pre><code>process.on("unhandledRejection", (err) =&gt; { logger.error(err); process.exit(1); });
 process.on("uncaughtException",  (err) =&gt; { logger.error(err); process.exit(1); });</code></pre>
-    <p>For those last two, log and exit &mdash; the process may be in a broken state, so let PM2 or Docker
-    restart it cleanly. Also separate expected errors (bad input, 400) from bugs (500).</p>
+    <p>For those last two, log and exit. The process may be in a broken state, so it is safer to let the
+    container restart it than to carry on serving users.</p>
     <p class="qlinks"><span>Read more</span><a href="https://duckduckgo.com/?q=site%3Ageeksforgeeks.org%20Node.js%20Core%20Concepts%20How%20do%20you%20handle%20errors%20in%20Node.js%20applications%3F" target="_blank" rel="noopener">GfG</a><a href="https://duckduckgo.com/?q=Node.js%20Core%20Concepts%20How%20do%20you%20handle%20errors%20in%20Node.js%20applications%3F%20interview%20answer" target="_blank" rel="noopener">Search</a></p>
   </div>
 
   <div class="qa">
     <p class="q">What are buffers in Node.js and when are they used?</p>
-    <p>A Buffer is a fixed-size chunk of <b>raw binary data</b>, stored outside the normal JavaScript heap.
-    JavaScript strings are text, but files, images, network packets and encryption all work with bytes, and
-    Buffer is how Node represents them.</p>
+    <p>A Buffer is a fixed-size piece of raw binary data, stored outside the normal JavaScript memory.</p>
+    <p>JavaScript strings are text. Files, images, network packets and encryption all work with bytes, and
+    Buffer is how Node holds those.</p>
 <pre><code>const buf = Buffer.from("hello", "utf8");
 buf.toString("base64");   <span class="c">// "aGVsbG8="</span>
 buf.length;               <span class="c">// 5 bytes</span></code></pre>
-    <p>Used for reading files, handling uploads, streams, crypto hashes and converting between encodings like
-    UTF-8, hex and base64.</p>
+    <p>You meet them when reading files, handling uploads, hashing, and converting between text encodings.</p>
     <p class="qlinks"><span>Read more</span><a href="https://duckduckgo.com/?q=site%3Ageeksforgeeks.org%20Node.js%20Core%20Concepts%20What%20are%20buffers%20in%20Node.js%20and%20when%20are%20they%20used%3F" target="_blank" rel="noopener">GfG</a><a href="https://duckduckgo.com/?q=Node.js%20Core%20Concepts%20What%20are%20buffers%20in%20Node.js%20and%20when%20are%20they%20used%3F%20interview%20answer" target="_blank" rel="noopener">Search</a></p>
   </div>
 
   <div class="qa">
     <p class="q">Explain the <code>EventEmitter</code> class and custom events.</p>
-    <p><code>EventEmitter</code> is Node's built-in way to implement the <b>publish/subscribe</b> pattern. One
-    part of the code emits a named event; other parts listen and react, without being directly coupled.</p>
-<pre><code>const EventEmitter = require("events");
-class Orders extends EventEmitter {}
+    <p>It is Node's built-in way to let one part of the code announce that something happened, and other parts
+    react &mdash; without either knowing about the other.</p>
+<pre><code>class Orders extends EventEmitter {}
 const orders = new Orders();
 
 orders.on("created", (order) =&gt; sendEmail(order));
 orders.on("created", (order) =&gt; updateStats(order));
 
-orders.emit("created", { id: 1 });</code></pre>
-    <p>Much of Node is built on it: streams, HTTP servers and sockets are all emitters. Remember to handle
-    the <code>"error"</code> event and to remove listeners you no longer need.</p>
+orders.emit("created", { id: 1 });   <span class="c">// both listeners run</span></code></pre>
+    <p>Much of Node is built on it: streams, HTTP servers and sockets are all emitters.</p>
+    <p class="fu">Two things to remember: always handle the <code>"error"</code> event, and remove listeners
+    you no longer need or you leak memory.</p>
     <p class="qlinks"><span>Read more</span><a href="https://duckduckgo.com/?q=site%3Ageeksforgeeks.org%20Node.js%20Core%20Concepts%20Explain%20the%20EventEmitter%20class%20and%20custom%20events." target="_blank" rel="noopener">GfG</a><a href="https://duckduckgo.com/?q=Node.js%20Core%20Concepts%20Explain%20the%20EventEmitter%20class%20and%20custom%20events.%20interview%20answer" target="_blank" rel="noopener">Search</a></p>
   </div>
 
   <div class="qa">
     <p class="q">What is the purpose of the <code>cluster</code> module?</p>
-    <p>The <code>cluster</code> module lets one Node application use <b>all CPU cores</b>. A
-    <b>primary</b> process forks multiple <b>worker</b> processes, and incoming connections on the shared
-    port are distributed between them.</p>
-    <p>Its purposes are better throughput on multi-core machines and resilience: if one worker crashes, the
-    primary can start a new one while the others keep serving.</p>
-    <p class="fu">Because each worker has its own memory, in-memory sessions and caches break &mdash; shared
-    state belongs in Redis or the database.</p>
+    <p>To let one Node application use every CPU core on the machine.</p>
+    <p>A primary process starts several worker processes and shares the incoming connections between them. If
+    a worker crashes, the primary can start a new one while the others keep serving.</p>
+    <p>So it buys two things: more throughput, and resilience against one worker dying.</p>
     <p class="qlinks"><span>Read more</span><a href="https://duckduckgo.com/?q=site%3Ageeksforgeeks.org%20Node.js%20Core%20Concepts%20What%20is%20the%20purpose%20of%20the%20cluster%20module%3F" target="_blank" rel="noopener">GfG</a><a href="https://duckduckgo.com/?q=Node.js%20Core%20Concepts%20What%20is%20the%20purpose%20of%20the%20cluster%20module%3F%20interview%20answer" target="_blank" rel="noopener">Search</a></p>
   </div>
 
   <div class="qa">
     <p class="q">How do you manage environment variables in Node.js?</p>
-    <p>Configuration that changes between environments &mdash; ports, database URLs, API keys &mdash; goes in
-    environment variables and is read from <code>process.env</code>.</p>
-<pre><code><span class="c">// .env (never committed)</span>
+    <p>Anything that changes between your laptop and production goes in an environment variable, and is read
+    from <code>process.env</code>.</p>
+<pre><code><span class="c">// .env — never committed</span>
 MONGO_URI=mongodb+srv://...
 JWT_SECRET=...
 
-<span class="c">// app</span>
 require("dotenv").config();
 const port = process.env.PORT || 3000;</code></pre>
     <ul>
-      <li>Add <code>.env</code> to <code>.gitignore</code>; commit a <code>.env.example</code> with blank values.</li>
-      <li>Validate them at startup (for example with Zod) so the app fails fast if one is missing.</li>
-      <li>In production use the platform's secret store &mdash; AWS Secrets Manager, Vercel or GitHub
-      secrets.</li>
+      <li>Add <code>.env</code> to <code>.gitignore</code>, and commit a <code>.env.example</code> with the
+      names but no values.</li>
+      <li>Check them at startup, so a missing secret stops the app immediately with a clear message.</li>
+      <li>In production use the platform's secret store rather than a file on the server.</li>
     </ul>
     <p class="qlinks"><span>Read more</span><a href="https://duckduckgo.com/?q=site%3Ageeksforgeeks.org%20Node.js%20Core%20Concepts%20How%20do%20you%20manage%20environment%20variables%20in%20Node.js%3F" target="_blank" rel="noopener">GfG</a><a href="https://duckduckgo.com/?q=Node.js%20Core%20Concepts%20How%20do%20you%20manage%20environment%20variables%20in%20Node.js%3F%20interview%20answer" target="_blank" rel="noopener">Search</a></p>
   </div>
@@ -710,30 +709,26 @@ const port = process.env.PORT || 3000;</code></pre>
   <div class="qa">
     <p class="q">What are the different types of streams and their use cases?</p>
     <ul>
-      <li><b>Readable</b> &mdash; a source of data. Reading a large file, an incoming HTTP request body, a
-      database cursor.</li>
-      <li><b>Writable</b> &mdash; a destination. Writing a file, sending an HTTP response, uploading to
-      S3.</li>
-      <li><b>Duplex</b> &mdash; read and write independently. TCP sockets, WebSockets.</li>
-      <li><b>Transform</b> &mdash; modify data as it flows through. Compression, encryption, parsing CSV
-      into rows.</li>
+      <li><b>Readable</b> &mdash; reading a large file, an incoming request body, results from a database.</li>
+      <li><b>Writable</b> &mdash; writing a file, sending the response, uploading to storage.</li>
+      <li><b>Duplex</b> &mdash; reading and writing at once, like a network socket.</li>
+      <li><b>Transform</b> &mdash; changing data on the way through: compressing, encrypting, parsing CSV.</li>
     </ul>
-    <p>Streams also handle <b>backpressure</b>: if the destination is slow, the source is paused so memory
-    doesn't fill up. <code>pipeline()</code> connects them and handles errors and cleanup.</p>
+    <p>Streams also handle speed differences automatically. If the destination is slower than the source, the
+    source is paused instead of memory filling up. That is called backpressure, and
+    <code>pipeline()</code> manages it for you along with cleanup.</p>
     <p class="qlinks"><span>Read more</span><a href="https://duckduckgo.com/?q=site%3Ageeksforgeeks.org%20Node.js%20Core%20Concepts%20What%20are%20the%20different%20types%20of%20streams%20and%20their%20use%20cases%3F" target="_blank" rel="noopener">GfG</a><a href="https://duckduckgo.com/?q=Node.js%20Core%20Concepts%20What%20are%20the%20different%20types%20of%20streams%20and%20their%20use%20cases%3F%20interview%20answer" target="_blank" rel="noopener">Search</a></p>
   </div>
 
   <div class="qa">
     <p class="q">Explain worker threads in Node.js.</p>
-    <p>Worker threads run JavaScript on <b>separate threads inside the same process</b>. They exist for
-    <b>CPU-heavy work</b> &mdash; image processing, encryption, large calculations &mdash; which would
-    otherwise block the event loop and freeze every request.</p>
-<pre><code>const { Worker } = require("worker_threads");
-const worker = new Worker("./resize.js", { workerData: { file } });
+    <p>Worker threads run JavaScript on separate threads inside the same process.</p>
+    <p>They exist for <b>heavy calculations</b> &mdash; resizing images, encryption, big loops. Without them
+    that work blocks the event loop and every request freezes until it finishes.</p>
+<pre><code>const worker = new Worker("./resize.js", { workerData: { file } });
 worker.on("message", (result) =&gt; res.json(result));</code></pre>
-    <p>Unlike child processes they are lighter and can share memory through
-    <code>SharedArrayBuffer</code>. For I/O work you do not need them &mdash; async code already handles
-    that.</p>
+    <p class="fu">You do not need them for database or network work. That is already asynchronous, and a worker
+    thread would add cost for nothing.</p>
     <p class="qlinks"><span>Read more</span><a href="https://duckduckgo.com/?q=site%3Ageeksforgeeks.org%20Node.js%20Core%20Concepts%20Explain%20worker%20threads%20in%20Node.js." target="_blank" rel="noopener">GfG</a><a href="https://duckduckgo.com/?q=Node.js%20Core%20Concepts%20Explain%20worker%20threads%20in%20Node.js.%20interview%20answer" target="_blank" rel="noopener">Search</a></p>
   </div>
 
@@ -741,93 +736,96 @@ worker.on("message", (result) =&gt; res.json(result));</code></pre>
 
   <div class="qa">
     <p class="q">How does Node.js garbage collection work and how can you optimise it?</p>
-    <p>Node uses V8's garbage collector, which splits memory into two areas. The <b>young generation</b>
-    holds new, short-lived objects and is cleaned very often and quickly. Objects that survive a few cleanups
-    move to the <b>old generation</b>, which is cleaned less often with mark-and-sweep.</p>
-    <p>To optimise:</p>
+    <p>V8 splits memory into two areas.</p>
+    <p>New objects go in the <b>young</b> area, which is cleaned very often and very quickly, because most
+    objects die young.</p>
+    <p>Objects that survive a few rounds move to the <b>old</b> area, which is cleaned less often and takes
+    longer.</p>
+    <p>To keep it healthy:</p>
     <ul>
-      <li>Avoid memory leaks &mdash; unbounded caches, forgotten listeners, timers, global arrays.</li>
-      <li>Use streams for large data instead of loading it all into memory.</li>
-      <li>Reuse objects in hot paths instead of creating thousands per request.</li>
-      <li>Set heap size where needed: <code>--max-old-space-size=4096</code>.</li>
-      <li>Find leaks with heap snapshots in Chrome DevTools (<code>node --inspect</code>) and watch
-      <code>process.memoryUsage()</code>.</li>
+      <li>Avoid leaks &mdash; caches that grow forever, forgotten listeners, timers.</li>
+      <li>Stream large data instead of loading it all in.</li>
+      <li>Do not create thousands of objects per request in a hot path.</li>
+      <li>Raise the heap limit if you genuinely need it:
+      <code>--max-old-space-size=4096</code>.</li>
+      <li>Find leaks with heap snapshots in Chrome DevTools using <code>node --inspect</code>.</li>
     </ul>
     <p class="qlinks"><span>Read more</span><a href="https://duckduckgo.com/?q=site%3Ageeksforgeeks.org%20Node.js%20Core%20Concepts%20How%20does%20Node.js%20garbage%20collection%20work%20and%20how%20can%20you%20optimise%20it%3F" target="_blank" rel="noopener">GfG</a><a href="https://duckduckgo.com/?q=Node.js%20Core%20Concepts%20How%20does%20Node.js%20garbage%20collection%20work%20and%20how%20can%20you%20optimise%20it%3F%20interview%20answer" target="_blank" rel="noopener">Search</a></p>
   </div>
 
   <div class="qa">
     <p class="q">Explain the Node.js module loading mechanism in detail.</p>
-    <p>When you call <code>require("x")</code>, Node does this:</p>
+    <p>When you call <code>require("x")</code>, Node does four things.</p>
     <ol>
-      <li><b>Resolve</b> the path. Core modules like <code>fs</code> first; then relative paths
-      (<code>./x</code>, trying <code>.js</code>, <code>.json</code>, <code>index.js</code>); otherwise it
-      searches <code>node_modules</code> folders, walking up the directory tree.</li>
-      <li><b>Check the cache</b>. If already loaded, return the cached exports.</li>
-      <li><b>Load and wrap</b> the file in a function that provides <code>exports</code>,
-      <code>require</code>, <code>module</code>, <code>__filename</code> and <code>__dirname</code>.</li>
-      <li><b>Execute</b> it once and <b>cache</b> <code>module.exports</code>.</li>
+      <li><b>Resolves</b> it. Built-in modules first. Then relative paths, trying <code>.js</code>,
+      <code>.json</code> and <code>index.js</code>. Otherwise it looks in <code>node_modules</code>, walking
+      up the folders.</li>
+      <li><b>Checks the cache.</b> If the file was already loaded, it returns the same exports.</li>
+      <li><b>Wraps and runs it</b> inside a function that provides <code>module</code>,
+      <code>exports</code>, <code>require</code>, <code>__dirname</code> and
+      <code>__filename</code>.</li>
+      <li><b>Caches the result</b>, so the file only ever runs once.</li>
     </ol>
-    <p>Because of the cache, a module runs only once &mdash; which is why a required database connection is
-    effectively a singleton. ES modules load differently: parsed first, linked, then evaluated
-    asynchronously.</p>
+    <p class="fu">That cache is why a database connection in its own module behaves like a singleton &mdash;
+    every file that requires it gets the same one.</p>
     <p class="qlinks"><span>Read more</span><a href="https://duckduckgo.com/?q=site%3Ageeksforgeeks.org%20Node.js%20Core%20Concepts%20Explain%20the%20Node.js%20module%20loading%20mechanism%20in%20detail." target="_blank" rel="noopener">GfG</a><a href="https://duckduckgo.com/?q=Node.js%20Core%20Concepts%20Explain%20the%20Node.js%20module%20loading%20mechanism%20in%20detail.%20interview%20answer" target="_blank" rel="noopener">Search</a></p>
   </div>
 
   <div class="qa">
     <p class="q">What are the best practices for Node.js performance optimisation?</p>
     <ul>
-      <li><b>Never block the event loop</b> &mdash; no sync file calls or heavy loops in request handlers;
-      move CPU work to worker threads or a queue.</li>
-      <li><b>Use all cores</b> &mdash; cluster, PM2 or multiple containers.</li>
-      <li><b>Cache</b> frequent reads in Redis.</li>
-      <li><b>Optimise the database</b> &mdash; indexes, projections, pagination, connection pooling.</li>
-      <li><b>Run independent calls in parallel</b> with <code>Promise.all</code>.</li>
-      <li><b>Stream</b> large payloads; compress responses.</li>
-      <li><b>Measure first</b> &mdash; profile with <code>--inspect</code> or clinic.js and monitor response
-      times.</li>
+      <li><b>Never block the event loop.</b> No synchronous file calls or heavy loops in a request. Move that
+      work to a worker thread or a queue.</li>
+      <li><b>Use every core</b> &mdash; cluster, PM2, or several containers.</li>
+      <li><b>Cache</b> what is read often and changes rarely, in Redis.</li>
+      <li><b>Fix the database first.</b> Indexes, returning fewer fields, pagination, connection pooling. It
+      is usually the real bottleneck.</li>
+      <li><b>Run independent calls together</b> with <code>Promise.all</code> instead of one after
+      another.</li>
+      <li><b>Stream large responses</b> and enable compression.</li>
+      <li><b>Measure first.</b> Profile with <code>--inspect</code> or clinic.js before changing anything.</li>
     </ul>
     <p class="qlinks"><span>Read more</span><a href="https://duckduckgo.com/?q=site%3Ageeksforgeeks.org%20Node.js%20Core%20Concepts%20What%20are%20the%20best%20practices%20for%20Node.js%20performance%20optimisation%3F" target="_blank" rel="noopener">GfG</a><a href="https://duckduckgo.com/?q=Node.js%20Core%20Concepts%20What%20are%20the%20best%20practices%20for%20Node.js%20performance%20optimisation%3F%20interview%20answer" target="_blank" rel="noopener">Search</a></p>
   </div>
 
   <div class="qa">
     <p class="q">How do you implement custom readable and writable streams?</p>
-    <p>You extend the base classes and implement one method each: <code>_read</code> for a Readable,
-    <code>_write</code> for a Writable, <code>_transform</code> for a Transform.</p>
-<pre><code>const { Readable, Writable } = require("stream");
-
-class Counter extends Readable {
+    <p>You extend the base class and implement one method: <code>_read</code> for a readable,
+    <code>_write</code> for a writable.</p>
+<pre><code>class Counter extends Readable {
   n = 0;
   _read() {
-    this.n &lt; 5 ? this.push(String(this.n++)) : this.push(null);  <span class="c">// null = end</span>
+    this.n &lt; 5 ? this.push(String(this.n++)) : this.push(null);   <span class="c">// null = finished</span>
   }
 }
 
 class Logger extends Writable {
   _write(chunk, encoding, done) {
     console.log(chunk.toString());
-    done();                              <span class="c">// signal ready for the next chunk</span>
+    done();                          <span class="c">// tell the stream you are ready for more</span>
   }
 }
 
 new Counter().pipe(new Logger());</code></pre>
+    <p>The two important details: <code>push(null)</code> says there is no more data, and calling
+    <code>done()</code> is what keeps backpressure working.</p>
     <p class="qlinks"><span>Read more</span><a href="https://duckduckgo.com/?q=site%3Ageeksforgeeks.org%20Node.js%20Core%20Concepts%20How%20do%20you%20implement%20custom%20readable%20and%20writable%20streams%3F" target="_blank" rel="noopener">GfG</a><a href="https://duckduckgo.com/?q=Node.js%20Core%20Concepts%20How%20do%20you%20implement%20custom%20readable%20and%20writable%20streams%3F%20interview%20answer" target="_blank" rel="noopener">Search</a></p>
   </div>
 
   <div class="qa">
     <p class="q">Explain Node.js security best practices and common vulnerabilities.</p>
-    <p>Common vulnerabilities: <b>injection</b> (SQL and NoSQL), <b>XSS</b>, broken authentication,
-    <b>vulnerable dependencies</b>, secrets committed to git, <b>denial of service</b> through huge payloads
-    or blocking regex, and <b>path traversal</b> through file names.</p>
-    <p>Best practices:</p>
+    <p>The common vulnerabilities first: injection, where user input becomes part of a query. Cross-site
+    scripting. Broken authentication. Out-of-date packages with known holes. Secrets committed to git. And
+    denial of service from huge request bodies.</p>
+    <p>What to do about them:</p>
     <ul>
-      <li>Validate and sanitise all input (Zod, Joi, express-validator).</li>
-      <li>Use <code>helmet</code> for security headers, set CORS to specific origins, add rate limiting.</li>
-      <li>Hash passwords with bcrypt or argon2; use short-lived JWTs in httpOnly cookies.</li>
+      <li>Validate every input against a schema, and never pass a raw request body into a database query.</li>
+      <li>Set security headers with helmet, restrict CORS to your own domains, and rate limit.</li>
+      <li>Hash passwords with bcrypt or argon2. Keep tokens short-lived and in httpOnly cookies.</li>
       <li>Run <code>npm audit</code> and keep dependencies updated.</li>
       <li>Keep secrets in environment variables or a secret manager.</li>
-      <li>Limit request body size; never pass user input to <code>eval</code> or shell commands.</li>
-      <li>Run as a non-root user with minimal permissions.</li>
+      <li>Limit request body size, and never pass user input to <code>eval</code> or a shell command.</li>
+      <li>Run the process as a normal user, not root.</li>
     </ul>
     <p class="qlinks"><span>Read more</span><a href="https://duckduckgo.com/?q=site%3Ageeksforgeeks.org%20Node.js%20Core%20Concepts%20Explain%20Node.js%20security%20best%20practices%20and%20common%20vulnerabilities." target="_blank" rel="noopener">GfG</a><a href="https://duckduckgo.com/?q=Node.js%20Core%20Concepts%20Explain%20Node.js%20security%20best%20practices%20and%20common%20vulnerabilities.%20interview%20answer" target="_blank" rel="noopener">Search</a></p>
   </div>

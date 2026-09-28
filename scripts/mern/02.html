@@ -2,390 +2,382 @@
 
   <div class="qa">
     <p class="q">What is Node.js and how does it differ from browser JavaScript?</p>
-    <p>Node.js is a <b>runtime that runs JavaScript outside the browser</b>, on a server. It uses Chrome's V8
-    engine plus a library called libuv that handles files, network and timers.</p>
-    <p>The language is the same, but the environment is different:</p>
+    <p>Node.js lets you run JavaScript outside the browser, on a server. It uses Chrome's V8 engine plus a
+    library called libuv that handles files, networking and timers.</p>
+    <p>The language is the same. The environment is not.</p>
     <ul>
-      <li>The browser has <code>window</code>, <code>document</code> and the DOM. Node has none of those.</li>
-      <li>Node has <code>fs</code>, <code>http</code>, <code>process</code> and <code>Buffer</code> &mdash;
-      it can read files, open ports and talk to databases, which a browser page cannot.</li>
-      <li>Node uses modules (<code>require</code> / <code>import</code>) from npm.</li>
+      <li>The browser has <code>window</code>, <code>document</code> and the page. Node has none of those.</li>
+      <li>Node can read files, open network ports and talk to a database. A browser page cannot.</li>
+      <li>Node has its own globals: <code>process</code>, <code>Buffer</code>, <code>__dirname</code>.</li>
     </ul>
   </div>
 
   <div class="qa">
     <p class="q">Explain the Node.js event-driven architecture.</p>
-    <p>Node runs your code on <b>one main thread</b> and is built around <b>events</b>. Instead of waiting
-    for slow work like a database query, it starts the work, moves on to handle other requests, and runs a
-    callback when an event says "the work is done".</p>
-    <p>That is why one Node process can handle thousands of connections: most requests spend their time
-    waiting on I/O, and Node does not block while waiting. The event loop picks up each finished task in
-    turn.</p>
-    <p class="fu"><b>The trade-off:</b> it is great for I/O-heavy apps like APIs and chat, but a CPU-heavy
-    task blocks every request, so that work goes to worker threads or a queue.</p>
+    <p>Node runs your code on one thread and is built around events.</p>
+    <p>Instead of waiting for something slow, like a database query, Node starts it and moves on to the next
+    request. When the slow thing finishes, it raises an event and Node runs the callback for it.</p>
+    <p>That is why one process can serve thousands of users at once: most of them are waiting on a database or
+    a network call, not using the CPU.</p>
+    <p class="fu"><b>The trade-off to name:</b> it is excellent for work that waits, and bad for work that
+    calculates. A heavy calculation blocks every request, which is why that goes to a worker thread or a
+    queue.</p>
   </div>
 
   <div class="qa">
     <p class="q">What is npm, and what is <code>package.json</code>?</p>
-    <p><b>npm</b> is Node's package manager &mdash; a tool and an online registry for installing and
-    sharing libraries.</p>
-    <p><code>package.json</code> is the project's manifest. It lists the name and version, the
-    <b>dependencies</b> the app needs to run, the <b>devDependencies</b> needed only for development, and
-    <b>scripts</b> like <code>npm run dev</code>.</p>
+    <p>npm is Node's package manager. It is both the command you run and the online registry the packages come
+    from.</p>
+    <p><code>package.json</code> describes your project: its name, its scripts, and what it depends on.</p>
 <pre><code>{
   "scripts": { "dev": "nodemon server.js", "test": "jest" },
-  "dependencies": { "express": "^4.19.2" },
-  "devDependencies": { "jest": "^29.7.0" }
+  "dependencies":    { "express": "^4.19.2" },   <span class="c">// needed to run</span>
+  "devDependencies": { "jest": "^29.7.0" }       <span class="c">// only needed while developing</span>
 }</code></pre>
-    <p><code>package-lock.json</code> pins the exact versions installed, so every machine gets the same
-    tree. Use <code>npm ci</code> in CI.</p>
+    <p><code>package-lock.json</code> records the exact versions that were installed, so every machine gets
+    the same ones. In CI you run <code>npm ci</code>, which installs strictly from that lock file.</p>
   </div>
 
   <div class="qa">
     <p class="q">What are modules in Node.js? Explain CommonJS vs ES6 modules.</p>
-    <p>A module is a file whose variables are private unless you export them. It keeps code organised and
-    avoids global name clashes.</p>
-    <ul>
-      <li><b>CommonJS</b> &mdash; Node's original system: <code>require()</code> and
-      <code>module.exports</code>. Loaded <b>synchronously</b> at runtime.</li>
-      <li><b>ES modules</b> &mdash; the JavaScript standard: <code>import</code> and <code>export</code>.
-      Analysed <b>before</b> running, which enables tree-shaking and top-level <code>await</code>.</li>
-    </ul>
+    <p>A module is just a file. Everything inside it is private unless you export it, so files cannot
+    accidentally overwrite each other's variables.</p>
+    <p>There are two module systems.</p>
+    <p><b>CommonJS</b> is Node's original one: <code>require()</code> and <code>module.exports</code>. It
+    loads files as it runs, one at a time.</p>
+    <p><b>ES modules</b> are the standard JavaScript ones: <code>import</code> and <code>export</code>. They
+    are worked out before the code runs, which lets build tools drop code you never use.</p>
 <pre><code><span class="c">// CommonJS</span>
 const express = require("express");
 module.exports = { start };
 
-<span class="c">// ES modules ("type": "module" in package.json, or .mjs)</span>
+<span class="c">// ES modules — needs "type": "module" in package.json</span>
 import express from "express";
 export function start() {}</code></pre>
   </div>
 
   <div class="qa">
     <p class="q">What is the purpose of the <code>process</code> object?</p>
-    <p><code>process</code> is a global object that gives information about, and control over, the running
-    Node process.</p>
+    <p>It is a global object that tells you about the running program and lets you control it.</p>
     <ul>
-      <li><code>process.env</code> &mdash; environment variables like <code>PORT</code> or database URLs.</li>
-      <li><code>process.argv</code> &mdash; command-line arguments.</li>
-      <li><code>process.exit(code)</code> &mdash; stop the process.</li>
-      <li><code>process.on("SIGTERM", …)</code> &mdash; handle shutdown signals for a graceful stop.</li>
-      <li><code>process.memoryUsage()</code>, <code>process.cwd()</code>, <code>process.nextTick()</code>.</li>
+      <li><code>process.env</code> &mdash; environment variables, like the port or the database URL.</li>
+      <li><code>process.argv</code> &mdash; arguments passed on the command line.</li>
+      <li><code>process.exit(code)</code> &mdash; stop the program.</li>
+      <li><code>process.on("SIGTERM", ...)</code> &mdash; react to a shutdown signal, so you can finish
+      current requests before closing.</li>
+      <li><code>process.memoryUsage()</code> &mdash; how much memory you are using.</li>
     </ul>
   </div>
 
   <div class="qa">
     <p class="q">Explain blocking vs non-blocking operations in Node.js.</p>
-    <p>A <b>blocking</b> operation stops everything until it finishes. A <b>non-blocking</b> operation
-    starts the work and lets Node carry on; the result arrives later through a callback or Promise.</p>
+    <p>Blocking means the code stops and waits. Non-blocking means it starts the work and carries on, and the
+    result arrives later.</p>
 <pre><code><span class="c">// blocking — the whole server waits for this file</span>
 const data = fs.readFileSync("big.json");
 
-<span class="c">// non-blocking — the server keeps serving other requests</span>
+<span class="c">// non-blocking — other requests keep being served</span>
 const data = await fs.promises.readFile("big.json");</code></pre>
-    <p>Because Node has one main thread, blocking code in a request handler slows down <b>every</b> user.
-    Sync methods are fine at startup, never inside a request.</p>
+    <p>Because there is one thread, a blocking call does not just slow down that request. It slows down
+    everybody's request at that moment.</p>
+    <p class="fu"><b>The practical rule:</b> synchronous calls are fine when the app starts up. Never inside a
+    request handler.</p>
   </div>
 
   <div class="qa">
     <p class="q">What is the difference between <code>require()</code> and <code>import</code>?</p>
     <ul>
-      <li><code>require()</code> is <b>CommonJS</b>; <code>import</code> is <b>ES modules</b>.</li>
-      <li><code>require()</code> runs at runtime and can be called anywhere, even inside an
-      <code>if</code>. Static <code>import</code> must be at the top level and is resolved before the code
-      runs.</li>
-      <li><code>require()</code> loads synchronously. ES modules load asynchronously and support top-level
-      <code>await</code>.</li>
-      <li>Because <code>import</code> is static, bundlers can <b>tree-shake</b> unused code.</li>
+      <li><code>require()</code> is CommonJS. <code>import</code> is the JavaScript standard.</li>
+      <li><code>require()</code> runs when the code reaches it, so you can put it inside an <code>if</code>.
+      A normal <code>import</code> must be at the top of the file.</li>
+      <li><code>require()</code> loads one file at a time and waits. ES modules are loaded together, and
+      support <code>await</code> at the top level of a file.</li>
+      <li>Because imports are known before running, bundlers can remove unused code. They cannot do that
+      reliably with <code>require</code>.</li>
     </ul>
-    <p>For loading something conditionally with ES modules there is dynamic
+    <p>If you need to load something conditionally with ES modules, use dynamic import:
     <code>await import("./x.js")</code>.</p>
   </div>
 
   <div class="qa">
     <p class="q">What are streams in Node.js and what are their types?</p>
-    <p>A stream processes data <b>piece by piece</b> instead of loading all of it into memory at once. That
-    lets you handle a 5&nbsp;GB file with a few megabytes of RAM.</p>
+    <p>A stream handles data in small pieces instead of loading it all into memory at once. That is how you
+    process a 5&nbsp;GB file on a server with 1&nbsp;GB of RAM.</p>
     <ul>
-      <li><b>Readable</b> &mdash; you read from it: <code>fs.createReadStream</code>, an HTTP request.</li>
-      <li><b>Writable</b> &mdash; you write to it: <code>fs.createWriteStream</code>, an HTTP response.</li>
-      <li><b>Duplex</b> &mdash; both, like a TCP socket.</li>
-      <li><b>Transform</b> &mdash; a duplex that changes data as it passes, like gzip.</li>
+      <li><b>Readable</b> &mdash; you read from it. A file being read, an incoming request.</li>
+      <li><b>Writable</b> &mdash; you write to it. A file being written, the response.</li>
+      <li><b>Duplex</b> &mdash; both, independently. A network socket.</li>
+      <li><b>Transform</b> &mdash; changes the data as it passes through. Compression, encryption.</li>
     </ul>
-<pre><code>const { pipeline } = require("stream/promises");
-await pipeline(fs.createReadStream("in.log"), zlib.createGzip(), fs.createWriteStream("in.log.gz"));</code></pre>
+<pre><code>await pipeline(
+  fs.createReadStream("in.log"),
+  zlib.createGzip(),
+  fs.createWriteStream("in.log.gz")
+);</code></pre>
   </div>
 
   <div class="qa">
     <p class="q">Explain the <code>fs</code> module and file operations.</p>
-    <p><code>fs</code> is Node's built-in module for working with the file system: reading, writing,
-    appending, deleting, renaming files and creating folders.</p>
-    <p>It comes in three styles: callback (<code>fs.readFile</code>), synchronous
-    (<code>fs.readFileSync</code>) and promise-based (<code>fs/promises</code>), which is the one to use
-    with async/await.</p>
+    <p><code>fs</code> is Node's built-in module for working with files: reading, writing, appending,
+    deleting, and creating folders.</p>
+    <p>It comes in three flavours: callbacks, synchronous, and promises. Use the promise one with
+    async/await.</p>
 <pre><code>const fs = require("fs/promises");
+
 const text = await fs.readFile("data.txt", "utf8");
 await fs.writeFile("out.txt", "hello");
 await fs.mkdir("uploads", { recursive: true });</code></pre>
-    <p>For large files use streams instead of reading the whole file.</p>
+    <p>For anything large, use a stream instead of reading the whole file into memory.</p>
   </div>
 
   <div class="qa">
     <p class="q">What is middleware and how does it work?</p>
-    <p>Middleware is a function that sits <b>between the incoming request and the final response</b>. Each
-    one can read or change the request, end the response, or pass control to the next function by calling
-    <code>next()</code>.</p>
+    <p>Middleware is a function that runs between the request arriving and your handler answering it.</p>
+    <p>Each one can read or change the request, answer it and stop, or call <code>next()</code> to pass it
+    along.</p>
 <pre><code>function logger(req, res, next) {
   console.log(req.method, req.url);
-  next();                      <span class="c">// hand over to the next middleware</span>
+  next();                      <span class="c">// hand over to the next one</span>
 }
 app.use(logger);</code></pre>
-    <p>Requests flow through middleware in the order they are registered, like a pipeline. Typical jobs:
-    logging, parsing JSON, authentication, validation and error handling.</p>
+    <p>They run in the order you register them, like a pipeline: log, parse the body, check the token,
+    validate, then the handler, then error handling at the end.</p>
   </div>
 
   <h4>Intermediate</h4>
 
   <div class="qa">
     <p class="q">How does Node.js handle child processes?</p>
-    <p>The <code>child_process</code> module lets Node start <b>separate operating-system processes</b>, so
-    heavy or external work does not block the main app.</p>
+    <p>The <code>child_process</code> module starts a separate operating-system process, so heavy or external
+    work does not block your app.</p>
     <ul>
-      <li><code>spawn</code> &mdash; runs a command and <b>streams</b> its output. Best for long-running or
-      large output.</li>
-      <li><code>exec</code> &mdash; runs a shell command and buffers the whole output. Fine for small
+      <li><code>spawn</code> &mdash; runs a command and streams its output. Best for long jobs or large
+      output.</li>
+      <li><code>exec</code> &mdash; runs a command and waits for all the output at once. Fine for small
       results.</li>
-      <li><code>execFile</code> &mdash; like exec but without a shell; safer.</li>
-      <li><code>fork</code> &mdash; starts another Node script with a message channel between them.</li>
+      <li><code>execFile</code> &mdash; like exec but without a shell, which is safer.</li>
+      <li><code>fork</code> &mdash; starts another Node script with a message channel between the two.</li>
     </ul>
-<pre><code>const { spawn } = require("child_process");
-const ff = spawn("ffmpeg", ["-i", "in.mp4", "out.webm"]);
+<pre><code>const ff = spawn("ffmpeg", ["-i", "in.mp4", "out.webm"]);
 ff.on("close", (code) =&gt; console.log("done", code));</code></pre>
   </div>
 
   <div class="qa">
     <p class="q">Explain clustering in Node.js and when to use it.</p>
-    <p>A Node process uses <b>one CPU core</b>. Clustering starts <b>several copies</b> of your app &mdash;
-    usually one per core &mdash; that all share the same port, so an 8-core server can handle roughly eight
-    times the load.</p>
-<pre><code>const cluster = require("cluster");
-const os = require("os");
-
-if (cluster.isPrimary) {
+    <p>One Node process uses one CPU core. Clustering starts several copies of your app, usually one per core,
+    all sharing the same port.</p>
+<pre><code>if (cluster.isPrimary) {
   os.cpus().forEach(() =&gt; cluster.fork());
-  cluster.on("exit", () =&gt; cluster.fork());   <span class="c">// restart a crashed worker</span>
+  cluster.on("exit", () =&gt; cluster.fork());   <span class="c">// restart a dead worker</span>
 } else {
   require("./server");
 }</code></pre>
-    <p>Use it when a single server needs to use all its cores. In practice PM2 (<code>pm2 start -i max</code>)
-    or running several containers behind a load balancer does the same job with less code. Workers do not
-    share memory, so sessions and caches must live in Redis or a database.</p>
+    <p>Use it when one server should use all its cores. In practice PM2 or running several containers does the
+    same job with less code.</p>
+    <p class="fu"><b>The catch:</b> the copies do not share memory. Sessions, caches and rate-limit counters
+    have to move to Redis, or each copy will have its own.</p>
   </div>
 
   <div class="qa">
     <p class="q">What is the difference between <code>setImmediate()</code>, <code>setTimeout()</code> and <code>process.nextTick()</code>?</p>
-    <p>All three schedule a function to run later, but at different points in the event loop:</p>
+    <p>All three schedule a function for later, but at different points.</p>
     <ul>
-      <li><code>process.nextTick()</code> &mdash; runs <b>immediately after the current operation</b>,
-      before promises and before the event loop continues. Highest priority.</li>
-      <li><code>setTimeout(fn, 0)</code> &mdash; runs in the <b>timers</b> phase, after at least the delay.</li>
-      <li><code>setImmediate()</code> &mdash; runs in the <b>check</b> phase, right after I/O callbacks.</li>
+      <li><code>process.nextTick()</code> runs as soon as the current operation finishes, before anything
+      else. Highest priority.</li>
+      <li><code>setTimeout(fn, 0)</code> runs in the timers stage of the next loop.</li>
+      <li><code>setImmediate()</code> runs straight after I/O callbacks.</li>
     </ul>
 <pre><code>setTimeout(() =&gt; console.log("timeout"), 0);
 setImmediate(() =&gt; console.log("immediate"));
 Promise.resolve().then(() =&gt; console.log("promise"));
 process.nextTick(() =&gt; console.log("nextTick"));
-<span class="c">// nextTick, promise, then timeout/immediate</span></code></pre>
-    <p>Overusing <code>nextTick</code> recursively can starve I/O, so it should be used sparingly.</p>
+<span class="c">// nextTick, then promise, then the other two</span></code></pre>
+    <p class="fu">Calling <code>nextTick</code> repeatedly can starve everything else, because it always jumps
+    the queue. Use it sparingly.</p>
   </div>
 
   <div class="qa">
     <p class="q">How do you handle errors in Node.js applications?</p>
     <ul>
-      <li><b>Sync and async/await code</b> &mdash; <code>try/catch</code>.</li>
-      <li><b>Promises</b> &mdash; <code>.catch()</code>, and never leave a promise without handling.</li>
-      <li><b>Callbacks</b> &mdash; the error-first convention, <code>(err, data) =&gt; {}</code>.</li>
-      <li><b>Event emitters</b> &mdash; always listen for the <code>"error"</code> event, or the process
+      <li><b>async/await</b> &mdash; ordinary <code>try/catch</code>.</li>
+      <li><b>Promises</b> &mdash; <code>.catch()</code>, and never leave one unhandled.</li>
+      <li><b>Callbacks</b> &mdash; the error comes first: <code>(err, data) =&gt; {}</code>.</li>
+      <li><b>Streams and emitters</b> &mdash; always listen for <code>"error"</code>, or the process
       crashes.</li>
-      <li><b>Express</b> &mdash; one central error middleware, so handlers just throw.</li>
+      <li><b>Express</b> &mdash; one error handler at the end, so handlers can just throw.</li>
     </ul>
 <pre><code>process.on("unhandledRejection", (err) =&gt; { logger.error(err); process.exit(1); });
 process.on("uncaughtException",  (err) =&gt; { logger.error(err); process.exit(1); });</code></pre>
-    <p>For those last two, log and exit &mdash; the process may be in a broken state, so let PM2 or Docker
-    restart it cleanly. Also separate expected errors (bad input, 400) from bugs (500).</p>
+    <p>For those last two, log and exit. The process may be in a broken state, so it is safer to let the
+    container restart it than to carry on serving users.</p>
   </div>
 
   <div class="qa">
     <p class="q">What are buffers in Node.js and when are they used?</p>
-    <p>A Buffer is a fixed-size chunk of <b>raw binary data</b>, stored outside the normal JavaScript heap.
-    JavaScript strings are text, but files, images, network packets and encryption all work with bytes, and
-    Buffer is how Node represents them.</p>
+    <p>A Buffer is a fixed-size piece of raw binary data, stored outside the normal JavaScript memory.</p>
+    <p>JavaScript strings are text. Files, images, network packets and encryption all work with bytes, and
+    Buffer is how Node holds those.</p>
 <pre><code>const buf = Buffer.from("hello", "utf8");
 buf.toString("base64");   <span class="c">// "aGVsbG8="</span>
 buf.length;               <span class="c">// 5 bytes</span></code></pre>
-    <p>Used for reading files, handling uploads, streams, crypto hashes and converting between encodings like
-    UTF-8, hex and base64.</p>
+    <p>You meet them when reading files, handling uploads, hashing, and converting between text encodings.</p>
   </div>
 
   <div class="qa">
     <p class="q">Explain the <code>EventEmitter</code> class and custom events.</p>
-    <p><code>EventEmitter</code> is Node's built-in way to implement the <b>publish/subscribe</b> pattern. One
-    part of the code emits a named event; other parts listen and react, without being directly coupled.</p>
-<pre><code>const EventEmitter = require("events");
-class Orders extends EventEmitter {}
+    <p>It is Node's built-in way to let one part of the code announce that something happened, and other parts
+    react &mdash; without either knowing about the other.</p>
+<pre><code>class Orders extends EventEmitter {}
 const orders = new Orders();
 
 orders.on("created", (order) =&gt; sendEmail(order));
 orders.on("created", (order) =&gt; updateStats(order));
 
-orders.emit("created", { id: 1 });</code></pre>
-    <p>Much of Node is built on it: streams, HTTP servers and sockets are all emitters. Remember to handle
-    the <code>"error"</code> event and to remove listeners you no longer need.</p>
+orders.emit("created", { id: 1 });   <span class="c">// both listeners run</span></code></pre>
+    <p>Much of Node is built on it: streams, HTTP servers and sockets are all emitters.</p>
+    <p class="fu">Two things to remember: always handle the <code>"error"</code> event, and remove listeners
+    you no longer need or you leak memory.</p>
   </div>
 
   <div class="qa">
     <p class="q">What is the purpose of the <code>cluster</code> module?</p>
-    <p>The <code>cluster</code> module lets one Node application use <b>all CPU cores</b>. A
-    <b>primary</b> process forks multiple <b>worker</b> processes, and incoming connections on the shared
-    port are distributed between them.</p>
-    <p>Its purposes are better throughput on multi-core machines and resilience: if one worker crashes, the
-    primary can start a new one while the others keep serving.</p>
-    <p class="fu">Because each worker has its own memory, in-memory sessions and caches break &mdash; shared
-    state belongs in Redis or the database.</p>
+    <p>To let one Node application use every CPU core on the machine.</p>
+    <p>A primary process starts several worker processes and shares the incoming connections between them. If
+    a worker crashes, the primary can start a new one while the others keep serving.</p>
+    <p>So it buys two things: more throughput, and resilience against one worker dying.</p>
   </div>
 
   <div class="qa">
     <p class="q">How do you manage environment variables in Node.js?</p>
-    <p>Configuration that changes between environments &mdash; ports, database URLs, API keys &mdash; goes in
-    environment variables and is read from <code>process.env</code>.</p>
-<pre><code><span class="c">// .env (never committed)</span>
+    <p>Anything that changes between your laptop and production goes in an environment variable, and is read
+    from <code>process.env</code>.</p>
+<pre><code><span class="c">// .env — never committed</span>
 MONGO_URI=mongodb+srv://...
 JWT_SECRET=...
 
-<span class="c">// app</span>
 require("dotenv").config();
 const port = process.env.PORT || 3000;</code></pre>
     <ul>
-      <li>Add <code>.env</code> to <code>.gitignore</code>; commit a <code>.env.example</code> with blank values.</li>
-      <li>Validate them at startup (for example with Zod) so the app fails fast if one is missing.</li>
-      <li>In production use the platform's secret store &mdash; AWS Secrets Manager, Vercel or GitHub
-      secrets.</li>
+      <li>Add <code>.env</code> to <code>.gitignore</code>, and commit a <code>.env.example</code> with the
+      names but no values.</li>
+      <li>Check them at startup, so a missing secret stops the app immediately with a clear message.</li>
+      <li>In production use the platform's secret store rather than a file on the server.</li>
     </ul>
   </div>
 
   <div class="qa">
     <p class="q">What are the different types of streams and their use cases?</p>
     <ul>
-      <li><b>Readable</b> &mdash; a source of data. Reading a large file, an incoming HTTP request body, a
-      database cursor.</li>
-      <li><b>Writable</b> &mdash; a destination. Writing a file, sending an HTTP response, uploading to
-      S3.</li>
-      <li><b>Duplex</b> &mdash; read and write independently. TCP sockets, WebSockets.</li>
-      <li><b>Transform</b> &mdash; modify data as it flows through. Compression, encryption, parsing CSV
-      into rows.</li>
+      <li><b>Readable</b> &mdash; reading a large file, an incoming request body, results from a database.</li>
+      <li><b>Writable</b> &mdash; writing a file, sending the response, uploading to storage.</li>
+      <li><b>Duplex</b> &mdash; reading and writing at once, like a network socket.</li>
+      <li><b>Transform</b> &mdash; changing data on the way through: compressing, encrypting, parsing CSV.</li>
     </ul>
-    <p>Streams also handle <b>backpressure</b>: if the destination is slow, the source is paused so memory
-    doesn't fill up. <code>pipeline()</code> connects them and handles errors and cleanup.</p>
+    <p>Streams also handle speed differences automatically. If the destination is slower than the source, the
+    source is paused instead of memory filling up. That is called backpressure, and
+    <code>pipeline()</code> manages it for you along with cleanup.</p>
   </div>
 
   <div class="qa">
     <p class="q">Explain worker threads in Node.js.</p>
-    <p>Worker threads run JavaScript on <b>separate threads inside the same process</b>. They exist for
-    <b>CPU-heavy work</b> &mdash; image processing, encryption, large calculations &mdash; which would
-    otherwise block the event loop and freeze every request.</p>
-<pre><code>const { Worker } = require("worker_threads");
-const worker = new Worker("./resize.js", { workerData: { file } });
+    <p>Worker threads run JavaScript on separate threads inside the same process.</p>
+    <p>They exist for <b>heavy calculations</b> &mdash; resizing images, encryption, big loops. Without them
+    that work blocks the event loop and every request freezes until it finishes.</p>
+<pre><code>const worker = new Worker("./resize.js", { workerData: { file } });
 worker.on("message", (result) =&gt; res.json(result));</code></pre>
-    <p>Unlike child processes they are lighter and can share memory through
-    <code>SharedArrayBuffer</code>. For I/O work you do not need them &mdash; async code already handles
-    that.</p>
+    <p class="fu">You do not need them for database or network work. That is already asynchronous, and a worker
+    thread would add cost for nothing.</p>
   </div>
 
   <h4>Advanced</h4>
 
   <div class="qa">
     <p class="q">How does Node.js garbage collection work and how can you optimise it?</p>
-    <p>Node uses V8's garbage collector, which splits memory into two areas. The <b>young generation</b>
-    holds new, short-lived objects and is cleaned very often and quickly. Objects that survive a few cleanups
-    move to the <b>old generation</b>, which is cleaned less often with mark-and-sweep.</p>
-    <p>To optimise:</p>
+    <p>V8 splits memory into two areas.</p>
+    <p>New objects go in the <b>young</b> area, which is cleaned very often and very quickly, because most
+    objects die young.</p>
+    <p>Objects that survive a few rounds move to the <b>old</b> area, which is cleaned less often and takes
+    longer.</p>
+    <p>To keep it healthy:</p>
     <ul>
-      <li>Avoid memory leaks &mdash; unbounded caches, forgotten listeners, timers, global arrays.</li>
-      <li>Use streams for large data instead of loading it all into memory.</li>
-      <li>Reuse objects in hot paths instead of creating thousands per request.</li>
-      <li>Set heap size where needed: <code>--max-old-space-size=4096</code>.</li>
-      <li>Find leaks with heap snapshots in Chrome DevTools (<code>node --inspect</code>) and watch
-      <code>process.memoryUsage()</code>.</li>
+      <li>Avoid leaks &mdash; caches that grow forever, forgotten listeners, timers.</li>
+      <li>Stream large data instead of loading it all in.</li>
+      <li>Do not create thousands of objects per request in a hot path.</li>
+      <li>Raise the heap limit if you genuinely need it:
+      <code>--max-old-space-size=4096</code>.</li>
+      <li>Find leaks with heap snapshots in Chrome DevTools using <code>node --inspect</code>.</li>
     </ul>
   </div>
 
   <div class="qa">
     <p class="q">Explain the Node.js module loading mechanism in detail.</p>
-    <p>When you call <code>require("x")</code>, Node does this:</p>
+    <p>When you call <code>require("x")</code>, Node does four things.</p>
     <ol>
-      <li><b>Resolve</b> the path. Core modules like <code>fs</code> first; then relative paths
-      (<code>./x</code>, trying <code>.js</code>, <code>.json</code>, <code>index.js</code>); otherwise it
-      searches <code>node_modules</code> folders, walking up the directory tree.</li>
-      <li><b>Check the cache</b>. If already loaded, return the cached exports.</li>
-      <li><b>Load and wrap</b> the file in a function that provides <code>exports</code>,
-      <code>require</code>, <code>module</code>, <code>__filename</code> and <code>__dirname</code>.</li>
-      <li><b>Execute</b> it once and <b>cache</b> <code>module.exports</code>.</li>
+      <li><b>Resolves</b> it. Built-in modules first. Then relative paths, trying <code>.js</code>,
+      <code>.json</code> and <code>index.js</code>. Otherwise it looks in <code>node_modules</code>, walking
+      up the folders.</li>
+      <li><b>Checks the cache.</b> If the file was already loaded, it returns the same exports.</li>
+      <li><b>Wraps and runs it</b> inside a function that provides <code>module</code>,
+      <code>exports</code>, <code>require</code>, <code>__dirname</code> and
+      <code>__filename</code>.</li>
+      <li><b>Caches the result</b>, so the file only ever runs once.</li>
     </ol>
-    <p>Because of the cache, a module runs only once &mdash; which is why a required database connection is
-    effectively a singleton. ES modules load differently: parsed first, linked, then evaluated
-    asynchronously.</p>
+    <p class="fu">That cache is why a database connection in its own module behaves like a singleton &mdash;
+    every file that requires it gets the same one.</p>
   </div>
 
   <div class="qa">
     <p class="q">What are the best practices for Node.js performance optimisation?</p>
     <ul>
-      <li><b>Never block the event loop</b> &mdash; no sync file calls or heavy loops in request handlers;
-      move CPU work to worker threads or a queue.</li>
-      <li><b>Use all cores</b> &mdash; cluster, PM2 or multiple containers.</li>
-      <li><b>Cache</b> frequent reads in Redis.</li>
-      <li><b>Optimise the database</b> &mdash; indexes, projections, pagination, connection pooling.</li>
-      <li><b>Run independent calls in parallel</b> with <code>Promise.all</code>.</li>
-      <li><b>Stream</b> large payloads; compress responses.</li>
-      <li><b>Measure first</b> &mdash; profile with <code>--inspect</code> or clinic.js and monitor response
-      times.</li>
+      <li><b>Never block the event loop.</b> No synchronous file calls or heavy loops in a request. Move that
+      work to a worker thread or a queue.</li>
+      <li><b>Use every core</b> &mdash; cluster, PM2, or several containers.</li>
+      <li><b>Cache</b> what is read often and changes rarely, in Redis.</li>
+      <li><b>Fix the database first.</b> Indexes, returning fewer fields, pagination, connection pooling. It
+      is usually the real bottleneck.</li>
+      <li><b>Run independent calls together</b> with <code>Promise.all</code> instead of one after
+      another.</li>
+      <li><b>Stream large responses</b> and enable compression.</li>
+      <li><b>Measure first.</b> Profile with <code>--inspect</code> or clinic.js before changing anything.</li>
     </ul>
   </div>
 
   <div class="qa">
     <p class="q">How do you implement custom readable and writable streams?</p>
-    <p>You extend the base classes and implement one method each: <code>_read</code> for a Readable,
-    <code>_write</code> for a Writable, <code>_transform</code> for a Transform.</p>
-<pre><code>const { Readable, Writable } = require("stream");
-
-class Counter extends Readable {
+    <p>You extend the base class and implement one method: <code>_read</code> for a readable,
+    <code>_write</code> for a writable.</p>
+<pre><code>class Counter extends Readable {
   n = 0;
   _read() {
-    this.n &lt; 5 ? this.push(String(this.n++)) : this.push(null);  <span class="c">// null = end</span>
+    this.n &lt; 5 ? this.push(String(this.n++)) : this.push(null);   <span class="c">// null = finished</span>
   }
 }
 
 class Logger extends Writable {
   _write(chunk, encoding, done) {
     console.log(chunk.toString());
-    done();                              <span class="c">// signal ready for the next chunk</span>
+    done();                          <span class="c">// tell the stream you are ready for more</span>
   }
 }
 
 new Counter().pipe(new Logger());</code></pre>
+    <p>The two important details: <code>push(null)</code> says there is no more data, and calling
+    <code>done()</code> is what keeps backpressure working.</p>
   </div>
 
   <div class="qa">
     <p class="q">Explain Node.js security best practices and common vulnerabilities.</p>
-    <p>Common vulnerabilities: <b>injection</b> (SQL and NoSQL), <b>XSS</b>, broken authentication,
-    <b>vulnerable dependencies</b>, secrets committed to git, <b>denial of service</b> through huge payloads
-    or blocking regex, and <b>path traversal</b> through file names.</p>
-    <p>Best practices:</p>
+    <p>The common vulnerabilities first: injection, where user input becomes part of a query. Cross-site
+    scripting. Broken authentication. Out-of-date packages with known holes. Secrets committed to git. And
+    denial of service from huge request bodies.</p>
+    <p>What to do about them:</p>
     <ul>
-      <li>Validate and sanitise all input (Zod, Joi, express-validator).</li>
-      <li>Use <code>helmet</code> for security headers, set CORS to specific origins, add rate limiting.</li>
-      <li>Hash passwords with bcrypt or argon2; use short-lived JWTs in httpOnly cookies.</li>
+      <li>Validate every input against a schema, and never pass a raw request body into a database query.</li>
+      <li>Set security headers with helmet, restrict CORS to your own domains, and rate limit.</li>
+      <li>Hash passwords with bcrypt or argon2. Keep tokens short-lived and in httpOnly cookies.</li>
       <li>Run <code>npm audit</code> and keep dependencies updated.</li>
       <li>Keep secrets in environment variables or a secret manager.</li>
-      <li>Limit request body size; never pass user input to <code>eval</code> or shell commands.</li>
-      <li>Run as a non-root user with minimal permissions.</li>
+      <li>Limit request body size, and never pass user input to <code>eval</code> or a shell command.</li>
+      <li>Run the process as a normal user, not root.</li>
     </ul>
   </div>
