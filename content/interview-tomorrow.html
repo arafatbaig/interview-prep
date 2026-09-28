@@ -1,0 +1,759 @@
+  <p class="lede">Everything this job description can ask you &mdash; React, Node, Fastify, Socket.IO, Docker,
+  Git, CSS, HTML and AWS &mdash; with the project questions that come first and the senior-level ones that
+  come last. Written to be read out loud tonight, in priority order.</p>
+
+  <div class="warnbox">
+    <span class="lab">If you only have a few hours</span>
+    <p><b>1. Your project</b> &mdash; the first topic below. Twenty minutes of the interview is this, and it
+    is the only part nobody else can answer for you.</p>
+    <p><b>2. React and Node</b> &mdash; the two they will actually test.</p>
+    <p><b>3. Socket.IO and Docker</b> &mdash; most likely to be asked as "have you used it, and how does it
+    work".</p>
+    <p><b>4. The senior-level topic</b> &mdash; skim it, and pick one real story for each question.</p>
+    <p>Leave CSS, Git and AWS for the morning. They are the cheapest to refresh and the least likely to sink
+    you.</p>
+  </div>
+
+  <h3>Your project, told for this job</h3>
+
+  <div class="qa">
+    <p class="q">Tell me about a project you have worked on.</p>
+    <p>"The main one is a transactional marketplace platform. There is a public site, two logged-in user
+    areas and an internal admin console. Two sides transact with each other and the platform holds the money
+    in the middle &mdash; so there is a marketplace, a delivery and approval workflow, and an admin console
+    for disputes."</p>
+    <p>"I worked across the stack &mdash; React on the front, Node on the API &mdash; but the part I owned
+    most deeply was the money layer: the escrow flow, the wallet ledger, and a commission and tax engine
+    driven by configuration rather than hardcoded rates. Alongside that I ran the deployment and the CI/CD
+    pipelines."</p>
+    <p class="fu"><b>Why this shape:</b> you name the domain, your scope, and one thing you owned deeply.
+    Whatever you put in front of them becomes the next question &mdash; so name the money layer, because it
+    is your strongest ground.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Walk me through the architecture.</p>
+    <p>"React front end, a Node API, MongoDB for data, and object storage for files. The browser talks only
+    to the API over REST; the API owns all the business rules and all the database access."</p>
+    <p>"On the server side it is layered: routes take the request, controllers validate and shape it,
+    services hold the business logic, and models own the data. That means the money logic is not tangled up
+    in HTTP handling, and I can test it on its own."</p>
+    <p>"Deployment is Docker on an EC2 instance, with the containers described in Docker Compose, and GitHub
+    Actions building and deploying on every push to main."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What was the hardest technical problem you solved?</p>
+    <p>"A concurrency bug in the wallet. Two requests could hit the same balance at once, and the original
+    code read the balance, checked it, then wrote &mdash; which is a race. Both read, both pass the check,
+    both write, and you have spent money that was not there."</p>
+    <p>"I moved the check into the write itself, so the database decides instead of my code, and then checked
+    how many rows were actually affected to see whether we won. Exactly one caller can win now. I also added
+    a constraint so the balance cannot go negative even if someone later writes code that forgets."</p>
+    <p class="fu"><b>The follow-up is always "how did you find it?"</b> &mdash; have that ready: it showed up
+    as a balance that did not reconcile, and the ledger let me trace it to two entries within the same
+    second.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How did you handle file uploads?</p>
+    <p>"Originally files were base64-encoded into the database, which was wrong in two ways: the payloads
+    were about a third bigger than the file, and the database was storing bytes it had no business holding."</p>
+    <p>"I moved it to presigned direct-to-bucket uploads. The browser asks the API for a short-lived upload
+    URL, uploads straight to object storage, and then tells the API it is done, so only the key is stored in
+    the database. The file never passes through Node, which keeps memory flat no matter how big the file is."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How does authentication work in your app?</p>
+    <p>"JWT with two tokens. A short-lived access token, about fifteen minutes, and a longer refresh token.
+    Passwords are hashed with bcrypt. The tokens live in httpOnly cookies, so JavaScript cannot read them and
+    an XSS bug cannot walk off with a session."</p>
+    <p>"On the API, one middleware verifies the token and attaches the user to the request; route guards then
+    check role and ownership. On the React side there is an auth context, protected routes, and a refresh
+    call when a request comes back 401."</p>
+    <p class="fu"><b>If they push:</b> the honest trade-off is that JWTs are hard to revoke. That is why the
+    refresh token is stored server-side &mdash; so logout and password change can actually kill a session.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Did you use real-time features? How?</p>
+    <p>Be straight about this, because it is the one place this JD may not match your history:</p>
+    <p>"In that project the updates were polled, not pushed. It was a deliberate choice &mdash; the API was
+    stateless and behind a load balancer, so websockets would have needed a shared adapter to fan out across
+    instances, and the data changed slowly enough that polling was honest and simple. The cost is requests we
+    pay for whether or not anything changed."</p>
+    <p>"I know what the upgrade path looks like: Socket.IO with rooms per user, authentication at the
+    handshake, and the Redis adapter so an event published on one instance reaches clients connected to
+    another. That is the part I would want to build here."</p>
+    <p class="fu"><b>This answer beats bluffing.</b> "We used polling because X, it costs Y, and the upgrade
+    is Z" is a senior answer. Claiming production Socket.IO you do not have collapses on the second
+    question.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you deploy it?</p>
+    <p>"Everything is containerised with Docker and described in Docker Compose, running on an EC2 instance.
+    GitHub Actions is the pipeline: on every push it installs, typechecks, runs tests and builds, then
+    deploys over SSH. So a release is a merge, not a person running commands."</p>
+    <p>"The front end is a static build, so it is served from object storage behind a CDN rather than from
+    Node."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Tell me about a production incident.</p>
+    <p>"The server ran out of memory and went down. The cause was concurrent build processes on the same
+    instance &mdash; a deploy started while another was still running, and together they exhausted the RAM."</p>
+    <p>"I diagnosed it from memory metrics and the process list at the time of the failure, then fixed it in
+    two parts: swap so a spike cannot kill the box outright, and a bigger instance sized to the real working
+    set. Then I hardened the pipeline so two builds cannot overlap."</p>
+    <p class="fu"><b>Tell it in that order</b> &mdash; what broke, how you found it, the immediate fix, the
+    permanent fix. That order is what they are listening for.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What would you do differently if you rebuilt it?</p>
+    <p>"Three things. A proper double-entry ledger from the start &mdash; mine records a balance before and
+    after each entry, which is traceable, but double-entry makes one-sided books structurally impossible."</p>
+    <p>"Second, a queue for anything slow or external &mdash; emails, PDFs, webhook retries &mdash; instead of
+    doing them in the request."</p>
+    <p>"Third, tests around the money rules from day one rather than after the first bug."</p>
+    <p class="fu">Naming what you would change is a seniority signal. "Nothing, it was fine" is not.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What was your role in the team, and how did you work?</p>
+    <p>Answer in specifics: the size of the team, what you owned, how work arrived and how it shipped. Two-week
+    sprints, tickets, pull requests with review, a staging environment before production. Say what you decided
+    yourself and what you escalated &mdash; that is the part that tells them how much rope you need.</p>
+  </div>
+
+  <h3>React</h3>
+  <p class="qdoc"><a href="https://react.dev/learn" target="_blank" rel="noopener">react.dev &rarr;</a></p>
+
+  <div class="qa">
+    <p class="q">What causes a component to re-render?</p>
+    <p>"Three things only: its own state changed, its parent re-rendered, or a context it consumes changed.
+    Props changing is not a separate reason &mdash; props change because the parent re-rendered."</p>
+    <p class="fu"><b>Expect:</b> "so does a parent re-render force the child to re-render?" Yes, by default,
+    even with identical props &mdash; unless the child is wrapped in <code>memo</code>. And a re-render is not
+    a DOM update: React runs the function, diffs the result, and usually touches nothing.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Explain <code>useState</code> and <code>useEffect</code>.</p>
+<pre><code>const [user, setUser] = useState(null);
+
+useEffect(() =&gt; {
+  const ac = new AbortController();
+  fetch(`/api/users/${id}`, { signal: ac.signal })
+    .then(r =&gt; r.json()).then(setUser);
+  return () =&gt; ac.abort();     <span class="c">// cleanup — id changed, old response must not win</span>
+}, [id]);</code></pre>
+    <p>"<code>useState</code> holds state and re-renders when it changes. <code>useEffect</code> runs side
+    effects after render &mdash; subscriptions, timers, fetching. The dependency array decides when: empty
+    means once, populated means when those change, omitted means every render. The returned function is the
+    cleanup, and everything I subscribe to needs one."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">When should you <em>not</em> use an effect?</p>
+    <p>"When the value can be computed from props and state during render. An effect to derive data costs an
+    extra render, shows the wrong value for a frame, and gives me a dependency array to get wrong. An effect
+    is for synchronising with something <em>outside</em> React."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Why do keys matter, and what is wrong with the array index?</p>
+    <p>"Keys tell React which item in the new list is which item from the old one. The real cost of index keys
+    is correctness, not speed: insert at the top and every index shifts, so React reuses the wrong DOM nodes.
+    Text typed into an input, an expanded row, a ticked checkbox &mdash; they stay with the position instead
+    of the item."</p>
+    <p class="fu"><b>Show judgement:</b> index keys are fine for a list that is never reordered, filtered or
+    inserted into, and whose rows hold no state.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q"><code>memo</code>, <code>useMemo</code>, <code>useCallback</code> &mdash; when?</p>
+    <p>"<code>memo</code> skips a child's re-render when props are shallow-equal. <code>useMemo</code> caches
+    a value, <code>useCallback</code> caches a function's identity. Two cases are genuinely worth it: an
+    expensive calculation, and keeping a reference stable so a memoised child or an effect dependency does not
+    fire every render."</p>
+<pre><code><span class="c">// memo does nothing here — onPick is new every render</span>
+&lt;MemoRow onPick={() =&gt; pick(id)} /&gt;
+
+const onPick = useCallback(() =&gt; pick(id), [id]);   <span class="c">// now it works</span></code></pre>
+    <p class="fu">Volunteer the cost: they are not free, and I measure with the Profiler before adding
+    them.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you manage state in a larger React app?</p>
+    <p>"By splitting it by kind. Server data goes in a query cache like TanStack Query &mdash; it needs
+    caching, refetching and invalidation, which <code>useState</code> plus <code>useEffect</code> does not
+    give you. Global client state goes in Redux Toolkit or Zustand. Low-frequency shared values like theme and
+    the current user go in context. Everything else stays local, and filters and pagination go in the URL so
+    the page is shareable."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What is the Context API, and when is it the wrong tool?</p>
+    <p>"It passes data through the tree without prop drilling. It is dependency injection, not a state
+    manager: there are no selectors, so every consumer re-renders when any part of the value changes. Fine for
+    theme or the logged-in user, wrong for anything that changes often."</p>
+    <p class="fu"><b>If they ask how to make it faster:</b> split it into two providers &mdash; one for the
+    value, one for the dispatch functions &mdash; and memoise the value object.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Controlled vs uncontrolled components?</p>
+    <p>"Controlled means React state owns the value &mdash; <code>value</code> plus <code>onChange</code> —
+    which gives validation as you type. Uncontrolled means the DOM owns it and I read it with a ref on submit,
+    which is cheaper because keystrokes do not re-render. File inputs are always uncontrolled, and React Hook
+    Form is uncontrolled by design for exactly that reason."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">A page is slow. How do you find out why?</p>
+    <p>"Measure before changing anything. Network tab first &mdash; is it one slow request or three megabytes
+    of JavaScript? Then Lighthouse for which vital is failing, the Performance tab for long tasks, and the
+    React Profiler for which component renders and why."</p>
+    <p>"Then the usual fixes: route-level code splitting with <code>lazy</code> and <code>Suspense</code>,
+    virtualising long lists, debouncing search, memoising the expensive bits, and caching server data."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you handle errors in React?</p>
+    <p>"Error boundaries at route level and around risky widgets, so one crashing chart does not white-screen
+    the page. They do not catch event handlers, async code or SSR &mdash; those need normal try/catch. Then a
+    retryable fallback, an error state per query, and Sentry with source maps so the stack trace is
+    readable."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you test React components?</p>
+    <p>"React Testing Library with Vitest or Jest, querying by role and label the way a user or a screen
+    reader would, and <code>userEvent</code> rather than firing raw events. MSW to mock at the network level
+    instead of mocking fetch. The principle is: test what the user sees, not how the component is built &mdash;
+    a test that survives a refactor is the one worth writing. Then a few Playwright end-to-end tests for login
+    and checkout."</p>
+  </div>
+  <h3>Node</h3>
+  <p class="qdoc"><a href="https://nodejs.org/docs/latest/api/" target="_blank" rel="noopener">Node docs &rarr;</a></p>
+
+  <div class="qa">
+    <p class="q">Explain the event loop.</p>
+    <p>"Node runs your JavaScript on one thread. Slow work &mdash; network, disk, timers &mdash; is handed to
+    libuv and its callback is queued. The event loop keeps checking whether the call stack is empty and, if it
+    is, takes the next callback and runs it."</p>
+<pre><code>console.log(1);
+setTimeout(() =&gt; console.log(2), 0);
+Promise.resolve().then(() =&gt; console.log(3));
+console.log(4);
+<span class="c">// 1 4 3 2 — promises drain before the next timer</span></code></pre>
+    <p>"That is why one process serves thousands of connections: they are mostly waiting. And it is why a
+    CPU-heavy function blocks <b>every</b> request, so that work goes to a worker thread or a queue."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Blocking vs non-blocking, and why it matters here.</p>
+    <p>"A blocking call stops everything until it finishes. With one main thread, a synchronous file read
+    inside a request handler slows down every other user, not just that request. Sync calls are fine at
+    startup, never inside a request."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you handle errors in a Node API?</p>
+    <ul>
+      <li><code>try/catch</code> around async/await, <code>.catch()</code> on promises.</li>
+      <li>One central error handler so route handlers can just throw.</li>
+      <li>Always listen for <code>'error'</code> on streams and emitters, or the process dies.</li>
+      <li><code>unhandledRejection</code> and <code>uncaughtException</code> &mdash; log and exit, then let
+      the container restart. The process may be in a broken state; limping on is worse.</li>
+      <li>Separate expected errors (bad input &rarr; 400) from bugs (&rarr; 500), and never leak a stack trace
+      to the client.</li>
+    </ul>
+  </div>
+
+  <div class="qa">
+    <p class="q">What are streams, and when have you needed one?</p>
+    <p>"A stream processes data in pieces instead of loading it all into memory &mdash; readable, writable,
+    duplex and transform. It is how you handle a file bigger than your RAM, and it handles backpressure: if
+    the destination is slow, the source is paused."</p>
+    <p>"The version of this I hit for real was file uploads: base64 in the database meant the whole file sat
+    in memory. Moving to direct-to-bucket uploads took the bytes out of the process entirely."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you scale a Node app across CPU cores?</p>
+    <p>"One process uses one core, so you either run the cluster module, or PM2 in cluster mode, or &mdash;
+    what I would do &mdash; run several containers behind a load balancer, because then scaling is the
+    platform's job."</p>
+    <p class="fu"><b>The catch worth naming:</b> the moment there is more than one instance, in-memory
+    sessions, caches and rate-limit counters break. They have to move to Redis, and websockets need a shared
+    adapter.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What is middleware?</p>
+    <p>"A function between the request and the response that can read or change the request, end it, or pass
+    control on. They run in the order registered, like a pipeline: logging, body parsing, authentication,
+    validation, then the handler, then error handling last."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you keep a Node API secure?</p>
+    <ul>
+      <li>Validate every input with a schema; never pass raw body into a query.</li>
+      <li>Security headers (helmet), a strict CORS origin list, and rate limiting on auth routes.</li>
+      <li>bcrypt or argon2 for passwords; short-lived tokens in httpOnly cookies.</li>
+      <li>Secrets in environment variables or a secret manager, never in git.</li>
+      <li>Limit body size; keep dependencies patched with <code>npm audit</code>.</li>
+      <li>Run the container as a non-root user.</li>
+    </ul>
+  </div>
+
+  <h3>Fastify</h3>
+  <p class="qdoc"><a href="https://fastify.dev/docs/latest/" target="_blank" rel="noopener">Fastify docs &rarr;</a></p>
+
+  <div class="qa">
+    <p class="q">How is Fastify different from Express?</p>
+    <p>"Schema-based validation and serialisation are built in and <b>compiled</b>, which is where most of the
+    speed comes from. Async errors are handled natively rather than needing a wrapper. Logging is Pino out of
+    the box. And plugins are encapsulated &mdash; a plugin's decorators and hooks do not leak to its siblings
+    &mdash; rather than one flat middleware chain."</p>
+    <p class="fu"><b>If you have not shipped Fastify, say so and show the transfer:</b> "I have built this
+    shape on Express. The concepts map directly &mdash; middleware becomes hooks, and validation moves from a
+    library I chose to something the framework does for me."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How does schema validation work in Fastify?</p>
+<pre><code>app.post('/orders', {
+  schema: {
+    body: { type: 'object', required: ['itemId'],
+            properties: { itemId: { type: 'string', format: 'uuid' } } },
+    response: { 201: orderSchema },
+  },
+}, createOrder);</code></pre>
+    <p>"JSON Schema per route. Validation runs before the handler, so bad input never reaches my code, and the
+    response serialiser is compiled from the schema &mdash; which means a field not in the schema cannot leak
+    out. That is a security property as much as a speed one."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Explain plugins and hooks.</p>
+    <p>"A plugin is registered with <code>fastify.register</code> and gets its own encapsulated context. Hooks
+    run at lifecycle points &mdash; <code>onRequest</code>, <code>preValidation</code>,
+    <code>preHandler</code>, <code>onSend</code>. Authentication belongs in <code>onRequest</code>, the
+    earliest point, before the body is even parsed."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How would you structure a Fastify API?</p>
+    <p>"One plugin per feature, each registering its own routes, so the feature is self-contained and can be
+    tested by loading just that plugin. Shared things &mdash; the database connection, auth &mdash; are
+    decorators registered once at the top. Keep handlers thin and put business logic in services, so the logic
+    does not know what HTTP is."</p>
+  </div>
+
+  <h3>Socket.IO and real-time</h3>
+  <p class="qdoc"><a href="https://socket.io/docs/v4/" target="_blank" rel="noopener">Socket.IO docs &rarr;</a></p>
+
+  <div class="qa">
+    <p class="q">What is a WebSocket, and how is Socket.IO different?</p>
+    <p>"A WebSocket starts as an HTTP request with an <code>Upgrade</code> header; the same connection then
+    becomes persistent and two-way, so the server can push without being asked."</p>
+    <p>"Socket.IO is a library on top of that idea. It adds automatic reconnection, rooms, namespaces,
+    acknowledgements and a long-polling fallback. The cost is that both ends must speak Socket.IO &mdash; it
+    is not a plain WebSocket client."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What are rooms and namespaces?</p>
+<pre><code>io.on('connection', (socket) =&gt; {
+  socket.join(`user:${socket.user.id}`);          <span class="c">// a room per user</span>
+  socket.on('message', (m) =&gt; io.to(m.roomId).emit('message', m));
+});
+
+io.to('order:42').emit('status', { state: 'shipped' });   <span class="c">// broadcast to a room</span></code></pre>
+    <p>"A <b>room</b> is a server-side group of sockets you can broadcast to &mdash; a chat thread, an order,
+    one user's devices. A socket can be in many rooms. A <b>namespace</b> is a separate channel on the same
+    connection, like <code>/admin</code>, with its own handlers and middleware."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you scale Socket.IO across multiple servers?</p>
+    <p>"The moment there are two instances, a client connected to A will not receive an event emitted on B,
+    because the connections live in each server's memory. You need a shared broker: the <b>Redis adapter</b>,
+    which publishes events between instances over pub/sub."</p>
+    <p>"You also need sticky sessions at the load balancer, or long-polling disabled, because the handshake
+    spans several requests that must reach the same instance."</p>
+    <p class="fu">This is the single most likely Socket.IO question for a job that runs more than one server.
+    Have the phrase "Redis adapter plus sticky sessions" ready.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you authenticate a socket connection?</p>
+<pre><code>io.use((socket, next) =&gt; {
+  try {
+    socket.user = jwt.verify(socket.handshake.auth.token, process.env.JWT_SECRET);
+    next();
+  } catch { next(new Error('unauthorized')); }
+});</code></pre>
+    <p>"At the handshake, in connection middleware, because a browser WebSocket cannot set an
+    <code>Authorization</code> header. Verify the token there, attach the user to the socket, and re-check
+    authorisation when joining a room &mdash; otherwise anyone can join any room by guessing its name."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Polling, SSE or WebSockets &mdash; how do you choose?</p>
+    <p>"<b>Polling</b> is simplest and you pay for every request whether anything changed or not. <b>SSE</b> is
+    one-way server-to-client over plain HTTP with automatic reconnection &mdash; the right answer for
+    notifications, live counters and progress. <b>WebSockets</b> when the client also needs to send, at the
+    cost of connection state, reconnection and fan-out."</p>
+    <p class="fu">Saying "I would start with SSE unless the client needs to send" reads as judgement rather
+    than reflex.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What goes wrong with real-time in production?</p>
+    <ul>
+      <li><b>Reconnection storms</b> &mdash; a deploy drops every client at once and they all reconnect
+      together. Socket.IO backs off automatically; do not defeat it.</li>
+      <li><b>Missed events while disconnected</b> &mdash; the client needs to re-fetch state on reconnect,
+      because a socket is not a database.</li>
+      <li><b>Memory</b> &mdash; every connection holds server state, so connection count is a capacity
+      number you must watch.</li>
+      <li><b>Sending too much</b> &mdash; broadcasting a whole object on every keystroke will flood the
+      client; send small diffs or throttle.</li>
+      <li><b>Security</b> &mdash; authenticate at the handshake and check room membership on join.</li>
+    </ul>
+  </div>
+
+  <h3>Docker</h3>
+  <p class="qdoc"><a href="https://docs.docker.com/" target="_blank" rel="noopener">Docker docs &rarr;</a></p>
+
+  <div class="qa">
+    <p class="q">What is a container, and how is it different from a VM?</p>
+    <p>"A container shares the <b>host kernel</b> and runs as an isolated process with its own filesystem and
+    network view. A VM runs a whole guest operating system on virtualised hardware. So containers start in
+    milliseconds and cost megabytes, where VMs take a minute and cost gigabytes &mdash; but a VM isolates more
+    strongly."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Image vs container, and what is a layer?</p>
+    <p>"An image is the read-only template; a container is a running instance of it with a writable layer on
+    top. Each instruction in the Dockerfile creates a layer, and layers are cached &mdash; which is why
+    instruction order matters."</p>
+<pre><code>FROM node:20-alpine
+WORKDIR /app
+COPY package*.json ./        <span class="c">// changes rarely</span>
+RUN npm ci --omit=dev        <span class="c">// cached unless the manifest changed</span>
+COPY . .                     <span class="c">// changes every commit</span>
+CMD ["node", "server.js"]</code></pre>
+    <p>"Copy the manifest and install before copying the source, or every code change reinstalls every
+    dependency."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What is a multi-stage build, and why use one?</p>
+    <p>"You build in one stage and copy only the output into a clean runtime stage. The final image has no
+    compilers, no dev dependencies and no source &mdash; smaller to ship and a smaller attack surface. For a
+    React app, stage one runs the build and stage two is just nginx with the static files."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What does Docker Compose give you?</p>
+    <p>"It describes the whole stack in one file &mdash; API, database, cache &mdash; with their networks,
+    volumes and environment, so the entire thing comes up with one command and every developer gets the same
+    environment. Services reach each other by service name on the Compose network."</p>
+<pre><code>services:
+  api:   { build: ., ports: ["3000:3000"], env_file: .env, depends_on: [mongo] }
+  mongo: { image: mongo:7, volumes: ["data:/data/db"] }
+volumes: { data: {} }</code></pre>
+  </div>
+
+  <div class="qa">
+    <p class="q">Volumes, networks, and what happens to data?</p>
+    <p>"A container's filesystem dies with it, so anything that must survive goes in a <b>volume</b> &mdash;
+    database files, uploads. <b>Bind mounts</b> map a host folder in, which is for development, not
+    production. Containers on the same user-defined <b>network</b> resolve each other by name, and only the
+    ports you publish are reachable from outside."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you keep an image small and safe?</p>
+    <ul>
+      <li>An alpine or slim base, and multi-stage builds.</li>
+      <li>A <code>.dockerignore</code> so <code>node_modules</code> and <code>.git</code> never enter the
+      build context.</li>
+      <li><code>npm ci --omit=dev</code> rather than <code>npm install</code>.</li>
+      <li>Run as a non-root user.</li>
+      <li>Pin a specific base tag, and rebuild to pick up patches.</li>
+      <li>Never bake secrets into the image &mdash; they stay in the layer history forever.</li>
+      <li>A <code>HEALTHCHECK</code>, so the platform knows when the app is actually up.</li>
+    </ul>
+  </div>
+
+  <h3>Git</h3>
+
+  <div class="qa">
+    <p class="q">merge vs rebase &mdash; which do you use?</p>
+    <p>"Merge keeps history as it happened and adds a merge commit. Rebase replays my commits on top of the
+    target branch, giving a straight line. I rebase my own feature branch onto main to keep it current, and
+    merge into main so the merge point is visible."</p>
+    <p class="fu"><b>The rule to state:</b> never rebase a branch someone else has pulled &mdash; it rewrites
+    commits that already exist in their history.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">You committed to the wrong branch. What do you do?</p>
+<pre><code>git log --oneline -3                 <span class="c">// find the commit</span>
+git reset --soft HEAD~1              <span class="c">// undo the commit, keep the changes staged</span>
+git stash
+git switch correct-branch
+git stash pop &amp;&amp; git commit</code></pre>
+    <p>"If it is already pushed, I do not rewrite shared history &mdash; I <code>git revert</code> it there and
+    cherry-pick it onto the right branch."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you resolve a conflict, and what is a good branching strategy?</p>
+    <p>"A conflict is two changes to the same lines. I open the file, keep the correct combination, remove the
+    markers, then <code>git add</code> and continue. If I have made a mess, <code>git merge --abort</code>
+    puts everything back."</p>
+    <p>"For strategy: short-lived feature branches off main, a pull request with review and CI, squash on
+    merge so main reads as one commit per change. Release branches only if you have to support old
+    versions."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What is CI/CD, and what belongs in each stage?</p>
+    <p>"CI is: every push installs, lints, typechecks, tests and builds, so problems surface in minutes rather
+    than at release. CD is: what passes gets deployed automatically, or is one click away."</p>
+    <p>"In mine: a GitHub Actions workflow that runs on every push, then deploys to the server on main.
+    Nothing reaches production without passing the same checks."</p>
+  </div>
+  <h3>CSS and HTML</h3>
+  <p class="qdoc"><a href="https://developer.mozilla.org/en-US/docs/Web/CSS" target="_blank" rel="noopener">MDN CSS &rarr;</a></p>
+
+  <div class="qa">
+    <p class="q">Flexbox or Grid?</p>
+    <p>"Grid for two-dimensional layout I define up front &mdash; page shells, card galleries, dashboards.
+    Flexbox for distributing things along one line &mdash; a toolbar, a row of buttons, a label beside a
+    value. They compose: a grid page whose header is a flex row."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Explain the box model and <code>box-sizing</code>.</p>
+    <p>"Content, padding, border, margin. By default <code>width</code> sets the content box, so padding and
+    border are added on top and a 300px box is wider than 300px. <code>box-sizing: border-box</code> makes
+    width include padding and border, which is why nearly every codebase sets it globally."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How does specificity work, and what about <code>!important</code>?</p>
+    <p>"Inline beats id, id beats class and attribute and pseudo-class, which beat element selectors; equal
+    specificity means the later rule wins. <code>!important</code> overrides all of it, and it is a smell
+    &mdash; it usually means the cascade was already lost. I would rather fix the selector."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Explain position: relative, absolute, fixed and sticky.</p>
+    <p>"<b>Relative</b> stays in flow and offsets from itself &mdash; mostly used to become a positioning
+    context. <b>Absolute</b> leaves the flow and positions against the nearest positioned ancestor.
+    <b>Fixed</b> positions against the viewport. <b>Sticky</b> behaves relative until a scroll threshold, then
+    sticks."</p>
+    <p class="fu"><b>A real gotcha worth telling:</b> sticky silently stops working if any ancestor has
+    <code>overflow: hidden</code>, because it then sticks to that scroll container instead of the viewport.
+    I have been bitten by exactly that.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you make a layout responsive?</p>
+    <p>"Mobile first, min-width media queries, fluid type with <code>clamp()</code>, and container queries
+    when a component should respond to its own width rather than the viewport. Test on a real device &mdash;
+    and remember touch targets need about 44px."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What makes markup accessible?</p>
+    <p>"Semantic elements first. A real <code>&lt;button&gt;</code> gives focus, Enter, Space and screen-reader
+    semantics that a <code>div</code> with an onClick does not. Then labels tied to inputs, visible focus
+    styles, keyboard operation including Escape in a modal, alt text, and 4.5:1 contrast.
+    <code>aria-*</code> only where semantics are missing &mdash; no ARIA is better than bad ARIA."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What are the Core Web Vitals?</p>
+    <p>"<b>LCP</b> &mdash; when the largest element paints, under 2.5s; fixed by preloading the hero image,
+    sizing it properly and cutting render-blocking JavaScript. <b>INP</b> &mdash; how quickly the page
+    responds to input, under 200ms; fixed by breaking up long tasks. <b>CLS</b> &mdash; unexpected layout
+    shift, under 0.1; fixed by setting width and height on images and reserving space for late content."</p>
+  </div>
+
+  <h3>AWS and system design</h3>
+  <p class="qdoc"><a href="https://docs.aws.amazon.com/" target="_blank" rel="noopener">AWS docs &rarr;</a></p>
+
+  <div class="qa">
+    <p class="q">Which AWS services have you used, and for what?</p>
+    <p>Answer from what you have actually run: <b>EC2</b> for the application server running Docker,
+    <b>object storage</b> for uploads served through a CDN, and the deployment pipeline that puts code on it.
+    Then name what you know but have not run in production &mdash; ECS, CloudFront, Secrets Manager, RDS
+    &mdash; as the direction you would take it.</p>
+    <p class="fu">Do not list services you have only read about as though you ran them. "Here is what I ran,
+    here is what I would add next and why" is a stronger answer than a long list.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Horizontal vs vertical scaling.</p>
+    <p>"Vertical is a bigger machine &mdash; simple, no code change, but it has a ceiling, gets expensive, and
+    leaves one point of failure. Horizontal is more machines behind a load balancer &mdash; nearly unlimited
+    and more resilient, but the app must be stateless for it to work. Web tiers scale out; databases usually
+    scale up first, then read replicas, then sharding."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What does a load balancer do for you?</p>
+    <p>"Spreads requests across instances, health-checks them and routes around a sick one, and terminates
+    TLS. Round robin by default, least-connections where requests are uneven. And it is where sticky sessions
+    live if you need them &mdash; which you do for Socket.IO with polling."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Where can a cache live?</p>
+    <p>"At every layer, and each buys something different: the browser, a CDN for static assets, a shared
+    cache like Redis for hot data and sessions, and the database's own working set in memory. The hard part is
+    never the cache, it is invalidation &mdash; so I use a TTL as a floor and delete explicitly on write."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How would you deploy this stack properly on AWS?</p>
+    <p>"Front end built as static files in S3 behind CloudFront. API in containers on ECS or a small EC2
+    fleet, behind an Application Load Balancer, across two availability zones. Managed database rather than
+    one I run. Redis for sessions, caching and the Socket.IO adapter. Secrets in Secrets Manager, not
+    environment files on the box. GitHub Actions building the image, pushing to ECR and triggering the
+    deploy. CloudWatch for logs and alarms."</p>
+    <p class="fu">That is also a good answer to "how would you improve what you have now", which is the same
+    question asked backwards.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you keep an AWS setup secure?</p>
+    <p>"Least privilege IAM roles rather than shared keys. The database in a private subnet with no public
+    access, reachable only from the application's security group. TLS everywhere, secrets in a secret manager,
+    and no inbound ports open that do not need to be."</p>
+    <p class="fu"><b>Your own example:</b> the dev environment was exposed through a tunnel rather than by
+    opening inbound ports at all &mdash; so there was no public attack surface on the instance.</p>
+  </div>
+
+  <h3>Senior-level questions</h3>
+
+  <div class="qa">
+    <p class="q">Tell me about a technical decision you made and its trade-off.</p>
+    <p>Use this shape: <b>context, options, decision, cost, result.</b></p>
+    <p>"Uploads were base64 in the database. The options were to keep it and add limits, stream through the
+    API to storage, or have the browser upload directly with a presigned URL. I chose presigned uploads: the
+    bytes never touch the API, so memory stays flat. The cost is more moving parts &mdash; the client now
+    needs a second call and the storage account needs CORS configured. The result was much smaller payloads
+    and a database that only stores keys."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you approach a feature you have never built before?</p>
+    <p>"Understand the requirement and the edge cases first, because most of the cost hides there. Then look
+    at how the codebase already solves similar problems, so the new thing fits. Then a small spike to prove
+    the risky part &mdash; the bit I am least sure of &mdash; before committing to a design. Then build it in
+    slices that can ship, with tests on the parts that are hard to reason about."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you debug something that only happens in production?</p>
+    <ol>
+      <li>Establish the blast radius from monitoring &mdash; who, how often, since when.</li>
+      <li>Ask what changed: a deploy, config, traffic, a dependency.</li>
+      <li>Stabilise first if users are hurting &mdash; roll back or scale &mdash; then investigate.</li>
+      <li>Follow the evidence: logs with a request id, metrics, traces.</li>
+      <li>Reproduce it in staging if you can, because a fix you cannot reproduce is a guess.</li>
+      <li>Fix, verify with the same metric that showed the problem, then add the alert or test that would have
+      caught it.</li>
+    </ol>
+    <p class="fu">Your memory-exhaustion incident fits this exactly. Tell it in these steps.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you review code?</p>
+    <p>"I look for correctness, security and readability, and let linters handle style. I comment on the code
+    rather than the person, explain the why, and mark anything optional as optional so it is clear what is
+    blocking. Small pull requests reviewed quickly, because a PR sitting for two days costs the team more than
+    most of the things I would find in it."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you handle disagreement about an approach?</p>
+    <p>"Get the disagreement onto the actual criteria &mdash; usually people agree on the facts and differ on
+    what they are optimising for. State the trade-off explicitly, and if it is cheap, prototype both. If it is
+    reversible, take the faster path and move on; if it is expensive to undo, spend the time now. And once a
+    decision is made I back it, even if it was not mine."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you deal with technical debt?</p>
+    <p>"Make it visible as tickets with the impact written down, so it competes fairly rather than being a
+    complaint. Prioritise the debt that slows the team down or causes incidents; ignore the debt in code
+    nobody touches. Pay it down continuously &mdash; a share of each sprint, and improve the area you are
+    already working in rather than asking for a rewrite."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How would you scale this application to ten times the traffic?</p>
+    <p>"Measure first &mdash; find the actual bottleneck rather than guessing. Then, in cost order: fix the
+    slow queries and add indexes, cache the hot reads, run more application instances behind the load
+    balancer, move slow work to a queue, and put static assets on a CDN. Database last, because that is the
+    expensive and risky one: read replicas, then partitioning if it really needs it."</p>
+    <p class="fu">The senior signal is the order and the reasoning, not the list.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">You have three years of experience. Why should we hire you at this level?</p>
+    <p>"Three years, but concentrated &mdash; I owned a money system end to end rather than picking up tickets
+    on someone else's design, and I ran the deployment and pipeline as well as the code. I am comfortable
+    being measured on what I have actually built." Then give one decision you made and its trade-off, because
+    that is what seniority means to them.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What do you do when you do not know something?</p>
+    <p>"Say so, then say how I would find out &mdash; that is the honest answer and it is also the one that
+    survives the follow-up. In the interview: 'I have not used that in production. Here is the closest thing I
+    have done, and here is how I understand it works.' Bluffing fails on the second question, every time."</p>
+  </div>
+
+  <h3>Questions to ask them</h3>
+
+  <div class="qa">
+    <p class="q">What should you ask at the end?</p>
+    <p>Ask things whose answers change whether you want the job:</p>
+    <ul>
+      <li>"Is this a greenfield build or an existing system I would be taking over?"</li>
+      <li>"Where does Socket.IO fit &mdash; what is real-time in this product?"</li>
+      <li>"How does code get from a branch to production, and how long does that take?"</li>
+      <li>"What does the team's Docker and AWS setup look like today &mdash; ECS, EC2, something else?"</li>
+      <li>"How big is the team, and how is work split between front and back end?"</li>
+      <li>"What would the first ninety days look like, and what would success be?"</li>
+    </ul>
+    <p class="fu">Two or three is enough. Asking about the deployment path and what real-time actually means
+    here signals that you think about systems, not just tickets.</p>
+  </div>
+
+  <div class="warnbox">
+    <span class="lab">Before you walk in</span>
+    <p><b>Say the project walkthrough out loud once.</b> Not read &mdash; said. It is the only answer that is
+    guaranteed to come up, and the only one they cannot get from anyone else.</p>
+    <p><b>Have three stories ready:</b> the concurrency bug, the upload migration, and the memory-exhaustion
+    incident. Almost every behavioural question is one of those three told from a different angle.</p>
+    <p><b>Be straight about Socket.IO and Fastify</b> if you have not shipped them. "Here is what I built
+    instead, here is why, and here is how this works" beats a claim that falls apart on the follow-up.</p>
+  </div>
