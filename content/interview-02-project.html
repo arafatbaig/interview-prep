@@ -1,607 +1,473 @@
-<p class="lede">The spoken version of your own work &mdash; every answer trimmed to what you say out loud in
-  30 to 40 seconds. Rehearse this section, don't study it. The section references
-  (<code>&sect;8.1</code>) point at the full detail in your <code>INTERVIEW-QA.md</code>.</p>
+  <p class="lede">Your own project, in plain words you can actually say. Every answer is short on purpose.
+  Say it out loud &mdash; if it takes more than about 40 seconds, you are adding detail nobody asked for.</p>
 
   <div class="warnbox">
-    <span class="lab">How to use this section</span>
-    <p>Do <b>not</b> read it silently. Every answer is already short enough to speak &mdash; so speak it, timed.
-    Over 40 seconds means you're adding detail nobody asked for. The follow-up lines are ammunition to hold
-    back, not part of the first answer.</p>
+    <span class="lab">How to use this</span>
+    <p>Read each answer once, then <b>close the page and say it in your own words</b>. If you cannot say it
+    without reading, the answer is still too complicated &mdash; simplify it further rather than memorising
+    it.</p>
+    <p>The <b>follow-up</b> lines are extra ammunition. Hold them back until they ask.</p>
   </div>
 
   <h3>The 60-second pitch</h3>
 
   <div class="qa">
-    <p class="q">Tell me about this project.<span class="ref">&sect;1.1</span></p>
-    <p>"Workzaa is a two-sided marketplace connecting <b>creators</b> with <b>brands</b>. Brands post
-    campaigns or buy a creator's fixed-price gig, the platform holds the money in <b>escrow</b>, runs the
-    delivery-and-approval workflow, and releases payment on approval &mdash; with disputes, reviews and admin
-    moderation on top."</p>
-    <p>"It's really three apps in one React SPA: a public marketplace, two authenticated workspaces &mdash; one
-    for creators, one for brands &mdash; and an admin console."</p>
-    <p>"Stack is React 18, Vite and TypeScript on the front; Node 20, Express, TypeScript and MongoDB on the
-    back; deployed on AWS EC2 with Docker Compose behind a Cloudflare Tunnel."</p>
+    <p class="q">Tell me about this project.</p>
+    <p>"Workzaa is a marketplace that connects <b>creators</b> with <b>brands</b>. A brand posts a campaign,
+    or buys a package a creator has listed. The creator does the work and submits it. The brand approves it,
+    and then the creator gets paid."</p>
+    <p>"The important part is that <b>we hold the money in the middle</b>. The brand pays up front, but the
+    creator is not paid until the work is approved. That is called escrow."</p>
+    <p>"It is one React app with four areas: a public site anyone can browse, a workspace for creators, a
+    workspace for brands, and an admin console for our team. On the server it is Node and Express with
+    MongoDB, running in Docker on an AWS server."</p>
   </div>
 
   <div class="qa">
-    <p class="q">What problem does it solve?<span class="ref">&sect;1.3</span></p>
-    <p>"Two sides with opposite fears. Brands fear paying a creator who disappears. Creators fear delivering
-    and never being paid. The platform is the trusted middle &mdash; money is captured up front and held, so
-    neither side has to trust the other, only us. Everything else in the product exists to protect that
-    trust or stop the two sides taking the deal off-platform."</p>
+    <p class="q">What problem does it solve?</p>
+    <p>"Both sides are afraid of the same thing. The brand is afraid of paying and getting nothing. The
+    creator is afraid of doing the work and never being paid."</p>
+    <p>"We sit in the middle so neither side has to trust the other. The brand's money is taken up front and
+    held by us, so the creator knows it exists. The creator only gets it once the work is approved, so the
+    brand knows they will get what they paid for."</p>
   </div>
 
   <div class="qa">
-    <p class="q">What's the current status?<span class="ref">&sect;1.4</span></p>
-    <p>"Live on a dev environment, not yet in production. Payments run through a real Razorpay integration
-    with verified webhooks; <b>payout rails are the outstanding phase</b>. Email verification and password
-    reset are still mocked. There's a documented production cutover checklist covering S3+CloudFront,
-    ALB/ECS, Atlas M10+, secrets management and observability."</p>
-    <p class="fu"><b>Why volunteer this:</b> saying exactly what <em>isn't</em> done reads as seniority.
-    Being caught hiding it reads as the opposite.</p>
+    <p class="q">What is the current status?</p>
+    <p>"It runs on a development server, not in production yet. Payments work with a real Razorpay
+    integration, including verified webhooks. <b>Paying money out to creators is the next phase</b> &mdash;
+    that part is not built yet."</p>
+    <p>"Email verification and password reset are still mocked. I have a written checklist of what has to
+    happen before production: move files to S3 and CloudFront, put it behind a load balancer, upgrade the
+    database plan, and move secrets into a proper secrets manager."</p>
+    <p class="fu"><b>Why say this before they ask:</b> telling them what is not finished makes everything
+    else you say more believable. Being caught hiding it does the opposite.</p>
   </div>
 
-  <h3>Architecture &amp; stack choices</h3>
-  <p class="lede">Every one of these is a "why did you choose X" question. Always: the choice, the cost, the
-  upgrade path.</p>
+  <h3>Why I chose this stack</h3>
 
   <div class="qa">
-    <p class="q">Why MongoDB and not Postgres?<span class="ref">&sect;2.3</span></p>
-    <p>"The domain is document-shaped and it moved fast. A creator profile is a deeply nested document &mdash;
-    packages, add-ons, portfolio, platform stats &mdash; almost always read as a whole. Relationally that's five
-    or six joins for the most common read on the site."</p>
-    <p>"<b>The honest half:</b> the money side is genuinely relational and would have been better in
-    Postgres. Wallet, escrow, invoice and refund ledgers all want ACID across multiple documents. What I did
-    instead was atomic conditional updates so exactly one caller wins a state transition, an append-only
-    ledger with before/after balances so drift is detectable, and invariant tests. Starting today I'd put
-    the ledger in Postgres and leave the catalogue in Mongo."</p>
-    <p class="fu"><b>Your best technical-maturity answer.</b> Naming where your own choice was wrong, with
-    reasoning, beats defending it.</p>
-  </div>
-
-  <div class="qa">
-    <p class="q">Why a polyrepo and not a monorepo?<span class="ref">&sect;2.2</span></p>
-    <p>"Three repos &mdash; a root repo plus frontend and backend. They deploy independently, have separate CI
-    and separate dependency trees, so a monorepo would have added workspace tooling to solve a coordination
-    problem we didn't have."</p>
-    <p>"<b>The cost is real:</b> a change spanning both apps is two commits and two pipelines, and there's no
-    compile-time-shared type contract &mdash; the API response types are hand-mirrored on the client. It works
-    because one person spans both. It does not scale, and the fix is codegen, not more discipline."</p>
+    <p class="q">Why MongoDB and not a SQL database?</p>
+    <p>"Most of what we store is shaped like a document. A creator profile has packages, add-ons, a
+    portfolio and their social stats, all nested inside it, and we almost always read the whole profile at
+    once. In MongoDB that is one read. In SQL it would be five or six tables joined together every time
+    someone opens a profile."</p>
+    <p>"<b>Being honest about the other side:</b> the money part would have been better in SQL. Wallets,
+    escrow and refunds involve several records changing together, and SQL is built for that."</p>
+    <p>"So I handled it carefully in Mongo instead. Money only moves through updates that check the current
+    state in the same operation, so two requests cannot both succeed. Every balance change is written to a
+    ledger that records the balance before and after. And I wrote tests for the rules themselves, like
+    'money in equals money out'."</p>
+    <p class="fu"><b>This is your strongest maturity answer.</b> Saying "I would put the money side in SQL
+    today and keep the rest in Mongo" is better than defending the choice.</p>
   </div>
 
   <div class="qa">
-    <p class="q">Why Express and not NestJS or Fastify?<span class="ref">&sect;2.4</span></p>
-    <p>"The team knows it, the ecosystem is unmatched, and the app needed no framework opinions it didn't
-    already have. The structure NestJS would impose, I imposed by convention &mdash; <code>routes/</code>,
-    <code>services/</code>, <code>models/</code>, with all 41 routers mounted in one file that acts as the
-    API map."</p>
-    <p>"Where I'd concede: NestJS's dependency injection would make the services easier to unit test in
-    isolation, and I lean on integration-shaped tests partly because of that."</p>
+    <p class="q">Why separate repositories instead of one?</p>
+    <p>"The frontend and backend deploy separately and have nothing in common at build time, so keeping them
+    apart kept each pipeline simple."</p>
+    <p>"<b>The cost is real:</b> a change that touches both is two pull requests and two deployments. And the
+    types describing API responses are written twice &mdash; once on the server, once on the client &mdash;
+    so they can drift apart. The proper fix is to generate the client types from the API, not to be more
+    careful."</p>
   </div>
 
   <div class="qa">
-    <p class="q">Why Vite over CRA or Next.js?<span class="ref">&sect;3.1</span></p>
-    <p>"Over CRA &mdash; it's unmaintained, and Vite's dev server is native-ESM so HMR is instant. Over Next &mdash;
-    we don't need SSR for the authenticated product, it's a dashboard behind a login, and the API is a
-    separate deployable in a separate repo, so Next's server half would be dead weight."</p>
-    <p>"The marketing pages <em>do</em> want SEO, handled with per-page meta tags and a server-generated
-    sitemap. If organic acquisition became a primary channel, moving just the marketing surface to SSG is
-    the right call &mdash; it's already a separate route group, so it can be done independently."</p>
-  </div>
-
-  <h3>Frontend</h3>
-
-  <div class="qa">
-    <p class="q">How do you manage state? Why no Redux?<span class="ref">&sect;4.1</span></p>
-    <p>"Almost all the state in this app is <b>server state</b>, not client state &mdash; creators, gigs,
-    projects, messages. Server state has caching, invalidation and staleness semantics that Redux doesn't
-    model, so it's handled by TanStack Query. What's genuinely client state is small: two React contexts for
-    auth and toasts. Redux would have meant hand-writing loading flags and cache invalidation the query
-    library gives for free."</p>
-    <p class="fu"><b>Senior-level answer.</b> The server-state vs client-state distinction is the thing most
-    candidates never make.</p>
+    <p class="q">Why Express and not NestJS or Fastify?</p>
+    <p>"Express is small and I knew it well, and the app did not need anything a bigger framework would add.
+    The structure that NestJS would force on me, I did by convention instead: a folder for routes, one for
+    business logic, one for database models, and a single file that mounts every route so you can see the
+    whole API in one place."</p>
+    <p>"<b>Where I would give ground:</b> NestJS has dependency injection built in, which would make the
+    business logic easier to test in isolation. Without it I lean more on tests that run through the whole
+    request."</p>
   </div>
 
   <div class="qa">
-    <p class="q">Describe your data-fetching layer.<span class="ref">&sect;4.2</span></p>
-    <p>"Two layers, and pages only touch the top one. <code>apiFetch</code> is the single transport &mdash; it
-    prefixes the base URL, attaches the Bearer token, builds the query string, parses the response and
-    throws a structured error on any non-2xx. The rule is <b>no naked fetch anywhere</b>. Above it, one
-    query hook per endpoint with stable array cache keys so mutations invalidate precisely."</p>
-    <p>"Defaults: 30-second stale time, one retry, and <b>focus-refetch off deliberately</b> &mdash; this is a
-    content-heavy marketplace, creators don't change between tab switches, and refetching on every focus was
-    pure noise."</p>
+    <p class="q">Why Vite and not Create React App or Next.js?</p>
+    <p>"Vite because the development server starts in under a second and rebuilds instantly, where Create
+    React App had become slow and is no longer maintained."</p>
+    <p>"Not Next.js because the app is behind a login. Server-side rendering mainly buys you SEO and a fast
+    first paint for public pages, and our pages are private &mdash; so it would have added complexity for a
+    benefit we could not use. The public marketing pages are the part where Next.js would genuinely help."</p>
+  </div>
+
+  <h3>The frontend</h3>
+
+  <div class="qa">
+    <p class="q">How do you manage state? Why no Redux?</p>
+    <p>"I split state into two kinds, because they have different problems."</p>
+    <p>"<b>Data from the server</b> &mdash; profiles, orders, messages &mdash; goes in TanStack Query. It
+    handles caching, refetching and loading states for me. That is most of the app's state, and Redux would
+    have meant writing all of that by hand."</p>
+    <p>"<b>Everything else</b> is small: who is logged in, the theme, whether a modal is open. That lives in
+    React context or in the component itself."</p>
+    <p>"So there was nothing left for Redux to do."</p>
   </div>
 
   <div class="qa">
-    <p class="q">How does refresh-on-401 work?<span class="ref">&sect;4.3</span></p>
-    <p>"<code>apiFetch</code> sees a 401 and, if the path isn't an auth route and a refresh token exists,
-    calls refresh, stores the new pair and retries the original request <b>once</b>, guarded by a flag so it
-    can never loop."</p>
-    <p>"The important part is <b>single-flight</b>: a module-level promise means that if ten queries 401 at
-    once &mdash; exactly what happens when a dashboard mounts with an expired token &mdash; only one refresh fires
-    and the other nine await it. Because refresh tokens <b>rotate</b>, nine of those ten would otherwise
-    have presented an already-consumed token and tripped the reuse detector, logging the user out
-    everywhere. So single-flight isn't an optimisation, it's a correctness requirement."</p>
+    <p class="q">Describe your data-fetching layer.</p>
+    <p>"One file creates the HTTP client, with the API address and the setting that sends cookies. Around it
+    are interceptors &mdash; code that runs on every request and response &mdash; which attach the token and
+    catch 401s."</p>
+    <p>"On top of that, every endpoint has its own hook, like <code>useOrders()</code>. Components never call
+    the API directly; they call a hook. So if an endpoint changes, I change one file and not twenty
+    components."</p>
   </div>
 
   <div class="qa">
-    <p class="q">Do you use websockets?<span class="ref">&sect;4.4</span></p>
-    <p>"No &mdash; it's polling, tiered by how live each surface needs to feel: an open chat every 3&ndash;4
-    seconds, dashboards and finance every 30&ndash;60."</p>
-    <p>"<b>Why:</b> the API is stateless and horizontally scalable; websockets add sticky sessions, a
-    connection state machine, reconnection logic, and a fan-out story meaning Redis pub/sub once there's
-    more than one instance. At current volume that's a lot of infrastructure for a chat that isn't the
-    product's core loop."</p>
-    <p>"<b>Where it breaks:</b> cost is users times endpoints divided by interval, paid whether or not
-    anything changed. The upgrade path is SSE for notifications first &mdash; one-way, plain HTTP, no protocol
-    change &mdash; then websockets for chat."</p>
+    <p class="q">How does refresh-on-401 work?</p>
+    <p>"A 401 means the access token has expired. When that happens, the response interceptor calls the
+    refresh endpoint to get a new token, then retries the original request. The user sees nothing."</p>
+    <p>"<b>The part worth mentioning:</b> if five requests fail at once, you do not want five refresh calls.
+    So the first 401 starts the refresh and the others wait for it, then all of them retry with the new
+    token. If the refresh itself fails, we log the user out."</p>
   </div>
 
   <div class="qa">
-    <p class="q">How do you handle code splitting?<span class="ref">&sect;3.3</span></p>
-    <p>"Every page is a lazy import wrapped in Suspense. That matters because the app is really three apps &mdash;
-    a logged-out visitor should never download the admin console or the rich-text editor. The layouts are
-    lazy too, so the entire admin bundle is one chunk only an admin ever fetches."</p>
+    <p class="q">Do you use websockets?</p>
+    <p>"No &mdash; the app polls instead. It asks the server for new data on a timer, every few seconds on an
+    active screen and much less often elsewhere."</p>
+    <p>"That was a deliberate choice. The API is stateless and can run as several copies, and with websockets
+    a message created on one copy would not reach a user connected to another. That needs a shared broker
+    like Redis. The data also changes slowly, so polling was honest and simple."</p>
+    <p>"<b>The cost:</b> we make requests whether or not anything changed. The upgrade path is Socket.IO with
+    a room per user and the Redis adapter so all the servers share events."</p>
   </div>
 
   <div class="qa">
-    <p class="q">Is client-side role gating secure?<span class="ref">&sect;5.2</span></p>
-    <p>"No, and it isn't meant to be. Client gating is UX &mdash; it stops a creator seeing a broken brand
-    screen. <b>Every</b> protected endpoint independently enforces auth and role on the server. If you
-    hand-edited your local state to admin, you'd see an admin shell whose every request returns 403."</p>
-  </div>
-
-  <h3>Backend</h3>
-
-  <div class="qa">
-    <p class="q">Walk me through the backend structure.<span class="ref">&sect;7.1</span></p>
-    <p>"<code>config/</code> for Zod-validated environment, <code>middleware/</code>, <code>models/</code>
-    for 43 Mongoose schemas, <code>routes/</code> for 41 routers mounted in one index,
-    <code>services/</code> for around 30 modules holding business logic, <code>lib/</code> for pure helpers,
-    <code>scripts/</code> for seeds and migrations."</p>
-    <p>"One detail worth mentioning: <code>server.ts</code> <b>builds and returns</b> the app without
-    listening, and <code>index.ts</code> binds the port &mdash; so tests can construct the app in-process
-    without taking a port."</p>
+    <p class="q">How do you handle code splitting?</p>
+    <p>"Every route is loaded on demand with <code>React.lazy</code> and <code>Suspense</code>, so someone
+    opening the public marketplace does not download the admin console. The heavy pieces &mdash; charts, the
+    rich text editor &mdash; are loaded the same way, only when they are actually used."</p>
   </div>
 
   <div class="qa">
-    <p class="q">What conventions does the codebase enforce?<span class="ref">&sect;7.2</span></p>
-    <p>"<b>Errors:</b> handlers throw or call next &mdash; nobody writes <code>res.status(500).json()</code>. A
-    central error handler shapes every response, so there's one place to change the format. Async routes are
-    wrapped so a rejected promise reaches the handler instead of hanging the request."</p>
-    <p>"<b>Logging:</b> structured Pino with the context object first, no <code>console.log</code> in
-    checked-in code. <b>Validation:</b> Zod for request bodies and environment. And the money services are
-    flagged 'touch with care' in the contributor docs, with tests guarding them."</p>
+    <p class="q">Is hiding admin buttons in React secure?</p>
+    <p>"No, and it is not meant to be. Anything in the browser can be edited by the user, so hiding a button
+    only makes the interface tidy."</p>
+    <p>"<b>The real check is on the server.</b> Every protected route verifies the token, checks the role,
+    and checks ownership &mdash; that this order actually belongs to this user. If someone calls the API
+    directly with another user's order id, the server refuses. The frontend check is cosmetic; the server
+    check is security."</p>
   </div>
+
+  <h3>The backend</h3>
 
   <div class="qa">
-    <p class="q">Why validate the environment with Zod at boot?<span class="ref">&sect;7.3</span></p>
-    <p>"Because a misconfigured server should die at startup with a clear message rather than surface as a
-    500 on the first real request. Concrete example: <code>ENCRYPTION_KEY</code> must be exactly 64 hex
-    characters, because it's the AES key for PII at rest. If it were merely absent, a naive implementation
-    would write plaintext tax IDs and bank details forever and nobody would notice. Failing to boot is the
-    safe failure."</p>
-  </div>
-
-  <div class="qa">
-    <p class="q">How do you keep route handlers thin?<span class="ref">&sect;7.4</span></p>
-    <p>"All business logic lives in services. The clearest example is hire settlement &mdash; claim the booking,
-    auto-decline the other applicants, open the chat, issue the invoice, notify both sides. That used to
-    live inline in a route handler. But <b>a webhook is not a route handler</b>, and the same settlement has
-    to run from both the browser handoff and the gateway webhook. Two copies would drift, and drift in the
-    settlement path means money bugs. So it moved into one service both callers invoke."</p>
-  </div>
-
-  <h3>Auth &mdash; know this cold</h3>
-  <p class="lede">Asked in depth almost every interview. If you memorise one part of this section, this one.</p>
-
-  <div class="qa">
-    <p class="q">Walk me through your auth system.<span class="ref">&sect;8.1</span></p>
-    <p>"Native JWT against MongoDB &mdash; no external identity provider. It ran on Supabase originally and was
-    migrated off, so the user id is now the single identity everywhere."</p>
-    <p>"Two token types doing two different jobs. The <b>access token</b> is a signed JWT, 30 minutes,
-    stateless, sent on every request and verified with a local signature check &mdash; <b>zero database
-    round-trips</b>. The <b>refresh token</b> is an opaque random string, 30 days, stored server-side as a
-    SHA-256 hash only, sent to exactly one endpoint."</p>
-    <p>"<b>The point of the split is speed and control.</b> Normal requests cost nothing on the hot path.
-    The long-lived half lives in the database, so it can be revoked. A leaked access token is useful for at
-    most 30 minutes; a leaked refresh token gets caught by rotation."</p>
-  </div>
-
-  <div class="tablewrap">
-  <table>
-    <thead><tr><th></th><th>Access token</th><th>Refresh token</th></tr></thead>
-    <tbody>
-      <tr><td>Form</td><td>signed JWT, self-contained</td><td>opaque 32-byte random string</td></tr>
-      <tr><td>Lifetime</td><td>30 minutes</td><td>30 days</td></tr>
-      <tr><td>Stored server-side</td><td>no &mdash; stateless</td><td>yes &mdash; SHA-256 hash only</td></tr>
-      <tr><td>Sent on</td><td>every request, Bearer header</td><td>only the refresh endpoint</td></tr>
-      <tr><td>Verified by</td><td>local signature, no DB hit</td><td>DB lookup by hash</td></tr>
-      <tr><td>Revocable</td><td>no &mdash; kept short instead</td><td>yes &mdash; logout, ban, reuse detection</td></tr>
-    </tbody>
-  </table>
-  </div>
-
-  <div class="qa">
-    <p class="q">Explain refresh token rotation and reuse detection.<span class="ref">&sect;8.2</span></p>
-    <p>"Every refresh <b>consumes</b> the presented token: the server issues a brand-new pair, marks the old
-    one revoked, and links it to its successor."</p>
-    <p>"That gives theft detection for free. An attacker steals token A and uses it &mdash; they get a new pair,
-    A is revoked. The legitimate client still holds A and presents it later. The server sees a <b>revoked
-    token being presented</b>, which can only mean two parties hold the same token, so it treats it as a
-    breach and revokes <b>every</b> refresh token for that user."</p>
-    <p>"Without rotation, a stolen refresh token is silently valid for 30 days. With it, the exposure window
-    collapses to 'until the next refresh', and the theft becomes <em>detectable</em> rather than silent."</p>
-  </div>
-
-  <div class="qa">
-    <p class="q">Tokens in localStorage &mdash; is that safe?<span class="ref">&sect;8.3</span></p>
-    <p>"Both tokens are in localStorage, consistent with the Bearer-header model and the frontend and API
-    being on different origins. <b>And I'd name the trade-off before you do:</b> localStorage is readable by
-    any XSS on the page."</p>
-    <p>"The hardening path is moving the <em>refresh</em> token to an httpOnly, Secure, SameSite cookie &mdash;
-    it's only ever sent to one endpoint, so it's the natural cookie candidate &mdash; while the access token
-    stays in memory. The cost is cross-origin cookie handling plus CSRF protection between two origins,
-    which is why it's documented as deferred rather than done."</p>
-    <p>"Compensating controls today: 30-minute access tokens, rotation with reuse detection, helmet with
-    CSP, sanitised HTML, no unsanitised <code>dangerouslySetInnerHTML</code>."</p>
-    <p class="fu"><b>Volunteering the weakness first</b> converts a gotcha into a demonstration of
-    judgement. Never wait to be caught on this one.</p>
-  </div>
-
-  <div class="qa">
-    <p class="q">Why is logout different from logout-all?<span class="ref">&sect;8.4</span></p>
-    <p>"<code>logout</code> revokes only the presented refresh token &mdash; this device. It requires no access
-    token, because the refresh token <em>is</em> the credential being surrendered; demanding a valid access
-    token would make logout fail exactly when a user most wants it."</p>
-    <p>"<code>logout-all</code> requires a valid access token, revokes every refresh token, <b>and</b> sets a
-    <code>sessionsValidFrom</code> timestamp. That's what makes it immediate: access tokens are stateless
-    and can't be revoked, so instead any access token issued before that timestamp is rejected. That's the
-    force-logout primitive &mdash; and it's what an admin ban uses."</p>
-  </div>
-
-  <div class="qa">
-    <p class="q">How does authorization work?<span class="ref">&sect;8.5</span></p>
-    <p>"Three layers. <code>requireAuth</code> verifies the JWT locally with no DB read.
-    <code>requireRole</code> checks the role claim &mdash; and the role is <b>server-controlled</b>, signup only
-    accepts brand or creator, admin is never client-settable. Then admin RBAC: an allow-list keyed by user
-    id, with 19 granular permissions bundled into 7 roles."</p>
-    <p>"One deliberate detail: <code>manage_finance</code> is split from <code>approve_finance</code>.
-    That's <b>two-person control</b> on payouts and refunds &mdash; whoever actions it isn't who signs it off."</p>
-  </div>
-
-  <div class="qa">
-    <p class="q">Any subtle security details in the auth routes?<span class="ref">&sect;8.7</span></p>
+    <p class="q">Walk me through the backend structure.</p>
+    <p>"It is layered, so each part has one job."</p>
     <ul>
-      <li><b>No account enumeration</b> &mdash; unknown email and wrong password return the same error.</li>
-      <li><b>Password hash is <code>select: false</code></b>, so it can't be accidentally serialised into a
-      response; login explicitly opts in.</li>
-      <li><b>Passwords capped at 72 characters</b> &mdash; bcrypt only hashes the first 72 bytes, so without the
-      cap two different long passwords could authenticate the same account.</li>
-      <li><b>Email uniquely indexed with a case-insensitive collation</b>, so two casings can't be two
-      accounts.</li>
-      <li><b>Banned users can still log in</b>, deliberately &mdash; they need the appeal flow. Their
-      <em>mutations</em> are blocked separately. Blocking login would leave no route to appeal.</li>
+      <li><b>Routes</b> say which URL goes where.</li>
+      <li><b>Middleware</b> runs before the handler: authentication, validation, rate limiting.</li>
+      <li><b>Controllers</b> read the request and send the response. Nothing clever lives here.</li>
+      <li><b>Services</b> hold the business rules &mdash; the escrow flow, commission, refunds.</li>
+      <li><b>Models</b> define the database schemas.</li>
+    </ul>
+    <p>"The reason for the split is testing. The business rules do not know what HTTP is, so I can test them
+    without pretending to be a web request."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What conventions does the codebase enforce?</p>
+    <p>"A few rules that are boring on purpose. Errors are always thrown, never returned, and one error
+    handler at the end turns them into responses &mdash; so no handler writes a 500 by hand. Every request
+    body is validated by a schema before the handler runs. Money is never a decimal number. And every
+    database query that takes user input is filtered by the current user, so one tenant can never read
+    another's data."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Why validate environment variables when the app starts?</p>
+    <p>"Because a missing secret should stop the app immediately, not cause a strange error at two in the
+    morning when someone tries to pay."</p>
+    <p>"At startup I check every environment variable against a schema &mdash; is the database URL present, is
+    the encryption key the right length. If anything is wrong the process exits with a clear message. It
+    turns a confusing runtime bug into an obvious startup failure."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you keep route handlers thin?</p>
+    <p>"The handler does three things: take what it needs from the request, call one service function, send
+    the result. If a handler is longer than about ten lines, the logic belongs in a service."</p>
+    <p>"That is what makes the code testable, and it is why the same business rule can be used by a route, a
+    scheduled job and an admin action without being written three times."</p>
+  </div>
+  <h3>Login and permissions &mdash; know this cold</h3>
+
+  <div class="qa">
+    <p class="q">Walk me through your auth system.</p>
+    <p>"Passwords are hashed with bcrypt, so we never store the real password. On login the server gives out
+    two tokens."</p>
+    <ul>
+      <li>An <b>access token</b>, valid 30 minutes. It is sent with every request to prove who you are.</li>
+      <li>A <b>refresh token</b>, valid 30 days. Its only job is to get a new access token.</li>
+    </ul>
+    <p>"The access token is short-lived on purpose: if it leaks, it is useless quickly. The refresh token
+    lives in an httpOnly cookie, which means JavaScript cannot read it, so a script injected into the page
+    cannot steal it."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Explain refresh token rotation and reuse detection.</p>
+    <p>"<b>Rotation</b> means every time you use a refresh token, you get a new one and the old one is
+    thrown away. So a stolen token is only good until the real user next refreshes."</p>
+    <p>"<b>Reuse detection</b> is what happens if someone tries an old one. A used token should never appear
+    again &mdash; if it does, either the user or an attacker has a copy. We cannot tell which, so we kill
+    every session for that user and make them log in again."</p>
+    <p class="fu"><b>Say the reasoning, not the mechanism:</b> "an old token turning up means there are two
+    copies, so the safe move is to invalidate everything." That sentence is the answer.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Is keeping tokens in localStorage safe?</p>
+    <p>"Not for the refresh token, and that is why ours is in an httpOnly cookie instead. Anything in
+    localStorage can be read by any script on the page, so one cross-site scripting bug hands over the
+    account."</p>
+    <p>"The access token is held in memory in the app, not in localStorage, and it expires in 30 minutes. The
+    trade-off is that a page refresh loses it &mdash; which is fine, because the refresh cookie gets a new
+    one immediately."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Why is logout different from logout-everywhere?</p>
+    <p>"Logout removes the refresh token for <b>this</b> device, so your phone stays logged in. Logout
+    everywhere removes all of them, which is what you want if you think someone else has your account."</p>
+    <p>"It works because refresh tokens are stored server-side. That is the price of being able to revoke a
+    session at all &mdash; a pure stateless JWT cannot be cancelled before it expires."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How does authorization work?</p>
+    <p>"Authentication is who you are. Authorization is what you are allowed to do. They are two separate
+    checks."</p>
+    <p>"First a middleware verifies the token and attaches the user to the request. Then a role check &mdash;
+    is this person a brand, a creator, or an admin. Then, and this is the one people forget, an
+    <b>ownership</b> check: does this order actually belong to this user? Without that, someone can change
+    the id in the URL and read another person's data."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Any subtle security details in the auth routes?</p>
+    <ul>
+      <li><b>The same error for a wrong email and a wrong password.</b> Different messages tell an attacker
+      which emails exist.</li>
+      <li><b>OTP codes are hashed before they are stored</b>, with an expiry, a maximum number of attempts
+      and a cooldown between resends.</li>
+      <li><b>Stricter rate limiting on login</b> than on the rest of the API.</li>
+      <li><b>Password reset tokens are single-use and expire</b>, and using one logs out every session.</li>
     </ul>
   </div>
 
-  <div class="hi">
-    <span class="lab">Hinglish &mdash; auth ka core</span>
-    <p>Do token kyun? <b>Access token</b> chhota hai (30 min), database mein save hi nahi hota &mdash; sirf
-    signature check hota hai, isliye har request <b>fast</b>. <b>Refresh token</b> lamba hai (30 din),
-    database mein hash karke rakha hai &mdash; isliye usko <b>cancel</b> kiya ja sakta hai.</p>
-    <p><b>Rotation</b> matlab: har baar refresh karo to purana token mar jaata hai, naya milta hai. Ab agar
-    chor purana token leke aaya, to server samajh jaata hai ki <b>do log ek hi token use kar rahe hain</b> &mdash;
-    chori hui hai &mdash; aur us user ke <b>saare</b> tokens cancel kar deta hai. Yahi reuse detection hai.</p>
-    <p><b>localStorage wala sawaal pakka aayega.</b> Jawaab khud se do: "haan, XSS ho to padha ja sakta hai,
-    isliye access token sirf 30 min ka hai, rotation hai, CSP hai &mdash; aur asli fix httpOnly cookie hai jo
-    abhi pending hai." Ye bolne se kamzori <b>taakat</b> ban jaati hai.</p>
-  </div>
-
-  <h3>Payments &amp; escrow &mdash; your strongest material</h3>
+  <h3>Payments and escrow &mdash; your strongest material</h3>
 
   <div class="qa">
-    <p class="q">Explain the payment flow.<span class="ref">&sect;9.1</span></p>
-<pre><code>1. HIRE      brand clicks hire &rarr; we create a gateway order
-2. PAY       brand pays on the gateway's hosted checkout
-3. HOLD      verified capture &rarr; escrow = 'held'
-4. WORK      creator delivers &rarr; brand reviews
-5. RELEASE   approval (or auto-approval) &rarr; creator wallet credited
-6. WITHDRAW  creator requests payout to their bank</code></pre>
-    <p>"Per-job escrow &mdash; the same model Upwork and Fiverr use. No brand wallet, no top-up. Money goes
-    brand's bank &rarr; our gateway account &rarr; creator's Workzaa wallet &rarr; creator's bank."</p>
+    <p class="q">Explain the payment flow.</p>
+    <p>"In plain steps:"</p>
+    <ol>
+      <li>The brand agrees a price and pays. The money goes to our payment gateway, not to the creator.</li>
+      <li>We record it as <b>held</b> &mdash; it is on our books as money we owe, not money we have earned.</li>
+      <li>The creator does the work and submits it.</li>
+      <li>The brand approves it. If they do nothing for seven days, it is approved automatically.</li>
+      <li>On approval, we take our commission and the rest moves to the creator's wallet balance.</li>
+      <li>If the brand rejects it, it goes to dispute and an admin can refund, release or split it.</li>
+    </ol>
+    <p>"Every one of those steps is two things happening together: the order changes state, and a line is
+    written in the ledger. They are written together, so a balance can never change without a recorded
+    reason."</p>
   </div>
 
   <div class="qa">
-    <p class="q">How does the commission work?<span class="ref">&sect;9.2</span></p>
-    <p>"10% from both sides, so the platform earns 20% of a job's value. On a &#8377;10,000 job the brand pays
-    &#8377;11,000 at checkout, &#8377;10,000 goes into escrow, the creator receives &#8377;9,000 at release."</p>
-    <p>"Timing differs per side &mdash; the <b>brand fee is collected at checkout</b> and never enters escrow; the
-    <b>creator fee is deducted at release</b>. And rates aren't constants: they're resolved from commission
-    rules with precedence, and <b>frozen onto the engagement at hire time</b>. If an admin changes the
-    global rate tomorrow, a job hired today still settles at the rate that was quoted."</p>
-  </div>
-
-  <div class="say">
-    <span class="lab">Story A &mdash; lead with this one</span>
-    <p><b>"Escrow was a boolean the client asserted."</b></p>
-    <p>"The original confirm-hire endpoint accepted a payment reference <em>string from the client</em> &mdash;
-    any string, in practice always a demo value &mdash; and set escrow to 'held' from it. <b>Anyone could hire
-    for free</b> by calling the endpoint directly with a made-up reference."</p>
-    <p>"Fixing it wasn't just 'check the signature', because a valid HMAC only proves the two ids were issued
-    together &mdash; it proves nothing about whether money was captured, or how much. So the flow now verifies
-    the signature <b>and then re-reads the payment from the gateway's own API</b>, and only that second
-    answer funds escrow, and only if it equals the frozen quote."</p>
-    <p>"<b>The principle that fell out of it</b>, now governing the whole payment path: escrow may only ever
-    be funded by a source of truth we can independently verify &mdash; never by a client asserting it paid."</p>
-    <p>"<b>What I learned:</b> trust boundaries aren't about who's authenticated, they're about who is
-    <em>authoritative</em> for a given fact. The brand is authenticated. It is not authoritative about
-    whether it paid."</p>
+    <p class="q">How does the commission work?</p>
+    <p>"We take a percentage from each side &mdash; 10% from the brand and 10% from the creator, so 20% of
+    the deal in total."</p>
+    <p>"The rates are stored as configuration, not written into the code. Finance can change a rate without a
+    release, and because each rate is saved with the order, an old order still shows the rate that applied
+    when it was created."</p>
   </div>
 
   <div class="qa">
-    <p class="q">Why both a browser handoff and a webhook?<span class="ref">&sect;9.4</span></p>
-    <p>"<b>The handoff exists for latency; the webhook exists for truth.</b> The brand should see 'hired'
-    immediately, but a closed laptop must never cost a creator their booking."</p>
-    <p>"They race, so both call the same settlement path, which claims the transition from awaiting-payment
-    to booked in a <b>single conditional update</b>. Exactly one caller wins; the loser returns 'already
-    settled' having repeated no side effect. That's how the same hire can't open two chat threads or issue
-    two invoices."</p>
+    <p class="q">Why do you have both a browser callback and a webhook?</p>
+    <p>"Because the browser cannot be trusted to tell us a payment succeeded."</p>
+    <p>"The browser callback is only for the user experience &mdash; it shows the success page. The
+    <b>webhook</b> is the gateway's own server calling ours, and that is what we actually act on. The user
+    might close the tab, lose signal, or fake the callback. The webhook still arrives, and it is signed."</p>
   </div>
 
   <div class="qa">
-    <p class="q">How did you harden the webhook?<span class="ref">&sect;9.5</span></p>
+    <p class="q">How did you harden the webhook?</p>
     <ul>
-      <li><b>Signature over the raw bytes.</b> The JSON parser has a verify hook that stashes the raw body &mdash;
-      but only for the webhook path. Essential, because parsing and re-serialising JSON reorders keys and
-      the digest stops matching.</li>
-      <li><b>Nothing in the payload is read before the signature verifies.</b></li>
-      <li><b>Idempotency by unique insert</b> on the provider's event id, so retries are no-ops.</li>
-      <li><b>Exempt from rate limiting</b> &mdash; all callbacks come from a few IPs and share one bucket, so a
-      redelivery backlog would get throttled, and a dropped callback is a real payment we never record.</li>
+      <li><b>Verify the signature first</b>, over the raw bytes of the body. If you parse the JSON and
+      re-serialise it before checking, the signature no longer matches.</li>
+      <li><b>Store the gateway's event id with a unique index</b>, so the same event arriving twice fails to
+      insert and changes nothing.</li>
+      <li><b>Only move state if it is still in the expected state</b>, checked in the same update.</li>
+      <li><b>Reply 200 quickly</b>, because gateways time out and retry.</li>
+      <li><b>Exempt it from rate limiting</b>, since every call comes from a few of their IPs.</li>
+    </ul>
+    <p class="fu">"Verify, then deduplicate, then act" is the whole answer in five words.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What if the amount does not match?</p>
+    <p>"We compare the amount the gateway reports against the amount we expected for that order. If they
+    differ, we do not credit anything &mdash; we mark it for review and an admin looks at it."</p>
+    <p>"It is the same idea as the signature check: never trust an amount that came from outside, even from
+    a gateway, without comparing it with what we already know."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How would you add Stripe or PayPal?</p>
+    <p>"The payment code sits behind one interface with a few methods &mdash; create a payment, verify a
+    webhook, refund. Razorpay is one implementation of it. Adding Stripe means writing a second
+    implementation and choosing between them by configuration."</p>
+    <p>"The rest of the app calls the interface, so the escrow and ledger code does not change at all."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you store money?</p>
+    <p>"As whole numbers in the smallest unit &mdash; so ₹250.50 is stored as 25050 paise &mdash; with the
+    currency code stored next to it."</p>
+    <p>"Never as a decimal, because computers cannot represent 0.1 exactly. Add enough of them and the total
+    drifts by a paisa, and in a payments system a drifting total is a problem you have to explain to
+    somebody."</p>
+    <p class="fu">If they ask what you would change: money started as a plain number in this project and
+    became integers later. Owning that is a good "decision I got wrong" story.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How is tax handled?</p>
+    <p>"Tax is calculated by the same configuration-driven engine as the commission, and the rate that
+    applied is saved on the order. So a report for last year still shows last year's rate, even if the rate
+    has changed since."</p>
+  </div>
+
+  <h3>Security, scale, testing and deployment</h3>
+
+  <div class="qa">
+    <p class="q">What security measures are in place?</p>
+    <ul>
+      <li>Every request body validated against a schema before it reaches the code.</li>
+      <li>Security headers set by helmet, and CORS limited to our own domains.</li>
+      <li>Rate limiting, with stricter limits on login.</li>
+      <li>bcrypt for passwords; tokens short-lived; the refresh token in an httpOnly cookie.</li>
+      <li>Every query filtered by the current user, so one account cannot read another's data.</li>
+      <li>Sensitive fields encrypted before they are stored.</li>
+      <li>Secrets in environment variables, checked at startup, never in the repository.</li>
+      <li>No inbound ports open on the server at all &mdash; traffic arrives through a Cloudflare Tunnel.</li>
     </ul>
   </div>
 
   <div class="qa">
-    <p class="q">What if the amount doesn't match?<span class="ref">&sect;9.6</span></p>
-    <p>"It's <b>captured, flagged for reconciliation, and left for a human</b> &mdash; not rejected, and not
-    turned into escrow."</p>
-    <p>"The reasoning is the interesting part: the money is <em>real</em>, it left the brand's account, so
-    refusing to record it would simply lose it. But an amount we can't reconcile must never become an escrow
-    balance a creator is eventually paid from. So the payment is recorded truthfully and the engagement
-    doesn't advance."</p>
-  </div>
-
-  <div class="say">
-    <span class="lab">Story B &mdash; the concurrency one</span>
-    <p><b>"The concurrent withdrawal race."</b></p>
-    <p>"The original flow was: aggregate the balance, check it's enough, insert the withdrawal. That's racy &mdash;
-    two concurrent submissions both pass the check before either inserts, and a creator over-withdraws."</p>
-    <p>"The fix is a denormalised balance field updated with an <b>atomic conditional increment</b> &mdash; the
-    guard on the current value is part of the update filter, so MongoDB guarantees only one of N concurrent
-    updates can see the field at that value. Alongside it, every change writes an append-only ledger row
-    carrying kind, amount, balance-before, balance-after and source."</p>
-    <p>"<b>The denormalised number is the fast guard; the ledger is the truth.</b> A drift-check script
-    recomputes from the ledger and compares, so a discrepancy is detectable rather than silent."</p>
-    <p>"<b>What I learned:</b> in a database without cross-document transactions you don't <em>prevent</em>
-    concurrency with application logic &mdash; you push the check into a single atomic operation the database can
-    serialise. And you always keep an independently recomputable ledger, because 'the number looks right'
-    isn't the same as 'the number is right'."</p>
+    <p class="q">Explain your rate limiting.</p>
+    <p>"Three layers, because they stop different things. A general limit per user per minute. A tighter
+    limit on anything that writes. And a much tighter limit on login and OTP, by IP, because that is what
+    gets brute-forced."</p>
+    <p class="fu"><b>The honest gap:</b> the counters are in memory today, so with two servers the real limit
+    doubles. Moving them to Redis is the fix, and it is the same fix needed for sessions and websockets.</p>
   </div>
 
   <div class="qa">
-    <p class="q">How would you add Stripe or PayPal?<span class="ref">&sect;9.8</span></p>
-    <p>"A new adapter module plus one config row &mdash; no change to the escrow flow. There's a four-method
-    gateway interface: create an order, verify a browser handoff, verify a webhook, parse a webhook. Note
-    that <b>three of the four are about establishing truth, not moving money</b> &mdash; the money moves on the
-    provider's hosted checkout. Nothing between the route and the escrow ledger names a specific provider."</p>
+    <p class="q">Why encrypt some fields, and how?</p>
+    <p>"Hashing is one-way and is right for passwords &mdash; you never need to read them back. But some
+    things we do need to read back, like a stored payout detail. Those are encrypted with AES-256-GCM, which
+    also detects tampering."</p>
+    <p>"Each value is stored with a version prefix, so if we ever change the key we know which values still
+    use the old one. The key comes from the environment and its length is checked at startup."</p>
   </div>
 
   <div class="qa">
-    <p class="q">How do you store money?<span class="ref">&sect;10.1</span></p>
-    <p>"Integer minor units plus an explicit ISO-4217 currency on every money record. Never floats. One
-    library owns the arithmetic, one function owns display."</p>
-    <p>"It didn't start that way &mdash; money was integer dollars in about 30 fields across 13 collections with
-    <code>USD</code> baked into the field <em>names</em>. The migration had traps that all fail
-    <b>silently</b>: every max validator became 100&times; too small; <code>Invoice.net</code> meant two
-    different things on two invoice kinds; rounding had no test."</p>
-    <p>"<b>The decision was multi-currency schema, INR first</b> rather than just renaming the fields.
-    Renaming is cheaper today and guarantees a second migration on <em>live money</em> the moment a second
-    country lands. A pre-launch codebase with no real users is exactly when you take that hit."</p>
+    <p class="q">How do file uploads work?</p>
+    <p>"Originally files were turned into base64 text and stored in MongoDB. That was wrong twice: base64
+    makes a file about a third bigger, and the database was holding bytes it had no reason to hold."</p>
+    <p>"Now the browser asks our API for a short-lived upload link, uploads straight to Cloudflare R2, and
+    tells us when it is done. We store only the file's key. The file never passes through Node, so memory
+    stays flat no matter how large it is."</p>
   </div>
 
   <div class="qa">
-    <p class="q">How is tax handled?<span class="ref">&sect;10.3</span></p>
-    <p>"A rules engine, not hardcoded rates, turning on two axes. <b>Base</b> &mdash; what the rate multiplies:
-    India charges GST on our commission, not on the job value merely passing through escrow. <b>Mode</b> &mdash;
-    which way the money moves: 'added' is charged on top and collected from the payer; 'withheld' is deducted
-    from a payout and remitted on the payee's behalf."</p>
-    <p>"The subtle bit: <b>withheld tax reduces what a creator receives without reducing what they
-    earned</b>. It has to appear on their invoice as withholding, never as a platform fee, or their own tax
-    return is wrong."</p>
-  </div>
-
-  <h3>Security, scale, testing, deployment</h3>
-
-  <div class="qa">
-    <p class="q">What security measures are in place?<span class="ref">&sect;15.1</span></p>
-    <p><b>Answer in layers &mdash; the structure alone reads as competence.</b></p>
-    <ul>
-      <li><b>Edge:</b> Cloudflare TLS and WAF; the EC2 security group has <b>no inbound 80/443 at all</b>.</li>
-      <li><b>HTTP:</b> helmet with CSP and HSTS; CORS an explicit env allowlist, never <code>*</code>;
-      <code>trust proxy</code> set so rate-limit buckets key on the real client IP.</li>
-      <li><b>Auth:</b> bcrypt 12 rounds, short access tokens, rotating refresh tokens with reuse detection,
-      force-logout, no account enumeration.</li>
-      <li><b>Authorization:</b> role gating plus 19 admin permissions, two-person control on finance, audit log.</li>
-      <li><b>Data at rest:</b> AES-256-GCM for tax IDs, bank details and OAuth tokens.</li>
-      <li><b>Input:</b> Zod on bodies and env, DOMPurify on user HTML.</li>
-      <li><b>Payments:</b> hosted checkout so card data never reaches us &mdash; entirely out of PCI scope.</li>
-    </ul>
+    <p class="q">What would break first at 100&times; traffic?</p>
+    <p>"The database, and specifically reads of the marketplace listing pages. That is the most-hit query and
+    it touches the biggest documents."</p>
+    <p>"After that, in order: the single server running everything, the in-memory rate-limit counters once
+    there is more than one server, and the polling &mdash; a hundred times the users polling every few
+    seconds is a lot of requests for very little new data."</p>
+    <p class="fu">Answering with an <b>order</b> rather than a list is what makes this sound senior.</p>
   </div>
 
   <div class="qa">
-    <p class="q">Explain your rate limiting.<span class="ref">&sect;15.2</span></p>
-    <p>"Three limiters: 120 writes per identity per 5 minutes, 30 auth attempts per <b>IP</b> per 5 minutes,
-    and a 600-per-minute anti-flood backstop."</p>
-    <p>"Three decisions matter more than the numbers. <b>Keyed by identity, not IP</b> &mdash; otherwise an entire
-    office or carrier NAT shares one bucket. <b>Reads are exempt</b> &mdash; the limiter guards expensive,
-    abusable write surfaces. <b>Webhooks are exempt from everything</b> &mdash; an unsigned request is rejected
-    before it touches anything, so they're not an abuse surface."</p>
+    <p class="q">Is the app horizontally scalable?</p>
+    <p>"Mostly. The API is stateless &mdash; it keeps nothing in memory between requests &mdash; so more
+    copies can run behind a load balancer."</p>
+    <p>"Three things would need fixing first: rate-limit counters move to Redis, the scheduled job must run
+    on only one instance rather than all of them, and websockets would need the Redis adapter if we add
+    them."</p>
   </div>
 
   <div class="qa">
-    <p class="q">Why encrypt tokens and PII, and how?<span class="ref">&sect;13.4</span></p>
-    <p>"AES-256-GCM with a random IV and the auth tag stored alongside, so tampering breaks decryption.
-    Storage format is <code>v1:iv:ciphertext:tag</code>."</p>
-    <p>"<b>The version prefix is the detail I'd highlight</b> &mdash; it lets the migration script recognise
-    already-encrypted rows and skip them, so re-runs are idempotent, and it gives a path to rotate
-    algorithms later without breaking existing rows."</p>
+    <p class="q">How do you test this?</p>
+    <p>"The money rules have the most tests, because that is where a bug costs real money. Those are tested
+    as rules rather than examples &mdash; money in equals money out, a balance never goes negative, a
+    commission plus a payout equals the total."</p>
+    <p>"Then integration tests that run a real request through the API against a test database, for the flows
+    that matter: login, checkout, approve, refund."</p>
+    <p>"<b>The gap I would name before they find it:</b> the frontend has very few tests. If I had a week, I
+    would add end-to-end tests for login and checkout first."</p>
   </div>
 
   <div class="qa">
-    <p class="q">How do file uploads work?<span class="ref">&sect;14.1</span></p>
-    <p>"They used to be <b>base64 blobs in MongoDB</b>, which doesn't scale and blew through the free-tier
-    storage limit. Now it's presigned direct-to-R2: the browser asks our API for a short-lived PUT URL, uploads
-    the bytes straight to object storage, then posts the normal request carrying only the URL."</p>
-    <p>"Mongo stores no file bytes, and the API never proxies file data, so upload throughput doesn't consume
-    API memory. A visible consequence: the JSON body limit dropped from 25 MB to 2 MB."</p>
-    <p>"<b>Two buckets, deliberately.</b> Public for avatars and portfolio images. Private for verification
-    documents and appeal evidence, readable only through a short-lived presigned GET minted inside an
-    already-authorised route. That split is the answer to 'how do you protect sensitive uploads' &mdash; they're
-    protected by <em>authorisation</em>, not by an unguessable URL."</p>
-  </div>
-
-  <div class="qa">
-    <p class="q">What would break first at 100&times; traffic?<span class="ref">&sect;16.3</span></p>
-    <p>"Polling saturates the API before anything else. Then the single box. Then the shared-tier database.
-    Then search relevance &mdash; which degrades in quality rather than falling over, so it's last even though
-    it's most visible to users."</p>
-    <p class="fu"><b>Being able to <em>order</em> these is the answer</b>, not a list of technologies.</p>
-  </div>
-
-  <div class="qa">
-    <p class="q">Is the app horizontally scalable?<span class="ref">&sect;16.4</span></p>
-    <p>"The API is stateless &mdash; no server-side sessions, no in-memory user state, JWTs verified locally &mdash;
-    so it scales horizontally as-is. Two things need attention when adding instances: the rate limiter is
-    in-memory per process, so it needs a shared Redis store or limits multiply by instance count; and the
-    cron jobs must run on exactly one instance or be leader-elected."</p>
-    <p class="fu"><b>Give this proactively.</b> It shows you've thought past the current deployment.</p>
-  </div>
-
-  <div class="qa">
-    <p class="q">How do you test this?<span class="ref">&sect;17.1&ndash;17.2</span></p>
-    <p>"Backend: around 29 Vitest suites, deliberately concentrated where a bug costs money or leaks data &mdash;
-    escrow, wallet ledger, invoices, money invariants, tax, gateways, crypto. Tests and typecheck both run in
-    CI against a real Mongo service container rather than mocks."</p>
-    <p>"Frontend: <b>no test runner configured.</b> Typecheck and a successful build are the only automated
-    gates. I'd own that: the risk isn't uniform. A rendering bug is visible, cheap and reversible. A bug in
-    the escrow ledger silently moves real money and may not be noticed for weeks. With finite time I put the
-    testing budget where failures are expensive and invisible. That's a prioritisation, not a principle &mdash;
-    what I'd add first is unit tests on the pure logic, then the payment modals, then one Playwright
-    critical-path smoke test."</p>
-  </div>
-
-  <div class="say">
-    <span class="lab">Story C &mdash; the one your tests missed</span>
-    <p><b>"The bug where every test passed."</b></p>
-    <p>"In a review pass on the payment integration I found five defects, and <b>four were in the seams
-    between components rather than inside any one of them</b>. The suite tested each part in isolation
-    against a permissive dev config; the bugs were in how those parts met under the <em>production</em>
-    config."</p>
-    <p>"The one that mattered: verifying a payment re-resolved the gateway <b>by market</b> with a null
-    country. Production seeds the real gateway scoped to one country, so the row could never match, routing
-    fell through to the dev provider, and <b>every real browser confirmation would have failed in
-    production</b>. Every test passed."</p>
-    <p>"The insight: 'who charges this brand next?' is a market-routing question. 'Verify this payment that
-    already exists' is not &mdash; it must use the payment's own recorded provider. And the fix to the
-    <em>process</em> was adding a regression run against production-shaped config."</p>
-    <p>"<b>What I learned:</b> unit tests against a permissive dev configuration validate the parts, not the
-    system. Test the seams."</p>
-  </div>
-
-  <div class="qa">
-    <p class="q">How is it deployed, and describe your CI/CD.<span class="ref">&sect;18.1&ndash;18.2</span></p>
-    <p>"Docker Compose on a single EC2 instance in Mumbai. Three containers: the Node API, nginx serving the
-    built SPA, and the Cloudflare tunnel. MongoDB Atlas, and Cloudflare for DNS, TLS, CDN and WAF. <b>The
-    security group opens no inbound 80 or 443 at all</b> &mdash; the tunnel makes an outbound connection and
-    traffic arrives back down it, so there's no public origin to attack."</p>
-    <p>"CI/CD is GitHub Actions in each repo. On push and PR: install, typecheck, and for the backend Vitest
-    against a real Mongo service container. On push to the deploy branch only, CD SSHes to EC2, pulls both
-    repos, and runs a versioned deploy script that builds and swaps containers, serialised behind a lock and
-    gated on the API becoming healthy."</p>
-  </div>
-
-  <div class="say">
-    <span class="lab">The incident story &mdash; your best behavioural answer</span>
-    <p><b>"The deploy that wedged the box."</b></p>
-    <p>"The instance had under 2 GB and no swap, and it builds <em>both</em> apps in place. A concurrent
-    typecheck and Vite build exhausted memory. Someone cancelled the GitHub Action, which killed the runner's
-    SSH session but left the deploy script and Docker build <b>orphaned and still running on the box</b> &mdash;
-    holding the deploy lock, so every subsequent deploy blocked, while consuming RAM until the box stopped
-    responding."</p>
-    <p>"<b>The diagnostic detail I'd share:</b> TCP port 22 connecting <em>instantly</em> while the SSH
-    session never completes is memory starvation, not a network or security-group problem. That distinction
-    stopped us chasing the wrong thing."</p>
-    <p>"Recovery needed no reboot &mdash; killing the orphans freed the RAM <em>and</em> released the lock. Then
-    four fixes: build images one at a time, add swap, resize the instance, and a documented rule never to
-    cancel a running deploy."</p>
-    <p>"<b>And the real fix, still outstanding: build images in CI, push to a registry, have the box only
-    pull.</b> The first four reduce the risk. That one removes the failure class entirely &mdash; and knowing
-    the difference between mitigating a failure and eliminating it is the point of the whole story."</p>
+    <p class="q">How is it deployed, and what does CI/CD do?</p>
+    <p>"Three Docker containers on one AWS EC2 server, described in Docker Compose. Nothing is exposed
+    directly &mdash; there are no inbound ports open. Traffic comes in through a Cloudflare Tunnel, which
+    connects outward from the server, so there is nothing on the public internet to attack."</p>
+    <p>"GitHub Actions is the pipeline. Every push runs typecheck, tests and build. On the main branch it
+    then deploys over SSH. So releasing is merging a pull request, not a person running commands."</p>
+    <p class="fu"><b>Your incident story lives here:</b> the server once ran out of memory because two builds
+    overlapped. I added swap, resized the instance, and stopped builds from overlapping.</p>
   </div>
 
   <h3>Which story answers which question</h3>
+
   <div class="tablewrap">
   <table>
     <thead><tr><th>Story</th><th>Use it for</th></tr></thead>
     <tbody>
-      <tr><td><b>A &mdash; client-asserted escrow</b></td><td>"A serious bug." "Hardest thing you built." "A security issue you found." <b>Your default.</b></td></tr>
-      <tr><td><b>B &mdash; withdrawal race</b></td><td>Concurrency, transactions, database design, race conditions.</td></tr>
-      <tr><td><b>C &mdash; the bug tests missed</b></td><td>Testing strategy, code review, "a time you were wrong", quality process.</td></tr>
-      <tr><td><b>The outage</b></td><td>"A production incident." "Working under constraints." Debugging under pressure.</td></tr>
-      <tr><td><b>Money representation</b></td><td>"A decision you disagreed with or later changed." Technical debt.</td></tr>
-      <tr><td><b>Refund-fee policy</b></td><td>"How do you handle ambiguity?" &mdash; you made a business decision into <em>data</em> instead of guessing.</td></tr>
+      <tr><td><b>The escrow race</b> &mdash; two requests spending the same balance</td>
+          <td>"A serious bug." "The hardest thing you built." "A race condition." Your default answer.</td></tr>
+      <tr><td><b>Uploads</b> &mdash; base64 in the database &rarr; direct-to-bucket</td>
+          <td>"A performance problem." "Something you improved." "A decision you changed."</td></tr>
+      <tr><td><b>The outage</b> &mdash; memory exhausted by overlapping builds</td>
+          <td>"A production incident." "Debugging under pressure."</td></tr>
+      <tr><td><b>Money as decimals</b> &mdash; changed to integers</td>
+          <td>"Something you got wrong." "Technical debt."</td></tr>
+      <tr><td><b>Mongo for the money side</b></td>
+          <td>"A decision you would make differently." Technical maturity.</td></tr>
     </tbody>
   </table>
   </div>
 
-  <h3>Facts to memorise</h3>
-  <p class="lede">Read this table the morning of the interview.</p>
+  <h3>Facts to have ready</h3>
+
   <div class="tablewrap">
   <table>
     <tbody>
-      <tr><td>Frontend</td><td>React 18 &middot; Vite 5 &middot; TypeScript strict &middot; Tailwind &middot; TanStack Query 5 &middot; React Router 6</td></tr>
-      <tr><td>Backend</td><td>Node 20 &middot; Express 4 &middot; Mongoose 8 &middot; Zod &middot; Pino &middot; helmet &middot; Vitest</td></tr>
-      <tr><td>Size</td><td>43 models &middot; 41 routers &middot; ~30 services &middot; ~29 test suites &middot; 5 layouts</td></tr>
-      <tr><td>Tokens</td><td>access 30 min &middot; refresh 30 days &middot; bcrypt 12 rounds</td></tr>
-      <tr><td>OTP</td><td>6 digits &middot; 10-min TTL &middot; 5 attempts &middot; 60s resend cooldown &middot; SHA-256 stored</td></tr>
-      <tr><td>Rate limits</td><td>120 writes / identity / 5 min &middot; 30 auth / IP / 5 min &middot; 600 / identity / min</td></tr>
-      <tr><td>Money</td><td>10% + 10% = 20% &middot; integer minor units + ISO-4217 &middot; 7-day auto-approve, cron every 60s</td></tr>
-      <tr><td>Query defaults</td><td>staleTime 30s &middot; no refetch-on-focus &middot; 1 retry &middot; polling 3s to 60s</td></tr>
-      <tr><td>Infra</td><td>EC2 t3.medium ap-south-1 + 2 GB swap &middot; 3 containers &middot; no inbound ports</td></tr>
-      <tr><td>Encryption</td><td>AES-256-GCM &middot; 12-byte IV &middot; <code>v1:iv:ct:tag</code> &middot; 64-hex key validated at boot</td></tr>
+      <tr><th>Frontend</th><td>React 18 · Vite · TypeScript · Tailwind · TanStack Query · React Router</td></tr>
+      <tr><th>Backend</th><td>Node 20 · Express · MongoDB with Mongoose · Zod · Pino · helmet</td></tr>
+      <tr><th>Tokens</th><td>access 30 minutes · refresh 30 days · bcrypt</td></tr>
+      <tr><th>Money</th><td>10% + 10% = 20% · stored as integer paise · 7-day auto-approve</td></tr>
+      <tr><th>Infrastructure</th><td>one EC2 server · 3 containers · Cloudflare Tunnel · no inbound ports</td></tr>
+      <tr><th>Pipeline</th><td>GitHub Actions: typecheck, test, build, deploy over SSH</td></tr>
     </tbody>
   </table>
   </div>
 
   <div class="warnbox">
     <span class="lab">Four rules for the room</span>
-    <p><b>1. Lead with the trade-off.</b> The choice, the cost, the upgrade path.
-    <b>2. Name what isn't built</b> before they find it: payout rails, email verification, password reset,
-    frontend tests. <b>3. Steer hard problems toward the escrow story.</b>
-    <b>4. Don't oversell.</b> This is a pre-launch dev deployment. Saying so plainly, then showing you know
-    exactly what breaks first and in what order, is far more impressive than implied scale.</p>
+    <p><b>1. Give the trade-off, not just the choice.</b> "I chose X, it costs Y, and Z is how I would improve
+    it" is the shape of every good answer here.</p>
+    <p><b>2. Say what is not built before they find it</b> &mdash; payouts, email verification, frontend
+    tests.</p>
+    <p><b>3. Steer hard questions to the escrow story.</b> It is your strongest material.</p>
+    <p><b>4. Do not oversell.</b> This is a pre-launch deployment. Saying so plainly, and then showing you
+    know exactly what would break first, is more impressive than implying scale you do not have.</p>
   </div>
-
-  <div class="hi">
-    <span class="lab">Hinglish &mdash; story kaise sunao</span>
-    <p>Har story ka <b>shape ek hi rakho</b>: problem kya thi &rarr; mushkil kyun thi &rarr; tumne kya kiya &rarr;
-    kya seekha. Aakhri hissa mat chhodna &mdash; "kya seekha" hi junior aur senior ka farak dikhata hai.</p>
-    <p><b>Story A</b> sabse strong hai kyunki wo teen cheezein ek saath dikhati hai: security bug, money bug,
-    aur ek architecture principle. "Hardest problem" ya "bug" ka sawaal aaye to isi taraf le jao.</p>
-    <p>Aur <b>ghabrao mat ki project live nahi hai</b>. Saaf bolo: "abhi dev environment pe hai, payout rails
-    baaki hain." Chhupane se bura lagta hai, khud bolne se <b>imaandaar</b> lagta hai.</p>
-  </div>
-
-  <!-- ================= 3. JAVASCRIPT ================= -->
