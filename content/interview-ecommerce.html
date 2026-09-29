@@ -1,0 +1,381 @@
+  <p class="lede">Every question an interviewer asks about an e-commerce build, with the answer in the shape
+  a good one takes. This is the third project you can talk about, alongside Workzaa and the movers SaaS.</p>
+
+  <div class="warnbox">
+    <span class="lab">Read this before you use the section</span>
+    <p>These answers are written as the <b>shape</b> of a correct answer for a store with an admin dashboard.
+    Some of the details are the common way things are done, not necessarily how <b>you</b> did them.</p>
+    <p>Wherever a line says <b>Check this is true</b>, replace it with what you actually built. If something
+    here is not true of your project, cut it. An answer that falls apart on the second question is worse
+    than saying "I did not build that part".</p>
+    <p>Send me the real details &mdash; the stack, whether it went live, what you personally built &mdash; and
+    I will rewrite this section to match, the way the Workzaa one is written.</p>
+  </div>
+
+  <h3>The pitch</h3>
+
+  <div class="qa">
+    <p class="q">Tell me about this project.</p>
+    <p>"It is an e-commerce platform &mdash; a storefront customers buy from, and an admin dashboard the
+    business runs it with."</p>
+    <p>"On the customer side: browsing and searching products, a cart, checkout and payment, and order
+    history. On the admin side: products and stock, orders, and the numbers the business actually looks
+    at."</p>
+    <p>"It is React on the front end and Node with MongoDB on the back."</p>
+    <p class="fu"><b>Check this is true:</b> the stack, and whether the admin dashboard was part of the same
+    app or separate. Also say plainly whether it went live with real customers or stayed a build &mdash; they
+    will ask, and the answer changes which questions come next.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What problem does it solve?</p>
+    <p>"The business was selling without a system behind it &mdash; orders arriving through messages and
+    calls, stock tracked by hand, and no reliable view of what was selling."</p>
+    <p>"So the platform gives customers a proper way to buy, and gives the business one place where stock,
+    orders and revenue are all in step."</p>
+    <p class="fu"><b>Check this is true:</b> who it was for. A real client, your own product, or a learning
+    project. Say which &mdash; "it was a personal project to learn the full flow" is a perfectly good answer
+    and far better than being caught implying customers you did not have.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What was your role?</p>
+    <p>Be exact here. Name the parts you built yourself, and say who did the rest if you worked with
+    others.</p>
+    <p>"I built <b>[the parts you built]</b>. <b>[Someone else]</b> handled <b>[the rest]</b>."</p>
+    <p class="fu"><b>Check this is true.</b> "I built the checkout and the admin dashboard" invites deep
+    questions about those two &mdash; which is good, if they are genuinely yours.</p>
+  </div>
+
+  <h3>Architecture</h3>
+
+  <div class="qa">
+    <p class="q">Walk me through the architecture.</p>
+    <p>"React on the front end, a Node and Express API, and MongoDB for the data. The browser only ever talks
+    to the API, and all the rules live on the server."</p>
+    <p>"The server is in layers: routes, then controllers that read the request and send the response, then
+    services with the business rules, then the models. Product images and other files go to object storage,
+    not into the database."</p>
+    <p>"The storefront and the admin dashboard use the same API, with different permissions."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How is the data modelled?</p>
+    <p>"Five collections carry most of it."</p>
+    <ul>
+      <li><b>Products</b> &mdash; name, description, images, price, category, and stock.</li>
+      <li><b>Categories</b> &mdash; so products can be browsed and filtered.</li>
+      <li><b>Users</b> &mdash; account details and addresses.</li>
+      <li><b>Orders</b> &mdash; who bought what, at what price, with a status.</li>
+      <li><b>Carts</b> &mdash; what someone has picked but not yet bought.</li>
+    </ul>
+    <p>"The important detail is that an order stores <b>a copy</b> of the price and product name at the time
+    of purchase. It does not just point at the product. If the price changes next week, last week's order
+    must still show what the customer actually paid."</p>
+    <p class="fu">That copy-at-purchase-time point is the one that makes this answer sound experienced. Say it
+    even if they do not ask.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you handle product variants &mdash; sizes and colours?</p>
+    <p>"Each variant is its own entry under the product, with its own stock and its own price if it differs.
+    So a shirt has one product record, and a variant for each size and colour combination."</p>
+    <p>"Stock lives on the variant, not on the product, because that is what actually runs out. The cart and
+    the order both refer to a specific variant."</p>
+    <p class="fu"><b>Check this is true.</b> If your version had no variants, say so plainly: "we sold single
+    items, so I did not build variants &mdash; if I had, I would put stock on the variant."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How does search and filtering work?</p>
+    <p>"Filters are database queries with an index behind them &mdash; category, price range, whether it is in
+    stock, and a sort. They are validated so nobody can ask for something unindexed or request ten thousand
+    rows."</p>
+    <p>"Text search is a text index on the name and description, which handles whole words but not typos."</p>
+    <p class="fu"><b>Worth adding:</b> "for real product search I would use something like Elasticsearch or
+    Atlas Search, because customers misspell things and a plain text index returns nothing." That shows you
+    know the limit of what you built.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How is the list page paginated?</p>
+    <p>"Page number and page size for the admin tables, where people expect to jump to page five."</p>
+    <p>"For the storefront, continuing after the last item seen is better &mdash; it stays fast however deep
+    you scroll, and it does not repeat or skip items when new products are added while someone is
+    browsing."</p>
+    <p>"Either way the API returns only the fields the list needs, not whole product documents with every
+    image and description."</p>
+  </div>
+
+  <h3>Cart and checkout</h3>
+
+  <div class="qa">
+    <p class="q">Where does the cart live?</p>
+    <p>"For a logged-in customer, in the database, so it follows them between their phone and their
+    laptop."</p>
+    <p>"For a guest, in the browser. When they log in, the two are merged rather than one overwriting the
+    other."</p>
+    <p>"The cart stores product and variant ids and quantities &mdash; not prices. Prices are always read
+    fresh from the server, otherwise someone could edit the cart in their browser and pay whatever they
+    liked."</p>
+    <p class="fu">That last sentence is a security answer disguised as a design answer. Say it.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Walk me through what happens at checkout.</p>
+    <ol>
+      <li>The customer's cart is re-read from the database &mdash; never trusted from the browser.</li>
+      <li>Each item is checked: does the product still exist, is it still in stock, and what is the price
+      <b>now</b>.</li>
+      <li>The total is calculated on the server: items, delivery, tax, any discount.</li>
+      <li>An order is created with status <b>pending</b>, storing a copy of each item's name and price.</li>
+      <li>A payment is started with the gateway for that exact amount.</li>
+      <li>When payment is confirmed, the order moves to <b>paid</b> and stock is reduced.</li>
+    </ol>
+    <p>"The order exists before the payment does, so if payment fails there is still a record of what the
+    customer tried to buy."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What if two people buy the last item at the same time?</p>
+    <p>"That is the classic race, and checking stock and then reducing it in two separate steps does not
+    solve it &mdash; both requests can pass the check before either one writes."</p>
+    <p>"So the check goes inside the update: reduce the stock only if it is still greater than or equal to the
+    quantity being bought, in one operation. Then I look at whether a record was actually changed. If not,
+    that customer gets told the item just went out of stock."</p>
+    <p>"There is also a rule on the field so stock can never go below zero, even if someone later writes code
+    that forgets to check."</p>
+    <p class="fu"><b>This is your strongest e-commerce answer</b>, and it is the same reasoning as the wallet
+    bug on Workzaa. Interviewers love this question.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you stop a double-click creating two orders?</p>
+    <p>"The client sends a key it generated for that checkout attempt. The server stores it with a unique
+    index, so the second request with the same key returns the first order instead of creating another
+    one."</p>
+    <p>"Double-clicks, impatient refreshes and retries on a bad connection all become harmless."</p>
+    <p class="fu"><b>Check this is true.</b> If you did not build this, say what you did instead &mdash;
+    disabling the button is a real answer, and then add: "but that only fixes the browser. The proper fix is
+    on the server."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How is stock handled between adding to cart and paying?</p>
+    <p>"Adding to a cart does not reserve anything. Stock is only reduced when the payment succeeds."</p>
+    <p>"That means an item can sell out while it is sitting in someone's cart, which is why the stock check
+    happens again at checkout rather than only when it was added."</p>
+    <p class="fu"><b>If they push:</b> the alternative is to reserve stock for a few minutes at checkout with
+    an expiry. That is better for flash sales, and it costs you a background job to release expired
+    reservations.</p>
+  </div>
+  <h3>Payments</h3>
+
+  <div class="qa">
+    <p class="q">How does the payment flow work?</p>
+    <p>"The server creates an order with the gateway for the amount it calculated, and gives the browser back
+    an identifier. The customer pays through the gateway's own checkout, so card details never touch our
+    server."</p>
+    <p>"Then two things come back. The browser returns to a success page, and the gateway's server calls ours
+    with a webhook."</p>
+    <p>"We only act on the webhook. The browser callback just shows the customer a confirmation."</p>
+    <p class="fu"><b>Expect:</b> "why not trust the browser?" Because the user can close the tab, lose signal,
+    or call that URL themselves. The webhook is signed and comes from the gateway.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you make the webhook safe?</p>
+    <ul>
+      <li><b>Verify the signature first</b>, on the raw body. Parsing the JSON and rebuilding it changes the
+      bytes and the signature no longer matches.</li>
+      <li><b>Store the gateway's event id with a unique index</b>, so the same event arriving twice fails to
+      insert and does nothing.</li>
+      <li><b>Only move the order if it is still pending</b>, checked in the same update.</li>
+      <li><b>Compare the amount</b> against what we expected for that order. If it differs, do not mark it
+      paid &mdash; flag it.</li>
+      <li><b>Reply quickly</b>, because gateways time out and retry.</li>
+    </ul>
+    <p>"The summary is: verify, then deduplicate, then act."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What if the payment succeeds but your server is down?</p>
+    <p>"The gateway retries the webhook, usually several times over the following hours, so most of it heals
+    by itself."</p>
+    <p>"For the rest, a scheduled job looks at orders still pending after a while and asks the gateway
+    directly what happened to that payment. That closes the gap where a webhook is lost entirely."</p>
+    <p class="fu">Saying "retries plus a reconciliation job" is the answer they are listening for. Most
+    candidates only say retries.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do refunds and cancellations work?</p>
+    <p>"A refund is a request to the gateway, and then a record on our side &mdash; the order moves to
+    refunded and the stock goes back."</p>
+    <p>"The refund is not marked complete when we ask for it. It is marked complete when the gateway confirms
+    it, because it can fail."</p>
+    <p class="fu"><b>Check this is true.</b> If you did not build refunds, say so and describe how you would:
+    that is a perfectly respectable answer for a project of this size.</p>
+  </div>
+
+  <h3>Orders and the admin dashboard</h3>
+
+  <div class="qa">
+    <p class="q">What statuses does an order go through?</p>
+    <p>"Pending, paid, packed, shipped, delivered &mdash; and cancelled or refunded as the exits."</p>
+    <p>"They are not set directly anywhere in the code. There is one definition of which status can follow
+    which, and everything goes through it. So an order cannot jump from pending straight to delivered because
+    someone called the wrong function."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What is on the admin dashboard?</p>
+    <p>"The things the business actually looks at: today's orders and revenue, orders waiting to be packed,
+    products that are low or out of stock, and what is selling."</p>
+    <p>"Each card is a link that opens the list it counts, with the same filter applied. So the number and the
+    list can never disagree &mdash; they are the same query."</p>
+    <p class="fu">That last point is worth saying even unprompted. It is a small design decision that shows
+    you have thought about trust in numbers.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How are the dashboard numbers calculated?</p>
+    <p>"With aggregation in the database, not by loading orders into Node and adding them up. The database
+    groups and sums, and returns a handful of numbers."</p>
+    <p>"For anything heavier, the numbers are calculated on a schedule and stored, so opening the dashboard is
+    reading a small document rather than scanning every order."</p>
+    <p class="fu"><b>Check this is true.</b> If you calculated live with aggregation, say that &mdash; and add
+    "if the order volume grew I would pre-calculate it", which is the honest and correct answer.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do permissions work?</p>
+    <p>"Customers can only see their own orders. Staff can see all orders and manage products. Only an admin
+    can change prices, issue refunds or manage other users."</p>
+    <p>"Every protected route checks three things: is the token valid, is this role allowed, and does this
+    record belong to this person. The last one is the important one &mdash; without it a customer can change
+    an order id in the URL and read someone else's order."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How does the admin upload product images?</p>
+    <p>"The browser asks the API for a short-lived upload link, uploads the image straight to object storage,
+    and then tells the API the key. We store the key, not the file."</p>
+    <p>"So images never pass through the API, which keeps memory flat, and they are served from a CDN rather
+    than from Node."</p>
+    <p class="fu"><b>Check this is true.</b> If you used multer and stored files on the server, say that, then
+    say why you would change it: server disks are not backed up, do not scale to more than one server, and
+    serving images from Node is slow.</p>
+  </div>
+
+  <h3>Performance</h3>
+
+  <div class="qa">
+    <p class="q">The product listing page is slow. What do you do?</p>
+    <p>"Find out why before changing anything. Usually it is one of four things."</p>
+    <ul>
+      <li><b>The query</b> &mdash; missing an index on what is being filtered or sorted.</li>
+      <li><b>Too much data</b> &mdash; returning whole documents when the card needs a name, a price and one
+      image.</li>
+      <li><b>Images</b> &mdash; full-size photos being scaled down in the browser.</li>
+      <li><b>Too many requests</b> &mdash; fetching each product's category separately instead of together.</li>
+    </ul>
+    <p>"Then caching, because a product list changes rarely and is read constantly."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you optimise images on a store?</p>
+    <p>"Images are most of the weight of an e-commerce page, so this matters more here than anywhere
+    else."</p>
+    <ul>
+      <li>Modern formats, WebP or AVIF, with a fallback.</li>
+      <li>Several sizes generated on upload, so a phone downloads a phone-sized image.</li>
+      <li>Width and height set, so the page does not jump as they load.</li>
+      <li>Lazy loading below the fold, and the main product image loaded eagerly.</li>
+      <li>Served through a CDN.</li>
+    </ul>
+  </div>
+
+  <div class="qa">
+    <p class="q">What would you cache, and what would you never cache?</p>
+    <p>"Cache the product list and individual product pages &mdash; read constantly, changed rarely. Cache
+    categories and anything on the home page."</p>
+    <p>"Never cache the cart, stock levels, or anything about an order. Showing someone a stale cart or an
+    out-of-date stock number causes exactly the bug you were trying to avoid."</p>
+    <p>"When a product changes, delete its cached copy rather than waiting for the timer."</p>
+  </div>
+
+  <h3>Security</h3>
+
+  <div class="qa">
+    <p class="q">What are the security risks in a store, specifically?</p>
+    <ul>
+      <li><b>Price tampering</b> &mdash; the browser sending what it thinks the price is. The server always
+      recalculates.</li>
+      <li><b>Reading someone else's order</b> &mdash; fixed by the ownership check, not by hiding the
+      link.</li>
+      <li><b>Discount code abuse</b> &mdash; codes need usage limits, expiry, and a check that one person
+      cannot use it repeatedly.</li>
+      <li><b>Card data</b> &mdash; never touches our server. The gateway's own checkout handles it, so we are
+      not storing card numbers at all.</li>
+      <li><b>The usual</b> &mdash; validate input, hash passwords, rate limit login, secure cookies.</li>
+    </ul>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you handle discount codes?</p>
+    <p>"A code is a record with rules: a percentage or fixed amount, a minimum order value, an expiry, a total
+    usage limit and a per-customer limit."</p>
+    <p>"It is applied on the server during the checkout calculation, never in the browser. And the usage count
+    is increased in the same operation that checks it, so two simultaneous uses cannot both slip past the
+    limit."</p>
+    <p class="fu"><b>Check this is true.</b> If you did not build discounts, skip the question rather than
+    inventing an answer &mdash; the follow-ups get specific quickly.</p>
+  </div>
+
+  <h3>The hard parts</h3>
+
+  <div class="qa">
+    <p class="q">What was the hardest problem on this project?</p>
+    <p>The strongest option, if it is true of your build, is the stock race at checkout:</p>
+    <p>"Making sure two people cannot buy the last item. The obvious code checks stock and then reduces it,
+    and that is wrong &mdash; both requests can pass the check before either writes. I moved the check inside
+    the update so the database decides, and then looked at whether a row actually changed to know who won."</p>
+    <p class="fu"><b>Check this is true.</b> If the hard part for you was something else &mdash; the payment
+    integration, the dashboard aggregations, image handling &mdash; use that instead. The shape is the same:
+    what was hard, what you tried, what you changed, what you learned.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What would you do differently?</p>
+    <p>Pick two or three you actually believe. Common honest ones for a project this size:</p>
+    <ul>
+      <li>"Store money as whole paise from the start, not as decimals."</li>
+      <li>"Put slow work &mdash; order emails, invoice PDFs &mdash; on a queue instead of doing it inside the
+      request."</li>
+      <li>"Build the admin dashboard numbers as scheduled calculations, because they get slower with every
+      order."</li>
+      <li>"Write tests for the checkout maths first, since that is where a bug costs money."</li>
+    </ul>
+  </div>
+
+  <div class="qa">
+    <p class="q">What breaks first if traffic goes up ten times?</p>
+    <p>"The product list queries, because that is the most-hit page. Then images, if they are not on a CDN.
+    Then the dashboard aggregations, which get slower with every order ever placed."</p>
+    <p>"In that order: index and cache the product queries, move images to a CDN, and pre-calculate the
+    dashboard numbers on a schedule."</p>
+    <p class="fu">Answering with an <b>order</b> rather than a list is what makes this sound senior.</p>
+  </div>
+
+  <div class="warnbox">
+    <span class="lab">Before you use this section</span>
+    <p><b>Go through it once and delete what is not true.</b> An answer you cannot defend is worse than not
+    having one.</p>
+    <p><b>Decide which project you lead with.</b> If this one went live with real customers and real payments,
+    it may be stronger than Workzaa. If it was a build or a learning project, lead with Workzaa and keep this
+    as your second example.</p>
+    <p><b>Send me the real details</b> &mdash; stack, whether it was live, what you personally built, and the
+    hardest thing you hit &mdash; and I will rewrite this in your own facts, the way the Workzaa section is
+    written.</p>
+  </div>
