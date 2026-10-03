@@ -384,6 +384,16 @@ comparator: (a = [], b = []) =&gt;
   </div>
 
   <div class="qa">
+    <p class="q">What's enableCellTextSelection for, and why make emails copyable?</p>
+    <p>"By default the grid takes over mouse drags, so you can't select text in a cell. For a read-only dashboard,
+    copying a value out is one of the most common things people do, so I turned text selection on."</p>
+    <p>"Email goes further: it's a <code>mailto:</code> link, plus a copy button that appears on hover and shows a tick
+    for 1.4 seconds. Taking an address somewhere else is the most likely thing anyone does with this table. There's an
+    earlier commit, 'show full emails without truncation' &mdash; cutting off the one field people need to copy, just to
+    save width, was the wrong trade."</p>
+  </div>
+
+  <div class="qa">
     <p class="q">How is the grid themed?</p>
     <p>"Through AG Grid's Theming API, not a CSS file. <code>themeQuartz.withParams({...}, 'light').withParams({...},
     'dark')</code> declares both palettes &mdash; background, text, borders, header, hover, selection, accent. The
@@ -867,6 +877,21 @@ test('readStats only counts filtered rows', () =&gt; {
   </div>
 
   <div class="qa">
+    <p class="q">How would you add row editing properly &mdash; not just the code?</p>
+    <p>"AG Grid handles the mechanics: <code>editable</code>, a <code>cellEditor</code>, and
+    <code>onCellValueChanged</code>. The real work is around it:"</p>
+    <ul>
+      <li><b>Validation</b> &mdash; "salary can't be negative, rating is 0 to 5. Reject in the editor, not after."</li>
+      <li><b>Saving</b> &mdash; "update the cell straight away, send it to the server, and roll the cell back if the
+      server says no."</li>
+      <li><b>Source of truth changes</b> &mdash; "the grid owning the state works because the data is read-only. Once
+      people edit rows, the server is the truth, so the data moves behind React Query and the grid shows its cache."</li>
+    </ul>
+    <p class="fu"><b>Why this lands:</b> it shows your architecture was a choice for a read-only brief, not a rule you'd
+    apply everywhere.</p>
+  </div>
+
+  <div class="qa">
     <p class="q">Why trust AG Grid for something this central?</p>
     <p>"The risk is limited by what's actually coupled to it: <code>columns.ts</code>, <code>EmployeeGrid.tsx</code>
     and <code>stats.ts</code>. The data, types, generator, toolbar and cards don't know AG Grid exists. On licensing,
@@ -892,6 +917,8 @@ test('readStats only counts filtered rows', () =&gt; {
   <div class="qa">
     <p class="q">Pick two or three, based on how the conversation went.</p>
     <ul>
+      <li>"What does the frontend stack look like today, and is there anything you're actively trying to move
+      off?"</li>
       <li>"How much of the product is data-table shaped? I'd like to know if this assignment reflects the day-to-day
       work."</li>
       <li>"What's the biggest grid you run client-side in production &mdash; rows and columns &mdash; and where does it
