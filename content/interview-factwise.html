@@ -14,6 +14,43 @@
 
   <p>Those two sentences invite exactly the follow-ups you are best prepared for. Lead with them.</p>
 
+  <div class="warnbox">
+    <span class="lab">Monday is round 2: Technical</span>
+    <p>Round 1 was the assignment. The recruiter listed the must-have skills as <b>React, TypeScript, data structures
+    and algorithms</b>. So expect three parts, not one: your project, React and TypeScript questions, and at least one
+    DSA problem to solve live.</p>
+    <p>This page covers the project. For the rest, use the <b>React</b> and <b>TypeScript</b> sections of this book and
+    the <b>DSA</b> book: hash maps, two pointers, sliding window and stack first.</p>
+  </div>
+
+  <h3>The brief, in their words</h3>
+
+  <div class="qa">
+    <p class="q">What did they actually ask for?</p>
+    <p>"At FactWise, we use <b>client-side AG Grid for all our tables and grids</b>. We'd like you to create a
+    <b>robust and scalable</b> functional dashboard using AG Grid that can <b>handle large data sets efficiently</b>.
+    Use the sample dataset attached (20 rows). Feel free to be as <b>creative</b> as you can, while keeping the layout
+    <b>clean and professional</b>." Deadline: 24 hours.</p>
+    <p>Answer in their words. It's unusually persuasive.</p>
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th>They asked for</th><th>What answers it</th></tr></thead>
+      <tbody>
+        <tr><td><b>Client-side AG Grid in React</b></td><td>Client-side row model, nothing Enterprise, no server</td></tr>
+        <tr><td><b>Handle large data sets efficiently</b></td><td>Generator to 50,000 rows, plus debounce, search cache,
+          <code>getRowId</code>, animation off</td></tr>
+        <tr><td><b>Robust</b></td><td>Typed end to end; null, boolean and array fields each handled on purpose</td></tr>
+        <tr><td><b>Scalable</b></td><td>Columns are data &mdash; adding one is one object in <code>columns.ts</code></td></tr>
+        <tr><td><b>Sample dataset (20 rows)</b></td><td>Loads unchanged; the grid adapts to the data</td></tr>
+        <tr><td><b>Creative, clean, professional</b></td><td>Six cell renderers, filter-aware KPI cards, dark mode
+          &mdash; restrained on purpose</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="fu"><b>The line to use:</b> "Efficiency was in the brief, and twenty rows can't show efficiency &mdash; so
+    I built the generator to make that claim testable instead of asserted."</p>
+  </div>
+
   <h3>Numbers to have ready</h3>
 
   <div class="tablewrap">
@@ -44,8 +81,10 @@
     search across everything including inside the skills array, column resize, reorder, pin and hide, pagination,
     multi-row selection and CSV export."</p>
     <p>"Above the grid are four KPI cards that recalculate from the <b>filtered</b> rows, not the raw data. There's
-    dark mode, and a dataset generator that goes up to 50,000 rows, because 20 rows tells you nothing about a
-    grid."</p>
+    dark mode too."</p>
+    <p>"The brief asked for large data sets handled efficiently, and 20 rows can't show that &mdash; so there's a
+    generator in the toolbar that scales the grid to 50,000 rows live. That's the part I'd point at first if you want
+    to judge whether it holds up."</p>
     <p class="fu"><b>Then stop and let them steer.</b> Don't recite the file tree. If they want more, the next
     sentence is the architecture: the grid API is the single source of truth.</p>
   </div>
@@ -68,8 +107,9 @@
 
   <div class="qa">
     <p class="q">How long did it take, and how did you work?</p>
-    <p>Give your real number. The commit history shows the core &mdash; scaffold to KPI cards to dark mode
-    &mdash; built over about three hours on the evening of 10 September, then a second session the next day.</p>
+    <p>Give your real number. They gave a 24-hour window, and the commit history fits inside it: the core
+    &mdash; scaffold to KPI cards to dark mode &mdash; built over about three hours on the evening of 10 September,
+    then a polish session the next day, last commit at 15:12.</p>
     <p>"I went in layers: scaffold, then data and types, then the grid with column definitions, then the toolbar,
     then the KPI cards. After that, about fifteen small commits of polish &mdash; contrast, column widths, cell
     alignment, copyable emails, dark mode, fit to screen. Each one came from actually using it and noticing
@@ -90,17 +130,15 @@
   <h3>The choices behind it</h3>
 
   <div class="qa">
-    <p class="q">Why AG Grid instead of building the table yourself?</p>
-    <p>"Because the hard parts of a data grid are solved problems: row virtualisation, pinned columns that scroll
-    in sync, composing filter models, keyboard navigation between cells, accessible header semantics. Each of those
-    is days of work and easy to get subtly wrong."</p>
-    <p>"Community edition covers everything the brief asked for. I deliberately used nothing from Enterprise &mdash;
-    no set filter, no Excel export, no row grouping &mdash; so there is no licence question."</p>
-    <div class="warnbox">
-      <span class="lab">Pushback: "So you just used a library?"</span>
-      <p>"The judgment is in the integration. Look at the Skills column: it's an array, and AG Grid can't sort,
-      filter, search or display it without four separate overrides. That's the work."</p>
-    </div>
+    <p class="q">They chose AG Grid. So where was the actual work?</p>
+    <p>Don't defend the choice &mdash; they made it. Go straight to the integration:</p>
+    <p>"The work was in making their data behave. Skills is an array, and AG Grid can't sort, filter, search or display
+    it without four separate overrides. Hire date is a string the date filter can't read. Status is a boolean nobody
+    searches for. Each needed a specific hook, and picking the narrow hook instead of fighting the grid is the
+    skill."</p>
+    <p class="fu"><b>If asked generally, "why use a grid library at all?":</b> "Row virtualisation, pinned columns
+    that scroll in sync, filter models, keyboard navigation between cells &mdash; each is days of work and easy to get
+    subtly wrong. And I used nothing Enterprise, so there's no licence question."</p>
   </div>
 
   <div class="qa">
@@ -474,15 +512,30 @@ comparator: (a = [], b = []) =&gt;
   </div>
 
   <div class="qa">
-    <p class="q">Where does this approach stop working?</p>
-    <p>"When the whole dataset no longer belongs in the browser &mdash; somewhere in the low hundreds of thousands of
-    rows, depending on row size. Symptoms arrive in order: first load slows because everything has to download and
-    parse, then memory trouble on weaker devices, then filtering becomes noticeable because it's O(n) over
-    everything."</p>
-    <p>"The fix is AG Grid's server-side row model: the grid asks for blocks of rows as you scroll, and sorting,
-    filtering and totals move to the database. The KPI cards would read totals from an endpoint instead of walking
-    rows. That needs a backend, which is why it's out of scope here &mdash; but knowing where the line is, is the
-    point."</p>
+    <p class="q">You're client-side for everything. How would you push this further?</p>
+    <div class="warnbox">
+      <span class="lab">Don't say "move to the server-side row model"</span>
+      <p>Their brief says they use <b>client-side AG Grid for all tables</b>, and the server-side row model is
+      <b>Enterprise-only</b>. Show how far client-side can go.</p>
+    </div>
+    <p>"These are the levers, in the order I'd use them:"</p>
+    <ol>
+      <li><b>Updates as deltas.</b> "<code>getRowId</code> is already there, so changed rows go through
+      <code>api.applyTransaction({ add, update, remove })</code> instead of a whole new array. For a live feed,
+      <code>applyTransactionAsync</code> batches updates together."</li>
+      <li><b>Derived work once, at load.</b> "Right now the Hire Date getter builds a new <code>Date</code> every time
+      the grid asks, and Skills is joined to a string on every filter pass. At scale I'd precompute those when the data
+      arrives, or turn on <code>valueCache</code> so getter results are cached."</li>
+      <li><b>Cheap cells.</b> "A React cell renderer costs much more than a formatter plus a CSS class. With 100 columns
+      I'd be strict about which columns earn one. Virtualisation is on by default for rows and columns."</li>
+      <li><b>Free main thread.</b> "Parse a big payload in a Web Worker or load it in chunks, so the UI doesn't freeze
+      while 30 MB of JSON is parsed."</li>
+    </ol>
+    <p>"After that, the real limit is memory and download size, not the grid. The Community answer then is the Infinite
+    Row Model &mdash; it loads blocks as you scroll, with the API doing the sorting and filtering. That's a big change,
+    so I'd want profiling numbers before making it."</p>
+    <p class="fu"><b>Self-critique worth volunteering:</b> point 2 is a real improvement to your own code. Saying
+    "here's what I'd change in my submission at 500k rows" is stronger than a generic list.</p>
   </div>
 
   <div class="qa">
@@ -771,8 +824,11 @@ useEffect(() =&gt; {
     <p class="q">There are no tests. Why?</p>
     <p class="fu"><b>Order:</b> admit it straight away, show you know what to test, show the code was built to be
     testable, no excuses.</p>
-    <p>"That's the clearest gap in the submission. I put the time into a complete, polished feature set and traded
-    tests for it. Right trade for a demo, wrong one for production."</p>
+    <p>"That's the clearest gap in the submission. In a 24-hour window I put the time into a complete feature set
+    against the brief, and tests are what I traded. I'd make the same call for a timeboxed assignment and the opposite
+    call for production code."</p>
+    <p class="fu">Say "24 hours" once, as a fact, then go straight to the plan. Dwelling on it turns a trade-off into a
+    complaint.</p>
     <p>"In priority order I'd test:"</p>
     <ol>
       <li><b><code>buildDataset()</code></b> &mdash; pure function, easy to get subtly wrong at the edges.</li>
@@ -838,7 +894,8 @@ test('readStats only counts filtered rows', () =&gt; {
     <ul>
       <li>"How much of the product is data-table shaped? I'd like to know if this assignment reflects the day-to-day
       work."</li>
-      <li>"Do you use AG Grid Enterprise in the product &mdash; server-side row model, grouping?"</li>
+      <li>"What's the biggest grid you run client-side in production &mdash; rows and columns &mdash; and where does it
+      start to hurt?"</li>
       <li>"Where does testing sit for the team? Is there a standard you'd expect from day one?" (Strong if you just
       admitted the testing gap.)</li>
       <li>"What does code review look like here &mdash; who reviews whom, and how quickly do changes land?"</li>
