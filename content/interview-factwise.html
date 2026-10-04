@@ -1,188 +1,90 @@
-  <p class="lede">Your FactWise take-home &mdash; the employee dashboard on AG Grid. Checked line by line against
-  the code. <b>Read in order.</b> Part 1 is what you must know cold. Part 2 is what they'll probably ask. Part 3 only
-  if you have time. The extras at the end are for the night before.</p>
+  <p class="lede">Your FactWise take-home &mdash; the employee dashboard. Read this top to bottom. Part A explains the
+  project in plain words. Part B gives you the exact things to say. Part C is for just before you walk in. The extras at
+  the end are for if you have time.</p>
+
+  <div class="say">
+    <span class="lab">Important</span>
+    <p>FactWise told you to use AG Grid. You did not choose it. So nobody will ask "why did you pick AG Grid?" If they ask
+    anything about it, they want to know <b>what you did with it</b> &mdash; not why you used it.</p>
+  </div>
 
   <div class="warnbox">
     <span class="lab">Monday is round 2: Technical</span>
-    <p>Round 1 was the assignment. The recruiter listed the must-have skills as <b>React, TypeScript, data structures
-    and algorithms</b>. So expect three parts: your project, React and TypeScript questions, and probably one DSA
-    problem to solve live.</p>
+    <p>The recruiter listed the must-have skills as <b>React, TypeScript, data structures and algorithms</b>. So expect
+    three parts: your project, React and TypeScript questions, and probably one DSA problem to solve live.</p>
     <p>This page covers the project. For the rest, use the <b>React</b> and <b>TypeScript</b> sections of this book and
     the <b>DSA</b> book: hash maps, two pointers, sliding window and stack first.</p>
   </div>
 
   <div class="warnbox">
-    <span class="lab">Two versions of your code &mdash; decide before Monday</span>
-    <p>This page follows your <b>local</b> code in <code>F:\Codes\assigment</code>: columns fit the screen by default,
-    and the filters are simplified. That commit (3 Oct, "simplify filters and fit columns to screen by default") is
-    <b>not pushed</b>. GitHub and the live demo &mdash; what the interviewer sees &mdash; still have the old version
-    with a "Fit to screen" button.</p>
-    <p>If you don't push: when they open the demo, say "Since submitting, I removed the Fit toggle and made columns fit
-    by default, and simplified the filters." If you do push: your local history has diverged from GitHub, so a normal
-    push will be rejected &mdash; ask before forcing it.</p>
+    <span class="lab">You changed the code after submitting &mdash; be ready to say so</span>
+    <p>On 4 October you pushed "simplify filters and fit columns to screen by default". It's on GitHub and the live demo
+    now, dated after the 24-hour deadline. If they notice, say it plainly: <b>"After submitting, I removed the Fit to
+    screen button and made columns fit by default, and I simplified the filters. The version I submitted is the commit
+    before that."</b></p>
   </div>
 
-  <h3>Part 1 &mdash; Must know cold</h3>
+  <h3>Part A &mdash; Understand the project</h3>
 
   <div class="qa">
-    <p class="q">1. Tell me about what you built. (Your 60-second answer)</p>
-    <p>"It's an employee dashboard built with AG Grid, React and TypeScript. The 20-row dataset you sent loads into 13
-    columns, with sorting, filters on every column, search, column show/hide, pagination, row selection and CSV export.
-    Above the grid there are four summary cards that update to match whatever is filtered, so the numbers always
-    describe what you're actually looking at."</p>
-    <p>"The brief asked for large data sets handled efficiently, and 20 rows can't show that &mdash; so I added a
-    row-count selector in the toolbar that generates up to 50,000 rows. That's the part I'd try first if you want to see
-    whether it holds up."</p>
-    <p class="fu">Then <b>stop talking.</b> Let them ask. Don't recite the file list. Practise this out loud five times
-    &mdash; it's the only thing worth memorising word for word.</p>
+    <p class="q">What the project is, in 3 sentences</p>
+    <p>It is a web page that shows a table of employees.</p>
+    <p>The table can be sorted, filtered, searched, and downloaded as a CSV file.</p>
+    <p>Above the table there are four boxes showing summary numbers, and those numbers change when you filter the
+    table.</p>
+    <p class="fu">That's it. That is the whole product.</p>
   </div>
 
   <div class="qa">
-    <p class="q">2. The one idea behind the whole project</p>
+    <p class="q">Words you need to know</p>
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th>Word</th><th>What it means</th></tr></thead>
+      <tbody>
+        <tr><td><b>AG Grid</b></td><td>A ready-made table library. You give it data and some settings, and it draws the
+          table for you. You do not write the table yourself.</td></tr>
+        <tr><td><b>Grid API</b></td><td>A "remote control" for the table. AG Grid gives it to you. You use it to tell the
+          table what to do, like "filter this" or "export a CSV".</td></tr>
+        <tr><td><b>Column definition</b></td><td>A settings object for one column. It says which data to show, how wide,
+          which filter to use. You have 13 of them, one per column.</td></tr>
+        <tr><td><b>Row</b></td><td>One employee.</td></tr>
+        <tr><td><b>Filter</b></td><td>Hiding rows that don't match. Example: only show Engineering.</td></tr>
+        <tr><td><b>Quick filter / search</b></td><td>The search box at the top. It searches all columns at once.</td></tr>
+        <tr><td><b>Pagination</b></td><td>Showing 10 rows at a time with page buttons.</td></tr>
+        <tr><td><b>Debounce</b></td><td>Waiting until the user stops typing before doing work.</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <div class="qa">
+    <p class="q">The main idea of your project</p>
     <div class="say">
-      <span class="lab">The grid holds the state. I just ask it questions.</span>
-      <p>"There's no Redux and no Context. AG Grid already knows which filters are on, what's sorted, which columns are
-      visible and which rows survived filtering. Keeping a second copy in React would mean two versions of the truth
-      that can disagree."</p>
-      <p>"So when the filter changes, AG Grid tells me, and I ask it to walk the surviving rows and add them up. That's
-      what the summary cards show."</p>
+      <span class="lab">The table remembers things. Your code asks the table.</span>
+      <p>This is the most important sentence on this page. Read it again.</p>
     </div>
-    <p class="fu">If you understand only one thing, understand this. Most questions come back to it.</p>
+    <p>AG Grid already knows which filters are on, how things are sorted, which columns are hidden, and which rows are
+    currently showing. It keeps all that inside itself.</p>
+    <p>So your code does <b>not</b> keep a second copy of that information. When your code needs to know something, it
+    asks the table.</p>
+    <p><b>Why does this matter?</b> If you kept your own copy, you would have two versions of the truth. They could
+    disagree. Then the screen shows wrong numbers. By always asking the table, there is only ever one answer.</p>
+    <p class="fu">This is why you did not use Redux. Redux is for storing state. The table already stores it.</p>
   </div>
 
   <div class="qa">
-    <p class="q">3. What happens when you type in the search box?</p>
-    <p>They may ask you to trace something. Use this one &mdash; it's the clearest.</p>
+    <p class="q">How the four summary boxes work</p>
+    <p>This is your best example of the main idea. Learn this.</p>
     <ol>
-      <li>You type. React updates the input, so the text appears instantly.</li>
-      <li>A 180 ms timer starts. Every new keystroke cancels it and starts again.</li>
-      <li>You stop typing. The timer fires and hands the text to AG Grid.</li>
-      <li>AG Grid filters itself. I wrote none of that.</li>
-      <li>AG Grid calls back (<code>onFilterChanged</code>) to say the filter changed.</li>
-      <li>I walk the surviving rows, add up the four numbers, and update the cards.</li>
+      <li>The user filters the table &mdash; say, only Engineering.</li>
+      <li>AG Grid hides the other rows by itself. Your code did nothing.</li>
+      <li>AG Grid calls your code and says "the filter changed".</li>
+      <li>Your code asks the table: "walk through the rows that are still showing."</li>
+      <li>While walking, it counts them and adds up salary, projects, and active people.</li>
+      <li>Those numbers go into the four boxes.</li>
     </ol>
-<pre><code>searchTimer.current = window.setTimeout(() =&gt; {
-  apiRef.current?.setGridOption('quickFilterText', value)
-}, 180)</code></pre>
-    <p class="fu"><b>Type five letters, the grid filters once.</b> That's the debounce, and it's why 50,000 rows still
-    feel responsive. The timer id is in a <code>useRef</code>, not state &mdash; nothing displays it, so it shouldn't
-    cause renders.</p>
-  </div>
-
-  <div class="qa">
-    <p class="q">4. The Skills column &mdash; your best story</p>
-    <p>If anyone implies "you just used a library", this is your answer.</p>
-    <p>"<code>skills</code> is an array like <code>["JavaScript", "React", "Node.js"]</code>. AG Grid can't handle an
-    array &mdash; it can't sort it, filter it, search it or display it. Four fixes, one per problem:"</p>
-    <div class="tablewrap">
-    <table>
-      <thead><tr><th>Problem</th><th>Fix</th></tr></thead>
-      <tbody>
-        <tr><td>Grid misreads the column type</td><td><code>cellDataType: false</code></td></tr>
-        <tr><td>Column filter has nothing to match</td><td><code>filterValueGetter</code> &mdash; joins it to
-          <code>"JavaScript, React"</code></td></tr>
-        <tr><td>Global search can't see inside it</td><td><code>getQuickFilterText</code> &mdash; same join</td></tr>
-        <tr><td>Sorting has no rule</td><td><code>comparator</code> &mdash; joins both sides, compares as text</td></tr>
-      </tbody>
-    </table>
-    </div>
-    <p>"Plus display: six skills don't fit in a column, so <code>SkillsCell</code> shows the first three as chips and
-    <code>+3</code>, with the full list in the tooltip."</p>
-    <p class="fu"><b>The line:</b> "That's where the work is. The library gives you a grid; making real-world data fit
-    it is the job."</p>
-  </div>
-
-  <div class="qa">
-    <p class="q">5. Three words they will definitely ask about</p>
-    <div class="tablewrap">
-    <table>
-      <thead><tr><th>Word</th><th>What it does</th><th>Example in my code</th></tr></thead>
-      <tbody>
-        <tr><td><code>valueGetter</code></td><td>gives the grid the value it <b>sorts and filters on</b></td>
-          <td>Hire Date: turns <code>"2021-03-15"</code> into a real <code>Date</code></td></tr>
-        <tr><td><code>valueFormatter</code></td><td>turns that into the <b>text shown</b></td>
-          <td>Salary: <code>95000</code> &rarr; <code>$95,000</code></td></tr>
-        <tr><td><code>cellRenderer</code></td><td>a <b>React component</b> for the cell</td>
-          <td><code>StatusCell</code> draws the green pill</td></tr>
-      </tbody>
-    </table>
-    </div>
-    <p>"Order: getter, then formatter, then renderer. Renderers cost the most, so only 6 of 13 columns use one; the rest
-    are plain text with a CSS class."</p>
-  </div>
-
-  <div class="qa">
-    <p class="q">6. "There are no tests."</p>
-    <p>They will ask. Don't get defensive and don't over-explain.</p>
-    <p>"That's the clearest gap. It was a 24-hour window and I chose to finish the features. Right trade for an
-    assignment, wrong one for production."</p>
-    <p>Then immediately show you know what you'd test:</p>
-    <ol>
-      <li><code>buildDataset()</code> &mdash; a pure function, easy to test, easy to get wrong</li>
-      <li><code>readStats()</code> &mdash; the card maths, most likely to break quietly</li>
-      <li>The getters and formatters in <code>columns.ts</code> &mdash; also pure</li>
-      <li>One bigger test: apply a filter, check the cards and the CSV both follow</li>
-    </ol>
-<pre><code><span class="c">// Vitest — if they ask "show me one"</span>
-test('readStats only counts filtered rows', () =&gt; {
-  const rows = [emp({ salary: 100, isActive: true }), emp({ salary: 300, isActive: false })]
-  const api = { forEachNodeAfterFilter: (cb) =&gt; rows.forEach((data) =&gt; cb({ data })) }
-  expect(readStats(api as any)).toEqual({ headcount: 2, avgSalary: 200, projects: 0, active: 1 })
-})</code></pre>
-    <p class="fu">Finish with: "The logic worth testing is in plain functions outside the components, so none of it
-    needs restructuring first."</p>
-  </div>
-
-  <div class="qa">
-    <p class="q">7. "What's the weakest part?"</p>
-    <p>Don't say something trivial. Pick one real thing:</p>
-    <p>"<code>App.tsx</code> is carrying a lot &mdash; most of the state and nine <code>useCallback</code> handlers. It's
-    fine at this size, but it's the first thing I'd split, probably into a <code>useGridControls</code> hook that owns
-    the grid API and everything that talks to it."</p>
-    <p>Backup answer if they want a second:</p>
-    <p>"The JSON import is cast with <code>as Employee[]</code>. That's me telling TypeScript to trust a shape it can't
-    check. Fine for a file bundled into the app; for a real API I'd validate at the boundary with something like
-    Zod."</p>
-  </div>
-
-  <div class="qa">
-    <p class="q">8. How does it answer their brief?</p>
-    <p>Their words: <i>"We use <b>client-side AG Grid for all our tables</b>&hellip; a <b>robust and scalable</b>
-    functional dashboard&hellip; that can <b>handle large data sets efficiently</b>&hellip; as <b>creative</b> as you
-    can, while keeping the layout <b>clean and professional</b>."</i> Expect questions shaped by those words:</p>
-    <ul>
-      <li><b>"efficiently"</b> &rarr; the 50k generator, debounced search, <code>cacheQuickFilter</code>,
-      <code>getRowId</code>, row animations off</li>
-      <li><b>"robust"</b> &rarr; a null manager shows a dash with a tooltip, not a blank; booleans and arrays each
-      handled on purpose; typed throughout</li>
-      <li><b>"scalable"</b> &rarr; columns are config, not code. A new column is one object in
-      <code>columns.ts</code></li>
-      <li><b>"creative, clean and professional"</b> &rarr; custom cells, summary cards, dark mode &mdash; but
-      restrained, because "clean and professional" rules out decoration</li>
-    </ul>
-    <p class="fu"><b>The line:</b> "Efficiency was in the brief, and twenty rows can't show efficiency &mdash; so I
-    built the generator to make that claim testable instead of asserted."</p>
-  </div>
-
-  <h3>Part 2 &mdash; Likely questions</h3>
-
-  <p>Short answers. Say them in your own words.</p>
-
-  <div class="qa">
-    <p class="q">Why no Redux or Context?</p>
-    <p>"The grid already stores filters, sorting, column state and selection. A second copy would just be something to
-    keep in sync. React only holds what React owns: the search text, the chosen row count, the theme, and a snapshot of
-    the card numbers."</p>
-    <p class="fu"><b>The line:</b> "State libraries solve the problem of state that's far from where it's used. Here
-    the state is one ref away."</p>
-  </div>
-
-  <div class="qa">
-    <p class="q">How do the cards know about the filter?</p>
-    <p>"They don't &mdash; the grid does. On <code>onFilterChanged</code> (and <code>onRowDataUpdated</code> when the
-    row count changes), <code>readStats()</code> walks <code>forEachNodeAfterFilter</code> and adds up headcount,
-    salary, projects and active count in one pass. Then one <code>setState</code>."</p>
-<pre><code>api.forEachNodeAfterFilter((node) =&gt; {
+<pre><code><span class="c">// src/grid/stats.ts — readStats</span>
+api.forEachNodeAfterFilter((node) =&gt; {
   const row = node.data
   if (!row) return
   headcount++
@@ -190,358 +92,326 @@ test('readStats only counts filtered rows', () =&gt; {
   projects += row.projectsCompleted
   if (row.isActive) active++
 })</code></pre>
+    <p class="fu">So the boxes always describe <b>what you can see</b>, not the whole dataset. The function is
+    <code>readStats</code> in <code>src/grid/stats.ts</code>.</p>
   </div>
 
   <div class="qa">
-    <p class="q">Isn't walking every row slow?</p>
-    <p>"It's one pass of simple addition, and it runs once per filter change, not per keystroke. At 50,000 rows that's
-    fine. The real limit is memory &mdash; holding and downloading every row."</p>
-    <div class="warnbox">
-      <span class="lab">Don't say "switch to the server-side row model"</span>
-      <p>Their brief says they use <b>client-side AG Grid for all tables</b>, and the server-side row model is
-      <b>Enterprise-only</b> (paid). Instead: "Since you're client-side everywhere, I'd push client-side further first
-      &mdash; delta updates with transactions, caching values, cheaper cells." Full answer in the extras below.</p>
+    <p class="q">How the search box works</p>
+    <p>Learn this one too. They may ask you to trace something.</p>
+    <ol>
+      <li>You type the letter "R". The letter appears in the box immediately.</li>
+      <li>A timer starts: 180 milliseconds.</li>
+      <li>You type "e". The old timer is cancelled. A new timer starts.</li>
+      <li>You keep typing. Every letter cancels the old timer.</li>
+      <li>You stop typing. 180 ms later, the timer finally finishes.</li>
+      <li>Now your code gives the word to AG Grid.</li>
+      <li>AG Grid filters itself and tells your code it's done.</li>
+      <li>Your code re-counts the summary numbers.</li>
+    </ol>
+<pre><code><span class="c">// src/App.tsx — handleSearchChange</span>
+setSearch(value)                              <span class="c">// letter shows instantly</span>
+window.clearTimeout(searchTimer.current)      <span class="c">// cancel the old timer</span>
+searchTimer.current = window.setTimeout(() =&gt; {
+  apiRef.current?.setGridOption('quickFilterText', value)
+}, 180)</code></pre>
+    <p class="fu"><b>The point:</b> you typed 5 letters but the table only filtered <b>once</b>. That is the debounce.
+    Without it, the table would filter 5 times. With 50,000 rows, that feels slow.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What each file does</p>
+    <p>You do not need to memorise this. Just know roughly where things are.</p>
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th>File</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>src/data/employees.json</code></td><td>The 20 employees they gave you. Not changed.</td></tr>
+        <tr><td><code>src/data/employees.ts</code></td><td>Makes bigger fake datasets (1,000 / 10,000 / 50,000 rows)</td></tr>
+        <tr><td><code>src/types/employee.ts</code></td><td>Describes what an employee looks like, for TypeScript</td></tr>
+        <tr><td><code>src/grid/columns.ts</code></td><td><b>The important one.</b> The 13 column settings</td></tr>
+        <tr><td><code>src/grid/stats.ts</code></td><td>Counts the four summary numbers</td></tr>
+        <tr><td><code>src/components/EmployeeGrid.tsx</code></td><td>Sets up AG Grid: colours, page size, options</td></tr>
+        <tr><td><code>src/components/Toolbar.tsx</code></td><td>Search box, row count, column menu, Reset, Export</td></tr>
+        <tr><td><code>src/components/KpiCards.tsx</code></td><td>The four summary boxes</td></tr>
+        <tr><td><code>src/components/cells/</code></td><td>Six small components that draw fancy cells</td></tr>
+        <tr><td><code>src/App.tsx</code></td><td>Holds everything together</td></tr>
+      </tbody>
+    </table>
     </div>
+    <p class="fu"><b>If they ask "where is the interesting code?"</b> &mdash; say <code>columns.ts</code>. That is where
+    all the real decisions are.</p>
   </div>
 
   <div class="qa">
-    <p class="q">Why a generator instead of just the 20 rows?</p>
-    <p>"Because the brief asked for large data sets handled efficiently and 20 rows can't show that. It also forced
-    real decisions &mdash; the debounce, the search cache, <code>getRowId</code>, animations off &mdash; that 20 rows
-    would have hidden."</p>
+    <p class="q">The thing you should be proud of</p>
+    <p>They asked for a dashboard that handles <b>large data sets efficiently</b>. But they only gave you 20 rows.</p>
+    <p>20 rows cannot prove anything. Every table is fast with 20 rows.</p>
+    <p>So you added a dropdown in the toolbar. It can generate 1,000 / 10,000 / 50,000 rows. Now anyone can test if it
+    is really fast.</p>
+    <p class="fu"><b>This is the strongest part of your submission.</b> It shows you read the brief carefully and did
+    something about it.</p>
+  </div>
+
+  <h3>Part B &mdash; What to say</h3>
+
+  <div class="qa">
+    <p class="q">"Tell me about what you built." (Practise this out loud)</p>
+    <p>"It's an employee dashboard using AG Grid in React."</p>
+    <p>"The 20 rows you sent load into 13 columns. You can sort, filter each column, search everything at once, show or
+    hide columns, page through, select rows, and export to CSV."</p>
+    <p>"Above the table there are four summary cards. They update to match whatever is filtered, so the numbers always
+    describe what you are actually looking at."</p>
+    <p>"One thing I want to point out: the brief asked for large data sets handled efficiently, but 20 rows can't show
+    that. So I added a row-count selector in the toolbar that generates up to 50,000 rows. That's what I'd try first if
+    you want to see if it holds up."</p>
+    <p class="fu">Then <b>stop talking</b> and let them ask questions. Say this out loud 5 times today. It is the only
+    part to learn word for word.</p>
   </div>
 
   <div class="qa">
-    <p class="q">How does the generator work?</p>
-    <p>"It cycles the 20 real records and shifts salary, age, rating, projects and hire date by fixed arithmetic offsets
-    based on the row index. Every 11th row is inactive. Emails get a number added so they stay unique."</p>
-    <p>"Deterministic on purpose &mdash; the same row count always gives the same data, so comparing performance is
-    actually a comparison."</p>
-    <p class="fu">Say this before they do: the generated data is synthetic and names repeat. It's for measuring speed,
-    not for looking real.</p>
+    <p class="q">"What's the main design decision?"</p>
+    <p>"The grid holds the state, and my code asks it questions."</p>
+    <p>"AG Grid already tracks the filters, the sorting and which rows are showing. If I kept my own copy of that in
+    React, I'd have two versions of the truth that could disagree."</p>
+    <p>"So the summary cards don't filter the data separately. When the filter changes, AG Grid tells me, and I ask it to
+    walk the rows that survived and add them up."</p>
   </div>
 
   <div class="qa">
-    <p class="q">What did you do for performance?</p>
-    <ul>
-      <li>AG Grid renders only visible rows, and pagination shows 10 at a time</li>
-      <li>Search debounced 180 ms</li>
-      <li><code>cacheQuickFilter</code> &mdash; each row's searchable text is built once, not per keystroke</li>
-      <li><code>getRowId</code> &mdash; the grid matches rows by id instead of rebuilding them all</li>
-      <li><code>animateRows={false}</code> &mdash; no animation storm when filtering 50,000 rows</li>
-      <li>Column definitions and the currency/date formatters live outside the component, so they're created once
-      rather than per render</li>
-      <li><code>ValidationModule</code> is only registered in development, so it's stripped from the build</li>
-    </ul>
+    <p class="q">"Why didn't you use Redux?"</p>
+    <p>"Because the grid already stores that state. Adding Redux would mean copying it and keeping the copy in sync. React
+    only holds what React owns &mdash; the search text, the selected row count, and the theme."</p>
   </div>
 
   <div class="qa">
-    <p class="q">Why does Hire Date need a valueGetter?</p>
-    <p>"The date filter compares real <code>Date</code> objects, and the data holds strings. The getter converts; the
-    formatter displays <code>15 Mar 2021</code>."</p>
-    <p class="fu"><b>Worth volunteering:</b> the parse is <code>new Date("2021-03-15T00:00:00")</code>, not
-    <code>new Date("2021-03-15")</code>. A plain date string is read as UTC midnight, which shows the previous day for
-    anyone in a negative timezone. The time suffix forces local time.</p>
+    <p class="q">"What was the hardest part?"</p>
+    <p>This is your best story. The Skills column.</p>
+    <p>"The Skills column. The data is an array &mdash; like <code>["JavaScript", "React", "Node.js"]</code> &mdash; and
+    AG Grid can't handle an array. It couldn't sort it, filter it, search it or display it."</p>
+    <p>"So I added four settings on that column. One joins the array into a string so the filter can match it. One does
+    the same for the global search, which is what lets you type 'Python' and find people by skill. One gives sorting a
+    rule. And one stops AG Grid guessing the column type."</p>
+    <p>"Then for display, six skills don't fit in a column, so the cell shows the first three as chips and a '+3', with
+    the full list in the tooltip."</p>
+<pre><code>cellDataType: false,                                    <span class="c">// stop guessing the type</span>
+filterValueGetter: (p) =&gt; skillsText(p.data?.skills),   <span class="c">// filter can match</span>
+getQuickFilterText: (p) =&gt; skillsText(p.data?.skills),  <span class="c">// search finds "Python"</span>
+comparator: (a = [], b = []) =&gt;
+  skillsText(a).localeCompare(skillsText(b)),           <span class="c">// sorting rule</span></code></pre>
+    <p class="fu"><b>If they say "so you just used a library?"</b> &mdash; this is the answer. The library gives you a
+    table. Making real data fit it is the work.</p>
   </div>
 
   <div class="qa">
-    <p class="q">Status is true/false. Why all the extra config?</p>
-    <p>"Because nobody searches for 'true'. Four properties turn the boolean into 'Active' / 'Inactive' for the value,
-    the display, the column filter and the global search. Then <code>StatusCell</code> draws the pill."</p>
-    <p class="fu"><b>Know the flaw:</b> searching "active" also matches "Inactive". See the bugs in the extras.</p>
+    <p class="q">"How is it fast with 50,000 rows?"</p>
+    <p>"A few things."</p>
+    <p>"AG Grid only draws the rows you can see, and pagination shows 10 at a time, so the page has 10 rows in it no
+    matter how big the data is."</p>
+    <p>"The search is debounced by 180 milliseconds, so typing five letters filters once instead of five times."</p>
+    <p>"There's a setting called <code>cacheQuickFilter</code> that makes AG Grid build each row's searchable text once
+    instead of rebuilding it every keystroke."</p>
+    <p>"I give each row a stable id with <code>getRowId</code>, so when the data changes the grid matches rows instead of
+    rebuilding all of them."</p>
+    <p>"And I turned row animations off, because animating 50,000 rows on every filter is wasted work."</p>
   </div>
 
   <div class="qa">
-    <p class="q">Why are the filters limited to a few options?</p>
-    <p>"Deliberate. AG Grid's default filter menu offers many conditions and lets you stack two with AND/OR, which is
-    more than this dashboard needs. Each filter type is configured to the options that make sense &mdash;
-    contains/equals/starts with for text, equals/greater/less/range for numbers and dates &mdash; with a single
-    condition and a reset button. Simpler is better when the extra power isn't being used."</p>
+    <p class="q">Three words they will probably ask about</p>
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th>Word</th><th>What it does</th><th>Your example</th></tr></thead>
+      <tbody>
+        <tr><td><code>valueGetter</code></td><td>Gives the grid the value to <b>sort and filter</b> on</td>
+          <td>Hire Date. The data is the text <code>"2021-03-15"</code>. The date filter needs a real Date object. The
+          valueGetter converts it.</td></tr>
+        <tr><td><code>valueFormatter</code></td><td>Turns the value into the <b>text shown on screen</b></td>
+          <td>Salary. <code>95000</code> becomes <code>$95,000</code>.</td></tr>
+        <tr><td><code>cellRenderer</code></td><td>A <b>React component</b> that draws the cell</td>
+          <td>Status. It draws a green pill that says "Active".</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="fu">Simple way to say it: <i>"Getter is what the grid thinks the value is. Formatter is how it reads.
+    Renderer is a component when text isn't enough."</i></p>
+  </div>
+
+  <div class="qa">
+    <p class="q">"Why no tests?"</p>
+    <p>They will ask. Answer like this &mdash; short, then move on:</p>
+    <p>"That's the clearest gap. It was a 24-hour deadline and I chose to finish the features. I think that's the right
+    trade for an assignment and the wrong one for real production code."</p>
+    <p>Then straight away, show you know what you would test:</p>
+    <p>"If I had more time I'd start with <code>buildDataset</code> and <code>readStats</code>, because they're plain
+    functions with no UI &mdash; easy to test and easy to get quietly wrong. Then the value getters and formatters in the
+    column file. Then one bigger test: apply a filter, check the summary cards and the CSV both follow it."</p>
+    <p>"I kept that logic in plain functions outside the components, so testing wouldn't need any restructuring
+    first."</p>
+    <p class="fu"><b>Do not</b> apologise more than once. Say it, give the plan, stop.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">"What's the weakest part of your code?"</p>
+    <p>Don't say something small and safe. Say this:</p>
+    <p>"<code>App.tsx</code> is doing a lot &mdash; most of the state and seven handler functions. It's fine at this size,
+    but it's the first thing I'd split. I'd pull the grid API and everything that talks to it into a custom hook,
+    something like <code>useGridControls</code>."</p>
+    <p>If they want a second one:</p>
+    <p>"The JSON file is loaded with a TypeScript cast &mdash; <code>as Employee[]</code>. That tells the compiler to
+    trust a shape it can't actually check. It's fine for a file bundled into the app, but for a real API I'd validate the
+    data when it arrives."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">"What would you add next?"</p>
+    <p>"Tests first. After that, saving the filters in the URL, so you could share a link to a filtered view."</p>
+  </div>
+
+  <h3>Smaller questions, short answers</h3>
+
+  <div class="qa">
+    <p class="q">"Why is the first column pinned?"</p>
+    <p>With 13 columns you scroll sideways. Without a pinned name you forget whose row you're reading.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">"Why does the page show 10 rows by default?"</p>
+    <p>With 20 rows and a default of 25, the pagination buttons never appear. Ten makes the feature visible with the data
+    they sent.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">"How does the CSV know about the filters?"</p>
+    <p>AG Grid exports the filtered and sorted rows by default, and runs the formatters, so the file says
+    <code>$95,000</code> instead of <code>95000</code>.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">"How does dark mode work?"</p>
+    <p>One function flips both: it toggles a CSS class for Tailwind and sets a mode attribute for AG Grid, which has both
+    colour sets configured. The choice is saved in localStorage.</p>
+    <p class="fu"><b>Don't say "no flash".</b> The class is applied after the page first paints, so reloading in dark mode
+    can flash light for a moment. Fix: call <code>applyMode(readStoredMode())</code> in <code>main.tsx</code> before
+    rendering.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">"Why did you limit the filter options?"</p>
+    <p>AG Grid's default filter menu offers a lot of conditions and lets you combine two. This dashboard doesn't need that,
+    so each filter type is set to the few options that make sense. Simpler is better when the extra power isn't used.</p>
 <pre><code>const numberFilter = {
   buttons: ['reset'],
   maxNumConditions: 1,
   filterOptions: ['equals', 'greaterThan', 'lessThan', 'inRange'],
   defaultOption: 'equals',
 }</code></pre>
-    <p class="fu"><b>Follow-up: "why is the text default 'contains'?"</b> &mdash; "That's what people expect when they
-    type part of a name. For a field with fixed values like Status, I'd default to 'equals'."</p>
   </div>
 
   <div class="qa">
-    <p class="q">How does CSV export respect the filters?</p>
-    <p>"<code>exportDataAsCsv()</code> exports filtered and sorted rows by default, and runs the formatters, so the file
-    has <code>$95,000</code> rather than <code>95000</code>. <code>allColumns: false</code> keeps hidden columns out, to
-    match what's on screen."</p>
-    <p class="fu"><b>"Only the current page?"</b> &mdash; "No, every filtered row across all pages. For only the
-    ticked rows it's one option: <code>onlySelected: true</code>."</p>
+    <p class="q">"Status is true/false. Why the extra settings?"</p>
+    <p>Nobody searches for "true". Four settings turn the boolean into "Active" or "Inactive" for the display, the filter,
+    the search and the exported file.</p>
+    <p class="fu"><b>Know the flaw:</b> searching "active" also finds "Inactive", because search matches part of a word.
+    Don't type "active" in a demo. Fix: make the Status filter default to "equals".</p>
   </div>
 
   <div class="qa">
-    <p class="q">Why is the first column pinned?</p>
-    <p>"With 13 columns you can end up scrolling sideways, and without a pinned name you lose track of whose row you're
-    reading. <code>lockPinned</code> stops it being unpinned by accident."</p>
+    <p class="q">"Why does Hire Date need a valueGetter?"</p>
+    <p>The date filter compares real Date objects, and the data is text. One detail worth mentioning: the code parses
+    <code>"2021-03-15T00:00:00"</code>, not <code>"2021-03-15"</code>. Without the time part, the browser treats it as UTC
+    and shows the wrong day in US timezones.</p>
   </div>
 
   <div class="qa">
-    <p class="q">How do the columns fit the screen?</p>
-    <p>"<code>autoSizeStrategy: { type: 'fitGridWidth' }</code> &mdash; AG Grid sizes the columns to fill the
-    grid width when it loads. Every column has a <code>minWidth</code>, so on a small screen they stop shrinking at a
-    readable size and the grid scrolls sideways instead of crushing text."</p>
-    <p>"I used to have a Fit to screen toggle. It reset the user's column changes when you turned it off, and it needed
-    a second copy of the grid API in React state. Making fit the default removed the button, the bug and the extra state
-    in one go."</p>
-    <div class="warnbox">
-      <span class="lab">Know the limit</span>
-      <p><code>autoSizeStrategy</code> runs <b>only when the grid first loads</b>. Resize the window, or click Reset,
-      and the columns stop fitting. Fix: <code>onGridSizeChanged={(e) =&gt; e.api.sizeColumnsToFit()}</code>, and call
-      <code>sizeColumnsToFit()</code> after <code>resetColumnState()</code> in Reset.</p>
-    </div>
+    <p class="q">"How do the columns fit the screen?"</p>
+    <p>One setting: <code>autoSizeStrategy: { type: 'fitGridWidth' }</code>. AG Grid stretches or shrinks the columns to
+    fill the width. Every column has a minimum width, so on a small screen they stop shrinking at a readable size and the
+    table scrolls sideways instead.</p>
+    <p class="fu"><b>Know the limit:</b> it only fits once, when the page loads. If you resize the window or press Reset,
+    the columns stop fitting. Fix: call <code>sizeColumnsToFit()</code> when the grid size changes and after Reset.</p>
   </div>
 
-  <div class="qa">
-    <p class="q">How does dark mode work?</p>
-    <p>"One function flips both systems: it toggles the <code>dark</code> class for Tailwind and sets
-    <code>data-ag-theme-mode</code> for AG Grid, which has both palettes declared through <code>withParams</code>. The
-    choice is saved to localStorage and read in the <code>useState</code> initialiser, so the first render has the
-    right mode."</p>
-    <div class="warnbox">
-      <span class="lab">Don't claim "no flash"</span>
-      <p>The class itself is applied in a <code>useEffect</code>, which runs after the browser paints. So reloading in
-      dark mode can show one light frame. If asked: "The fix is one line in <code>main.tsx</code> before rendering
-      &mdash; <code>applyMode(readStoredMode())</code>."</p>
-    </div>
-  </div>
+  <h3>Part C &mdash; Before you walk in</h3>
 
   <div class="qa">
-    <p class="q">How does TypeScript help here?</p>
-    <p>"Mostly through <code>ColDef&lt;Employee&gt;</code>. It makes <code>field</code> autocomplete to real properties
-    and fail to compile on a typo &mdash; normally the most common grid bug, because a typo'd field shows up as a
-    silently blank column rather than an error."</p>
-    <p>"Also: <code>Department</code> is a union, not a plain string; <code>manager: string | null</code> forces the
-    null case to be handled; the row-count options are <code>as const</code>."</p>
-  </div>
-
-  <h3>Part 3 &mdash; Only if you have time</h3>
-
-  <div class="qa">
-    <p class="q">Why keep StrictMode on?</p>
-    <p>"It double-runs effects in development, which exposes missing cleanup. That's why the search timer and the menu
-    listeners are cleaned up, and why <code>refreshStats</code> checks <code>api.isDestroyed()</code> before reading.
-    If StrictMode breaks your code, your code has a real bug."</p>
-  </div>
-
-  <div class="qa">
-    <p class="q">Why useRef for the grid API?</p>
-    <p>"Nothing on screen depends on it, so putting it in state would cause renders for no reason. AG Grid hands it over
-    in <code>onGridReady</code> and I keep it in the ref."</p>
-  </div>
-
-  <div class="qa">
-    <p class="q">Why is the default page size 10?</p>
-    <p>"With 20 rows and a default of 25, the pagination controls never appear, so a reviewer can't see the feature.
-    Ten makes it visible with the data they sent."</p>
-  </div>
-
-  <div class="qa">
-    <p class="q">How would you add row editing?</p>
-    <p>"<code>editable</code> on the column, a <code>cellEditor</code>, and <code>onCellValueChanged</code>. The
-    interesting part is what changes around it: once rows can be written, the server becomes the source of truth and the
-    grid becomes a view of it, so the data would move behind something like React Query. Read-only is what makes 'the
-    grid owns the state' clean."</p>
-  </div>
-
-  <div class="qa">
-    <p class="q">What would you add next?</p>
-    <p>"Tests first. Then filter state in the URL, so a filtered view can be shared as a link."</p>
-  </div>
-
-  <div class="qa">
-    <p class="q">There's a "row detail panel" commit. Where did it go?</p>
-    <p>"I built a slide-out panel showing every field, then removed it the next morning when I made all 13 columns
-    visible with the name pinned. Once every field was in the grid, the panel only repeated what you could already see,
-    and row clicks were fighting with selection."</p>
-  </div>
-
-  <div class="qa">
-    <p class="q">Did you use AI to build this?</p>
-    <p>Answer plainly, and make sure it matches what you can explain. What proves understanding is detail: why
-    <code>T00:00:00</code> is in the date parse, why <code>cellDataType: false</code> is on Skills, why
-    <code>ValidationModule</code> is dev-only, why "active" matches everyone.</p>
-  </div>
-
-  <h3>Questions to ask them</h3>
-
-  <div class="qa">
-    <p class="q">Pick two.</p>
+    <p class="q">Ask them something at the end. Pick two.</p>
     <ul>
-      <li>"What does your frontend stack look like today &mdash; anything you're trying to move off?"</li>
-      <li>"How much of the product is table-shaped? Is this assignment close to the day-to-day work?"</li>
-      <li>"What's the testing standard here, and would you expect me to work to it from day one?"</li>
-      <li>"Is there anything in my submission that gave you pause?" <i>(good closing question &mdash; it lets you answer
-      the objection in the room)</i></li>
+      <li>"What does your frontend stack look like now? Anything you're trying to move away from?"</li>
+      <li>"How much of the product is table-shaped? Is this assignment close to the real work?"</li>
+      <li>"What's your testing standard, and would you expect me to work to it from day one?"</li>
+      <li>"Is there anything in my submission that gave you pause?"</li>
+    </ul>
+    <p class="fu">That last one is good. It lets you answer a concern in the room instead of losing silently.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">If you don't know an answer</p>
+    <p>Say: <b>"Let me pull that up."</b> Then open the file.</p>
+    <p>That is completely normal. Engineers do it every day. The only answer that really hurts you is a confident wrong
+    one about your own code.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What to have open</p>
+    <ul>
+      <li>The app running (<code>npm run dev</code>)</li>
+      <li>The live demo in a browser tab</li>
+      <li>The code open in your editor</li>
     </ul>
   </div>
 
   <div class="say">
-    <span class="lab">If you blank</span>
-    <p><b>"Let me pull that up."</b> Then open the file. Completely normal for an engineer talking about code from a few
-    weeks ago. The only answer that really costs you is a confident wrong one about your own project.</p>
-    <p>You built a dashboard that handles 50,000 rows, in 24 hours. The hard part is done.</p>
+    <span class="lab">Last thing</span>
+    <p>You built a dashboard that handles 50,000 rows, with filter-aware summary cards and dark mode, in 24 hours. The
+    hard part is already finished.</p>
+    <p>Tomorrow is just a conversation about work you already did.</p>
   </div>
 
-  <h3>Extras &mdash; the night before</h3>
+  <h3>Extras &mdash; only if you have time</h3>
 
   <div class="qa">
-    <p class="q">Bugs they can find by clicking &mdash; say them first, with the fix</p>
+    <p class="q">"What if the data was much bigger?"</p>
+    <p>Don't say "move it to the server". FactWise said they use client-side AG Grid for all their tables, and the
+    server-side version is a paid feature. Say:</p>
+    <p>"I'd push client-side further first. Send only the changed rows with <code>applyTransaction</code> instead of
+    replacing all the data. Turn the dates and skills into their final form once, when the data loads, instead of every
+    time the grid asks. And use fewer React cell components, because they cost more than plain text."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Small bugs they could find &mdash; say them before they do</p>
     <div class="tablewrap">
     <table>
-      <thead><tr><th>Bug</th><th>Cause</th><th>Fix</th></tr></thead>
+      <thead><tr><th>Bug</th><th>Why</th><th>Fix</th></tr></thead>
       <tbody>
-        <tr><td>Searching "active" returns every row</td><td>Substring match; "Inactive" contains "active"</td>
-          <td>Status filter <code>defaultOption: 'equals'</code>; search: labels that don't overlap</td></tr>
-        <tr><td>Columns stop fitting after window resize or Reset</td><td><code>autoSizeStrategy</code> only runs on
-          first load</td><td><code>onGridSizeChanged</code> &rarr; <code>sizeColumnsToFit()</code>; same after
-          Reset</td></tr>
-        <tr><td>Dark reload can flash light</td><td><code>applyMode()</code> runs in an effect, after paint</td>
+        <tr><td>Searching "active" shows inactive people too</td><td>"Inactive" contains "active"</td>
+          <td>Status filter defaults to "equals"</td></tr>
+        <tr><td>Columns stop fitting after resize or Reset</td><td>Fit only runs on first load</td>
+          <td>Call <code>sizeColumnsToFit()</code> on resize and after Reset</td></tr>
+        <tr><td>Dark mode can flash light on reload</td><td>Theme applied after first paint</td>
           <td><code>applyMode(readStoredMode())</code> in <code>main.tsx</code></td></tr>
-        <tr><td>Generated dates can shift a day</td><td><code>shiftDate</code> mixes local <code>setDate</code> with UTC
-          <code>toISOString</code></td><td><code>setUTCDate</code> / <code>getUTCDate</code></td></tr>
       </tbody>
     </table>
     </div>
-    <p class="fu"><b>If they're looking at the GitHub version</b> (with the Fit button): turning Fit off wipes your column
-    changes, and Reset leaves the button looking pressed. Answer: "That's why I removed the toggle."</p>
-    <p class="fu"><b>Don't type "active" into search during a demo.</b></p>
+    <p class="fu">Saying a bug with its fix sounds like you reviewed your own code. Being caught by it sounds like you
+    don't know it.</p>
   </div>
 
   <div class="qa">
-    <p class="q">You're client-side for everything. How would you push this further?</p>
-    <p>"These are the levers, in the order I'd use them:"</p>
-    <ol>
-      <li><b>Updates as deltas.</b> "<code>getRowId</code> is already there, so changed rows go through
-      <code>api.applyTransaction({ add, update, remove })</code> instead of a whole new array. For a live feed,
-      <code>applyTransactionAsync</code> batches updates."</li>
-      <li><b>Derived work once, at load.</b> "The Hire Date getter builds a new <code>Date</code> every time the grid
-      asks, and Skills is joined on every filter pass. At scale I'd precompute those when the data arrives, or turn on
-      <code>valueCache</code>."</li>
-      <li><b>Cheap cells.</b> "A React cell renderer costs much more than a formatter plus a CSS class. With 100 columns
-      I'd be strict about which ones earn a renderer."</li>
-      <li><b>Free main thread.</b> "Parse a big payload in a Web Worker or load it in chunks, so the UI doesn't freeze."</li>
-    </ol>
-    <p>"After that, the limit is memory and download size, not the grid. The free-edition answer then is the Infinite Row
-    Model, which loads blocks as you scroll. That's a big change, so I'd want profiling numbers first."</p>
-  </div>
-
-  <div class="qa">
-    <p class="q">Demo order &mdash; if they say "show me"</p>
-    <ol>
-      <li>Type <b>python</b> in search &rarr; people found by skill (search inside an array).</li>
-      <li>Watch the cards change &rarr; they follow the filter ("of 20 total").</li>
-      <li>Filter Hire Date to after 2020 &rarr; the date filter works on a string field.</li>
-      <li>Hover a Manager dash &rarr; "Department head &mdash; reports to no one".</li>
-      <li>Switch rows to <b>50,000</b> &rarr; the header shows generation time; search is still instant.</li>
-      <li>Export CSV &rarr; the file follows the filter, with formatted values.</li>
-      <li>Toggle dark mode &rarr; app and grid flip together.</li>
-    </ol>
-  </div>
-
-  <h3>Live coding &mdash; "add this feature now"</h3>
-
-  <p>A take-home review often ends with "share your screen and change something". Practise each in the real repo until
-  you can do it without looking.</p>
-
-  <div class="qa">
-    <p class="q">Show how many rows are selected.</p>
-<pre><code><span class="c">// App.tsx</span>
-const [selectedCount, setSelectedCount] = useState(0)
+    <p class="q">If they say "share your screen and add something"</p>
+    <p>Two most likely. Practise both in the real code until you can do them without looking.</p>
+    <p><b>Show how many rows are selected:</b></p>
+<pre><code>const [selectedCount, setSelectedCount] = useState(0)
 
 <span class="c">// on AgGridReact</span>
 onSelectionChanged={(e) =&gt; setSelectedCount(e.api.getSelectedRows().length)}</code></pre>
-    <p>"Same principle as the cards: ask the grid, don't track it myself."</p>
-  </div>
-
-  <div class="qa">
-    <p class="q">Add a Department dropdown that filters the grid.</p>
+    <p><b>A Department dropdown that filters the table:</b></p>
 <pre><code>const filterDepartment = async (dept: string) =&gt; {
   const api = apiRef.current
   if (!api) return
   await api.setColumnFilterModel('department',
     dept ? { filterType: 'text', type: 'equals', filter: dept } : null)
-  api.onFilterChanged()      <span class="c">// cards update through the existing handler</span>
+  api.onFilterChanged()      <span class="c">// summary boxes update by themselves</span>
 }</code></pre>
-    <p>"I drive the existing column filter instead of filtering the data, so the cards, CSV and Reset all keep working
-    with zero extra code."</p>
-  </div>
-
-  <div class="qa">
-    <p class="q">Add a "Years at company" column.</p>
-<pre><code>{
-  headerName: 'Tenure',
-  colId: 'tenure',
-  filter: 'agNumberColumnFilter',
-  valueGetter: (p) =&gt; {
-    if (!p.data) return null
-    const hired = new Date(`${p.data.hireDate}T00:00:00`)
-    return Math.floor((Date.now() - hired.getTime()) / (365.25 * 864e5))
-  },
-  valueFormatter: (p) =&gt; (p.value == null ? '' : `${p.value} yrs`),
-}</code></pre>
-  </div>
-
-  <div class="qa">
-    <p class="q">Highlight rows with a rating below 3.5.</p>
-<pre><code>const rowClassRules = {
-  'bg-rose-50 dark:bg-rose-500/10': (p) =&gt; (p.data?.performanceRating ?? 5) &lt; 3.5,
-}
-&lt;AgGridReact rowClassRules={rowClassRules} ... /&gt;</code></pre>
-    <p class="fu">If nothing happens, register <code>RowStyleModule</code> &mdash; the dev-only ValidationModule warning
-    will tell you, which is exactly why it's there.</p>
-  </div>
-
-  <div class="qa">
-    <p class="q">Delete the selected rows.</p>
-<pre><code>const deleteSelected = () =&gt; {
-  const ids = new Set(apiRef.current?.getSelectedRows().map((r) =&gt; r.id))
-  setRows((rows) =&gt; rows.filter((r) =&gt; !ids.has(r.id)))
-}</code></pre>
-    <p>"<code>rows</code> is React state passed as <code>rowData</code>, so I update the state. With
-    <code>getRowId</code> set, AG Grid removes only those rows instead of rebuilding the table."</p>
-  </div>
-
-  <div class="qa">
-    <p class="q">Remember column layout and filters after reload.</p>
-<pre><code>&lt;AgGridReact
-  initialState={loadSaved()}
-  onStateUpdated={(e) =&gt; localStorage.setItem('grid-state', JSON.stringify(e.state))}
-/&gt;</code></pre>
-    <p>"Register <code>GridStateModule</code>, and wrap localStorage in try/catch like the theme does."</p>
-  </div>
-
-  <div class="qa">
-    <p class="q">Make salary editable, with validation.</p>
-<pre><code>{
-  field: 'salary',
-  editable: true,
-  cellEditor: 'agNumberCellEditor',
-  cellEditorParams: { min: 0, precision: 0 },
-}
-<span class="c">// register NumberEditorModule; then</span>
-onCellValueChanged={(e) =&gt; saveSalary(e.data.id, e.newValue)}</code></pre>
-  </div>
-
-  <div class="qa">
-    <p class="q">Load the data from an API instead of the JSON file.</p>
-<pre><code>const [rows, setRows] = useState&lt;Employee[] | null&gt;(null)
-const [error, setError] = useState&lt;string | null&gt;(null)
-
-useEffect(() =&gt; {
-  const ctrl = new AbortController()
-  fetch('/api/employees', { signal: ctrl.signal })
-    .then((r) =&gt; { if (!r.ok) throw new Error(r.statusText); return r.json() })
-    .then((json) =&gt; setRows(EmployeesSchema.parse(json)))   <span class="c">// Zod at the boundary</span>
-    .catch((e) =&gt; { if (e.name !== 'AbortError') setError(e.message) })
-  return () =&gt; ctrl.abort()
-}, [])</code></pre>
-    <p>"Pass <code>loading={rows === null}</code> so AG Grid shows its loading overlay. AbortController so
-    StrictMode's double effect doesn't update twice. In a real app, React Query instead of writing this by hand."</p>
+    <p class="fu">Both follow the main idea: ask the table, don't keep your own copy. Say that while you code.</p>
   </div>
