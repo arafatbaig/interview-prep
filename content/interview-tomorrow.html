@@ -14,6 +14,17 @@
 
   <h3>Your project, told for this job</h3>
 
+  <p>Twenty minutes of today's interview is this topic. Every answer below is two parts: what the thing
+  actually means, then the exact sentences to say. Learn the first part and you can survive any follow-up;
+  learn only the second and you cannot.</p>
+
+  <div class="warnbox">
+    <span class="lab">The six they are most likely to ask</span>
+    <p>If you read nothing else: <b>tell me about yourself</b>, <b>walk me through the architecture</b>,
+    <b>how do you know a payment really succeeded</b>, <b>how do you manage state on the front end</b>,
+    <b>did you use real-time</b>, and <b>the hardest problem you solved</b>. Those six carry the interview.</p>
+  </div>
+
   <div class="qa">
     <p class="q">Tell me about yourself.</p>
     <p>This is the first question and it decides the next hour. Say it like you are talking to a person, not
@@ -48,146 +59,500 @@
 
   <div class="qa">
     <p class="q">Tell me about a project you have worked on.</p>
-    <p>"It is a marketplace where two sides do business with each other &mdash; one side posts work, the
-    other side does it. The important part is that <b>we hold the money in the middle</b>. The buyer pays up
-    front, we keep it, and the seller is only paid once the work is approved."</p>
-    <p>"There is a public site, a workspace for each side, and an admin console for our team."</p>
-    <p>"I worked across the whole thing &mdash; React on the front, Node on the API &mdash; but the part I
-    owned most was the money: how it is held, how it is released, and how commission is worked out. I also
-    ran the deployment and the build pipeline."</p>
-    <p class="fu"><b>Why this shape:</b> you say what it does, then what you owned. Whatever you name becomes
-    their next question, so name the money part &mdash; it is your strongest ground.</p>
+    <p>Two sides doing business with each other, and the platform sitting in the middle holding the money.
+    The word for that is <b>escrow</b>. The reason it exists is simple: brands are afraid of paying and
+    getting nothing, creators are afraid of working and not being paid. Neither side has to trust the other,
+    only the platform.</p>
+    <p>Say what it does, then say what you owned &mdash; because whatever you name becomes their next
+    question.</p>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"It is a marketplace where brands hire creators. A brand posts a campaign, or buys a fixed-price
+      package a creator has listed, the creator does the work, and the brand approves it."</p>
+      <p>"The important part is that we hold the money in the middle. The brand pays up front, we keep it,
+      and the creator is paid only once the work is approved. So neither side has to trust the other."</p>
+      <p>"There is a public marketplace, a workspace for each side, and an admin console for our team."</p>
+      <p>"I worked across the whole thing &mdash; React on the front, Node on the API &mdash; but the part I
+      owned most was the money: how it is held, how it is released, how commission is worked out. I also ran
+      the deployment and the build pipeline."</p>
+    </div>
+    <p class="fu"><b>Name the money part on purpose.</b> It is your strongest ground, and it is the one topic
+    most candidates cannot talk about.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Is it live? How many users does it have?</p>
+    <p>Answer this honestly and early, because getting caught inflating it costs you the interview. The
+    status is: it runs on a development server, not production, and it has no real users yet.</p>
+    <p>The trick is not to apologise. Say what <i>is</i> real &mdash; the payment integration is a real
+    Razorpay integration that works end to end, including signature-verified webhooks. That is the part that
+    matters technically, and it is genuinely done.</p>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"It runs on a development server rather than production, so no real users yet."</p>
+      <p>"What is real is the payment integration &mdash; it is a live Razorpay integration working end to
+      end, including signature-verified webhooks. Payouts to creators are the next phase; money currently
+      reaches a wallet balance and withdrawal is not built."</p>
+      <p>"Email verification and password reset are still mocked. There is a written production checklist
+      &mdash; S3 and CloudFront for files, a load balancer, a bigger database plan, secrets in a managed
+      store, and observability."</p>
+    </div>
+    <p class="fu"><b>Why this is a strong answer, not a weak one.</b> Knowing exactly what is missing and
+    what it would take is a senior trait. "Yes it's live, we have thousands of users" collapses the moment
+    they ask about your monitoring.</p>
   </div>
 
   <div class="qa">
     <p class="q">Walk me through the architecture.</p>
+    <p>The mistake here is listing ten component names in thirty seconds. Nobody can hold that, and it sounds
+    memorised. Instead follow <b>one real request</b> through the system, so each part appears at the moment
+    it is used.</p>
     <div class="say">
       <span class="lab">The shape &mdash; this is what makes it clear</span>
-      <p><b>1.</b> The parts, in one sentence. <b>2.</b> Follow <b>one real request</b> through them. <b>3.</b> One
-      design decision and why. <b>4.</b> How it runs, in one sentence. Then stop.</p>
+      <p><b>1.</b> The parts, in one sentence. <b>2.</b> Follow <b>one real request</b> through them.
+      <b>3.</b> One design decision and why. <b>4.</b> How it runs, in one sentence. Then stop.</p>
     </div>
-    <p>"It's three parts: a React app, a Node and Express API, and MongoDB. Uploaded files go to Cloudflare R2, not
-    the database."</p>
-    <p>"Let me follow one real action through it &mdash; the one where money moves: a brand approving a creator's
-    work."</p>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"It's three parts: a React app, a Node and Express API, and MongoDB. Uploaded files go to Cloudflare
+      R2, not the database."</p>
+      <p>"Let me follow one real action through it &mdash; the one where money moves: a brand approving a
+      creator's work."</p>
+      <p>"The brand clicks Approve, and React sends one request with their login token. The API checks the
+      token, and checks that this brand actually owns this order."</p>
+      <p>"Then the business rule runs. The order has to be in the submitted state. We take our commission and
+      the rest moves to the creator's wallet balance. The balance change and its ledger line are written
+      together, and the check is inside the database update itself &mdash; so two requests at the same time
+      cannot both pay out."</p>
+      <p>"The API sends back the updated order and the screen updates."</p>
+      <p>"On the server the code is in layers: route, controller, service, model. The controller is the only
+      part that knows about HTTP, so the rule 'can this order be approved?' lives in the service &mdash; which
+      means the same rule runs when a brand clicks Approve and when the seven-day auto-approve job runs. And I
+      can test it without starting a server."</p>
+      <p>"It runs as three Docker containers on one AWS EC2 server behind a Cloudflare Tunnel, and GitHub
+      Actions tests and deploys it on every merge to main."</p>
+    </div>
+    <p class="fu"><b>Then stop.</b> They will pick a part to dig into &mdash; usually the money step, which is
+    exactly where you want to be.</p>
+    <p class="fu"><b>If there's a whiteboard:</b> draw four boxes &mdash; React &rarr; API &rarr; service
+    &rarr; MongoDB, with R2 off to the side &mdash; and trace the Approve click with your finger while you
+    talk.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Why MongoDB?</p>
+    <p>Because of how a creator profile is shaped. It is a name, then a list of packages, then add-ons, then
+    portfolio items, then stats &mdash; and the profile page needs all of it at once. MongoDB stores that as
+    one document, so it is one read. In SQL the same profile is five or six tables and you join them back
+    together every time.</p>
+    <p>Then volunteer the weakness, because they will look for it: money is the part Mongo suits least.
+    Orders, ledger lines and wallet balances change together, and SQL is built for exactly that.</p>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"Most of what we store is shaped like a document. A creator profile is packages, add-ons, portfolio
+      and stats, and the profile page needs all of it &mdash; so it is one read instead of five or six
+      joins."</p>
+      <p>"Where I would give ground is the money side. Orders, ledger lines and balances change together, and
+      SQL is built for that. If I were starting again I would put the money in SQL and keep the catalogue in
+      Mongo."</p>
+    </div>
+    <p class="fu"><b>Naming the trade-off yourself is the answer.</b> "Mongo is faster" or "Mongo scales
+    better" is what a junior says, and they will push until it breaks.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Why React with Vite and not Next.js?</p>
+    <p>Next.js earns its keep when pages need to be rendered on the server &mdash; for speed on first load,
+    and so Google can read them. Almost all of this app sits behind a login, and nobody indexes a page only a
+    logged-in brand can see, so server rendering buys very little.</p>
+    <p>Say where it <i>would</i> help, so it does not sound like avoidance.</p>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"The app is almost entirely behind a login, so server rendering buys little &mdash; there is nothing
+      for a search engine to index on a page only a logged-in brand can see."</p>
+      <p>"Vite gives an instant dev server, which matters every day. Where Next.js would genuinely help is the
+      public marketing and marketplace listing pages, and that is where I would reach for it."</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you manage state on the front end?</p>
+    <p>This is a React job, so expect this one. The useful idea is that there are <b>two different kinds of
+    state</b> and people get into trouble by treating them the same.</p>
+    <ul>
+      <li><b>Server data</b> &mdash; orders, profiles, campaigns. It lives on the server and the browser only
+      holds a copy. That copy can be stale, needs refetching, needs loading and error handling. It lives in
+      TanStack Query.</li>
+      <li><b>Local state</b> &mdash; is this modal open, which tab is selected, the logged-in user, the theme.
+      Nobody else owns it. Context or the component.</li>
+    </ul>
+    <p>Then the part that sounds experienced: no Redux, and the reason is not fashion. Once server data is in
+    the query cache, there is nothing left for Redux to do.</p>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"I split it in two. Server data lives in TanStack Query &mdash; that handles caching, refetching,
+      loading and error states for me. Local state like modals, tabs, the auth user and theme sits in context
+      or in the component."</p>
+      <p>"There is no Redux, and that was not a style choice &mdash; once server data is in the query cache
+      there was nothing left for Redux to do. The thing people usually put in Redux is a hand-rolled cache of
+      server data."</p>
+      <p>"The other rule is that components never call the API directly. There is one hook per endpoint, so
+      the fetching lives in one place."</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <p class="q">What happens when a token expires while someone is using the app?</p>
+    <p>A good React question and a real problem. The access token lasts 30 minutes. If it expires mid-session
+    the user should not be thrown out &mdash; they should not even notice.</p>
+    <p>So the HTTP client watches for a <b>401</b>, which just means "your login has expired". It quietly gets
+    a new token and retries the original request.</p>
+    <p>The detail worth saying out loud is the race. A dashboard fires five requests at once and all five come
+    back 401. Naively you now refresh five times, and with rotation the later ones are using tokens that were
+    already replaced &mdash; so you log yourself out. The fix is that the first 401 starts the refresh and the
+    rest <i>wait on that same promise</i>, then all retry.</p>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"The access token is short-lived, so the HTTP client has an interceptor: on a 401 it refreshes and
+      retries the original request, so the user never sees it."</p>
+      <p>"The detail I would mention is that concurrent requests all fail at once. If each one refreshes
+      separately you fire several refreshes, and because each refresh rotates the token the later ones are
+      using a token that was already replaced &mdash; which logs the user out. So the first 401 starts the
+      refresh and the others wait on the same promise, then retry. If the refresh itself fails, we log
+      out."</p>
+    </div>
+    <p class="fu"><b>They may ask where the token is kept.</b> The access token is in memory, not
+    localStorage, so a script on the page cannot read it. The refresh token is in an httpOnly cookie &mdash;
+    a cookie JavaScript is not allowed to touch.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How does the escrow actually work?</p>
+    <p>Six steps. Say them as a sequence; it sounds like something you built rather than something you read.</p>
     <ol>
-      <li>"The brand clicks <b>Approve</b>. React sends one request to the API with their login token."</li>
-      <li>"The API checks the token, and checks that this brand actually owns this order."</li>
-      <li>"Then the business rule runs. The order has to be in the submitted state. We take our commission, and the
-      rest moves to the creator's wallet balance. The balance change and its ledger line are written together, and
-      the check is inside the database update itself &mdash; so two requests at the same time can't both pay
-      out."</li>
-      <li>"The API sends back the updated order, and the screen updates."</li>
+      <li>The brand agrees a price and pays. The money goes to the payment gateway, not to the creator.</li>
+      <li>We record it as <b>held</b> &mdash; money we owe someone, not money we have earned.</li>
+      <li>The creator does the work and submits it.</li>
+      <li>The brand approves. <b>No response for seven days counts as approval</b>, so a silent brand cannot
+      trap a creator's payment forever.</li>
+      <li>On approval, commission comes off and the rest moves to the creator's wallet balance.</li>
+      <li>On rejection it becomes a dispute, and an admin can refund, release or split it.</li>
     </ol>
-    <p>"On the server the code is in layers: route, controller, service, model. The controller is the only part that
-    knows about HTTP. The rule 'can this order be approved?' lives in the service &mdash; so the same rule runs when a
-    brand clicks Approve, and when the seven-day auto-approve job runs. And I can test it without starting a
-    server."</p>
-    <p>"It runs as three Docker containers on one AWS EC2 server, behind a Cloudflare Tunnel, and GitHub Actions tests
-    and deploys it on every merge to main."</p>
-    <p class="fu"><b>Then stop.</b> They will pick a part to dig into &mdash; usually the money step, which is your
-    strongest ground.</p>
-    <p class="fu"><b>Why this works better than listing parts:</b> a list of ten names in thirty seconds sounds
-    memorised and nobody can hold it. Following one click, each part appears at the moment it's used, so the
-    listener can picture it. And it's clearly <i>your</i> product, not any MERN app.</p>
-    <p class="fu"><b>If there's a whiteboard:</b> draw four boxes &mdash; React &rarr; API &rarr; service &rarr;
-    MongoDB, with R2 off to the side &mdash; and trace the Approve click with your finger while you talk.</p>
+    <p>The sentence that makes this answer: every one of those steps is <b>two writes together</b> &mdash; the
+    order's state changes <i>and</i> a ledger line is written. A balance can never move without a recorded
+    reason.</p>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"The brand pays up front and it goes to the gateway, not the creator. We record it as held &mdash; a
+      liability, not revenue. The creator submits, the brand approves, and on approval commission comes off
+      and the rest moves to the creator's wallet."</p>
+      <p>"Seven days of silence counts as approval, so a brand that stops replying cannot trap someone's
+      payment. A rejection becomes a dispute an admin can refund, release or split."</p>
+      <p>"The part I would point at is that every step is two writes together &mdash; the order's state and a
+      ledger line. A balance can never move without a recorded reason, so if a number looks wrong you can
+      trace exactly where it came from."</p>
+    </div>
+    <p class="fu"><b>Commission, if they ask:</b> 10% from the brand and 10% from the creator, so 20% of the
+    deal. The rates are configuration rather than code, and the rate that was applied is stored on the order
+    &mdash; so changing the rate tomorrow does not rewrite last month's orders.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you know a payment really succeeded?</p>
+    <p>This is the best technical answer you have. Learn it properly.</p>
+    <p>When a payment finishes, two things reach you. The browser comes back to a success page, and the
+    gateway separately sends your server a message &mdash; a <b>webhook</b>. Only the second one can be
+    trusted. The user can close the tab, lose signal, or just type the success URL themselves.</p>
+    <p>So the browser callback only shows a success page. The webhook is what you act on. And a webhook has to
+    be hardened, because anyone on the internet can post to that URL:</p>
+    <ol>
+      <li><b>Verify the signature</b> over the raw body. The gateway signs the exact bytes it sent, so if you
+      parse the JSON and re-serialise it the signature no longer matches.</li>
+      <li><b>Deduplicate.</b> Store the gateway's event id with a unique index. Gateways retry, so the same
+      event will arrive twice; the second insert simply fails and nothing happens.</li>
+      <li><b>Only move if it is still in the expected state</b>, checked inside the same update.</li>
+      <li><b>Check the amount</b> against what you expected. A mismatch gets flagged, not credited.</li>
+      <li><b>Reply 200 quickly</b> &mdash; gateways time out and retry &mdash; and exempt the endpoint from
+      rate limiting, or your own protection will reject their retries.</li>
+    </ol>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"Two things come back from a payment: the browser returning to a success page, and the gateway
+      calling our server with a webhook. We only act on the webhook, because the user can close the tab, lose
+      signal, or forge the callback."</p>
+      <p>"The webhook itself is hardened in order. Verify the signature over the raw body &mdash; parsing and
+      re-serialising breaks it. Store the gateway's event id with a unique index, so a retried event fails to
+      insert and does nothing. Only move the order if it is still in the state we expect, checked in the same
+      update. Compare the amount against what we expected, and flag a mismatch rather than crediting it. Then
+      reply 200 fast, because gateways time out and retry."</p>
+      <p>"The way I remember it is: verify, then deduplicate, then act."</p>
+    </div>
+    <p class="fu"><b>If they ask about adding Stripe:</b> payments sit behind one interface &mdash; create
+    payment, verify webhook, refund. Razorpay is one implementation, Stripe would be a second, chosen by
+    configuration. The escrow and ledger code would not change.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you store money?</p>
+    <p>As whole paise. &#8377;250.50 is stored as <code>25050</code>, with the currency code next to it, and
+    the decimal point is only added when it is shown on screen.</p>
+    <p>The reason is that a computer cannot store 0.1 exactly, the same way you cannot write one third exactly
+    as a decimal. Do enough arithmetic and totals drift. On an invoice, a paisa out is a conversation with a
+    client.</p>
+    <p>Be honest that it started as plain decimal numbers and was migrated. It is a genuine "decision I got
+    wrong", and offering it yourself is stronger than being caught by it.</p>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"Money is an integer in minor units &mdash; paise &mdash; with the currency code stored alongside it.
+      Never a float, because 0.1 cannot be stored exactly and totals drift."</p>
+      <p>"It started as plain numbers and I migrated it, which is one of the decisions I would say I got
+      wrong. It is a known problem with a known answer and I should have taken it as given."</p>
+    </div>
   </div>
 
   <div class="qa">
     <p class="q">What was the hardest problem you solved?</p>
-    <p>"Replacing the login system while people were using it."</p>
-    <p>"We were on a third-party auth provider and moved to our own. The hard part was not issuing tokens
-    &mdash; it was that sessions, password hashes and user records all lived in the old system, and I had to
-    end up somewhere better without a day where everyone is logged out."</p>
-    <p>"So both systems ran side by side. New logins went through the new path, and existing sessions kept
-    working until they expired on their own. Password hashes cannot be read back, so instead of one big
-    migration each password is re-hashed the next time that person logs in successfully."</p>
-    <p>"The part I am most glad about is refresh token rotation with reuse detection. Every refresh gives you
-    a new token and cancels the old one. If an old one is ever used again, there are two copies out there.
-    We cannot tell whether that is the real user or someone who stole it, so we end every session for that
-    account and make them log in again."</p>
+    <p>Replacing the login system while people were using it. The hard part was not issuing tokens &mdash; it
+    was that sessions, password hashes and user records all lived in the old system, and there could not be a
+    day where everyone is logged out.</p>
+    <p>The idea that makes it work: run both systems side by side and let the old one drain, rather than
+    cutting over. And because a password hash cannot be read back, you cannot migrate passwords in a batch
+    &mdash; each one is re-hashed the next time that person successfully logs in.</p>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"Replacing the login system without logging everyone out. We were on a third-party auth provider and
+      moved to our own."</p>
+      <p>"Both systems ran side by side. New logins went through the new path, and existing sessions kept
+      working until they expired on their own. Password hashes cannot be read back, so instead of one big
+      migration each password is re-hashed the next time that person logs in successfully."</p>
+      <p>"The part I am most glad about is refresh token rotation with reuse detection. Every refresh gives
+      you a new token and cancels the old one. If an old one is ever used again, two copies exist &mdash; and
+      we cannot tell whether that is the real user or someone who stole it, so we end every session for that
+      account and make them log in again."</p>
+    </div>
     <p class="fu"><b>They will ask how you knew nothing broke.</b> Watch the login and refresh failure rates
     before, during and after, and keep the old path available until they stay flat.</p>
-    <p class="fu"><b>If they want a second one:</b> the wallet race &mdash; two requests could read the same
-    balance, both pass the check, and both subtract. I moved the check inside the update itself so the
-    database decides, then checked how many rows changed to see who won.</p>
-  </div>
-
-  <div class="qa">
-    <p class="q">How did you handle file uploads?</p>
-    <p>"Originally files were converted to text and stored in the database. That was wrong twice: the text
-    version is about a third bigger than the file, and the database was storing things it had no reason to
-    store."</p>
-    <p>"Now the browser asks our API for a short-lived upload link, uploads the file straight to storage, and
-    then tells the API it is finished. We only save the file's name. The file never passes through our
-    server, so memory stays the same whether the file is 1&nbsp;MB or 100&nbsp;MB."</p>
+    <p class="fu"><b>If they want a second story:</b> the wallet race. Code read the balance, checked it, then
+    wrote &mdash; so two requests could both pass the check and both subtract, spending money that was not
+    there. I moved the condition into the update so the database decides, then checked the affected row count
+    to see who won, and added a constraint so the balance cannot go negative even if future code forgets.</p>
   </div>
 
   <div class="qa">
     <p class="q">How does login work in your app?</p>
-    <p>"Passwords are hashed with bcrypt, so we never store the real password."</p>
-    <p>"On login we hand out two tokens. A short one that lasts 30 minutes and is sent with every request,
-    and a long one that only exists to get a new short one. The long one is kept in a cookie the browser will
-    not let JavaScript read, so a script on the page cannot steal it."</p>
-    <p>"On the server, one piece of middleware checks the token and attaches the user to the request. Then we
-    check their role, and also that the thing they are asking for actually belongs to them."</p>
-    <p class="fu"><b>If they push:</b> the honest downside of tokens is that they are hard to cancel. That is
-    why the long one is stored on the server &mdash; so logging out can really end the session.</p>
+    <p>Two tokens, with different jobs. A short one you send with every request, and a long one whose only
+    purpose is to get a new short one.</p>
+    <p>Why bother with two? A short token limits the damage if it leaks &mdash; it is useless in half an hour.
+    But asking someone to log in every 30 minutes is unusable, so the long one quietly renews it.</p>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"Passwords are hashed with bcrypt, so we never store the real password."</p>
+      <p>"On login we hand out two tokens. An access token that lasts 30 minutes and is sent with every
+      request, kept in memory rather than localStorage. And a refresh token lasting 30 days, in an httpOnly
+      cookie the browser will not let JavaScript read, and stored server-side so it can actually be
+      revoked."</p>
+      <p>"On the server, one middleware verifies the token and attaches the user. Then we check their role,
+      and also that the thing they are asking for actually belongs to them &mdash; valid token, right role,
+      right owner."</p>
+    </div>
+    <p class="fu"><b>If they push on the weakness:</b> the honest downside of tokens is that they are hard to
+    cancel &mdash; a signed token is valid until it expires. That is exactly why the refresh token is stored
+    server-side, so logging out can really end the session, and "log out everywhere" removes all of them.</p>
+    <p class="fu"><b>Small details that sound careful:</b> the same error message for a wrong email and a
+    wrong password, so nobody can discover which emails exist. Stricter rate limits on login. Password-reset
+    tokens single-use and expiring, and using one logs out all sessions.</p>
   </div>
 
   <div class="qa">
     <p class="q">Did you use real-time features?</p>
-    <p>Be straight here, because this job asks for Socket.IO:</p>
-    <p>"In that project we did not push updates &mdash; the app asked the server for new data every few
-    seconds. That was a deliberate choice. The API runs as several copies, and with websockets a message
-    created on one copy would not reach someone connected to another copy. Making that work needs a shared
-    broker like Redis, and our data changed slowly enough that asking on a timer was simpler and honest."</p>
-    <p>"The cost is that we make requests even when nothing has changed. I know what the upgrade looks like:
-    Socket.IO, a room for each user, checking the token when they connect, and the Redis adapter so every
-    server shares the same events."</p>
+    <p>Be straight here, because this job asks for Socket.IO. In Workzaa there is no websocket &mdash; the
+    client polls, every few seconds on active screens and much more slowly elsewhere.</p>
+    <p>The reason is worth saying because it is a real engineering reason, not an excuse. A websocket is a
+    connection held open on <i>one particular server</i>. The moment you run more than one copy of the API, a
+    message created on one copy has no way to reach someone connected to another copy &mdash; you need
+    something shared in the middle to pass events between them.</p>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"In that project we did not push updates &mdash; the client polls, a few seconds on active screens
+      and much slower elsewhere. That was deliberate."</p>
+      <p>"The API is stateless and meant to run as more than one copy, and a websocket is held open on one
+      particular copy. So an event created on one instance would never reach someone connected to another
+      without a shared broker. Our data changed slowly enough that polling on a timer was simpler and
+      honest."</p>
+      <p>"The cost is requests that return nothing new. And I know what the upgrade looks like: Socket.IO, a
+      room per user, verifying the token on connect, and the Redis adapter so every instance shares the same
+      events."</p>
+    </div>
     <p class="fu"><b>This beats bluffing.</b> "We did X because Y, it costs Z, and here is the upgrade" sounds
-    senior. Claiming production Socket.IO you have not done falls apart on the next question.</p>
+    senior. Claiming production Socket.IO you have not run falls apart on the very next question.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">If we asked you to add Socket.IO to it, how would you do it?</p>
+    <p>Expect this straight after the previous answer &mdash; it is how they test whether your "I know the
+    upgrade path" was real. Answer it as a design, in five steps.</p>
+    <ol>
+      <li><b>Authenticate on connect.</b> A socket connection is not an HTTP request, so your normal auth
+      middleware does not run. Verify the token in the connection handshake and reject the socket if it is
+      invalid. Never trust a user id the client sends in a message.</li>
+      <li><b>A room per user.</b> On connect, put that socket into a room named after their user id. Then
+      notifying someone is emitting to their room, with no bookkeeping of which socket is whose.</li>
+      <li><b>The Redis adapter.</b> This is the part that makes it work on more than one server. With it, an
+      event emitted on one instance is published through Redis and delivered by whichever instance actually
+      holds that connection.</li>
+      <li><b>Emit from the service, not the route.</b> The same notification has to fire whether a brand
+      clicked Approve or the seven-day auto-approve job did it, and only the service layer is on both
+      paths.</li>
+      <li><b>Keep the REST endpoint.</b> The socket is a hint that something changed; the screen still loads
+      its data from the API. So a dropped connection degrades to a slightly stale screen rather than a broken
+      one.</li>
+    </ol>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"Verify the token in the handshake and reject the connection if it fails &mdash; the socket is not an
+      HTTP request, so the normal auth middleware does not run, and I would never trust a user id the client
+      sends."</p>
+      <p>"Then a room per user, so notifying someone is just emitting to their room. The Redis adapter so an
+      event emitted on one instance reaches the instance that actually holds the connection."</p>
+      <p>"I would emit from the service layer rather than the route, because the same event has to fire
+      whether a person clicked Approve or the scheduled job did it."</p>
+      <p>"And I would keep the REST endpoints. The socket tells the screen something changed, the screen still
+      loads data from the API &mdash; so a dropped connection means slightly stale data, not a broken
+      page."</p>
+    </div>
+    <p class="fu"><b>In React, the connection belongs in one place.</b> One provider that owns the socket, and
+    on an event you invalidate the relevant query so TanStack Query refetches. Do not copy socket payloads
+    into component state &mdash; that is how two sources of truth start disagreeing.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How did you handle file uploads?</p>
+    <p>Originally files were turned into text (base64) and stored inside MongoDB. Wrong twice: the text
+    version is about a third bigger than the file, and the database had no business storing raw bytes.</p>
+    <p>Now the browser asks the API for a short-lived upload link &mdash; a <b>presigned URL</b> &mdash;
+    uploads straight to storage, and then tells the API the file's key. Only the key is stored.</p>
+    <p>The line that lands: the file never passes through Node, so memory stays flat whether it is 1 MB or
+    100 MB.</p>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"They used to be base64-encoded into MongoDB, which was about 33% size overhead and bytes the
+      database had no reason to hold."</p>
+      <p>"Now the browser requests a short-lived presigned URL, uploads directly to Cloudflare R2, and then
+      tells the API the key. We only store the key. The file never passes through Node, so memory stays flat
+      regardless of file size."</p>
+    </div>
   </div>
 
   <div class="qa">
     <p class="q">How do you deploy it?</p>
-    <p>"Everything runs in Docker containers, described in one Docker Compose file, on an AWS server."</p>
-    <p>"GitHub Actions is the pipeline. Every push checks types, runs tests and builds. On the main branch it
-    then deploys to the server. So releasing is merging a pull request, not a person typing commands."</p>
-    <p>"The React app is a set of static files, so it is served from storage behind a CDN rather than by
-    Node."</p>
+    <p>The sentence that matters: releasing is merging a pull request, not a person typing commands. That is
+    the difference between a pipeline and a ritual.</p>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"Three Docker containers described in one Docker Compose file, on an AWS EC2 instance, behind a
+      Cloudflare Tunnel."</p>
+      <p>"GitHub Actions is the pipeline. Every push checks types, runs tests and builds. On main it deploys
+      over SSH. So releasing is merging a pull request, not a person typing commands."</p>
+      <p>"The React app is just static files, so it is served from storage behind a CDN rather than by
+      Node."</p>
+    </div>
+    <p class="fu"><b>Worth volunteering:</b> there are no inbound ports open on the server. Traffic arrives
+    through the Cloudflare Tunnel, which connects outward, so nothing is exposed to the public internet.</p>
   </div>
 
   <div class="qa">
     <p class="q">Tell me about a production incident.</p>
-    <p>"The server ran out of memory and went down."</p>
-    <p>"The cause was two builds running at the same time on the same machine &mdash; a new deploy started
-    while the previous one was still going, and together they used all the memory."</p>
-    <p>"I found it from the memory graph and the list of processes at the time it died. I fixed it in two
-    steps: added swap so a spike cannot kill the machine outright, and moved to a bigger instance that
-    matches what the app actually needs. Then I changed the pipeline so two builds cannot overlap again."</p>
-    <p class="fu"><b>Tell it in that order:</b> what broke, how you found it, the quick fix, the permanent
-    fix.</p>
+    <p>Tell it in four beats and nothing else: what broke, how you found it, the quick fix, the permanent fix.
+    That order is the whole answer &mdash; it shows you debug from evidence rather than guessing.</p>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"The server ran out of memory and went down. The cause was two builds running at the same time on the
+      same machine &mdash; a deploy started while the previous one was still going, and together they used all
+      the memory."</p>
+      <p>"I found it from the memory graph and the process list at the time it died."</p>
+      <p>"I fixed it in two steps: added swap so a spike cannot kill the machine outright, and moved to an
+      instance sized for what the app actually needs. Then I hardened the pipeline so two builds cannot
+      overlap again."</p>
+    </div>
+    <p class="fu"><b>The last sentence is the important one.</b> Fixing the machine is operations; fixing the
+    pipeline so it cannot recur is engineering.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How did you test it?</p>
+    <p>The heaviest coverage is on the money rules, and the interesting part is <i>how</i> they are written.
+    Not as examples &mdash; as <b>invariants</b>, meaning things that must be true no matter what inputs you
+    throw at it.</p>
+    <p>Money in equals money out. A balance is never negative. Commission plus payout equals the total. An
+    example test proves one case works; an invariant says the books cannot be wrong.</p>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"The heaviest coverage is the money rules, written as invariants rather than examples &mdash; money
+      in equals money out, the balance is never negative, commission plus payout equals the total."</p>
+      <p>"Then integration tests that run real requests against a test database for login, checkout, approve
+      and refund."</p>
+      <p>"The honest gap is the front end, which has very few tests. The first thing I would add is end-to-end
+      tests for login and checkout, because those are the two flows where a break costs the most."</p>
+    </div>
+    <p class="fu"><b>Naming the gap is deliberate.</b> "We have good coverage" invites them to find the hole.
+    Saying it first, with what you would do about it, closes the topic.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What breaks first if traffic goes up ten times?</p>
+    <p>A senior-sounding answer is a specific ordered list, not "we would scale horizontally". Yours has four
+    items, in order.</p>
+    <ol>
+      <li><b>Database reads on the marketplace listing pages.</b> The most-hit query over the largest
+      documents.</li>
+      <li><b>The single server</b> running everything.</li>
+      <li><b>The in-memory rate-limit counters</b>, the moment there is more than one instance &mdash; two
+      servers each counting separately means the effective limit doubles.</li>
+      <li><b>Polling.</b> At a hundred times the users, a great many requests returning nothing new.</li>
+    </ol>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"In order: database reads on the marketplace listing pages, because that is the most-hit query over
+      the largest documents. Then the single server. Then the in-memory rate-limit counters, the moment there
+      is more than one instance. Then polling."</p>
+      <p>"It is mostly horizontally scalable because the API is stateless, but three things have to change
+      first: rate-limit counters move to Redis, the scheduled job has to be restricted to one instance so
+      auto-approve does not run three times, and websockets, if added, need the Redis adapter."</p>
+    </div>
+    <p class="fu"><b>The scheduled-job point is the one they notice.</b> Most people forget that running three
+    copies of your app means running your cron three times.</p>
   </div>
 
   <div class="qa">
     <p class="q">What would you do differently?</p>
-    <p>"Three things. Put the money data in a SQL database &mdash; several records change together there, and
-    SQL is built for that."</p>
-    <p>"Move slow work like emails and PDFs onto a queue instead of doing it inside the request."</p>
-    <p>"And write tests for the money rules from day one, not after the first bug."</p>
+    <p>Say three, not seven. Enough to show judgement, few enough that it does not sound like a list of
+    regrets.</p>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"Put the money data in SQL. Orders, ledger lines and balances change together and SQL is built for
+      that &mdash; the catalogue can stay in Mongo."</p>
+      <p>"Use a proper double-entry ledger instead of recording balances before and after. Then books that do
+      not balance are structurally impossible rather than something you test for."</p>
+      <p>"And move slow work &mdash; emails, PDFs, webhook retries &mdash; onto a queue instead of doing it
+      inside the request."</p>
+    </div>
     <p class="fu">Saying what you would change shows maturity. "Nothing, it was fine" does not.</p>
   </div>
 
   <div class="qa">
     <p class="q">What was your role in the team?</p>
-    <p>Keep this factual: how big the team was, what you owned, how work reached you and how it shipped.
-    Two-week sprints, tickets, pull requests with review, a staging environment before production. Say what
-    you decided yourself and what you took to someone else &mdash; that tells them how much independence you
-    are ready for.</p>
+    <p>Keep this factual and short: how big the team was, what you owned, how work reached you, how it
+    shipped. The one thing that actually tells them something is <b>what you decided yourself versus what you
+    took to someone else</b> &mdash; that is how they judge how much independence you are ready for.</p>
+    <div class="warnbox">
+      <span class="lab">Fill these in before you go</span>
+      <p>Team size &mdash; how many developers, and who else (design, QA, product)?</p>
+      <p>What you owned end to end, in one phrase.</p>
+      <p>How work arrived: sprints, tickets, who wrote them.</p>
+      <p>How it shipped: pull request, review by whom, staging before production.</p>
+      <p>One decision you made alone, and one you escalated.</p>
+    </div>
   </div>
-
   <h3>React</h3>
   <p class="qdoc"><a href="https://react.dev/learn" target="_blank" rel="noopener">react.dev &rarr;</a></p>
 
