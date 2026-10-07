@@ -1,0 +1,1150 @@
+  <p class="lede">The coding round where they paste a link to an online compiler and watch you type. Not
+  LeetCode &mdash; small practical JavaScript, React components and Node endpoints. Every problem here has a
+  working solution you can run, and the follow-up they ask next.</p>
+
+  <div class="warnbox">
+    <span class="lab">How this round actually goes</span>
+    <p><b>Say what you are about to do before you type it.</b> Silence reads as being stuck. "I'll parse it
+    with the URL object rather than a regex, then handle the empty case" is worth more than the code.</p>
+    <p><b>Run it early.</b> Write five lines, run them, print something. An interviewer watching you type
+    forty lines without running is watching you build a bug.</p>
+    <p><b>Handle the empty case out loud.</b> Almost every one of these problems is really a test of whether
+    you check for missing input.</p>
+  </div>
+
+  <h3>The URL problem &mdash; get the username from a link</h3>
+
+  <p>This is the one you were asked. It looks trivial, and the whole point is the follow-ups: a trailing
+  slash, a query string, no protocol, a username that is not the first path segment. Learn the shape and
+  every variant is two lines.</p>
+
+  <div class="qa">
+    <p class="q">Given a profile link, return the username.</p>
+    <p>Do not reach for a regex. The browser and Node both have a <code>URL</code> object that has already
+    solved parsing, and using it is the thing the interviewer is looking for.</p>
+    <p>Three steps: parse the URL, take the <b>pathname</b>, split it on slashes. The one trick is that
+    splitting <code>"/arafatbaig/"</code> gives you <code>["", "arafatbaig", ""]</code> &mdash; empty strings
+    at both ends. <code>.filter(Boolean)</code> drops them, and that single call is what makes the trailing
+    slash, the query string and the hash all stop mattering.</p>
+<pre><code>function getUsername(link) {
+  const url = new URL(link);
+  const parts = url.pathname.split('/').filter(Boolean);
+  return parts[0] ?? null;
+}
+
+getUsername('https://github.com/arafatbaig')  // 'arafatbaig'
+getUsername('https://github.com/arafatbaig/interview-prep')  // 'arafatbaig'
+getUsername('https://github.com/arafatbaig/')  // 'arafatbaig'
+getUsername('https://twitter.com/arafatbaig?lang=en')  // 'arafatbaig'
+getUsername('https://example.com/arafatbaig#about')  // 'arafatbaig'</code></pre>
+    <p>Notice you never wrote anything to strip <code>?lang=en</code> or <code>#about</code>. The
+    <code>URL</code> object already separated them into <code>url.search</code> and <code>url.hash</code>, so
+    <code>pathname</code> is clean.</p>
+    <div class="say">
+      <span class="lab">Say this while you type it</span>
+      <p>"I'll use the URL object rather than a regex, because it already handles the query string and the
+      hash for me &mdash; I only need the pathname."</p>
+      <p>"Splitting the pathname gives empty strings at the ends, so I filter those out. That also makes a
+      trailing slash a non-issue."</p>
+      <p>"And I'll return null rather than undefined if there's no segment, so the caller has one thing to
+      check."</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <p class="q">What if the link has no protocol &mdash; "github.com/arafatbaig"?</p>
+    <p><code>new URL()</code> <b>throws</b> on that. It is not lenient, which is usually what you want, but it
+    means a bare <code>new URL(input)</code> on user input is a crash waiting to happen.</p>
+    <p>Two things to add: default the protocol when it is missing, and wrap the parse so bad input returns
+    null instead of throwing.</p>
+<pre><code>function getUsername(link) {
+  if (typeof link !== 'string' || !link.trim()) return null;
+
+  let url;
+  try {
+    url = new URL(link.includes('://') ? link : `https://${link}`);
+  } catch {
+    return null;  // not a URL at all
+  }
+
+  const parts = url.pathname.split('/').filter(Boolean);
+  return parts[0] ?? null;
+}
+
+getUsername('github.com/arafatbaig')  // 'arafatbaig'
+getUsername('not a url')  // null
+getUsername('')  // null
+getUsername(null)  // null</code></pre>
+    <p class="fu"><b>This is the version to write if they do not specify.</b> Guarding the input and catching
+    the parse is the difference between a candidate who writes the happy path and one who has shipped
+    something.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">The username is the last part of the path, not the first.</p>
+    <p>Same shape, different index. <code>.at(-1)</code> reads better than
+    <code>parts[parts.length - 1]</code>.</p>
+<pre><code>const parts = new URL(link).pathname.split('/').filter(Boolean);
+return parts.at(-1) ?? null;
+
+// 'https://site.com/users/profile/arafat'  ->  'arafat'</code></pre>
+    <p>If it is at a known position &mdash; say always after <code>/users/</code> &mdash; do not hardcode an
+    index. Find the marker and take the next one, so an extra segment in front does not break it:</p>
+<pre><code>const i = parts.indexOf('users');
+return i !== -1 ? (parts[i + 1] ?? null) : null;</code></pre>
+  </div>
+
+  <div class="qa">
+    <p class="q">It is in the query string &mdash; "?username=arafat".</p>
+    <p>Do not split on <code>?</code> and <code>&amp;</code> by hand. <code>searchParams</code> exists, and it
+    decodes the value for you, which hand-splitting does not.</p>
+<pre><code>const url = new URL('https://site.com/profile?username=arafat&tab=repos');
+
+url.searchParams.get('username');  // 'arafat'
+url.searchParams.get('missing');  // null  (not undefined)
+url.searchParams.get('tab');  // 'repos'</code></pre>
+    <p class="fu"><b>Why decoding matters:</b> a value like <code>?name=arafat%20baig</code> comes back as
+    <code>"arafat baig"</code> through <code>searchParams</code>, and as the literal
+    <code>"arafat%20baig"</code> if you split the string yourself.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">It is an @handle, like medium.com/@arafatbaig/some-post.</p>
+    <p>Same first-segment logic, then strip the <code>@</code>. Use <code>startsWith</code> rather than
+    <code>replace('@','')</code>, so an <code>@</code> inside the name is left alone.</p>
+<pre><code>function getHandle(link) {
+  const first = new URL(link).pathname.split('/').filter(Boolean)[0] ?? '';
+  return first.startsWith('@') ? first.slice(1) : first || null;
+}
+
+getHandle('https://medium.com/@arafatbaig/some-post-123')  // 'arafatbaig'</code></pre>
+  </div>
+
+  <div class="qa">
+    <p class="q">It is the subdomain &mdash; arafat.github.io.</p>
+    <p>Now you want the <b>hostname</b>, not the pathname. Say the caveat out loud, because it is the
+    interesting part: this is only safe when you know the domain. On a two-part host like
+    <code>github.io</code> the first label is the username, but on <code>www.site.com</code> it is
+    <code>"www"</code>.</p>
+<pre><code>function getSubdomain(link, rootParts = 2) {
+  const labels = new URL(link).hostname.split('.');
+  if (labels.length <= rootParts) return null;  // no subdomain at all
+  const sub = labels.slice(0, labels.length - rootParts).join('.');
+  return sub === 'www' ? null : sub;
+}
+
+getSubdomain('https://arafat.github.io/portfolio')  // 'arafat'
+getSubdomain('https://github.io')  // null
+getSubdomain('https://www.site.com')  // null</code></pre>
+    <p class="fu"><b>If they push further:</b> doing this correctly in general needs the public suffix list,
+    because <code>co.uk</code> is two labels and <code>com</code> is one. Saying that is a strong answer
+    &mdash; it shows you know where the naive version breaks.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Do it without the URL object &mdash; with a regex.</p>
+    <p>Sometimes they ask this on purpose. Write it, but say why it is the second choice.</p>
+<pre><code>const m = link.match(/^(?:https?:\/\/)?[^/]+\/([^/?#]+)/);
+const username = m ? m[1] : null;</code></pre>
+    <p>Reading it left to right: optional protocol, then the host which is everything up to the first slash,
+    then capture the next segment up to a slash, question mark or hash.</p>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"This works, but I'd prefer the URL object in real code. The regex has to re-learn things the parser
+      already knows &mdash; ports, encoded characters, the hash &mdash; and each one is another case in the
+      pattern."</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <p class="q">How would you test this?</p>
+    <p>Naming the cases is often the part they were actually checking. Say them as a list even if you do not
+    write the test file.</p>
+    <ul>
+      <li>Username only, and username with extra path after it.</li>
+      <li>Trailing slash.</li>
+      <li>Query string, and a hash.</li>
+      <li>No protocol.</li>
+      <li>Garbage input, empty string, null.</li>
+      <li>Root URL with no path at all &mdash; what should it return?</li>
+    </ul>
+<pre><code>const cases = [
+  ['https://github.com/arafat',            'arafat'],
+  ['https://github.com/arafat/repo',       'arafat'],
+  ['https://github.com/arafat/',           'arafat'],
+  ['https://github.com/arafat?tab=x',      'arafat'],
+  ['github.com/arafat',                    'arafat'],
+  ['https://github.com',                   null],
+  ['nonsense',                             null],
+  ['',                                     null],
+];
+
+for (const [input, expected] of cases) {
+  const got = getUsername(input);
+  console.log(got === expected ? 'pass' : `FAIL ${input}: got ${got}`, );
+}</code></pre>
+    <p class="fu"><b>That last pair is the good question to ask them:</b> "for a URL with no path, should this
+    return null or throw?" Asking it shows you think about contracts rather than just making the test
+    pass.</p>
+  </div>
+
+  <h3>What does this print? &mdash; the output questions</h3>
+
+  <p>These get pasted into the compiler and you are asked to predict the output before running it. They are
+  testing one specific thing each.</p>
+
+  <div class="qa">
+    <p class="q">setTimeout inside a loop &mdash; var versus let.</p>
+<pre><code>for (var i = 0; i &lt; 3; i++) setTimeout(() =&gt; console.log(i), 0);
+// 3 3 3
+
+for (let j = 0; j &lt; 3; j++) setTimeout(() =&gt; console.log(j), 0);
+// 0 1 2</code></pre>
+    <p><code>var</code> is function-scoped, so all three callbacks close over <b>the same</b>
+    <code>i</code>. By the time any timeout runs, the loop has finished and that one variable is 3.</p>
+    <p><code>let</code> is block-scoped, and the loop creates a <b>fresh binding each iteration</b>, so each
+    callback closes over its own <code>j</code>.</p>
+    <p class="fu"><b>The pre-2015 fix, if they ask:</b> wrap it in an immediately-invoked function so the
+    value is passed in as an argument &mdash; <code>(function(n){ setTimeout(() =&gt; console.log(n), 0)
+    })(i)</code>. That is what the fresh binding is doing for you.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">In what order do these print?</p>
+<pre><code>console.log('1 sync');
+setTimeout(() =&gt; console.log('5 timeout'), 0);
+Promise.resolve().then(() =&gt; console.log('4 promise'));
+process.nextTick(() =&gt; console.log('3 nextTick'));
+console.log('2 sync');
+
+// 1 sync, 2 sync, 3 nextTick, 4 promise, 5 timeout</code></pre>
+    <p>The rule in three lines. <b>All synchronous code runs first</b> &mdash; nothing async can interleave
+    with it. Then the <b>microtasks</b>: <code>nextTick</code> first, then promise callbacks. Only when
+    microtasks are exhausted does the loop reach <b>timers</b>.</p>
+    <p>So a promise that resolves immediately still runs before a <code>setTimeout(fn, 0)</code>. "Zero
+    milliseconds" means "on the next timer pass", not "now".</p>
+    <p class="fu"><b>A detail almost nobody mentions.</b> That order is for CommonJS. In an ES module the
+    module body itself runs inside a microtask, so a promise callback queued before the
+    <code>nextTick</code> can come out first &mdash; the same file as <code>.cjs</code> and <code>.mjs</code>
+    prints different orders. If you say that, make sure you can show it.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Sequential or parallel &mdash; why is this slow?</p>
+<pre><code>// Slow: each await waits for the previous one. 3 ids = 3 round trips.
+const out = [];
+for (const id of ids) out.push(await fetchUser(id));
+
+// Fast: all start at once, then wait for all of them.
+const out = await Promise.all(ids.map(fetchUser));</code></pre>
+    <p>The loop version is sometimes correct &mdash; when each call depends on the previous result, or when
+    you are deliberately not hammering an API. Say which one you mean.</p>
+    <p>And know the failure difference: <code>Promise.all</code> rejects as soon as <b>any</b> one fails, and
+    you lose the successful results. <code>Promise.allSettled</code> waits for all of them and tells you the
+    outcome of each.</p>
+<pre><code>const results = await Promise.allSettled(ids.map(fetchUser));
+const ok   = results.filter(r =&gt; r.status === 'fulfilled').map(r =&gt; r.value);
+const bad  = results.filter(r =&gt; r.status === 'rejected').map(r =&gt; r.reason);</code></pre>
+    <p class="fu"><b>The follow-up is almost always:</b> "what if there are 500 ids?" Then neither is right
+    &mdash; you need a concurrency limit, which is the pool problem further down.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What is "this" here?</p>
+<pre><code>const user = {
+  name: 'Arafat',
+  regular() { return this.name; },
+  arrow: () =&gt; this?.name,
+};
+
+user.regular();  // 'Arafat'
+user.arrow();  // undefined
+
+const fn = user.regular;
+fn();  // undefined  (lost its object)
+fn.call(user);  // 'Arafat'
+const bound = user.regular.bind(user);
+bound();  // 'Arafat'</code></pre>
+    <p>A regular function's <code>this</code> is decided by <b>how it is called</b> &mdash; whatever is to the
+    left of the dot. Pull the function off the object and there is no dot, so there is no
+    <code>this</code>.</p>
+    <p>An arrow function has no <code>this</code> of its own at all. It uses the one from where it was
+    <b>written</b>, which for an object literal is the surrounding scope, not the object.</p>
+    <p class="fu"><b>Where this bites in React:</b> it is why class components needed
+    <code>this.handleClick = this.handleClick.bind(this)</code> in the constructor, and why arrow-function
+    class properties were the fix. In hooks it stops mattering, which is half of why hooks won.</p>
+  </div>
+
+  <h3>Implement this &mdash; the utility round</h3>
+
+  <p>Short functions they ask you to write from scratch. Each one is a specific concept wearing a practical
+  costume, and the comment under each tells you which concept they are checking.</p>
+
+  <div class="qa">
+    <p class="q">Implement debounce.</p>
+    <p>Debounce means: wait until the calls <b>stop</b>, then run once. Typing in a search box fires an event
+    per keystroke, and you want one request after they pause.</p>
+    <p>The mechanism is a timer in a closure. Every call cancels the pending timer and starts a new one, so
+    only the last call survives.</p>
+<pre><code>function debounce(fn, ms = 300) {
+  let timer;
+  return function (...args) {
+    clearTimeout(timer);
+    timer = setTimeout(() =&gt; fn.apply(this, args), ms);
+  };
+}</code></pre>
+    <p>Two details that separate a good answer from a passing one. Use a <code>function</code> rather than an
+    arrow for the returned wrapper and call <code>fn.apply(this, args)</code>, so it still works as an object
+    method. And accept a cancel, because in React you must be able to clear it on unmount:</p>
+<pre><code>function debounce(fn, ms = 300) {
+  let timer;
+  const wrapped = function (...args) {
+    clearTimeout(timer);
+    timer = setTimeout(() =&gt; fn.apply(this, args), ms);
+  };
+  wrapped.cancel = () =&gt; clearTimeout(timer);
+  return wrapped;
+}</code></pre>
+    <p class="fu"><b>Concept being tested:</b> closures, and whether you know <code>setTimeout</code> returns
+    a handle you are supposed to keep.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Implement throttle. How is it different from debounce?</p>
+    <p>Throttle means: run <b>at most once per interval</b>, no matter how many calls come in. Debounce waits
+    for quiet; throttle fires steadily.</p>
+    <p>The one-line way to remember which to use: a search box is debounce (you only want the final word), a
+    scroll handler is throttle (you want updates during the scroll, just not 200 of them).</p>
+<pre><code>function throttle(fn, ms = 300) {
+  let last = 0;
+  return function (...args) {
+    const now = Date.now();
+    if (now - last &gt;= ms) {
+      last = now;
+      fn.apply(this, args);
+    }
+  };
+}</code></pre>
+    <p class="fu"><b>The follow-up:</b> "does the last call get dropped?" In this version, yes &mdash; calls
+    inside the window are discarded. The fuller implementation also stores the most recent arguments and fires
+    them on a trailing timer. Mention the trade-off; you do not have to write it.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Implement a deep flatten.</p>
+    <p>Recursion with a depth argument. Each element is either an array, which you flatten one level
+    shallower, or a value, which you keep.</p>
+<pre><code>function flatten(arr, depth = 1) {
+  if (depth &lt; 1) return arr.slice();
+  return arr.reduce(
+    (acc, v) =&gt; acc.concat(Array.isArray(v) ? flatten(v, depth - 1) : v),
+    []
+  );
+}
+
+flatten([1, [2, [3, [4]]]]);  // [1, 2, [3, [4]]]
+flatten([1, [2, [3, [4]]]], Infinity);  // [1, 2, 3, 4]</code></pre>
+    <p>Then say the real-world answer: <code>arr.flat(Infinity)</code> has done this natively since 2019. You
+    wrote it because they asked, not because you would.</p>
+    <p class="fu"><b>If they ask for it without recursion:</b> use an explicit stack. Pop a value, and if it
+    is an array push its items back on; otherwise it is a result. That version also cannot blow the call stack
+    on a deeply nested input, which is a genuine reason to prefer it.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Implement memoize.</p>
+    <p>Cache a function's result by its arguments so a repeat call is free. The interesting part is not the
+    cache &mdash; it is the <b>key</b>.</p>
+<pre><code>function memoize(fn) {
+  const cache = new Map();
+  return (...args) =&gt; {
+    const key = JSON.stringify(args);
+    if (!cache.has(key)) cache.set(key, fn(...args));
+    return cache.get(key);
+  };
+}</code></pre>
+    <p>Volunteer the limits of <code>JSON.stringify</code> as a key, because it is the whole point of the
+    question: it ignores key order in objects (<code>{a:1,b:2}</code> and <code>{b:2,a:1}</code> get different
+    keys), it cannot represent functions or <code>undefined</code>, and it will throw on a circular
+    reference.</p>
+    <p class="fu"><b>And the leak:</b> a plain Map never forgets, so memoizing something called with many
+    distinct arguments grows forever. For a single-argument function keyed by object identity, a
+    <code>WeakMap</code> lets the entry be collected when the object is. Otherwise you want a size limit.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Implement curry.</p>
+    <p>Collect arguments until you have as many as the function declares, then call it. <code>fn.length</code>
+    is how you know how many that is.</p>
+<pre><code>function curry(fn) {
+  return function next(...args) {
+    return args.length &gt;= fn.length
+      ? fn(...args)
+      : (...rest) =&gt; next(...args, ...rest);
+  };
+}
+
+const add = curry((a, b, c) =&gt; a + b + c);
+add(1)(2)(3);  // 6
+add(1, 2)(3);  // 6
+add(1)(2, 3);  // 6</code></pre>
+    <p class="fu"><b>Concept being tested:</b> that functions are values and that closures accumulate state.
+    <code>fn.length</code> counting only parameters before the first default or rest is a fair thing to
+    mention.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Implement a deep clone.</p>
+    <p>Say the modern answer first: <code>structuredClone(value)</code> is built in now and handles Dates,
+    Maps, Sets and circular references. Then write the recursive one, because that is what they want to
+    see.</p>
+<pre><code>function deepClone(value) {
+  if (value === null || typeof value !== 'object') return value;  // primitives
+  if (value instanceof Date) return new Date(value);
+  if (value instanceof Map) return new Map([...value].map(([k, v]) =&gt; [k, deepClone(v)]));
+  if (value instanceof Set) return new Set([...value].map(deepClone));
+  if (Array.isArray(value)) return value.map(deepClone);
+
+  return Object.fromEntries(
+    Object.entries(value).map(([k, v]) =&gt; [k, deepClone(v)])
+  );
+}</code></pre>
+    <p>And name why the one-line trick is wrong:
+    <code>JSON.parse(JSON.stringify(obj))</code> turns Dates into strings, silently drops
+    <code>undefined</code> and functions, and throws on a circular reference.</p>
+    <p class="fu"><b>Handling cycles, if they push:</b> pass a <code>WeakMap</code> through the recursion
+    mapping original to copy. Before cloning an object, check whether you have seen it and return the existing
+    copy.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Implement groupBy, chunk and uniqueBy.</p>
+    <p>The three array helpers that actually come up in product code. All three are one <code>reduce</code> or
+    one <code>Array.from</code>.</p>
+<pre><code>const groupBy = (arr, keyFn) =&gt;
+  arr.reduce((acc, item) =&gt; {
+    const key = keyFn(item);
+    (acc[key] ||= []).push(item);
+    return acc;
+  }, {});
+
+const chunk = (arr, size) =&gt;
+  Array.from({ length: Math.ceil(arr.length / size) },
+             (_, i) =&gt; arr.slice(i * size, i * size + size));
+
+const uniqueBy = (arr, key) =&gt;
+  [...new Map(arr.map(item =&gt; [item[key], item])).values()];
+
+groupBy([1,2,3,4,5], n =&gt; n % 2 ? 'odd' : 'even');  // { odd: [1,3,5], even: [2,4] }
+chunk([1,2,3,4,5], 2);  // [[1,2],[3,4],[5]]
+uniqueBy([{id:1},{id:2},{id:1}], 'id');  // [{id:1},{id:2}]</code></pre>
+    <p class="fu"><b>The uniqueBy trick is worth explaining.</b> A Map keyed by id can only hold one entry per
+    id, so building a Map and taking its values deduplicates for free &mdash; and keeps the <i>last</i>
+    occurrence. If they want the first, reverse the array before building it.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Run 500 requests, but only 5 at a time.</p>
+    <p>This is the real version of the <code>Promise.all</code> question, and it is a good signal question.
+    <code>Promise.all</code> on 500 tasks starts 500 at once and gets you rate-limited.</p>
+    <p>The pattern: start exactly <i>n</i> workers, and have each one take the next index until the list is
+    done. No batching, so a slow task never holds up a free worker.</p>
+<pre><code>async function pool(tasks, limit = 5) {
+  const results = [];
+  let next = 0;
+
+  const worker = async () =&gt; {
+    while (next &lt; tasks.length) {
+      const i = next++;  // claim an index
+      results[i] = await tasks[i]();
+    }
+  };
+
+  await Promise.all(
+    Array.from({ length: Math.min(limit, tasks.length) }, worker)
+  );
+  return results;
+}
+
+// tasks is an array of functions, not promises -- a promise has already started
+const tasks = ids.map(id =&gt; () =&gt; fetchUser(id));
+const users = await pool(tasks, 5);</code></pre>
+    <p class="fu"><b>Say this line, it is the one that lands:</b> the tasks have to be functions rather than
+    promises, because a promise starts running the moment it is created. If you pass promises in, all 500 have
+    already fired and your limit does nothing.</p>
+    <p class="fu"><b>Why <code>next++</code> is safe:</b> JavaScript is single-threaded, so the claim and the
+    increment cannot interleave. Worth saying &mdash; it shows you know why this would need a lock in another
+    language.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Retry a failing request with backoff.</p>
+    <p>Backoff means waiting longer after each failure instead of hammering a struggling server. Doubling the
+    delay each time is the standard.</p>
+<pre><code>async function retry(fn, { tries = 3, delay = 300 } = {}) {
+  for (let attempt = 0; attempt &lt; tries; attempt++) {
+    try {
+      return await fn();
+    } catch (err) {
+      if (attempt === tries - 1) throw err;  // out of attempts
+      await new Promise(r =&gt; setTimeout(r, delay * 2 ** attempt));
+    }
+  }
+}
+
+await retry(() =&gt; fetchUser(id), { tries: 4, delay: 200 });
+// waits 200ms, 400ms, 800ms between attempts</code></pre>
+    <p class="fu"><b>The senior addition:</b> only retry what is worth retrying. A 500 or a timeout, yes. A 400
+    or a 401 will fail identically every time, so retrying wastes the user's time and triples your load. And
+    add a little randomness to the delay &mdash; "jitter" &mdash; so a thousand clients that all failed
+    together do not all retry in the same instant.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Implement an EventEmitter.</p>
+    <p>A classic because it is small and tests whether you can design an API. Four methods.</p>
+<pre><code>class EventEmitter {
+  constructor() { this.listeners = {}; }
+
+  on(event, fn) {
+    (this.listeners[event] ||= []).push(fn);
+    return this;  // chainable
+  }
+
+  off(event, fn) {
+    this.listeners[event] = (this.listeners[event] || []).filter(f =&gt; f !== fn);
+    return this;
+  }
+
+  once(event, fn) {
+    const wrapper = (...args) =&gt; { this.off(event, wrapper); fn(...args); };
+    return this.on(event, wrapper);
+  }
+
+  emit(event, ...args) {
+    (this.listeners[event] || []).slice().forEach(fn =&gt; fn(...args));
+    return this;
+  }
+}</code></pre>
+    <p class="fu"><b>The <code>.slice()</code> in emit is the detail they look for.</b> If a listener removes
+    itself while you are iterating &mdash; which <code>once</code> does on every call &mdash; you are mutating
+    the array mid-loop and the next listener gets skipped. Copying first makes emit safe.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Turn a callback function into a promise.</p>
+    <p>Node's old convention is a last argument <code>(err, value)</code>. Wrapping it is four lines and shows
+    you understand what <code>async/await</code> is sitting on top of.</p>
+<pre><code>const promisify = fn =&gt; (...args) =&gt;
+  new Promise((resolve, reject) =&gt;
+    fn(...args, (err, value) =&gt; (err ? reject(err) : resolve(value)))
+  );
+
+const readFile = promisify(fs.readFile);
+const text = await readFile('notes.txt', 'utf8');</code></pre>
+    <p class="fu"><b>In real Node:</b> <code>require('node:util').promisify</code>, or just
+    <code>require('node:fs/promises')</code>, which is already promise-based.</p>
+  </div>
+
+  <h3>React &mdash; build this component</h3>
+
+  <p>They share a sandbox and ask for a small component. These come up over and over, and the grading is
+  mostly about three things: are you mutating state, did you clean up your effect, and do your keys make
+  sense.</p>
+
+  <div class="warnbox">
+    <span class="lab">The three things that lose marks</span>
+    <p><b>Mutating state.</b> <code>items.push(x); setItems(items)</code> often will not re-render, because
+    it is the same array reference. Always build a new one.</p>
+    <p><b>Index as a key.</b> Fine for a static list, wrong the moment items can be removed or reordered
+    &mdash; React matches the wrong element and your input values jump rows.</p>
+    <p><b>No cleanup.</b> Every <code>setInterval</code>, subscription and fetch in an effect needs a return
+    function. Say "and I'll clean this up" as you type the effect.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Build a todo list &mdash; add, toggle, delete.</p>
+    <p>The warm-up. What they are watching for is that every update produces a <b>new</b> array rather than
+    editing the old one.</p>
+<pre><code>function TodoList() {
+  const [todos, setTodos] = useState([]);
+  const [text, setText] = useState('');
+
+  const add = (e) =&gt; {
+    e.preventDefault();
+    const value = text.trim();
+    if (!value) return;  // guard the empty case
+    setTodos(prev =&gt; [...prev, { id: crypto.randomUUID(), value, done: false }]);
+    setText('');
+  };
+
+  const toggle = (id) =&gt;
+    setTodos(prev =&gt; prev.map(t =&gt; (t.id === id ? { ...t, done: !t.done } : t)));
+
+  const remove = (id) =&gt;
+    setTodos(prev =&gt; prev.filter(t =&gt; t.id !== id));
+
+  return (
+    &lt;&gt;
+      &lt;form onSubmit={add}&gt;
+        &lt;input value={text} onChange={e =&gt; setText(e.target.value)} /&gt;
+        &lt;button type="submit"&gt;Add&lt;/button&gt;
+      &lt;/form&gt;
+
+      &lt;ul&gt;
+        {todos.map(todo =&gt; (
+          &lt;li key={todo.id}&gt;
+            &lt;input type="checkbox" checked={todo.done}
+                   onChange={() =&gt; toggle(todo.id)} /&gt;
+            &lt;span style={{ textDecoration: todo.done ? 'line-through' : 'none' }}&gt;
+              {todo.value}
+            &lt;/span&gt;
+            &lt;button onClick={() =&gt; remove(todo.id)}&gt;delete&lt;/button&gt;
+          &lt;/li&gt;
+        ))}
+      &lt;/ul&gt;
+    &lt;/&gt;
+  );
+}</code></pre>
+    <div class="say">
+      <span class="lab">Say these three things while you type</span>
+      <p>"I'm using the updater form &mdash; <code>setTodos(prev =&gt; ...)</code> &mdash; rather than reading
+      <code>todos</code> directly, because if two updates happen in the same tick the second would otherwise
+      overwrite the first."</p>
+      <p>"The key is the todo's id, not the index. With an index, deleting the first item makes React reuse the
+      wrong DOM node and checkbox state jumps to the wrong row."</p>
+      <p>"The form is a form with onSubmit rather than a button with onClick, so Enter works."</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <p class="q">Fetch and display a list, with loading and error states.</p>
+    <p>The single most common React coding task, and the one where cleanup matters. Two bugs they are looking
+    for: no cleanup, so a response arriving after the component unmounts sets state on nothing; and a stale
+    response from a previous id overwriting the current one.</p>
+<pre><code>function UserList({ query }) {
+  const [users, setUsers]     = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError]     = useState(null);
+
+  useEffect(() =&gt; {
+    const controller = new AbortController();
+
+    setLoading(true);
+    setError(null);
+
+    fetch(`/api/users?q=${encodeURIComponent(query)}`, { signal: controller.signal })
+      .then(res =&gt; {
+        if (!res.ok) throw new Error(`Request failed: ${res.status}`);
+        return res.json();
+      })
+      .then(data =&gt; { setUsers(data); setLoading(false); })
+      .catch(err =&gt; {
+        if (err.name === 'AbortError') return;  // we cancelled it, not an error
+        setError(err.message);
+        setLoading(false);
+      });
+
+    return () =&gt; controller.abort();  // cleanup
+  }, [query]);
+
+  if (loading) return &lt;p&gt;Loading…&lt;/p&gt;;
+  if (error)   return &lt;p role="alert"&gt;{error}&lt;/p&gt;;
+  if (!users.length) return &lt;p&gt;No users found.&lt;/p&gt;;
+
+  return &lt;ul&gt;{users.map(u =&gt; &lt;li key={u.id}&gt;{u.name}&lt;/li&gt;)}&lt;/ul&gt;;
+}</code></pre>
+    <p class="fu"><b>Three points worth saying out loud.</b> <code>fetch</code> does not reject on a 404 or a
+    500 &mdash; it only rejects on a network failure &mdash; so you have to check <code>res.ok</code>
+    yourself. The cleanup aborts the in-flight request, which handles both unmount and a fast-changing query.
+    And the empty result gets its own branch, because an empty list and a failure are different things to a
+    user.</p>
+    <p class="fu"><b>If they ask what you would really use:</b> TanStack Query, so caching, refetching and
+    request deduplication are not hand-rolled in every component. Writing it by hand once is the exercise;
+    writing it in forty components is the bug.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Build a search box that does not fire a request per keystroke.</p>
+    <p>Debouncing, but in React &mdash; and the clean way is a hook, not a debounce call inside the handler.
+    The hook holds a delayed copy of the value and the effect is what the component depends on.</p>
+<pre><code>function useDebounced(value, ms = 400) {
+  const [debounced, setDebounced] = useState(value);
+
+  useEffect(() =&gt; {
+    const timer = setTimeout(() =&gt; setDebounced(value), ms);
+    return () =&gt; clearTimeout(timer);  // the key line: cancels on every keystroke
+  }, [value, ms]);
+
+  return debounced;
+}
+
+function Search() {
+  const [text, setText] = useState('');
+  const query = useDebounced(text, 400);
+
+  useEffect(() =&gt; {
+    if (!query) return;
+    // fires once, 400ms after typing stops
+    fetch(`/api/search?q=${encodeURIComponent(query)}`);
+  }, [query]);
+
+  return &lt;input value={text} onChange={e =&gt; setText(e.target.value)} /&gt;;
+}</code></pre>
+    <p class="fu"><b>Why the cleanup <i>is</i> the debounce.</b> Every keystroke re-runs the effect, and the
+    cleanup from the previous run clears the pending timer. The timer only ever completes if the value stops
+    changing. If you forget the cleanup you have not debounced anything &mdash; you have delayed every
+    keystroke by 400ms.</p>
+    <p class="fu"><b>The input stays controlled by <code>text</code></b>, not by the debounced value &mdash;
+    otherwise typing would feel frozen for 400ms. Two pieces of state on purpose: one for what is on screen,
+    one for what triggers work.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Build a stopwatch or countdown.</p>
+    <p>This one is specifically a cleanup test, plus the stale-closure trap.</p>
+<pre><code>function Stopwatch() {
+  const [seconds, setSeconds] = useState(0);
+  const [running, setRunning] = useState(false);
+
+  useEffect(() =&gt; {
+    if (!running) return;
+    const id = setInterval(() =&gt; setSeconds(s =&gt; s + 1), 1000);
+    return () =&gt; clearInterval(id);
+  }, [running]);
+
+  return (
+    &lt;&gt;
+      &lt;p&gt;{seconds}s&lt;/p&gt;
+      &lt;button onClick={() =&gt; setRunning(r =&gt; !r)}&gt;{running ? 'Pause' : 'Start'}&lt;/button&gt;
+      &lt;button onClick={() =&gt; { setRunning(false); setSeconds(0); }}&gt;Reset&lt;/button&gt;
+    &lt;/&gt;
+  );
+}</code></pre>
+    <p class="fu"><b>The trap:</b> <code>setSeconds(seconds + 1)</code> would stick at 1 forever. The interval
+    callback is created once and closes over <code>seconds</code> as it was then &mdash; always 0. The updater
+    form <code>s =&gt; s + 1</code> asks React for the current value instead, so there is nothing stale to
+    capture. This is <i>the</i> stale-closure bug, and naming it by that phrase is worth saying.</p>
+    <p class="fu"><b>If they ask about accuracy:</b> <code>setInterval</code> drifts, because it is not
+    guaranteed to fire on time and the drift accumulates. For a real timer, store the start timestamp and
+    compute elapsed time from <code>Date.now()</code> on each tick.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Write a useLocalStorage hook.</p>
+    <p>A favourite, because it has three traps in ten lines: parsing can throw, writing can throw in private
+    mode, and reading storage on every render is wasteful.</p>
+<pre><code>function useLocalStorage(key, initial) {
+  const [value, setValue] = useState(() =&gt; {  // lazy: runs once, not every render
+    try {
+      const raw = localStorage.getItem(key);
+      return raw !== null ? JSON.parse(raw) : initial;
+    } catch {
+      return initial;  // bad JSON, or storage blocked
+    }
+  });
+
+  useEffect(() =&gt; {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch {
+      // private mode / quota exceeded -- not worth crashing the app over
+    }
+  }, [key, value]);
+
+  return [value, setValue];
+}</code></pre>
+    <p class="fu"><b>The function form of useState is the detail.</b> <code>useState(JSON.parse(...))</code>
+    would read and parse storage on <i>every</i> render and throw the result away.
+    <code>useState(() =&gt; ...)</code> runs only on the first render.</p>
+    <p class="fu"><b>If the app is server-rendered:</b> <code>localStorage</code> does not exist on the
+    server, so that initialiser throws during SSR. You either guard with <code>typeof window !==
+    'undefined'</code> or read it in an effect after mount instead.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Build a controlled form with validation.</p>
+    <p>Keep one state object and validate on submit. The two things graded are that errors are keyed by field,
+    and that you do not submit an invalid form.</p>
+<pre><code>function SignupForm({ onSubmit }) {
+  const [form, setForm]     = useState({ email: '', password: '' });
+  const [errors, setErrors] = useState({});
+
+  const update = (e) =&gt;
+    setForm(prev =&gt; ({ ...prev, [e.target.name]: e.target.value }));
+
+  const validate = ({ email, password }) =&gt; {
+    const next = {};
+    if (!email.trim())            next.email = 'Email is required';
+    else if (!email.includes('@')) next.email = 'That does not look like an email';
+    if (password.length &lt; 8)      next.password = 'At least 8 characters';
+    return next;
+  };
+
+  const submit = (e) =&gt; {
+    e.preventDefault();
+    const found = validate(form);
+    setErrors(found);
+    if (Object.keys(found).length === 0) onSubmit(form);
+  };
+
+  return (
+    &lt;form onSubmit={submit} noValidate&gt;
+      &lt;input name="email" value={form.email} onChange={update}
+             aria-invalid={!!errors.email} /&gt;
+      {errors.email &amp;&amp; &lt;span role="alert"&gt;{errors.email}&lt;/span&gt;}
+
+      &lt;input name="password" type="password" value={form.password} onChange={update}
+             aria-invalid={!!errors.password} /&gt;
+      {errors.password &amp;&amp; &lt;span role="alert"&gt;{errors.password}&lt;/span&gt;}
+
+      &lt;button type="submit"&gt;Sign up&lt;/button&gt;
+    &lt;/form&gt;
+  );
+}</code></pre>
+    <p class="fu"><b>One <code>update</code> handler for every field</b> &mdash; using
+    <code>[e.target.name]</code> as a computed key &mdash; rather than one handler per input. That is the bit
+    they are checking.</p>
+    <p class="fu"><b>Worth saying:</b> the same validation has to run on the server, because anyone can skip
+    the form entirely. In Workzaa the schema is shared so both sides use one definition.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">When does memo, useMemo or useCallback actually help?</p>
+    <p>They may hand you a slow list and ask you to fix it. The honest answer first: most of the time these do
+    nothing, because the comparison costs about as much as the render.</p>
+    <p>They help in exactly two situations.</p>
+    <ul>
+      <li><b>An expensive calculation</b> you want to skip when its inputs have not changed &mdash;
+      <code>useMemo</code>.</li>
+      <li><b>A prop passed into a memoised child.</b> A new function or object on every render makes the
+      child's <code>memo</code> useless, because the prop is never equal. <code>useCallback</code> and
+      <code>useMemo</code> keep the reference stable.</li>
+    </ul>
+<pre><code>const Row = memo(function Row({ item, onSelect }) {
+  return &lt;li onClick={() =&gt; onSelect(item.id)}&gt;{item.name}&lt;/li&gt;;
+});
+
+function List({ items, filter }) {
+  // recomputed only when items or filter change
+  const visible = useMemo(
+    () =&gt; items.filter(i =&gt; i.name.includes(filter)),
+    [items, filter]
+  );
+
+  // stable reference, so memo(Row) can actually skip re-rendering
+  const onSelect = useCallback((id) =&gt; console.log(id), []);
+
+  return &lt;ul&gt;{visible.map(i =&gt; &lt;Row key={i.id} item={i} onSelect={onSelect} /&gt;)}&lt;/ul&gt;;
+}</code></pre>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"I'd measure before adding these. The Profiler tells you which component is actually slow, and
+      usually the fix is rendering fewer rows rather than memoising the ones you render."</p>
+      <p>"Where they genuinely matter is a callback passed to a memoised child &mdash; without useCallback
+      the prop is a new function every render, so the memo never hits."</p>
+    </div>
+    <p class="fu"><b>If the list is long, the real fix is virtualisation</b> &mdash; only render the rows on
+    screen. Memoising ten thousand rows is still ten thousand rows.</p>
+  </div>
+
+  <h3>Node and Express &mdash; build this endpoint</h3>
+
+  <p>Usually "write me a small API" in a sandbox, with an in-memory array instead of a database. The grading
+  is on status codes, validation, and whether your errors are handled in one place or copy-pasted.</p>
+
+  <div class="qa">
+    <p class="q">Write a CRUD API for users, in memory.</p>
+    <p>Five routes. The things being checked are the status codes &mdash; 201 for created, 404 when missing,
+    400 for bad input, 204 for a delete with no body &mdash; and that you validate before you write.</p>
+<pre><code>const express = require('express');
+const app = express();
+app.use(express.json());
+
+let users = [];
+let nextId = 1;
+
+// list, with pagination
+app.get('/users', (req, res) =&gt; {
+  const page  = Math.max(1, Number(req.query.page) || 1);
+  const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 20));
+  const start = (page - 1) * limit;
+
+  res.json({
+    data: users.slice(start, start + limit),
+    total: users.length,
+    page,
+    limit,
+  });
+});
+
+// read one
+app.get('/users/:id', (req, res) =&gt; {
+  const user = users.find(u =&gt; u.id === Number(req.params.id));
+  if (!user) return res.status(404).json({ error: 'User not found' });
+  res.json(user);
+});
+
+// create
+app.post('/users', (req, res) =&gt; {
+  const { name, email } = req.body ?? {};
+  if (!name?.trim() || !email?.includes('@')) {
+    return res.status(400).json({ error: 'name and a valid email are required' });
+  }
+  if (users.some(u =&gt; u.email === email)) {
+    return res.status(409).json({ error: 'That email is already registered' });
+  }
+
+  const user = { id: nextId++, name: name.trim(), email };
+  users.push(user);
+  res.status(201).json(user);
+});
+
+// update
+app.patch('/users/:id', (req, res) =&gt; {
+  const user = users.find(u =&gt; u.id === Number(req.params.id));
+  if (!user) return res.status(404).json({ error: 'User not found' });
+
+  const { name, email } = req.body ?? {};
+  if (name !== undefined)  user.name = String(name).trim();
+  if (email !== undefined) user.email = String(email);
+  res.json(user);
+});
+
+// delete
+app.delete('/users/:id', (req, res) =&gt; {
+  const before = users.length;
+  users = users.filter(u =&gt; u.id !== Number(req.params.id));
+  if (users.length === before) return res.status(404).json({ error: 'User not found' });
+  res.status(204).end();
+});
+
+app.listen(3000, () =&gt; console.log('listening on 3000'));</code></pre>
+    <div class="say">
+      <span class="lab">Say these as you type</span>
+      <p>"<code>express.json()</code> first, or <code>req.body</code> is undefined &mdash; that is the most
+      common five minutes lost in this exercise."</p>
+      <p>"I'm capping <code>limit</code>, because otherwise someone asks for a million rows and that is your
+      outage."</p>
+      <p>"409 rather than 400 for the duplicate email &mdash; the request was well-formed, it conflicts with
+      what already exists."</p>
+      <p>"<code>Number(req.params.id)</code> because route params are always strings, so
+      <code>'1' === 1</code> is false and the find silently returns nothing."</p>
+    </div>
+    <p class="fu"><b>PATCH versus PUT, if they ask:</b> PUT replaces the whole record, so missing fields should
+    be cleared. PATCH updates only the fields you sent. Most people write PATCH behaviour and call it PUT.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">An async route throws. Why does the server hang?</p>
+    <p>Because Express 4 does not catch rejected promises. A <code>throw</code> inside an
+    <code>async</code> handler becomes an unhandled rejection, the error middleware never runs, and the
+    request just sits there until it times out.</p>
+<pre><code>// Broken: if findById rejects, nothing responds
+app.get('/users/:id', async (req, res) =&gt; {
+  const user = await findById(req.params.id);
+  res.json(user);
+});</code></pre>
+    <p>The fix most codebases use is a one-line wrapper, so you never write try/catch in a route again.</p>
+<pre><code>const wrap = fn =&gt; (req, res, next) =&gt;
+  Promise.resolve(fn(req, res, next)).catch(next);
+
+app.get('/users/:id', wrap(async (req, res) =&gt; {
+  const user = await findById(req.params.id);
+  if (!user) throw new HttpError(404, 'User not found');
+  res.json(user);
+}));
+
+// one error handler, last. Four arguments is what makes Express treat it as one.
+app.use((err, req, res, next) =&gt; {
+  const status = err.status || 500;
+  if (status &gt;= 500) console.error(err);
+  res.status(status).json({ error: status &gt;= 500 ? 'Something went wrong' : err.message });
+});</code></pre>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"Errors get thrown, never returned, and one handler at the end turns them into responses. That way a
+      route is just the happy path."</p>
+      <p>"And I don't leak the message on a 500 &mdash; a database error can contain a connection string.
+      Client errors return their message, server errors return something generic and get logged."</p>
+    </div>
+    <p class="fu"><b>Express 5 forwards rejections automatically</b>, so the wrapper is no longer needed there.
+    Knowing which version changed it is a good detail.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Write an auth middleware.</p>
+    <p>Read the header, verify, attach the user, carry on. The order of the checks is the answer: is there a
+    token, is it valid, is this role allowed, does this record belong to this user.</p>
+<pre><code>const jwt = require('jsonwebtoken');
+
+function auth(req, res, next) {
+  const header = req.headers.authorization || '';
+  const [scheme, token] = header.split(' ');
+
+  if (scheme !== 'Bearer' || !token) {
+    return res.status(401).json({ error: 'Missing token' });
+  }
+
+  try {
+    req.user = jwt.verify(token, process.env.JWT_SECRET);
+    next();
+  } catch (err) {
+    // expired and tampered are different things to the client
+    const expired = err.name === 'TokenExpiredError';
+    return res.status(401).json({ error: expired ? 'Token expired' : 'Invalid token' });
+  }
+}
+
+const requireRole = (...roles) =&gt; (req, res, next) =&gt;
+  roles.includes(req.user?.role)
+    ? next()
+    : res.status(403).json({ error: 'Not allowed' });
+
+app.get('/admin/users', auth, requireRole('admin'), listUsers);</code></pre>
+    <p class="fu"><b>401 versus 403 &mdash; they ask this.</b> 401 means "I do not know who you are" (no token,
+    bad token, expired). 403 means "I know exactly who you are and you still cannot do this". Mixing them up
+    is the standard mistake.</p>
+    <p class="fu"><b>The line worth adding:</b> the user id comes from the verified token, never from the
+    request body or a query parameter &mdash; otherwise anyone can type someone else's id and read their
+    data.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Read a 2 GB file and count the lines.</p>
+    <p>The wrong answer is <code>fs.readFileSync</code>, which pulls the whole file into memory and kills the
+    process. The point of the question is whether you reach for <b>streams</b>.</p>
+<pre><code>const fs = require('node:fs');
+const readline = require('node:readline');
+
+async function countLines(path) {
+  const rl = readline.createInterface({
+    input: fs.createReadStream(path),
+    crlfDelay: Infinity,  // treat \r\n as one line break
+  });
+
+  let lines = 0;
+  for await (const line of rl) lines++;  // memory stays flat
+  return lines;
+}</code></pre>
+    <p>The idea to say out loud: a stream processes the file in chunks, so memory use depends on the chunk
+    size, not the file size. The same file works at 2 GB or 200 GB.</p>
+    <p class="fu"><b>The same reasoning applies to responses.</b> If you are sending a large file to a client,
+    pipe it rather than reading it into a buffer first:
+    <code>fs.createReadStream(path).pipe(res)</code>. That is also why Workzaa's uploads go straight to object
+    storage instead of through Node.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Write a rate limiter.</p>
+    <p>Keep timestamps per key, drop the ones outside the window, and compare the count against the limit.
+    This is the "sliding window" version and it is easier to defend than counting per fixed minute.</p>
+<pre><code>function rateLimit({ windowMs = 60_000, max = 30 } = {}) {
+  const hits = new Map();  // key -&gt; array of timestamps
+
+  return (req, res, next) =&gt; {
+    const key = req.user?.id ?? req.ip;
+    const now = Date.now();
+
+    const recent = (hits.get(key) || []).filter(t =&gt; now - t &lt; windowMs);
+
+    if (recent.length &gt;= max) {
+      res.set('Retry-After', Math.ceil(windowMs / 1000));
+      return res.status(429).json({ error: 'Too many requests' });
+    }
+
+    recent.push(now);
+    hits.set(key, recent);
+    next();
+  };
+}
+
+app.post('/login', rateLimit({ windowMs: 60_000, max: 5 }), login);</code></pre>
+    <div class="say">
+      <span class="lab">Say the limitation before they find it</span>
+      <p>"This is in memory, which means two things. It resets when the process restarts, and with more than
+      one instance each one counts separately &mdash; so the effective limit is the limit times the number of
+      servers."</p>
+      <p>"In production the counters go in Redis so every instance shares them. This version is also an
+      unbounded Map, so it needs eviction or it leaks."</p>
+    </div>
+    <p class="fu"><b>That is a real gap in Workzaa</b>, and it is on your own list of what to fix. Saying "we
+    have this exact problem and the fix is Redis" is a stronger answer than a perfect implementation.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Why is my Node API slow under load?</p>
+    <p>The answer they want is <b>blocking the event loop</b>. Node runs your JavaScript on one thread, so any
+    synchronous work stops every other request &mdash; not just the current one.</p>
+    <p>The usual culprits: a big <code>JSON.parse</code> on a huge payload, synchronous file reads, bcrypt or
+    crypto with a high cost factor, image processing, or a loop over a hundred thousand records.</p>
+<pre><code>// Blocks everyone for the whole hash
+app.post('/login', (req, res) =&gt; {
+  const hash = bcrypt.hashSync(req.body.password, 12);  // sync: stops the world
+});
+
+// Does not: the work goes to the thread pool
+app.post('/login', async (req, res) =&gt; {
+  const hash = await bcrypt.hash(req.body.password, 12);
+});</code></pre>
+    <p>Then the three ways out, in order of how far you can take them:</p>
+    <ul>
+      <li><b>Use the async version</b> of whatever it is, so the work goes to the thread pool instead of the
+      main thread.</li>
+      <li><b>Move it off the request</b> onto a queue, if the user does not need the result immediately
+      &mdash; emails, PDFs, reports.</li>
+      <li><b>Use more cores.</b> One Node process uses one core, so run one instance per core behind a load
+      balancer, or use the cluster module. For genuinely CPU-heavy work, a worker thread.</li>
+    </ul>
+    <p class="fu"><b>How you would prove it:</b> event loop lag is the metric. If the loop is late by hundreds
+    of milliseconds, something is blocking it, and that points you at the handler rather than at the
+    database.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Shut the server down without dropping requests.</p>
+    <p>Asked in infrastructure-minded interviews, and it is short. When the platform sends
+    <code>SIGTERM</code>, stop accepting new connections, let the in-flight ones finish, close the database,
+    then exit &mdash; with a timeout so a stuck request cannot hang the deploy forever.</p>
+<pre><code>const server = app.listen(3000);
+
+async function shutdown(signal) {
+  console.log(`${signal} received, shutting down`);
+
+  // stop accepting new connections; the callback fires when existing ones finish
+  server.close(async () =&gt; {
+    await db.close();
+    process.exit(0);
+  });
+
+  // do not wait forever
+  setTimeout(() =&gt; {
+    console.error('Forcing shutdown');
+    process.exit(1);
+  }, 10_000).unref();
+}
+
+process.on('SIGTERM', () =&gt; shutdown('SIGTERM'));
+process.on('SIGINT',  () =&gt; shutdown('SIGINT'));</code></pre>
+    <p class="fu"><b>Why it matters in Docker:</b> the orchestrator sends SIGTERM and then kills the container
+    after a grace period. Without a handler, every request in flight at deploy time becomes an error the user
+    sees &mdash; which is why "we deploy with no downtime" is only true if you wrote this.</p>
+  </div>
+
+  <h3>If you get stuck in the round</h3>
+
+  <div class="warnbox">
+    <span class="lab">Four sentences that buy you time honestly</span>
+    <p><b>"Let me say my approach first and you can stop me if it's the wrong direction."</b> Turns silence
+    into collaboration, and often they just tell you the answer.</p>
+    <p><b>"I'll write the brute-force version first and then improve it."</b> Working beats elegant. You
+    cannot optimise a blank screen.</p>
+    <p><b>"Can I check an assumption &mdash; can this input be empty or null?"</b> Always a good question, and
+    it is frequently the thing being tested.</p>
+    <p><b>"I know this exists as a built-in, but I'll write it out since you asked."</b> Shows you know the
+    real-world answer and are still doing the exercise.</p>
+  </div>
+
+  <p>And if you genuinely do not know: say what you would look up and what you would expect to find. "I'd
+  check whether URL exposes the host separately from the path, because I think it does" is an acceptable
+  answer. Guessing confidently is not.</p>

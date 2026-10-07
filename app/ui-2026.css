@@ -846,3 +846,35 @@ html, body { max-width: 100%; }
 
 /* Nothing in an answer should sit flush against the next question. */
 .book .qa { padding-bottom: 6px; }
+
+/* ---------------------------------------------------------------
+   23. CODE BLOCKS LOST THEIR LINE BREAKS
+
+   Section 10 resets inline <code> to `white-space: normal` so a long
+   identifier can wrap instead of pushing the article sideways. But
+   `.book .qa code` is specificity (0,2,2), and the rule meant to keep
+   multi-line code intact — `.book pre code` in section 9 — is only
+   (0,1,2). So the inline reset won inside every .qa block and
+   collapsed each <pre><code> onto one running line: an 11-line
+   function rendered as one wrapped paragraph.
+
+   Measured on /dsa/coding-js: source had 11 lines, computed
+   white-space on the <code> was `normal` at both 390px and 1280px.
+   It affected every answer with a code block — the MERN section
+   alone has 134 of them.
+
+   The fix is to let code inside a <pre> follow its <pre> rather than
+   carry its own value. `inherit` is deliberate: the <pre> is `pre` on
+   desktop, `pre-wrap` below 700px, and `pre-wrap` again in print, so
+   one rule stays correct in all three.
+   --------------------------------------------------------------- */
+
+.book pre code,
+.book .qa pre code,
+.book .ans pre code,
+.book details pre code,
+.book ol.qonly li pre code {
+  white-space: inherit;
+  overflow-wrap: inherit;
+  word-break: inherit;
+}
