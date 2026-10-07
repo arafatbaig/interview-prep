@@ -368,30 +368,72 @@ app.post('/api/payments/webhook', express.raw({ type: 'application/json' }), (re
 
   <div class="qa">
     <p class="q">What was the hardest problem you solved?</p>
-    <p>Replacing the login system while people were using it. The hard part was not issuing tokens &mdash; it
-    was that sessions, password hashes and user records all lived in the old system, and there could not be a
-    day where everyone is logged out.</p>
-    <p>The idea that makes it work: run both systems side by side and let the old one drain, rather than
-    cutting over. And because a password hash cannot be read back, you cannot migrate passwords in a batch
-    &mdash; each one is re-hashed the next time that person successfully logs in.</p>
+    <p><b>Your story: the wallet race.</b> Two requests could spend the same money at the same time.</p>
+
+    <p><b>The simple idea first &mdash; think of a shared bank account.</b> You and a friend share an account with
+    &#8377;1,000. You both stand at two different ATMs and press "withdraw &#8377;1,000" at the same second. Both ATMs
+    look at the balance, both see &#8377;1,000, both say "OK", and both give out the cash. The bank just paid out
+    &#8377;2,000 from a &#8377;1,000 account.</p>
+    <p>That was the bug. The code did three separate steps: <b>read</b> the balance, <b>check</b> it was enough, then
+    <b>write</b> the new balance. If two requests arrived together, both read the same balance before either wrote,
+    so both passed the check.</p>
+
+    <p><b>The fix: let the database decide, in one step.</b> Instead of "read, check, then write", the check goes
+    <i>inside</i> the update itself: "take &#8377;1,000 off <b>only if</b> the balance is at least &#8377;1,000".
+    The database does that as one action, so only one of the two requests can win. Then the code looks at how many
+    records actually changed: 1 means this request won, 0 means it lost and gets a clear "not enough balance"
+    error.</p>
+<pre><code><span class="c">// Before — read, check, write: two requests can both pass</span>
+const wallet = await Wallet.findOne({ userId })
+if (wallet.balance &lt; amount) throw new Error('Not enough balance')
+wallet.balance -= amount
+await wallet.save()
+
+<span class="c">// After — the check is inside the update; the database picks one winner</span>
+const result = await Wallet.updateOne(
+  { userId, balance: { $gte: amount } },   <span class="c">// only if there is enough</span>
+  { $inc: { balance: -amount } },
+)
+if (result.modifiedCount === 0) throw new Error('Not enough balance')</code></pre>
+    <p>Two more protections on top: every balance change writes a <b>ledger line</b> with the balance before and
+    after, so any number can be traced; and tests check rules like "a balance never goes negative" and "money in
+    equals money out".</p>
+
     <div class="say">
-      <span class="lab">Say this</span>
-      <p>"Replacing the login system without logging everyone out. We were on a third-party auth provider and
-      moved to our own."</p>
-      <p>"Both systems ran side by side. New logins went through the new path, and existing sessions kept
-      working until they expired on their own. Password hashes cannot be read back, so instead of one big
-      migration each password is re-hashed the next time that person logs in successfully."</p>
-      <p>"The part I am most glad about is refresh token rotation with reuse detection. Every refresh gives
-      you a new token and cancels the old one. If an old one is ever used again, two copies exist &mdash; and
-      we cannot tell whether that is the real user or someone who stole it, so we end every session for that
-      account and make them log in again."</p>
+      <span class="lab">Say this &mdash; about 40 seconds</span>
+      <p>"A race condition in the wallet. The code read the balance, checked there was enough, and then wrote the new
+      balance &mdash; three separate steps. If two requests came in at the same moment, both read the same balance
+      before either one wrote, so both passed the check and both took the money. It could spend money that wasn't
+      there."</p>
+      <p>"I fixed it by moving the check into the update itself &mdash; 'subtract this amount only if the balance is
+      at least this amount'. The database does that as one operation, so only one request can win. Then I check how
+      many records changed: one means it went through, zero means not enough balance."</p>
+      <p>"On top of that, every balance change writes a ledger line with the before and after, and the tests check
+      that a balance never goes negative."</p>
+      <p>"The lesson I took: when two requests can touch the same data, don't check in your code &mdash; let the
+      database decide."</p>
     </div>
-    <p class="fu"><b>They will ask how you knew nothing broke.</b> Watch the login and refresh failure rates
-    before, during and after, and keep the old path available until they stay flat.</p>
-    <p class="fu"><b>If they want a second story:</b> the wallet race. Code read the balance, checked it, then
-    wrote &mdash; so two requests could both pass the check and both subtract, spending money that was not
-    there. I moved the condition into the update so the database decides, then checked the affected row count
-    to see who won, and added a constraint so the balance cannot go negative even if future code forgets.</p>
+    <p class="fu">Then <b>stop</b>. The last line is the senior part &mdash; it turns one bug into a rule you'd apply
+    everywhere.</p>
+
+    <p><b>Likely follow-up questions</b></p>
+    <ul>
+      <li><b>"How did you test that it's fixed?"</b> &mdash; "Fire two withdrawals at the same time with
+      <code>Promise.all</code> against a test database, and check that exactly one succeeds and the balance is
+      never negative."</li>
+      <li><b>"Why not use a transaction?"</b> &mdash; "A transaction would work too, but for one record a
+      conditional update is simpler and faster &mdash; one round trip, no locking. I'd use a transaction when several
+      records must change together, like a balance and an order status. In MongoDB that also needs a replica
+      set."</li>
+      <li><b>"Where else does this pattern apply?"</b> &mdash; "Anywhere two people can grab the same thing: the last
+      item in stock, a coupon that can be used once, a seat booking. Same fix: put the condition in the update."</li>
+      <li><b>"How did you find it?"</b> &mdash; <i>Say what really happened</i>: a code review, a test, or a wrong
+      balance someone noticed. Don't invent this one.</li>
+    </ul>
+
+    <p class="fu"><b>Backup story, if they ask for another:</b> replacing the login system without logging everyone
+    out. Both systems ran side by side, old sessions expired on their own, and each password was re-hashed the next
+    time that person logged in &mdash; because a password hash can't be read back, so there's no batch migration.</p>
   </div>
 
   <div class="qa">
