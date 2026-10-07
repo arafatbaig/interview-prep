@@ -61,13 +61,37 @@
 
   <div class="qa">
     <p class="q">Walk me through the architecture.</p>
-    <p>"React in the browser, a Node API on the server, MongoDB for data, and object storage for files. The
-    browser only ever talks to the API. All the rules and all the database access live on the server."</p>
-    <p>"On the server the code is in layers. Routes say which URL goes where. Controllers read the request
-    and send the response. Services hold the business rules. Models describe the data."</p>
-    <p>"The reason for the layers is testing &mdash; the business rules do not know what HTTP is, so I can
-    test them on their own."</p>
-    <p>"It runs in Docker on an AWS server, and GitHub Actions builds and deploys it on every push."</p>
+    <div class="say">
+      <span class="lab">The shape &mdash; this is what makes it clear</span>
+      <p><b>1.</b> The parts, in one sentence. <b>2.</b> Follow <b>one real request</b> through them. <b>3.</b> One
+      design decision and why. <b>4.</b> How it runs, in one sentence. Then stop.</p>
+    </div>
+    <p>"It's three parts: a React app, a Node and Express API, and MongoDB. Uploaded files go to Cloudflare R2, not
+    the database."</p>
+    <p>"Let me follow one real action through it &mdash; the one where money moves: a brand approving a creator's
+    work."</p>
+    <ol>
+      <li>"The brand clicks <b>Approve</b>. React sends one request to the API with their login token."</li>
+      <li>"The API checks the token, and checks that this brand actually owns this order."</li>
+      <li>"Then the business rule runs. The order has to be in the submitted state. We take our commission, and the
+      rest moves to the creator's wallet balance. The balance change and its ledger line are written together, and
+      the check is inside the database update itself &mdash; so two requests at the same time can't both pay
+      out."</li>
+      <li>"The API sends back the updated order, and the screen updates."</li>
+    </ol>
+    <p>"On the server the code is in layers: route, controller, service, model. The controller is the only part that
+    knows about HTTP. The rule 'can this order be approved?' lives in the service &mdash; so the same rule runs when a
+    brand clicks Approve, and when the seven-day auto-approve job runs. And I can test it without starting a
+    server."</p>
+    <p>"It runs as three Docker containers on one AWS EC2 server, behind a Cloudflare Tunnel, and GitHub Actions tests
+    and deploys it on every merge to main."</p>
+    <p class="fu"><b>Then stop.</b> They will pick a part to dig into &mdash; usually the money step, which is your
+    strongest ground.</p>
+    <p class="fu"><b>Why this works better than listing parts:</b> a list of ten names in thirty seconds sounds
+    memorised and nobody can hold it. Following one click, each part appears at the moment it's used, so the
+    listener can picture it. And it's clearly <i>your</i> product, not any MERN app.</p>
+    <p class="fu"><b>If there's a whiteboard:</b> draw four boxes &mdash; React &rarr; API &rarr; service &rarr;
+    MongoDB, with R2 off to the side &mdash; and trace the Approve click with your finger while you talk.</p>
   </div>
 
   <div class="qa">
