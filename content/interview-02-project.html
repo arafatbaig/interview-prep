@@ -1,345 +1,585 @@
-  <p class="lede">Your own project, in plain words you can actually say. Every answer is short on purpose.
-  Say it out loud &mdash; if it takes more than about 40 seconds, you are adding detail nobody asked for.</p>
+  <p class="lede">Every answer has two parts. First what it actually means, in everyday words. Then the
+  exact sentences to say in the room. Understand the first part and the second one becomes easy to
+  remember.</p>
 
   <div class="warnbox">
     <span class="lab">How to use this</span>
-    <p>Read each answer once, then <b>close the page and say it in your own words</b>. If you cannot say it
-    without reading, the answer is still too complicated &mdash; simplify it further rather than memorising
-    it.</p>
-    <p>The <b>follow-up</b> lines are extra ammunition. Hold them back until they ask.</p>
+    <p>Read the explanation until it makes sense to you. Then cover the page and say the <b>Say this</b>
+    part in your own words. If you cannot, read the explanation again &mdash; do not memorise the script.</p>
   </div>
 
   <h3>The 60-second pitch</h3>
 
   <div class="qa">
     <p class="q">Tell me about this project.</p>
-    <p>"Workzaa is a marketplace that connects <b>creators</b> with <b>brands</b>. A brand posts a campaign,
-    or buys a package a creator has listed. The creator does the work and submits it. The brand approves it,
-    and then the creator gets paid."</p>
-    <p>"The important part is that <b>we hold the money in the middle</b>. The brand pays up front, but the
-    creator is not paid until the work is approved. That is called escrow."</p>
-    <p>"It is one React app with four areas: a public site anyone can browse, a workspace for creators, a
-    workspace for brands, and an admin console for our team. On the server it is Node and Express with
-    MongoDB, running in Docker on an AWS server."</p>
+    <p>Workzaa is a website where two kinds of people meet. <b>Brands</b> who want content made, and
+    <b>creators</b> who make it.</p>
+    <p>The problem it fixes is trust. If a brand pays first, the creator might disappear. If the creator
+    works first, the brand might never pay. So the platform sits in the middle and <b>holds the money</b> —
+    the brand pays up front, we keep it, and the creator only gets it after the work is approved. Holding
+    money in the middle like this is called <b>escrow</b>.</p>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"Workzaa is a marketplace that connects creators with brands. A brand posts a campaign, or buys a
+      package a creator has listed. The creator does the work, the brand approves it, and then the creator
+      gets paid."</p>
+      <p>"The important part is that we hold the money in the middle. The brand pays up front, but the
+      creator is not paid until the work is approved. That is called escrow."</p>
+      <p>"It is one React app with four areas: a public site, a workspace for creators, a workspace for
+      brands, and an admin console. On the server it is Node and Express with MongoDB, running in Docker on
+      an AWS server."</p>
+    </div>
   </div>
 
   <div class="qa">
     <p class="q">What problem does it solve?</p>
-    <p>"Both sides are afraid of the same thing. The brand is afraid of paying and getting nothing. The
-    creator is afraid of doing the work and never being paid."</p>
-    <p>"We sit in the middle so neither side has to trust the other. The brand's money is taken up front and
-    held by us, so the creator knows it exists. The creator only gets it once the work is approved, so the
-    brand knows they will get what they paid for."</p>
+    <p>Both sides are scared of the same thing &mdash; being cheated. The brand is scared of paying and
+    getting nothing. The creator is scared of working and never being paid.</p>
+    <p>Normally one side has to trust the other first. Our platform removes that. Neither side trusts the
+    other; they both just trust us to hold the money fairly.</p>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"Both sides are afraid of the same thing. The brand is afraid of paying and getting nothing. The
+      creator is afraid of doing the work and never being paid."</p>
+      <p>"We sit in the middle so neither side has to trust the other. The money is taken up front and held
+      by us, so the creator knows it exists. The creator only gets it once the work is approved, so the brand
+      knows they got what they paid for."</p>
+    </div>
   </div>
 
   <div class="qa">
     <p class="q">What is the current status?</p>
-    <p>"It runs on a development server, not in production yet. Payments work with a real Razorpay
-    integration, including verified webhooks. <b>Paying money out to creators is the next phase</b> &mdash;
-    that part is not built yet."</p>
-    <p>"Email verification and password reset are still mocked. I have a written checklist of what has to
-    happen before production: move files to S3 and CloudFront, put it behind a load balancer, upgrade the
-    database plan, and move secrets into a proper secrets manager."</p>
-    <p class="fu"><b>Why say this before they ask:</b> telling them what is not finished makes everything
-    else you say more believable. Being caught hiding it does the opposite.</p>
+    <p>Be honest here. The project runs on a <b>development server</b> &mdash; it works, but real customers
+    are not using it yet. Payments are real (a working Razorpay integration), but paying money <b>out</b> to
+    creators is not built yet.</p>
+    <p>Saying this first makes everything else you say more believable. If they discover it later, everything
+    you said before looks exaggerated.</p>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"It runs on a development server, not in production yet. Payments work with a real Razorpay
+      integration, including verified webhooks. Paying money out to creators is the next phase &mdash; that
+      part is not built yet."</p>
+      <p>"Email verification and password reset are still mocked. I have a checklist of what has to happen
+      before production: move files to S3 and CloudFront, put it behind a load balancer, upgrade the database
+      plan, and move secrets into a proper secrets manager."</p>
+    </div>
   </div>
 
   <h3>Why I chose this stack</h3>
 
   <div class="qa">
     <p class="q">Why MongoDB and not a SQL database?</p>
-    <p>"Most of what we store is shaped like a document. A creator profile has packages, add-ons, a
-    portfolio and their social stats, all nested inside it, and we almost always read the whole profile at
-    once. In MongoDB that is one read. In SQL it would be five or six tables joined together every time
-    someone opens a profile."</p>
-    <p>"<b>Being honest about the other side:</b> the money part would have been better in SQL. Wallets,
-    escrow and refunds involve several records changing together, and SQL is built for that."</p>
-    <p>"So I handled it carefully in Mongo instead. Money only moves through updates that check the current
-    state in the same operation, so two requests cannot both succeed. Every balance change is written to a
-    ledger that records the balance before and after. And I wrote tests for the rules themselves, like
-    'money in equals money out'."</p>
-    <p class="fu"><b>This is your strongest maturity answer.</b> Saying "I would put the money side in SQL
-    today and keep the rest in Mongo" is better than defending the choice.</p>
+    <p>Think about how a creator profile looks: a name, then packages, then add-ons, then a portfolio, then
+    their social stats. It is one thing with lots of things inside it.</p>
+    <p>MongoDB stores it exactly like that, as one document, so reading a profile is one trip to the
+    database. SQL would store those as five or six separate tables, and reading one profile would mean
+    joining all of them together every time.</p>
+    <p>But money is different. When money moves, several records change at once &mdash; a balance, a ledger
+    entry, an order status. SQL is built for exactly that, and Mongo is not. So the honest answer includes
+    both halves.</p>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"Most of what we store is shaped like a document. A creator profile has packages, add-ons, a
+      portfolio and stats nested inside it, and we almost always read the whole profile at once. In MongoDB
+      that is one read. In SQL it would be five or six tables joined every time."</p>
+      <p>"Being honest about the other side: the money part would have been better in SQL, because wallets,
+      escrow and refunds involve several records changing together."</p>
+      <p>"So I handled it carefully in Mongo instead. Money only moves through updates that check the current
+      state in the same operation, so two requests cannot both succeed. Every balance change is written to a
+      ledger that records the balance before and after. And I wrote tests for the rules themselves, like
+      'money in equals money out'."</p>
+    </div>
+    <p class="fu"><b>This is your best maturity answer.</b> "I would put the money side in SQL today and keep
+    the rest in Mongo" sounds far better than defending the choice.</p>
   </div>
 
   <div class="qa">
     <p class="q">Why separate repositories instead of one?</p>
-    <p>"The frontend and backend deploy separately and have nothing in common at build time, so keeping them
-    apart kept each pipeline simple."</p>
-    <p>"<b>The cost is real:</b> a change that touches both is two pull requests and two deployments. And the
-    types describing API responses are written twice &mdash; once on the server, once on the client &mdash;
-    so they can drift apart. The proper fix is to generate the client types from the API, not to be more
-    careful."</p>
+    <p>The frontend and the backend are two separate programs. They are built separately, tested separately
+    and deployed separately, so each one got its own repository and its own pipeline.</p>
+    <p>The cost is real though. If a feature needs a change on both sides, that is two pull requests and two
+    deployments. And the <b>shapes of the API responses</b> are written down twice &mdash; once on the server
+    and once in the frontend &mdash; so they can slowly drift apart without anyone noticing.</p>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"The frontend and backend deploy separately and share nothing at build time, so keeping them apart
+      kept each pipeline simple."</p>
+      <p>"The cost is real: a change that touches both is two pull requests and two deployments. And the
+      types describing API responses are written twice, so they can drift apart. The proper fix is generating
+      the client types from the API, not being more careful."</p>
+    </div>
   </div>
 
   <div class="qa">
     <p class="q">Why Express and not NestJS or Fastify?</p>
-    <p>"Express is small and I knew it well, and the app did not need anything a bigger framework would add.
-    The structure that NestJS would force on me, I did by convention instead: a folder for routes, one for
-    business logic, one for database models, and a single file that mounts every route so you can see the
-    whole API in one place."</p>
-    <p>"<b>Where I would give ground:</b> NestJS has dependency injection built in, which would make the
-    business logic easier to test in isolation. Without it I lean more on tests that run through the whole
-    request."</p>
+    <p>Express gives you very little and lets you decide everything. NestJS gives you a lot of structure but
+    expects you to do things its way.</p>
+    <p>I knew Express well, and the app did not need the extra structure &mdash; so I created the structure
+    myself with folders: routes, services, models. The honest downside is that NestJS has a feature called
+    dependency injection, which makes business logic easier to test on its own.</p>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"Express is small and I knew it well, and the app did not need what a bigger framework adds. The
+      structure NestJS would force on me, I did by convention instead &mdash; folders for routes, services and
+      models, and one file mounting every route so the whole API is visible in one place."</p>
+      <p>"Where I would give ground: NestJS has dependency injection built in, which would make the business
+      logic easier to test in isolation."</p>
+    </div>
   </div>
 
   <div class="qa">
     <p class="q">Why Vite and not Create React App or Next.js?</p>
-    <p>"Vite because the development server starts in under a second and rebuilds instantly, where Create
-    React App had become slow and is no longer maintained."</p>
-    <p>"Not Next.js because the app is behind a login. Server-side rendering mainly buys you SEO and a fast
-    first paint for public pages, and our pages are private &mdash; so it would have added complexity for a
-    benefit we could not use. The public marketing pages are the part where Next.js would genuinely help."</p>
+    <p><b>Vite</b> is the tool that runs your React app while you develop and builds it for production. It
+    starts in under a second, where Create React App takes much longer and is no longer maintained.</p>
+    <p><b>Next.js</b> is different &mdash; its main benefit is rendering pages on the server, which helps
+    Google find your pages and makes the first load faster. But almost all of our pages are behind a login,
+    where Google never looks. So we would have paid the complexity and got very little back.</p>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"Vite because the dev server starts in under a second and rebuilds instantly, where Create React App
+      had become slow and is unmaintained."</p>
+      <p>"Not Next.js because the app is behind a login. Server rendering mainly buys SEO and a fast first
+      paint for public pages, and our pages are private &mdash; so it would have added complexity for a
+      benefit we could not use. The public marketing pages are where Next.js would genuinely help."</p>
+    </div>
   </div>
 
   <h3>The frontend</h3>
 
   <div class="qa">
     <p class="q">How do you manage state? Why no Redux?</p>
-    <p>"I split state into two kinds, because they have different problems."</p>
-    <p>"<b>Data from the server</b> &mdash; profiles, orders, messages &mdash; goes in TanStack Query. It
-    handles caching, refetching and loading states for me. That is most of the app's state, and Redux would
-    have meant writing all of that by hand."</p>
-    <p>"<b>Everything else</b> is small: who is logged in, the theme, whether a modal is open. That lives in
-    React context or in the component itself."</p>
-    <p>"So there was nothing left for Redux to do."</p>
+    <p>"State" just means the data your app is holding at that moment. There are two very different kinds,
+    and people get into trouble by treating them the same.</p>
+    <p><b>Server data</b> &mdash; profiles, orders, messages. This is a <b>copy</b> of something that really
+    lives in the database. It can go out of date, so it needs caching and refetching. TanStack Query does all
+    of that for you.</p>
+    <p><b>Local state</b> &mdash; is this modal open, which tab is selected, who is logged in. This is small,
+    and it belongs in the component or in React context.</p>
+    <p>Once those two are handled, Redux has nothing left to do.</p>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"I split state into two kinds, because they have different problems."</p>
+      <p>"Data from the server goes in TanStack Query, which handles caching, refetching and loading states.
+      That is most of the app's state, and with Redux I would have written all of that by hand."</p>
+      <p>"Everything else is small &mdash; the logged-in user, the theme, whether a modal is open. That lives
+      in context or in the component. So there was nothing left for Redux to do."</p>
+    </div>
   </div>
 
   <div class="qa">
     <p class="q">Describe your data-fetching layer.</p>
-    <p>"One file creates the HTTP client, with the API address and the setting that sends cookies. Around it
-    are interceptors &mdash; code that runs on every request and response &mdash; which attach the token and
-    catch 401s."</p>
-    <p>"On top of that, every endpoint has its own hook, like <code>useOrders()</code>. Components never call
-    the API directly; they call a hook. So if an endpoint changes, I change one file and not twenty
-    components."</p>
+    <p>Rather than letting every component call the API itself, everything goes through two layers.</p>
+    <p>First, one file that creates the HTTP client. Around it sit <b>interceptors</b> &mdash; small
+    functions that run automatically on every request and every response. They attach the token on the way
+    out and catch expired-token errors on the way back.</p>
+    <p>Second, one hook per endpoint, like <code>useOrders()</code>. Components call the hook, never the API.
+    So when an endpoint changes, I change one file instead of twenty components.</p>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"One file creates the HTTP client, with interceptors that attach the token and catch 401s."</p>
+      <p>"On top of that, every endpoint has its own hook, like <code>useOrders()</code>. Components never
+      call the API directly. So if an endpoint changes, I change one file and not twenty components."</p>
+    </div>
   </div>
 
   <div class="qa">
     <p class="q">How does refresh-on-401 work?</p>
-    <p>"A 401 means the access token has expired. When that happens, the response interceptor calls the
-    refresh endpoint to get a new token, then retries the original request. The user sees nothing."</p>
-    <p>"<b>The part worth mentioning:</b> if five requests fail at once, you do not want five refresh calls.
-    So the first 401 starts the refresh and the others wait for it, then all of them retry with the new
-    token. If the refresh itself fails, we log the user out."</p>
+    <p>A <b>401</b> means "your login has expired". Our access token only lasts 30 minutes, so this happens
+    regularly while someone is using the app.</p>
+    <p>Instead of throwing the user back to the login screen, the interceptor quietly asks for a new token
+    and repeats the request that failed. The user never notices.</p>
+    <p>One detail matters: if five requests fail at the same moment, you do not want five refresh calls. So
+    the first one starts the refresh and the others wait for it.</p>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"A 401 means the access token expired. The response interceptor calls the refresh endpoint to get a
+      new token, then retries the original request, so the user sees nothing."</p>
+      <p>"The part worth mentioning: if five requests fail at once you do not want five refresh calls. The
+      first 401 starts the refresh and the others wait for it, then all retry with the new token. If the
+      refresh itself fails, we log the user out."</p>
+    </div>
   </div>
 
   <div class="qa">
     <p class="q">Do you use websockets?</p>
-    <p>"No &mdash; the app polls instead. It asks the server for new data on a timer, every few seconds on an
-    active screen and much less often elsewhere."</p>
-    <p>"That was a deliberate choice. The API is stateless and can run as several copies, and with websockets
-    a message created on one copy would not reach a user connected to another. That needs a shared broker
-    like Redis. The data also changes slowly, so polling was honest and simple."</p>
-    <p>"<b>The cost:</b> we make requests whether or not anything changed. The upgrade path is Socket.IO with
-    a room per user and the Redis adapter so all the servers share events."</p>
+    <p>No. The app <b>polls</b> &mdash; it asks the server "anything new?" every few seconds.</p>
+    <p>Websockets keep a connection open so the server can push instantly. The catch: our API runs as
+    several copies behind a load balancer. If a message is created on copy A, a user connected to copy B
+    never hears about it. Fixing that needs a shared message broker like Redis.</p>
+    <p>Our data changes slowly, so polling was the honest choice. The cost is requests that return nothing
+    new.</p>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"No &mdash; the app polls instead, every few seconds on an active screen and much less often
+      elsewhere."</p>
+      <p>"That was deliberate. The API is stateless and runs as several copies, so with websockets a message
+      created on one copy would not reach a user connected to another. That needs a shared broker like Redis,
+      and our data changes slowly enough that polling was simpler and honest."</p>
+      <p>"The cost is requests whether or not anything changed. The upgrade path is Socket.IO with a room per
+      user and the Redis adapter so all the servers share events."</p>
+    </div>
   </div>
 
   <div class="qa">
     <p class="q">How do you handle code splitting?</p>
-    <p>"Every route is loaded on demand with <code>React.lazy</code> and <code>Suspense</code>, so someone
-    opening the public marketplace does not download the admin console. The heavy pieces &mdash; charts, the
-    rich text editor &mdash; are loaded the same way, only when they are actually used."</p>
+    <p>By default a React app ships as one big JavaScript file, so someone visiting the public page also
+    downloads the admin console they will never open.</p>
+    <p><b>Code splitting</b> breaks it into pieces that download only when needed. Each route is loaded on
+    demand, and heavy things like charts and the text editor are loaded only when actually used.</p>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"Every route is loaded on demand with <code>React.lazy</code> and <code>Suspense</code>, so someone
+      opening the public marketplace does not download the admin console. The heavy pieces &mdash; charts,
+      the rich text editor &mdash; load the same way, only when they are used."</p>
+    </div>
   </div>
 
   <div class="qa">
     <p class="q">Is hiding admin buttons in React secure?</p>
-    <p>"No, and it is not meant to be. Anything in the browser can be edited by the user, so hiding a button
-    only makes the interface tidy."</p>
-    <p>"<b>The real check is on the server.</b> Every protected route verifies the token, checks the role,
-    and checks ownership &mdash; that this order actually belongs to this user. If someone calls the API
-    directly with another user's order id, the server refuses. The frontend check is cosmetic; the server
-    check is security."</p>
+    <p>No. Anything in the browser can be changed by the user &mdash; they can open developer tools and make
+    hidden buttons appear, or just call the API directly without the website at all.</p>
+    <p>So hiding buttons is only about tidiness. The real protection is the server refusing the request.</p>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"No, and it is not meant to be. Anything in the browser can be edited by the user, so hiding a
+      button only makes the interface tidy."</p>
+      <p>"The real check is on the server. Every protected route verifies the token, checks the role, and
+      checks ownership &mdash; that this order actually belongs to this user. If someone calls the API
+      directly with another user's order id, the server refuses. The frontend check is cosmetic; the server
+      check is security."</p>
+    </div>
   </div>
 
   <h3>The backend</h3>
 
   <div class="qa">
     <p class="q">Walk me through the backend structure.</p>
-    <p>"It is layered, so each part has one job."</p>
+    <p>The code is in layers, and each layer does one job. The point is that the business rules end up in
+    one place, not scattered through the code that handles web requests.</p>
     <ul>
-      <li><b>Routes</b> say which URL goes where.</li>
-      <li><b>Middleware</b> runs before the handler: authentication, validation, rate limiting.</li>
-      <li><b>Controllers</b> read the request and send the response. Nothing clever lives here.</li>
-      <li><b>Services</b> hold the business rules &mdash; the escrow flow, commission, refunds.</li>
-      <li><b>Models</b> define the database schemas.</li>
+      <li><b>Routes</b> &mdash; which URL goes where.</li>
+      <li><b>Middleware</b> &mdash; runs before the handler: checking the login, validating the data, rate
+      limiting.</li>
+      <li><b>Controllers</b> &mdash; read the request, send the response. Nothing clever.</li>
+      <li><b>Services</b> &mdash; the actual business rules: escrow, commission, refunds.</li>
+      <li><b>Models</b> &mdash; the database schemas.</li>
     </ul>
-    <p>"The reason for the split is testing. The business rules do not know what HTTP is, so I can test them
-    without pretending to be a web request."</p>
+    <p>The reason is testing. A service does not know what HTTP is, so I can test the escrow rules without
+    pretending to be a web request.</p>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"It is layered so each part has one job &mdash; routes, middleware, controllers, services, models."</p>
+      <p>"Controllers just read the request and send the response. The business rules live in services. The
+      reason for the split is testing: the rules do not know what HTTP is, so I can test them without
+      pretending to be a web request."</p>
+    </div>
   </div>
 
   <div class="qa">
     <p class="q">What conventions does the codebase enforce?</p>
-    <p>"A few rules that are boring on purpose. Errors are always thrown, never returned, and one error
-    handler at the end turns them into responses &mdash; so no handler writes a 500 by hand. Every request
-    body is validated by a schema before the handler runs. Money is never a decimal number. And every
-    database query that takes user input is filtered by the current user, so one tenant can never read
-    another's data."</p>
+    <p>A few boring rules that stop whole categories of bug.</p>
+    <ul>
+      <li>Errors are always <b>thrown</b>, never returned. One handler at the end turns them into responses,
+      so nobody writes a 500 by hand.</li>
+      <li>Every request body is checked against a schema before the handler runs.</li>
+      <li>Money is never stored as a decimal.</li>
+      <li>Every query that takes user input is filtered by the current user.</li>
+    </ul>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"A few rules that are boring on purpose. Errors are always thrown, never returned, and one error
+      handler turns them into responses. Every request body is validated by a schema before the handler runs.
+      Money is never a decimal. And every query taking user input is filtered by the current user, so one
+      account cannot read another's data."</p>
+    </div>
   </div>
 
   <div class="qa">
     <p class="q">Why validate environment variables when the app starts?</p>
-    <p>"Because a missing secret should stop the app immediately, not cause a strange error at two in the
-    morning when someone tries to pay."</p>
-    <p>"At startup I check every environment variable against a schema &mdash; is the database URL present, is
-    the encryption key the right length. If anything is wrong the process exits with a clear message. It
-    turns a confusing runtime bug into an obvious startup failure."</p>
+    <p>Environment variables hold things like the database address and the encryption key. If one is missing,
+    the app usually still starts &mdash; and then fails confusingly later, often at the worst moment.</p>
+    <p>So at startup every variable is checked against a schema. If anything is missing or the wrong shape,
+    the app exits immediately with a clear message. A confusing 2 a.m. bug becomes an obvious startup
+    failure.</p>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"Because a missing secret should stop the app immediately, not cause a strange error at two in the
+      morning when someone tries to pay."</p>
+      <p>"At startup I check every environment variable against a schema &mdash; is the database URL there, is
+      the encryption key the right length. If anything is wrong the process exits with a clear message."</p>
+    </div>
   </div>
 
   <div class="qa">
     <p class="q">How do you keep route handlers thin?</p>
-    <p>"The handler does three things: take what it needs from the request, call one service function, send
-    the result. If a handler is longer than about ten lines, the logic belongs in a service."</p>
-    <p>"That is what makes the code testable, and it is why the same business rule can be used by a route, a
-    scheduled job and an admin action without being written three times."</p>
+    <p>A handler should do three things: take what it needs from the request, call one service function, send
+    the result back. If it is longer than about ten lines, logic has leaked into it.</p>
+    <p>The benefit shows up later. The same rule can be used by a web route, a scheduled job and an admin
+    action, without being written three times.</p>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"The handler takes what it needs from the request, calls one service, and sends the result. If it is
+      longer than about ten lines, the logic belongs in a service."</p>
+      <p>"That is what makes it testable, and it is why the same business rule can be used by a route, a
+      scheduled job and an admin action without being written three times."</p>
+    </div>
   </div>
   <h3>Login and permissions &mdash; know this cold</h3>
 
   <div class="qa">
     <p class="q">Walk me through your auth system.</p>
-    <p>"Passwords are hashed with bcrypt, so we never store the real password. On login the server gives out
-    two tokens."</p>
+    <p>Passwords are never stored. They are run through <b>bcrypt</b>, which turns a password into a jumble
+    that cannot be turned back. At login we jumble what they typed and compare the two jumbles.</p>
+    <p>Then the server gives out <b>two</b> tokens, because they have different jobs.</p>
     <ul>
-      <li>An <b>access token</b>, valid 30 minutes. It is sent with every request to prove who you are.</li>
+      <li>An <b>access token</b>, valid 30 minutes. Sent with every request to prove who you are.</li>
       <li>A <b>refresh token</b>, valid 30 days. Its only job is to get a new access token.</li>
     </ul>
-    <p>"The access token is short-lived on purpose: if it leaks, it is useless quickly. The refresh token
-    lives in an httpOnly cookie, which means JavaScript cannot read it, so a script injected into the page
-    cannot steal it."</p>
+    <p>Why two? If the access token is stolen it is useless within half an hour. The refresh token lives in
+    an <b>httpOnly cookie</b> &mdash; a cookie JavaScript is not allowed to read &mdash; so a malicious
+    script on the page cannot steal it.</p>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"Passwords are hashed with bcrypt, so we never store the real password. On login the server gives
+      out two tokens: an access token valid 30 minutes that is sent with every request, and a refresh token
+      valid 30 days whose only job is to get a new access token."</p>
+      <p>"The access token is short-lived on purpose, so a stolen one is useless quickly. The refresh token
+      lives in an httpOnly cookie, which JavaScript cannot read, so a script injected into the page cannot
+      steal it."</p>
+    </div>
   </div>
 
   <div class="qa">
     <p class="q">Explain refresh token rotation and reuse detection.</p>
-    <p>"<b>Rotation</b> means every time you use a refresh token, you get a new one and the old one is
-    thrown away. So a stolen token is only good until the real user next refreshes."</p>
-    <p>"<b>Reuse detection</b> is what happens if someone tries an old one. A used token should never appear
-    again &mdash; if it does, either the user or an attacker has a copy. We cannot tell which, so we kill
-    every session for that user and make them log in again."</p>
-    <p class="fu"><b>Say the reasoning, not the mechanism:</b> "an old token turning up means there are two
-    copies, so the safe move is to invalidate everything." That sentence is the answer.</p>
+    <p><b>Rotation:</b> every time you use a refresh token, you get a brand new one and the old one is thrown
+    away. So a stolen token only works until the real user next refreshes.</p>
+    <p><b>Reuse detection:</b> what happens if an old, already-used token turns up again. That should be
+    impossible &mdash; it means two copies exist. One is the real user and one is an attacker, and we cannot
+    tell which is which. So the safe move is to cancel every session for that account.</p>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"Rotation means every time you use a refresh token you get a new one and the old one is thrown away,
+      so a stolen token is only good until the real user next refreshes."</p>
+      <p>"Reuse detection is what happens if someone tries an old one. A used token should never appear
+      again. If it does, there are two copies out there and we cannot tell which is the real user &mdash; so
+      we kill every session for that account and make them log in again."</p>
+    </div>
+    <p class="fu"><b>The one sentence that is the answer:</b> "an old token turning up means there are two
+    copies, so the safe move is to invalidate everything."</p>
   </div>
 
   <div class="qa">
     <p class="q">Is keeping tokens in localStorage safe?</p>
-    <p>"Not for the refresh token, and that is why ours is in an httpOnly cookie instead. Anything in
-    localStorage can be read by any script on the page, so one cross-site scripting bug hands over the
-    account."</p>
-    <p>"The access token is held in memory in the app, not in localStorage, and it expires in 30 minutes. The
-    trade-off is that a page refresh loses it &mdash; which is fine, because the refresh cookie gets a new
-    one immediately."</p>
+    <p>Not for the refresh token. Anything in <code>localStorage</code> can be read by any JavaScript running
+    on the page, so a single cross-site scripting bug hands over the whole account.</p>
+    <p>That is why ours sits in an httpOnly cookie instead. The access token is kept in memory in the app, not
+    in localStorage, and expires in 30 minutes. The trade-off is that refreshing the page loses it &mdash;
+    which is fine, because the cookie immediately gets a new one.</p>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"Not for the refresh token, which is why ours is in an httpOnly cookie. Anything in localStorage can
+      be read by any script on the page, so one XSS bug hands over the account."</p>
+      <p>"The access token is held in memory and expires in 30 minutes. The trade-off is that a page refresh
+      loses it, which is fine because the refresh cookie gets a new one immediately."</p>
+    </div>
   </div>
 
   <div class="qa">
     <p class="q">Why is logout different from logout-everywhere?</p>
-    <p>"Logout removes the refresh token for <b>this</b> device, so your phone stays logged in. Logout
-    everywhere removes all of them, which is what you want if you think someone else has your account."</p>
-    <p>"It works because refresh tokens are stored server-side. That is the price of being able to revoke a
-    session at all &mdash; a pure stateless JWT cannot be cancelled before it expires."</p>
+    <p>Logging out should only end the session on <b>this</b> device. Your phone should stay logged in.</p>
+    <p>"Log out everywhere" is for when you think someone else has your account &mdash; it ends every session
+    at once.</p>
+    <p>Both are possible only because refresh tokens are stored on the server. A pure stateless token cannot
+    be cancelled before it expires; storing them is the price of being able to revoke.</p>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"Logout removes the refresh token for this device, so your phone stays logged in. Logout everywhere
+      removes all of them, which is what you want if you think someone else has your account."</p>
+      <p>"It works because refresh tokens are stored server-side. That is the price of being able to revoke a
+      session &mdash; a pure stateless JWT cannot be cancelled before it expires."</p>
+    </div>
   </div>
 
   <div class="qa">
     <p class="q">How does authorization work?</p>
-    <p>"Authentication is who you are. Authorization is what you are allowed to do. They are two separate
-    checks."</p>
-    <p>"First a middleware verifies the token and attaches the user to the request. Then a role check &mdash;
-    is this person a brand, a creator, or an admin. Then, and this is the one people forget, an
-    <b>ownership</b> check: does this order actually belong to this user? Without that, someone can change
-    the id in the URL and read another person's data."</p>
+    <p>Two different questions that people mix up. <b>Authentication</b> is "who are you". <b>Authorization</b>
+    is "are you allowed to do this".</p>
+    <p>We check three things in order:</p>
+    <ol>
+      <li>Is the token valid &mdash; who are you.</li>
+      <li>Is your role allowed here &mdash; brand, creator or admin.</li>
+      <li><b>Does this record actually belong to you</b> &mdash; the one people forget.</li>
+    </ol>
+    <p>Without the third check, someone can change the id in the URL and read another person's order.</p>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"Authentication is who you are. Authorization is what you are allowed to do. They are separate
+      checks."</p>
+      <p>"First middleware verifies the token and attaches the user. Then a role check &mdash; brand, creator
+      or admin. Then, and this is the one people forget, an ownership check: does this order actually belong
+      to this user? Without it, someone can change the id in the URL and read someone else's data."</p>
+    </div>
   </div>
 
   <div class="qa">
     <p class="q">Any subtle security details in the auth routes?</p>
+    <p>Small things that stop specific attacks.</p>
     <ul>
-      <li><b>The same error for a wrong email and a wrong password.</b> Different messages tell an attacker
-      which emails exist.</li>
-      <li><b>OTP codes are hashed before they are stored</b>, with an expiry, a maximum number of attempts
-      and a cooldown between resends.</li>
+      <li><b>The same error message</b> for a wrong email and a wrong password. Different messages would let
+      someone discover which email addresses exist on the site.</li>
+      <li><b>OTP codes are hashed before being stored</b>, with an expiry, a limit on attempts, and a
+      cooldown between resends &mdash; so they cannot be guessed by brute force.</li>
       <li><b>Stricter rate limiting on login</b> than on the rest of the API.</li>
-      <li><b>Password reset tokens are single-use and expire</b>, and using one logs out every session.</li>
+      <li><b>Password reset links work once</b> and expire, and using one ends every session.</li>
     </ul>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"The same error for a wrong email and a wrong password, so nobody can discover which emails exist.
+      OTPs hashed before storage, with expiry, an attempt limit and a resend cooldown. Stricter rate limits
+      on login. And password reset tokens are single-use and expiring, and using one logs out every
+      session."</p>
+    </div>
   </div>
 
   <h3>Payments and escrow &mdash; your strongest material</h3>
 
   <div class="qa">
     <p class="q">Explain the payment flow.</p>
-    <p>"In plain steps:"</p>
+    <p>The whole thing in six steps:</p>
     <ol>
       <li>The brand agrees a price and pays. The money goes to our payment gateway, not to the creator.</li>
-      <li>We record it as <b>held</b> &mdash; it is on our books as money we owe, not money we have earned.</li>
+      <li>We record it as <b>held</b> &mdash; on our books it is money we owe, not money we have earned.</li>
       <li>The creator does the work and submits it.</li>
       <li>The brand approves it. If they do nothing for seven days, it is approved automatically.</li>
-      <li>On approval, we take our commission and the rest moves to the creator's wallet balance.</li>
-      <li>If the brand rejects it, it goes to dispute and an admin can refund, release or split it.</li>
+      <li>On approval we take our commission, and the rest moves to the creator's wallet.</li>
+      <li>If the brand rejects it, it becomes a dispute and an admin can refund, release or split it.</li>
     </ol>
-    <p>"Every one of those steps is two things happening together: the order changes state, and a line is
-    written in the ledger. They are written together, so a balance can never change without a recorded
-    reason."</p>
+    <p>The part worth emphasising: at every step <b>two things are written together</b> &mdash; the order's
+    status changes, and a line is added to the ledger explaining why. They are saved in one operation, so a
+    balance can never move without a recorded reason.</p>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"The brand pays up front and the money is held, not sent to the creator. The creator submits the
+      work. The brand approves it, or it auto-approves after seven days. On approval we take commission and
+      the rest moves to the creator's wallet. If it is rejected it goes to dispute, and an admin can refund,
+      release or split it."</p>
+      <p>"Every one of those steps is two things happening together: the order changes state, and a line is
+      written in the ledger. They happen together, so a balance can never change without a recorded reason."</p>
+    </div>
   </div>
 
   <div class="qa">
     <p class="q">How does the commission work?</p>
-    <p>"We take a percentage from each side &mdash; 10% from the brand and 10% from the creator, so 20% of
-    the deal in total."</p>
-    <p>"The rates are stored as configuration, not written into the code. Finance can change a rate without a
-    release, and because each rate is saved with the order, an old order still shows the rate that applied
-    when it was created."</p>
+    <p>We take 10% from the brand and 10% from the creator, so 20% of the deal in total.</p>
+    <p>The rates are stored as <b>configuration</b> &mdash; data in the database, not numbers written into
+    the code. That means finance can change a rate without a developer and a release. And the rate that
+    applied is saved on each order, so an order from last year still shows last year's rate.</p>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"We take 10% from each side, so 20% of the deal."</p>
+      <p>"The rates are configuration, not code. Finance can change a rate without a release, and because
+      each rate is saved with the order, an old order still shows the rate that applied when it was
+      created."</p>
+    </div>
   </div>
 
   <div class="qa">
     <p class="q">Why do you have both a browser callback and a webhook?</p>
-    <p>"Because the browser cannot be trusted to tell us a payment succeeded."</p>
-    <p>"The browser callback is only for the user experience &mdash; it shows the success page. The
-    <b>webhook</b> is the gateway's own server calling ours, and that is what we actually act on. The user
-    might close the tab, lose signal, or fake the callback. The webhook still arrives, and it is signed."</p>
+    <p>After paying, two different things tell us what happened.</p>
+    <p>The <b>browser callback</b> is the user's browser returning to our site. We cannot trust it &mdash;
+    the user might close the tab, lose signal, or type that URL themselves pretending they paid.</p>
+    <p>The <b>webhook</b> is the payment gateway's own server calling ours directly, with a signature proving
+    it came from them. That is what we actually act on. The callback only shows a success page.</p>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"Because the browser cannot be trusted to tell us a payment succeeded."</p>
+      <p>"The browser callback is only for the user experience &mdash; it shows the success page. The webhook
+      is the gateway's own server calling ours, and that is what we act on. The user might close the tab,
+      lose signal, or fake the callback. The webhook still arrives, and it is signed."</p>
+    </div>
   </div>
 
   <div class="qa">
     <p class="q">How did you harden the webhook?</p>
+    <p>A webhook can arrive twice, arrive late, or be faked. Each of those gets its own defence.</p>
     <ul>
-      <li><b>Verify the signature first</b>, over the raw bytes of the body. If you parse the JSON and
-      re-serialise it before checking, the signature no longer matches.</li>
-      <li><b>Store the gateway's event id with a unique index</b>, so the same event arriving twice fails to
-      insert and changes nothing.</li>
-      <li><b>Only move state if it is still in the expected state</b>, checked in the same update.</li>
+      <li><b>Verify the signature on the raw body first.</b> If you parse the JSON and rebuild it before
+      checking, the bytes change and the signature no longer matches.</li>
+      <li><b>Store the gateway's event id with a unique index.</b> The same event arriving twice fails to
+      insert, so nothing happens twice.</li>
+      <li><b>Only change the status if it is still what we expect</b>, checked in the same update.</li>
       <li><b>Reply 200 quickly</b>, because gateways time out and retry.</li>
-      <li><b>Exempt it from rate limiting</b>, since every call comes from a few of their IPs.</li>
+      <li><b>Exempt it from rate limiting</b>, since all their calls come from a few IP addresses.</li>
     </ul>
-    <p class="fu">"Verify, then deduplicate, then act" is the whole answer in five words.</p>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"Verify the signature over the raw bytes first, because parsing and re-serialising breaks it. Store
+      the gateway's event id with a unique index, so a duplicate fails to insert and does nothing. Only move
+      the state if it is still in the expected state, checked in the same update. Reply 200 quickly, because
+      they time out and retry. And exempt it from rate limiting."</p>
+      <p>"The short version is: verify, then deduplicate, then act."</p>
+    </div>
   </div>
 
   <div class="qa">
     <p class="q">What if the amount does not match?</p>
-    <p>"We compare the amount the gateway reports against the amount we expected for that order. If they
-    differ, we do not credit anything &mdash; we mark it for review and an admin looks at it."</p>
-    <p>"It is the same idea as the signature check: never trust an amount that came from outside, even from
-    a gateway, without comparing it with what we already know."</p>
+    <p>We already know what that order should cost, so we compare the gateway's amount against ours. If they
+    differ, nothing is credited &mdash; the payment is flagged and an admin looks at it.</p>
+    <p>Same principle as the signature: never trust a number that came from outside without comparing it
+    against what we already know.</p>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"We compare the amount the gateway reports against the amount we expected for that order. If they
+      differ we do not credit anything &mdash; we mark it for review."</p>
+      <p>"It is the same idea as the signature check: never trust a value that came from outside, even from a
+      gateway, without comparing it with what we already know."</p>
+    </div>
   </div>
 
   <div class="qa">
     <p class="q">How would you add Stripe or PayPal?</p>
-    <p>"The payment code sits behind one interface with a few methods &mdash; create a payment, verify a
-    webhook, refund. Razorpay is one implementation of it. Adding Stripe means writing a second
-    implementation and choosing between them by configuration."</p>
-    <p>"The rest of the app calls the interface, so the escrow and ledger code does not change at all."</p>
+    <p>None of the app talks to Razorpay directly. It talks to <b>one interface</b> with a few methods:
+    create a payment, verify a webhook, refund. Razorpay is one implementation behind it.</p>
+    <p>Adding Stripe means writing a second implementation of those same methods and choosing between them
+    by configuration. The escrow and ledger code never changes, because it only ever knew the interface.</p>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"The payment code sits behind one interface &mdash; create a payment, verify a webhook, refund.
+      Razorpay is one implementation of it. Adding Stripe means writing a second implementation and choosing
+      between them by configuration. The escrow and ledger code does not change at all."</p>
+    </div>
   </div>
 
   <div class="qa">
     <p class="q">How do you store money?</p>
-    <p>"As whole numbers in the smallest unit &mdash; so ₹250.50 is stored as 25050 paise &mdash; with the
-    currency code stored next to it."</p>
-    <p>"Never as a decimal, because computers cannot represent 0.1 exactly. Add enough of them and the total
-    drifts by a paisa, and in a payments system a drifting total is a problem you have to explain to
-    somebody."</p>
-    <p class="fu">If they ask what you would change: money started as a plain number in this project and
-    became integers later. Owning that is a good "decision I got wrong" story.</p>
+    <p>As whole numbers in the smallest unit. ₹250.50 is stored as <b>25050 paise</b>, with the currency code
+    next to it.</p>
+    <p>Never as a decimal, because computers cannot represent 0.1 exactly. Add enough of them together and
+    the total drifts by a paisa &mdash; and in a payments system, a total that does not add up is something
+    you have to explain to a human being.</p>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"As whole numbers in the smallest unit &mdash; ₹250.50 is stored as 25050 paise &mdash; with the
+      currency stored next to it."</p>
+      <p>"Never as a decimal, because computers cannot represent 0.1 exactly. Add enough of them and the
+      total drifts, and in a payments system a drifting total is a problem you have to explain to
+      somebody."</p>
+    </div>
+    <p class="fu"><b>A good "I got it wrong" story:</b> money started as plain numbers here and was migrated
+    to integers later.</p>
   </div>
 
   <div class="qa">
     <p class="q">How is tax handled?</p>
-    <p>"Tax is calculated by the same configuration-driven engine as the commission, and the rate that
-    applied is saved on the order. So a report for last year still shows last year's rate, even if the rate
-    has changed since."</p>
+    <p>The same way as commission &mdash; a rate stored as configuration, and the rate that applied saved on
+    each order.</p>
+    <p>That matters for reports. A report for last year must show last year's tax rate, even if the rate has
+    changed since.</p>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"Tax uses the same configuration-driven engine as the commission, and the rate that applied is saved
+      on the order. So a report for last year still shows last year's rate, even if it has changed since."</p>
+    </div>
   </div>
 
   <h3>Security, scale, testing and deployment</h3>
@@ -349,81 +589,141 @@
     <ul>
       <li>Every request body validated against a schema before it reaches the code.</li>
       <li>Security headers set by helmet, and CORS limited to our own domains.</li>
-      <li>Rate limiting, with stricter limits on login.</li>
-      <li>bcrypt for passwords; tokens short-lived; the refresh token in an httpOnly cookie.</li>
+      <li>Rate limiting, stricter on login.</li>
+      <li>bcrypt for passwords, short-lived tokens, refresh token in an httpOnly cookie.</li>
       <li>Every query filtered by the current user, so one account cannot read another's data.</li>
       <li>Sensitive fields encrypted before they are stored.</li>
       <li>Secrets in environment variables, checked at startup, never in the repository.</li>
-      <li>No inbound ports open on the server at all &mdash; traffic arrives through a Cloudflare Tunnel.</li>
+      <li><b>No inbound ports open on the server at all</b> &mdash; traffic arrives through a Cloudflare
+      Tunnel, which connects outward from the server. There is nothing exposed to attack.</li>
     </ul>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"Validation on every request, helmet headers, strict CORS, rate limiting with tighter limits on
+      login, bcrypt passwords, short-lived tokens in httpOnly cookies, every query filtered by the current
+      user, sensitive fields encrypted, and secrets in environment variables checked at startup."</p>
+      <p>"The one I would point at is that there are no inbound ports open on the server. Traffic comes
+      through a Cloudflare Tunnel, which connects outward, so there is nothing on the public internet to
+      attack."</p>
+    </div>
   </div>
 
   <div class="qa">
     <p class="q">Explain your rate limiting.</p>
-    <p>"Three layers, because they stop different things. A general limit per user per minute. A tighter
-    limit on anything that writes. And a much tighter limit on login and OTP, by IP, because that is what
-    gets brute-forced."</p>
-    <p class="fu"><b>The honest gap:</b> the counters are in memory today, so with two servers the real limit
-    doubles. Moving them to Redis is the fix, and it is the same fix needed for sessions and websockets.</p>
+    <p>Three layers, because they stop different things. A general limit per user per minute. A tighter limit
+    on anything that writes data. And a much tighter limit on login and OTP, by IP address, because that is
+    what gets attacked by brute force.</p>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"Three layers. A general limit per user per minute, a tighter one on anything that writes, and a
+      much tighter one on login and OTP by IP, because that is what gets brute-forced."</p>
+    </div>
+    <p class="fu"><b>The honest gap:</b> the counters live in memory, so with two servers the real limit
+    doubles. Moving them to Redis is the fix &mdash; the same fix sessions and websockets would need.</p>
   </div>
 
   <div class="qa">
     <p class="q">Why encrypt some fields, and how?</p>
-    <p>"Hashing is one-way and is right for passwords &mdash; you never need to read them back. But some
-    things we do need to read back, like a stored payout detail. Those are encrypted with AES-256-GCM, which
-    also detects tampering."</p>
-    <p>"Each value is stored with a version prefix, so if we ever change the key we know which values still
-    use the old one. The key comes from the environment and its length is checked at startup."</p>
+    <p>Hashing and encryption solve different problems. <b>Hashing</b> is one-way &mdash; right for
+    passwords, because we never need to read them back. <b>Encryption</b> is two-way &mdash; needed for
+    things we must read again later, like a stored payout detail.</p>
+    <p>Those use AES-256-GCM, which also detects if the stored value was tampered with. Each value is saved
+    with a version prefix, so if we ever change the key we know which values still use the old one.</p>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"Hashing is one-way and right for passwords. But some things we need to read back, so those are
+      encrypted with AES-256-GCM, which also detects tampering."</p>
+      <p>"Each value is stored with a version prefix, so if we rotate the key we know which values still use
+      the old one. The key comes from the environment and its length is checked at startup."</p>
+    </div>
   </div>
 
   <div class="qa">
     <p class="q">How do file uploads work?</p>
-    <p>"Originally files were turned into base64 text and stored in MongoDB. That was wrong twice: base64
-    makes a file about a third bigger, and the database was holding bytes it had no reason to hold."</p>
-    <p>"Now the browser asks our API for a short-lived upload link, uploads straight to Cloudflare R2, and
-    tells us when it is done. We store only the file's key. The file never passes through Node, so memory
-    stays flat no matter how large it is."</p>
+    <p>Originally files were turned into base64 text and saved inside MongoDB. That was wrong twice: base64
+    makes a file about a third bigger, and the database was storing bytes it had no reason to hold.</p>
+    <p>Now the browser asks our API for a <b>short-lived upload link</b>, uploads straight to Cloudflare R2,
+    and then tells us it is done. We store only the file's key. The file never passes through our server, so
+    memory stays flat whether it is 1&nbsp;MB or 100&nbsp;MB.</p>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"Originally files were base64-encoded into MongoDB, which made them about a third bigger and put
+      bytes in the database that had no reason to be there."</p>
+      <p>"Now the browser asks for a short-lived upload link, uploads directly to object storage, and tells us
+      when it is done. We store only the key. The file never passes through Node, so memory stays flat no
+      matter how large it is."</p>
+    </div>
   </div>
 
   <div class="qa">
     <p class="q">What would break first at 100&times; traffic?</p>
-    <p>"The database, and specifically reads of the marketplace listing pages. That is the most-hit query and
-    it touches the biggest documents."</p>
-    <p>"After that, in order: the single server running everything, the in-memory rate-limit counters once
-    there is more than one server, and the polling &mdash; a hundred times the users polling every few
-    seconds is a lot of requests for very little new data."</p>
-    <p class="fu">Answering with an <b>order</b> rather than a list is what makes this sound senior.</p>
+    <p>Answer with an <b>order</b>, not a list. That is what makes it sound like you have thought about it.</p>
+    <ol>
+      <li><b>Database reads on the marketplace listing pages</b> &mdash; the most-hit query, on the biggest
+      documents.</li>
+      <li><b>The single server</b> running everything.</li>
+      <li><b>Rate-limit counters</b>, which are in memory, as soon as there is more than one server.</li>
+      <li><b>Polling</b> &mdash; a hundred times the users asking every few seconds is a lot of requests for
+      very little new data.</li>
+    </ol>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"The database, specifically reads of the marketplace listing pages &mdash; the most-hit query on the
+      biggest documents. After that the single server, then the in-memory rate-limit counters once there is
+      more than one server, then polling."</p>
+    </div>
   </div>
 
   <div class="qa">
     <p class="q">Is the app horizontally scalable?</p>
-    <p>"Mostly. The API is stateless &mdash; it keeps nothing in memory between requests &mdash; so more
-    copies can run behind a load balancer."</p>
-    <p>"Three things would need fixing first: rate-limit counters move to Redis, the scheduled job must run
-    on only one instance rather than all of them, and websockets would need the Redis adapter if we add
-    them."</p>
+    <p>"Horizontally scalable" means you can run more copies of the app instead of one bigger one. That only
+    works if the app keeps nothing important in its own memory, because each copy has its own.</p>
+    <p>Ours is stateless, so mostly yes. Three things would need fixing first: rate-limit counters move to
+    Redis, the scheduled job must run on only one copy rather than all of them, and websockets would need the
+    Redis adapter if we add them.</p>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"Mostly. The API is stateless, so more copies can run behind a load balancer."</p>
+      <p>"Three things would need fixing first: rate-limit counters move to Redis, the scheduled job must run
+      on only one instance instead of all of them, and websockets would need the Redis adapter if we added
+      them."</p>
+    </div>
   </div>
 
   <div class="qa">
     <p class="q">How do you test this?</p>
-    <p>"The money rules have the most tests, because that is where a bug costs real money. Those are tested
-    as rules rather than examples &mdash; money in equals money out, a balance never goes negative, a
-    commission plus a payout equals the total."</p>
-    <p>"Then integration tests that run a real request through the API against a test database, for the flows
-    that matter: login, checkout, approve, refund."</p>
-    <p>"<b>The gap I would name before they find it:</b> the frontend has very few tests. If I had a week, I
-    would add end-to-end tests for login and checkout first."</p>
+    <p>The money rules get the most attention, because that is where a bug costs real money. Those are tested
+    as <b>rules rather than examples</b> &mdash; "money in equals money out", "a balance never goes
+    negative", "commission plus payout equals the total" &mdash; checked against lots of awkward numbers.</p>
+    <p>Then integration tests that run a real request through the API against a test database, for the flows
+    that matter: login, checkout, approve, refund.</p>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"The money rules have the most tests, because that is where a bug costs real money. They are tested
+      as rules rather than examples &mdash; money in equals money out, a balance never goes negative."</p>
+      <p>"Then integration tests running real requests against a test database for login, checkout, approve
+      and refund."</p>
+      <p>"The gap I would name before they find it: the frontend has very few tests. With a week I would add
+      end-to-end tests for login and checkout first."</p>
+    </div>
   </div>
 
   <div class="qa">
     <p class="q">How is it deployed, and what does CI/CD do?</p>
-    <p>"Three Docker containers on one AWS EC2 server, described in Docker Compose. Nothing is exposed
-    directly &mdash; there are no inbound ports open. Traffic comes in through a Cloudflare Tunnel, which
-    connects outward from the server, so there is nothing on the public internet to attack."</p>
-    <p>"GitHub Actions is the pipeline. Every push runs typecheck, tests and build. On the main branch it
-    then deploys over SSH. So releasing is merging a pull request, not a person running commands."</p>
+    <p>Three Docker containers on one AWS EC2 server, described in a Docker Compose file. Nothing is exposed
+    directly &mdash; no inbound ports are open. Traffic arrives through a Cloudflare Tunnel, which makes an
+    outward connection from the server, so there is nothing on the public internet to attack.</p>
+    <p>GitHub Actions is the pipeline: every push runs typecheck, tests and build, and the main branch deploys
+    over SSH. Releasing is merging a pull request, not a person typing commands.</p>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"Three Docker containers on one EC2 server, described in Docker Compose, with no inbound ports open
+      &mdash; traffic comes through a Cloudflare Tunnel that connects outward from the server."</p>
+      <p>"GitHub Actions runs typecheck, tests and build on every push, and deploys from main over SSH. So
+      releasing is merging a pull request, not running commands by hand."</p>
+    </div>
     <p class="fu"><b>Your incident story lives here:</b> the server once ran out of memory because two builds
-    overlapped. I added swap, resized the instance, and stopped builds from overlapping.</p>
+    overlapped. Added swap, resized the instance, and stopped builds from overlapping.</p>
   </div>
 
   <h3>Which story answers which question</h3>
@@ -432,16 +732,16 @@
   <table>
     <thead><tr><th>Story</th><th>Use it for</th></tr></thead>
     <tbody>
-      <tr><td><b>The escrow race</b> &mdash; two requests spending the same balance</td>
-          <td>"A serious bug." "The hardest thing you built." "A race condition." Your default answer.</td></tr>
+      <tr><td><b>The wallet race</b> &mdash; two requests spending the same balance</td>
+          <td>"A serious bug." "The hardest thing you built." "A race condition." Your default.</td></tr>
+      <tr><td><b>Auth migration</b> &mdash; replacing login without logging everyone out</td>
+          <td>"Hardest problem." "A migration." "Working on a live system."</td></tr>
       <tr><td><b>Uploads</b> &mdash; base64 in the database &rarr; direct-to-bucket</td>
-          <td>"A performance problem." "Something you improved." "A decision you changed."</td></tr>
+          <td>"A performance problem." "Something you improved."</td></tr>
       <tr><td><b>The outage</b> &mdash; memory exhausted by overlapping builds</td>
           <td>"A production incident." "Debugging under pressure."</td></tr>
       <tr><td><b>Money as decimals</b> &mdash; changed to integers</td>
           <td>"Something you got wrong." "Technical debt."</td></tr>
-      <tr><td><b>Mongo for the money side</b></td>
-          <td>"A decision you would make differently." Technical maturity.</td></tr>
     </tbody>
   </table>
   </div>
@@ -464,10 +764,10 @@
   <div class="warnbox">
     <span class="lab">Four rules for the room</span>
     <p><b>1. Give the trade-off, not just the choice.</b> "I chose X, it costs Y, and Z is how I would improve
-    it" is the shape of every good answer here.</p>
+    it."</p>
     <p><b>2. Say what is not built before they find it</b> &mdash; payouts, email verification, frontend
     tests.</p>
     <p><b>3. Steer hard questions to the escrow story.</b> It is your strongest material.</p>
-    <p><b>4. Do not oversell.</b> This is a pre-launch deployment. Saying so plainly, and then showing you
-    know exactly what would break first, is more impressive than implying scale you do not have.</p>
+    <p><b>4. Do not oversell.</b> This is a pre-launch deployment. Saying so, then showing you know exactly
+    what would break first, is more impressive than implying scale you do not have.</p>
   </div>
