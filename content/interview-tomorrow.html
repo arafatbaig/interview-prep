@@ -260,33 +260,89 @@
   <div class="qa">
     <p class="q">How do you know a payment really succeeded?</p>
     <p>This is the best technical answer you have. Learn it properly.</p>
-    <p>When a payment finishes, two things reach you. The browser comes back to a success page, and the
-    gateway separately sends your server a message &mdash; a <b>webhook</b>. Only the second one can be
-    trusted. The user can close the tab, lose signal, or just type the success URL themselves.</p>
-    <p>So the browser callback only shows a success page. The webhook is what you act on. And a webhook has to
-    be hardened, because anyone on the internet can post to that URL:</p>
-    <ol>
-      <li><b>Verify the signature</b> over the raw body. The gateway signs the exact bytes it sent, so if you
-      parse the JSON and re-serialise it the signature no longer matches.</li>
-      <li><b>Deduplicate.</b> Store the gateway's event id with a unique index. Gateways retry, so the same
-      event will arrive twice; the second insert simply fails and nothing happens.</li>
-      <li><b>Only move if it is still in the expected state</b>, checked inside the same update.</li>
-      <li><b>Check the amount</b> against what you expected. A mismatch gets flagged, not credited.</li>
-      <li><b>Reply 200 quickly</b> &mdash; gateways time out and retry &mdash; and exempt the endpoint from
-      rate limiting, or your own protection will reject their retries.</li>
-    </ol>
-    <div class="say">
-      <span class="lab">Say this</span>
-      <p>"Two things come back from a payment: the browser returning to a success page, and the gateway
-      calling our server with a webhook. We only act on the webhook, because the user can close the tab, lose
-      signal, or forge the callback."</p>
-      <p>"The webhook itself is hardened in order. Verify the signature over the raw body &mdash; parsing and
-      re-serialising breaks it. Store the gateway's event id with a unique index, so a retried event fails to
-      insert and does nothing. Only move the order if it is still in the state we expect, checked in the same
-      update. Compare the amount against what we expected, and flag a mismatch rather than crediting it. Then
-      reply 200 fast, because gateways time out and retry."</p>
-      <p>"The way I remember it is: verify, then deduplicate, then act."</p>
+
+    <p><b>The simple idea first &mdash; think of a shop.</b></p>
+    <ul>
+      <li>A customer shows you their phone: <b>"Look, I paid!"</b> That's the <b>browser</b> coming back to your
+      success page. They could be lying, the screenshot could be fake, or their phone could die before they show
+      you.</li>
+      <li>Then <b>the bank sends you an SMS</b>: "&#8377;500 received from this customer." That's the
+      <b>webhook</b> &mdash; Razorpay telling <b>your server</b> directly.</li>
+    </ul>
+    <p><b>You only hand over the goods when the bank's SMS arrives.</b> The customer's screen only shows a nice
+    "thank you" page. That's the whole answer. Everything else is about making sure the SMS is real and handled
+    correctly.</p>
+
+    <p><b>Why the webhook needs protection.</b> The webhook is a public URL, like
+    <code>/api/payments/webhook</code> &mdash; anyone on the internet can send a message to it. So when a message
+    arrives, the server does 5 checks, in order:</p>
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th>#</th><th>Check</th><th>Simple meaning</th><th>What goes wrong without it</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td><b>Verify the signature</b></td><td>Is this really from Razorpay? Razorpay adds a secret
+          stamp; we check it with a shared secret key.</td><td>A hacker sends a fake "payment success" and gets work
+          for free</td></tr>
+        <tr><td>2</td><td><b>Deduplicate</b></td><td>Have we already handled this exact message? Each one has an ID;
+          we save it, and the database refuses the same ID twice.</td><td>Razorpay sends it again (it does retry),
+          and we credit the money <b>twice</b></td></tr>
+        <tr><td>3</td><td><b>Check the order's state</b></td><td>Is this order still "waiting for payment"? Checked
+          inside the same database update.</td><td>An order already paid or cancelled gets moved again</td></tr>
+        <tr><td>4</td><td><b>Check the amount</b></td><td>Did they pay what we expected? Expected &#8377;500, got
+          &#8377;5? Don't credit it &mdash; flag it for a person.</td><td>Someone pays less and is still marked
+          paid</td></tr>
+        <tr><td>5</td><td><b>Reply "OK" (200) fast</b></td><td>Tell Razorpay "got it" quickly, and don't let our own
+          rate limiter block Razorpay.</td><td>Razorpay thinks we missed it and keeps resending</td></tr>
+      </tbody>
+    </table>
     </div>
+
+    <p><b>The tricky detail interviewers love: "raw body".</b> Razorpay stamps the <b>exact bytes</b> it sent. If the
+    server first turns the message into a JavaScript object and back into text, spaces or order can change &mdash; and
+    the stamp no longer matches. So for this one route we keep the original raw text and check the stamp on that:</p>
+<pre><code><span class="c">// raw body for this route only — not parsed JSON</span>
+app.post('/api/payments/webhook', express.raw({ type: 'application/json' }), (req, res) =&gt; {
+  const expected = crypto
+    .createHmac('sha256', process.env.RAZORPAY_WEBHOOK_SECRET)
+    .update(req.body)                     <span class="c">// the raw bytes</span>
+    .digest('hex')
+  if (expected !== req.headers['x-razorpay-signature']) return res.sendStatus(400)
+  <span class="c">// then: deduplicate → check state → check amount → update</span>
+  res.sendStatus(200)
+})</code></pre>
+    <p><b>Memory line: verify, then deduplicate, then act.</b></p>
+
+    <div class="say">
+      <span class="lab">Say this &mdash; about 40 seconds</span>
+      <p>"When a payment finishes, two things come back. The user's browser returns to our success page, and
+      separately, Razorpay calls our server with a webhook. We only trust the webhook. The browser can be closed,
+      lose signal, or someone can just type the success URL. So the browser only shows a success screen &mdash; the
+      webhook is what actually marks the order as paid."</p>
+      <p>"Because the webhook URL is public, we protect it in order. First, verify Razorpay's signature on the raw
+      body &mdash; it has to be the raw body, because parsing and re-serialising the JSON changes the bytes and breaks
+      the signature. Second, deduplicate: we store the event ID with a unique index, so if Razorpay retries, the
+      second insert fails and nothing happens twice. Third, we only update the order if it's still in the state we
+      expect, checked inside the same update. Fourth, we compare the amount &mdash; a mismatch gets flagged, not
+      credited. And we reply 200 quickly, because otherwise Razorpay times out and retries."</p>
+      <p>"The short version: verify, then deduplicate, then act."</p>
+    </div>
+    <p class="fu">Then <b>stop</b>. Let them pick a point to dig into.</p>
+
+    <p><b>Likely follow-up questions</b></p>
+    <ul>
+      <li><b>"What if the webhook never arrives?"</b> &mdash; "The order stays pending. A background job can ask
+      Razorpay's API for the payment status and fix it. We never mark it paid just because the browser said so."</li>
+      <li><b>"What if the webhook arrives before the browser comes back?"</b> &mdash; "That's fine, and it's normal.
+      The webhook already marked it paid. The success page just reads the order status from our server."</li>
+      <li><b>"Why a unique index instead of checking 'have I seen this ID?' first?"</b> &mdash; "If two copies arrive
+      at the same moment, both checks could say 'not seen yet' and both would run. With a unique index the
+      <b>database</b> guarantees only one insert wins &mdash; same idea as the wallet race fix: let the database
+      decide."</li>
+      <li><b>"Why exempt it from rate limiting?"</b> &mdash; "Razorpay retries from its own servers. If our rate
+      limiter blocks those retries, we'd lose real payment events because of our own protection."</li>
+    </ul>
+    <p class="fu"><b>Check before you say it:</b> only claim the checks your code really does &mdash; especially the
+    amount check and the rate-limit exemption. For any it doesn't do, say "I'd add&hellip;" instead.</p>
     <p class="fu"><b>If they ask about adding Stripe:</b> payments sit behind one interface &mdash; create
     payment, verify webhook, refund. Razorpay is one implementation, Stripe would be a second, chosen by
     configuration. The escrow and ledger code would not change.</p>
