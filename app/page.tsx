@@ -12,10 +12,9 @@ export default function Home() {
         <p className="eyebrow">Mirza Arafat Baig · full-stack engineer</p>
         <h1>Everything you need, in one place.</h1>
         <p className="sub">
-          Your introduction and both projects in your own words, {stats.answered} answered questions
-          across the MERN stack, PostgreSQL, Redis, TypeScript, security and system design, and every
-          problem worth practising with links out to LeetCode and GeeksforGeeks. Listen to any
-          answer, or hide it and test yourself.
+          Your introduction and all three projects in your own words, {stats.answered} answered
+          questions across the MERN stack, PostgreSQL, Redis, TypeScript, security and system design,
+          and every problem worth practising. Hide any answer and test yourself with practice mode.
         </p>
       </div>
 

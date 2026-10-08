@@ -1,0 +1,92 @@
+  <p class="lede">The back-end half of the coding round &mdash; Node and Express, usually "write me a small
+  API" with an array instead of a database. <b>Questions only.</b> Build each one and run it.</p>
+
+  <div class="warnbox">
+    <span class="lab">What they are actually grading</span>
+    <p><b>Status codes.</b> 201 for created, 404 when missing, 400 for bad input, 409 for a conflict, 204 for
+    a delete with no body. Returning 200 for everything is the giveaway.</p>
+    <p><b>Validation before you write.</b> Check the body, and cap anything the client controls &mdash; a
+    page size with no limit is an outage waiting to happen.</p>
+    <p><b>Errors in one place.</b> One error handler at the end, not a try/catch copy-pasted into every
+    route.</p>
+  </div>
+
+  <h4>Build an endpoint</h4>
+
+  <ol class="qonly">
+    <li><span class="qt">A CRUD API for users held in an array &mdash; list, read one, create, update,
+      delete</span></li>
+    <li><span class="qt">Add pagination to the list endpoint &mdash; page and limit, returning the total
+      count</span></li>
+    <li><span class="qt">Add filtering and sorting by query parameters, safely</span></li>
+    <li><span class="qt">Reject a duplicate email on create &mdash; and pick the right status code</span></li>
+    <li><span class="qt">An endpoint that calls another API and returns a reshaped version of the
+      response</span></li>
+    <li><span class="qt">A file upload endpoint</span></li>
+    <li><span class="qt">A health check endpoint &mdash; and say what it should actually check</span></li>
+  </ol>
+
+  <h4>Middleware</h4>
+
+  <ol class="qonly">
+    <li><span class="qt">A logger that prints the method, the path and how long the response took</span></li>
+    <li><span class="qt">Auth middleware that verifies a token and attaches the user to the
+      request</span></li>
+    <li><span class="qt">A role check &mdash; admin only. When is it 401 and when is it 403?</span></li>
+    <li><span class="qt">One error handler that turns thrown errors into responses</span></li>
+    <li><span class="qt">An async route throws and the request hangs forever. Why, and how do you fix
+      it?</span></li>
+    <li><span class="qt">Validate the request body before the handler runs</span></li>
+    <li><span class="qt">A rate limiter &mdash; then say what breaks when you run two servers</span></li>
+    <li><span class="qt">Fix a CORS error without allowing every origin</span></li>
+  </ol>
+
+  <h4>Async work</h4>
+
+  <ol class="qonly">
+    <li><span class="qt">Fetch 50 records in parallel, then again with only 5 in flight at a time</span></li>
+    <li><span class="qt">Retry a failing call with a longer wait after each attempt</span></li>
+    <li><span class="qt">Give a promise a timeout, so a hung request cannot block forever</span></li>
+    <li><span class="qt">Make sure a retried job cannot send the same email twice</span></li>
+    <li><span class="qt">Handle a double-submitted POST so it does not create two records</span></li>
+  </ol>
+
+  <h4>Files and streams</h4>
+
+  <ol class="qonly">
+    <li><span class="qt">Count the lines in a 2 GB file without loading it into memory</span></li>
+    <li><span class="qt">Send a large file to the client without buffering it first</span></li>
+    <li><span class="qt">Read a CSV and turn it into JSON</span></li>
+  </ol>
+
+  <h4>Process and performance</h4>
+
+  <ol class="qonly">
+    <li><span class="qt">The API is slow under load. What is blocking the event loop, and how would you find
+      out?</span></li>
+    <li><span class="qt">Shut the server down on SIGTERM without dropping in-flight requests</span></li>
+    <li><span class="qt">Use more than one CPU core</span></li>
+    <li><span class="qt">An in-memory cache with an expiry time</span></li>
+  </ol>
+
+  <h4>What they ask while you are coding</h4>
+
+  <ol class="qonly">
+    <li><span class="qt">What does express.json() do, and what breaks if you forget it?</span></li>
+    <li><span class="qt">Why 201 and not 200? When would you return 204?</span></li>
+    <li><span class="qt">Why is 401 different from 403?</span></li>
+    <li><span class="qt">Where does validation belong &mdash; the route, middleware, or the service?</span></li>
+    <li><span class="qt">Why does req.params.id not match your stored id?</span></li>
+    <li><span class="qt">What happens if two requests update the same record at the same time?</span></li>
+    <li><span class="qt">How would you test this endpoint?</span></li>
+    <li><span class="qt">PUT or PATCH &mdash; which did you just write, and what is the difference?</span></li>
+  </ol>
+
+  <div class="warnbox">
+    <span class="lab">How to practise these</span>
+    <p>Build each one and hit it with <code>curl</code> or Postman, including the failure cases &mdash; a
+    missing field, a bad id, a body that is not JSON. The error paths are where these interviews are
+    decided.</p>
+    <p>Then answer the eight questions above out loud about the endpoint you just wrote. If you cannot say
+    why you returned the status code you returned, you have not finished.</p>
+  </div>

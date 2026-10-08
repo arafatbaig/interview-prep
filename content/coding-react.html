@@ -1,0 +1,111 @@
+  <p class="lede">Build-a-component tasks: the React half of the coding round. <b>Questions only</b> &mdash;
+  these are things to build, not snippets to read, and the practice is worth far more than the reading.</p>
+
+
+  <div class="warnbox">
+    <span class="lab">Use a React sandbox, not a plain compiler</span>
+    <p>A React component pasted into a plain JavaScript compiler prints nothing. There is no browser, no DOM
+    and nothing calling your function &mdash; JSX is not JavaScript until a build step turns it into
+    JavaScript.</p>
+    <p>Use <b>CodeSandbox</b>, <b>StackBlitz</b> or the official <b>React Playground</b>. Those give you a
+    rendered page, which is the only way to tell whether a component works.</p>
+    <p>The plain JavaScript and Node sections are section <i>do</i> run in an ordinary
+    compiler. It is only the React ones that need a browser.</p>
+  </div>
+
+  <div class="warnbox">
+    <span class="lab">The three things that lose marks</span>
+    <p><b>Mutating state.</b> <code>items.push(x); setItems(items)</code> often will not re-render, because
+    it is the same array reference. Always build a new one.</p>
+    <p><b>Index as a key.</b> Fine for a static list, wrong the moment items can be removed or reordered
+    &mdash; React matches the wrong element and your input values jump rows.</p>
+    <p><b>No cleanup.</b> Every <code>setInterval</code>, subscription and fetch in an effect needs a return
+    function. Say "and I'll clean this up" as you type the effect.</p>
+  </div>
+
+  <h4>Fetch and show data</h4>
+
+  <p>The most common family, and the one you were asked. Almost all of these are the same component with one
+  thing added, so build the first properly and the rest are small steps.</p>
+
+  <ol class="qonly">
+    <li><span class="qt">Fetch users and show name and email in a table</span></li>
+    <li><span class="qt">Fetch users and add a search box that filters by name</span></li>
+    <li><span class="qt">Fetch data and sort it A&ndash;Z, with a button to flip the order</span></li>
+    <li><span class="qt">Show a loading message while fetching, and an error message if it fails</span></li>
+    <li><span class="qt">Fetch a list, then click one item to show its details</span></li>
+    <li><span class="qt">Pagination &mdash; five items per page, with Next and Previous buttons</span></li>
+    <li><span class="qt">A "Load more" button that fetches the next set of items</span></li>
+    <li><span class="qt">Search as you type, calling the API as the user types &mdash; debounced</span></li>
+    <li><span class="qt">A dropdown filter, for example showing only users from one city</span></li>
+  </ol>
+
+  <h4>State basics</h4>
+
+  <p>Quick ones, usually a warm-up before the real task. Getting one of these wrong is the fastest way to
+  lose an interview you were going to pass.</p>
+
+  <ol class="qonly">
+    <li><span class="qt">Counter with plus, minus and reset &mdash; and it must not go below zero</span></li>
+    <li><span class="qt">Todo list &mdash; add, delete, mark as done</span></li>
+    <li><span class="qt">Show and hide a block of text with one button</span></li>
+    <li><span class="qt">An input that shows what you type, live, underneath it</span></li>
+    <li><span class="qt">Character counter for a text box, with a maximum length</span></li>
+    <li><span class="qt">Dark and light mode toggle</span></li>
+  </ol>
+
+  <h4>Forms</h4>
+
+  <ol class="qonly">
+    <li><span class="qt">Login form with validation &mdash; empty fields, email format, password
+      length</span></li>
+    <li><span class="qt">Signup form that shows an error message under each field</span></li>
+    <li><span class="qt">A form that adds items to a list below it on submit</span></li>
+  </ol>
+
+  <h4>UI components</h4>
+
+  <p>This is the band asked at three to four years. Any one of them is a realistic forty-minute task.</p>
+
+  <ol class="qonly">
+    <li><span class="qt">Tabs &mdash; click a tab to show its content</span></li>
+    <li><span class="qt">Accordion or FAQ &mdash; click a question to open its answer</span></li>
+    <li><span class="qt">Modal or popup that opens and closes</span></li>
+    <li><span class="qt">Star rating component &mdash; click one to five stars</span></li>
+    <li><span class="qt">Image carousel or slider with next and previous buttons</span></li>
+    <li><span class="qt">Progress bar that fills up</span></li>
+    <li><span class="qt">Stopwatch or countdown timer with start, pause and reset</span></li>
+    <li><span class="qt">Autocomplete or typeahead search with suggestions</span></li>
+    <li><span class="qt">Nested comments, or a folder tree that expands and collapses</span></li>
+    <li><span class="qt">Infinite scroll &mdash; load more when you reach the bottom</span></li>
+  </ol>
+
+  <h4>Reusable hooks</h4>
+
+  <ol class="qonly">
+    <li><span class="qt">Write a useLocalStorage hook</span></li>
+  </ol>
+
+  <h4>What they ask while you are coding</h4>
+
+  <p>These come at you about the code you just wrote, usually mid-task. They matter as much as finishing
+  &mdash; plenty of people build the component and then cannot explain it.</p>
+
+  <ol class="qonly">
+    <li><span class="qt">Why did you use useEffect here? What does the empty array mean?</span></li>
+    <li><span class="qt">Why do we need a key? Why not use the array index?</span></li>
+    <li><span class="qt">What happens if the API fails?</span></li>
+    <li><span class="qt">How would you stop extra API calls when the user types fast?</span></li>
+    <li><span class="qt">How would you make this a reusable custom hook?</span></li>
+    <li><span class="qt">Why does this component re-render? How would you stop extra re-renders?</span></li>
+    <li><span class="qt">What is the difference between useMemo and useCallback?</span></li>
+  </ol>
+
+  <div class="warnbox">
+    <span class="lab">How to practise these</span>
+    <p>Build each one <b>without looking anything up first</b>, then look up only what you got stuck on. The
+    stuck part is the thing the interviewer will find.</p>
+    <p>Then say your answer out loud to the seven questions above, about the component you just built. If you
+    cannot explain why your <code>useEffect</code> has the dependencies it has, you have not finished the
+    exercise.</p>
+  </div>

@@ -1,0 +1,90 @@
+  <p class="lede">The coding round where they paste a link to an online compiler and watch you type. Plain
+  JavaScript &mdash; no framework, no browser. <b>Questions only.</b> Solve each one in the compiler before
+  you look anything up.</p>
+
+  <div class="warnbox">
+    <span class="lab">How this round actually goes</span>
+    <p><b>Say what you are about to do before you type it.</b> Silence reads as being stuck. "I'll parse it
+    with the URL object rather than a regex, then handle the empty case" is worth more than the code.</p>
+    <p><b>Run it early.</b> Write five lines, run them, print something. An interviewer watching you type
+    forty lines without running is watching you build a bug.</p>
+    <p><b>Handle the empty case out loud.</b> Almost every one of these problems is really a test of whether
+    you check for missing input.</p>
+  </div>
+
+  <h4>The URL problem &mdash; get the username from a link</h4>
+
+  <p>This is the one you were asked. It looks trivial, and the whole point is the follow-ups. Solve the
+  first, then each variant is a small change.</p>
+
+  <ol class="qonly">
+    <li><span class="qt">Given a profile link, return the username</span></li>
+    <li><span class="qt">Make it work when the link has a trailing slash, a query string or a hash</span></li>
+    <li><span class="qt">Make it work when there is no protocol &mdash; "github.com/username"</span></li>
+    <li><span class="qt">Return null instead of throwing when the input is empty, null or not a URL</span></li>
+    <li><span class="qt">The username is the last part of the path, not the first</span></li>
+    <li><span class="qt">The username is in the query string &mdash; "?username=arafat"</span></li>
+    <li><span class="qt">It is an @handle, like medium.com/@username/post-title</span></li>
+    <li><span class="qt">It is the subdomain, like username.github.io</span></li>
+    <li><span class="qt">Do it again with a regex instead &mdash; and say which you would ship</span></li>
+    <li><span class="qt">List the cases you would test it with</span></li>
+  </ol>
+
+  <h4>What does this print?</h4>
+
+  <p>They paste a snippet and ask you to predict the output before running it. Each one is testing a single
+  idea.</p>
+
+  <ol class="qonly">
+    <li><span class="qt">A setTimeout inside a loop &mdash; what does it print with var, and what with let?
+      Why?</span></li>
+    <li><span class="qt">In what order do synchronous code, setTimeout, a resolved promise and
+      process.nextTick run?</span></li>
+    <li><span class="qt">Why is awaiting inside a for loop slower than Promise.all &mdash; and when is the
+      loop still the right answer?</span></li>
+    <li><span class="qt">Promise.all versus Promise.allSettled &mdash; what happens to the successful
+      results when one fails?</span></li>
+    <li><span class="qt">What is "this" in a normal function versus an arrow function on an object? What
+      happens when you pull the method off the object?</span></li>
+  </ol>
+
+  <h4>Implement this</h4>
+
+  <p>Short functions written from scratch. Each is a concept in a practical costume &mdash; closures, or
+  recursion, or how promises actually work.</p>
+
+  <ol class="qonly">
+    <li><span class="qt">Implement debounce</span></li>
+    <li><span class="qt">Implement throttle &mdash; and explain how it differs from debounce</span></li>
+    <li><span class="qt">Implement a deep flatten, to any depth</span></li>
+    <li><span class="qt">Implement memoize &mdash; and say what breaks when you use JSON.stringify as the
+      cache key</span></li>
+    <li><span class="qt">Implement curry, so add(1)(2)(3) and add(1,2)(3) both work</span></li>
+    <li><span class="qt">Implement a deep clone &mdash; and say why JSON.parse(JSON.stringify(x)) is
+      wrong</span></li>
+    <li><span class="qt">Implement groupBy</span></li>
+    <li><span class="qt">Implement chunk &mdash; split an array into groups of n</span></li>
+    <li><span class="qt">Implement uniqueBy &mdash; remove duplicates by a key</span></li>
+    <li><span class="qt">Run 500 tasks with only 5 running at a time</span></li>
+    <li><span class="qt">Retry a failing call, waiting longer after each failure</span></li>
+    <li><span class="qt">Implement an EventEmitter with on, off, once and emit</span></li>
+    <li><span class="qt">Turn a callback-style function into one that returns a promise</span></li>
+  </ol>
+
+  <h3>If you get stuck in the round</h3>
+
+  <div class="warnbox">
+    <span class="lab">Four sentences that buy you time honestly</span>
+    <p><b>"Let me say my approach first and you can stop me if it's the wrong direction."</b> Turns silence
+    into collaboration, and often they just tell you the answer.</p>
+    <p><b>"I'll write the brute-force version first and then improve it."</b> Working beats elegant. You
+    cannot optimise a blank screen.</p>
+    <p><b>"Can I check an assumption &mdash; can this input be empty or null?"</b> Always a good question, and
+    it is frequently the thing being tested.</p>
+    <p><b>"I know this exists as a built-in, but I'll write it out since you asked."</b> Shows you know the
+    real-world answer and are still doing the exercise.</p>
+  </div>
+
+  <p>And if you genuinely do not know: say what you would look up and what you would expect to find. "I'd
+  check whether URL exposes the host separately from the path, because I think it does" is an acceptable
+  answer. Guessing confidently is not.</p>

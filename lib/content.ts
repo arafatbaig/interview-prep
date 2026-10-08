@@ -46,7 +46,7 @@ export const BOOKS: {
     title: 'The Interview Book',
     short: 'Interview',
     tagline:
-      'Your introduction and both projects in your own words, plus 363 answered questions across the MERN stack, PostgreSQL, Redis, TypeScript, security and system design.',
+      'Your introduction and all three projects in your own words, plus every skill question with its answer -- MERN, system design, security and the questions this JD will ask.',
     accent: '#0B5D6B',
   },
   {
@@ -54,7 +54,7 @@ export const BOOKS: {
     title: 'DSA Problems',
     short: 'DSA',
     tagline:
-      '52 problems grouped by pattern, each linking to the problem on LeetCode and a GeeksforGeeks explanation. Solve first, read second.',
+      '52 LeetCode problems grouped by pattern, plus the live-compiler coding round split into JavaScript, React and Node. Questions only -- solve them yourself.',
     accent: '#7A4E9B',
   },
 ];
