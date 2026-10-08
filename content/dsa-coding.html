@@ -1,6 +1,7 @@
   <p class="lede">The coding round where they paste a link to an online compiler and watch you type. Not
-  LeetCode &mdash; small practical JavaScript, React components and Node endpoints. Every problem here has a
-  working solution you can run, and the follow-up they ask next.</p>
+  LeetCode &mdash; small practical JavaScript, React components and Node endpoints. The JavaScript and Node problems
+  come with a working solution you can run. The React ones are questions only &mdash; build those
+  yourself in a sandbox.</p>
 
   <div class="warnbox">
     <span class="lab">How this round actually goes</span>
@@ -548,9 +549,20 @@ const text = await readFile('notes.txt', 'utf8');</code></pre>
 
   <h3>React &mdash; build this component</h3>
 
-  <p>They share a sandbox and ask for a small component. These come up over and over, and the grading is
-  mostly about three things: are you mutating state, did you clean up your effect, and do your keys make
-  sense.</p>
+  <p><b>Questions only, no solutions.</b> These are tasks to build, not snippets to read, and the practice is
+  worth more than the reading. Work through them in a sandbox and check your own answer against what
+  actually renders.</p>
+
+  <div class="warnbox">
+    <span class="lab">Use a React sandbox, not a plain compiler</span>
+    <p>A React component pasted into a plain JavaScript compiler prints nothing. There is no browser, no DOM
+    and nothing calling your function &mdash; JSX is not JavaScript until a build step turns it into
+    JavaScript.</p>
+    <p>Use <b>CodeSandbox</b>, <b>StackBlitz</b> or the official <b>React Playground</b>. Those give you a
+    rendered page, which is the only way to tell whether a component works.</p>
+    <p>The plain JavaScript and Node problems in the other parts of this section <i>do</i> run in an ordinary
+    compiler. It is only the React ones that need a browser.</p>
+  </div>
 
   <div class="warnbox">
     <span class="lab">The three things that lose marks</span>
@@ -562,292 +574,92 @@ const text = await readFile('notes.txt', 'utf8');</code></pre>
     function. Say "and I'll clean this up" as you type the effect.</p>
   </div>
 
-  <div class="qa">
-    <p class="q">Build a todo list &mdash; add, toggle, delete.</p>
-    <p>The warm-up. What they are watching for is that every update produces a <b>new</b> array rather than
-    editing the old one.</p>
-<pre><code>function TodoList() {
-  const [todos, setTodos] = useState([]);
-  const [text, setText] = useState('');
+  <h4>Fetch and show data</h4>
 
-  const add = (e) =&gt; {
-    e.preventDefault();
-    const value = text.trim();
-    if (!value) return;  // guard the empty case
-    setTodos(prev =&gt; [...prev, { id: crypto.randomUUID(), value, done: false }]);
-    setText('');
-  };
+  <p>The most common family, and the one you were asked. Almost all of these are the same component with one
+  thing added, so build the first properly and the rest are small steps.</p>
 
-  const toggle = (id) =&gt;
-    setTodos(prev =&gt; prev.map(t =&gt; (t.id === id ? { ...t, done: !t.done } : t)));
+  <ol class="qonly">
+    <li><span class="qt">Fetch users and show name and email in a table</span></li>
+    <li><span class="qt">Fetch users and add a search box that filters by name</span></li>
+    <li><span class="qt">Fetch data and sort it A&ndash;Z, with a button to flip the order</span></li>
+    <li><span class="qt">Show a loading message while fetching, and an error message if it fails</span></li>
+    <li><span class="qt">Fetch a list, then click one item to show its details</span></li>
+    <li><span class="qt">Pagination &mdash; five items per page, with Next and Previous buttons</span></li>
+    <li><span class="qt">A "Load more" button that fetches the next set of items</span></li>
+    <li><span class="qt">Search as you type, calling the API as the user types &mdash; debounced</span></li>
+    <li><span class="qt">A dropdown filter, for example showing only users from one city</span></li>
+  </ol>
 
-  const remove = (id) =&gt;
-    setTodos(prev =&gt; prev.filter(t =&gt; t.id !== id));
+  <h4>State basics</h4>
 
-  return (
-    &lt;&gt;
-      &lt;form onSubmit={add}&gt;
-        &lt;input value={text} onChange={e =&gt; setText(e.target.value)} /&gt;
-        &lt;button type="submit"&gt;Add&lt;/button&gt;
-      &lt;/form&gt;
+  <p>Quick ones, usually a warm-up before the real task. Getting one of these wrong is the fastest way to
+  lose an interview you were going to pass.</p>
 
-      &lt;ul&gt;
-        {todos.map(todo =&gt; (
-          &lt;li key={todo.id}&gt;
-            &lt;input type="checkbox" checked={todo.done}
-                   onChange={() =&gt; toggle(todo.id)} /&gt;
-            &lt;span style={{ textDecoration: todo.done ? 'line-through' : 'none' }}&gt;
-              {todo.value}
-            &lt;/span&gt;
-            &lt;button onClick={() =&gt; remove(todo.id)}&gt;delete&lt;/button&gt;
-          &lt;/li&gt;
-        ))}
-      &lt;/ul&gt;
-    &lt;/&gt;
-  );
-}</code></pre>
-    <div class="say">
-      <span class="lab">Say these three things while you type</span>
-      <p>"I'm using the updater form &mdash; <code>setTodos(prev =&gt; ...)</code> &mdash; rather than reading
-      <code>todos</code> directly, because if two updates happen in the same tick the second would otherwise
-      overwrite the first."</p>
-      <p>"The key is the todo's id, not the index. With an index, deleting the first item makes React reuse the
-      wrong DOM node and checkbox state jumps to the wrong row."</p>
-      <p>"The form is a form with onSubmit rather than a button with onClick, so Enter works."</p>
-    </div>
+  <ol class="qonly">
+    <li><span class="qt">Counter with plus, minus and reset &mdash; and it must not go below zero</span></li>
+    <li><span class="qt">Todo list &mdash; add, delete, mark as done</span></li>
+    <li><span class="qt">Show and hide a block of text with one button</span></li>
+    <li><span class="qt">An input that shows what you type, live, underneath it</span></li>
+    <li><span class="qt">Character counter for a text box, with a maximum length</span></li>
+    <li><span class="qt">Dark and light mode toggle</span></li>
+  </ol>
+
+  <h4>Forms</h4>
+
+  <ol class="qonly">
+    <li><span class="qt">Login form with validation &mdash; empty fields, email format, password
+      length</span></li>
+    <li><span class="qt">Signup form that shows an error message under each field</span></li>
+    <li><span class="qt">A form that adds items to a list below it on submit</span></li>
+  </ol>
+
+  <h4>UI components</h4>
+
+  <p>This is the band asked at three to four years. Any one of them is a realistic forty-minute task.</p>
+
+  <ol class="qonly">
+    <li><span class="qt">Tabs &mdash; click a tab to show its content</span></li>
+    <li><span class="qt">Accordion or FAQ &mdash; click a question to open its answer</span></li>
+    <li><span class="qt">Modal or popup that opens and closes</span></li>
+    <li><span class="qt">Star rating component &mdash; click one to five stars</span></li>
+    <li><span class="qt">Image carousel or slider with next and previous buttons</span></li>
+    <li><span class="qt">Progress bar that fills up</span></li>
+    <li><span class="qt">Stopwatch or countdown timer with start, pause and reset</span></li>
+    <li><span class="qt">Autocomplete or typeahead search with suggestions</span></li>
+    <li><span class="qt">Nested comments, or a folder tree that expands and collapses</span></li>
+    <li><span class="qt">Infinite scroll &mdash; load more when you reach the bottom</span></li>
+  </ol>
+
+  <h4>Reusable hooks</h4>
+
+  <ol class="qonly">
+    <li><span class="qt">Write a useLocalStorage hook</span></li>
+  </ol>
+
+  <h4>What they ask while you are coding</h4>
+
+  <p>These come at you about the code you just wrote, usually mid-task. They matter as much as finishing
+  &mdash; plenty of people build the component and then cannot explain it.</p>
+
+  <ol class="qonly">
+    <li><span class="qt">Why did you use useEffect here? What does the empty array mean?</span></li>
+    <li><span class="qt">Why do we need a key? Why not use the array index?</span></li>
+    <li><span class="qt">What happens if the API fails?</span></li>
+    <li><span class="qt">How would you stop extra API calls when the user types fast?</span></li>
+    <li><span class="qt">How would you make this a reusable custom hook?</span></li>
+    <li><span class="qt">Why does this component re-render? How would you stop extra re-renders?</span></li>
+    <li><span class="qt">What is the difference between useMemo and useCallback?</span></li>
+  </ol>
+
+  <div class="warnbox">
+    <span class="lab">How to practise these</span>
+    <p>Build each one <b>without looking anything up first</b>, then look up only what you got stuck on. The
+    stuck part is the thing the interviewer will find.</p>
+    <p>Then say your answer out loud to the seven questions above, about the component you just built. If you
+    cannot explain why your <code>useEffect</code> has the dependencies it has, you have not finished the
+    exercise.</p>
   </div>
-
-  <div class="qa">
-    <p class="q">Fetch and display a list, with loading and error states.</p>
-    <p>The single most common React coding task, and the one where cleanup matters. Two bugs they are looking
-    for: no cleanup, so a response arriving after the component unmounts sets state on nothing; and a stale
-    response from a previous id overwriting the current one.</p>
-<pre><code>function UserList({ query }) {
-  const [users, setUsers]     = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError]     = useState(null);
-
-  useEffect(() =&gt; {
-    const controller = new AbortController();
-
-    setLoading(true);
-    setError(null);
-
-    fetch(`/api/users?q=${encodeURIComponent(query)}`, { signal: controller.signal })
-      .then(res =&gt; {
-        if (!res.ok) throw new Error(`Request failed: ${res.status}`);
-        return res.json();
-      })
-      .then(data =&gt; { setUsers(data); setLoading(false); })
-      .catch(err =&gt; {
-        if (err.name === 'AbortError') return;  // we cancelled it, not an error
-        setError(err.message);
-        setLoading(false);
-      });
-
-    return () =&gt; controller.abort();  // cleanup
-  }, [query]);
-
-  if (loading) return &lt;p&gt;Loading…&lt;/p&gt;;
-  if (error)   return &lt;p role="alert"&gt;{error}&lt;/p&gt;;
-  if (!users.length) return &lt;p&gt;No users found.&lt;/p&gt;;
-
-  return &lt;ul&gt;{users.map(u =&gt; &lt;li key={u.id}&gt;{u.name}&lt;/li&gt;)}&lt;/ul&gt;;
-}</code></pre>
-    <p class="fu"><b>Three points worth saying out loud.</b> <code>fetch</code> does not reject on a 404 or a
-    500 &mdash; it only rejects on a network failure &mdash; so you have to check <code>res.ok</code>
-    yourself. The cleanup aborts the in-flight request, which handles both unmount and a fast-changing query.
-    And the empty result gets its own branch, because an empty list and a failure are different things to a
-    user.</p>
-    <p class="fu"><b>If they ask what you would really use:</b> TanStack Query, so caching, refetching and
-    request deduplication are not hand-rolled in every component. Writing it by hand once is the exercise;
-    writing it in forty components is the bug.</p>
-  </div>
-
-  <div class="qa">
-    <p class="q">Build a search box that does not fire a request per keystroke.</p>
-    <p>Debouncing, but in React &mdash; and the clean way is a hook, not a debounce call inside the handler.
-    The hook holds a delayed copy of the value and the effect is what the component depends on.</p>
-<pre><code>function useDebounced(value, ms = 400) {
-  const [debounced, setDebounced] = useState(value);
-
-  useEffect(() =&gt; {
-    const timer = setTimeout(() =&gt; setDebounced(value), ms);
-    return () =&gt; clearTimeout(timer);  // the key line: cancels on every keystroke
-  }, [value, ms]);
-
-  return debounced;
-}
-
-function Search() {
-  const [text, setText] = useState('');
-  const query = useDebounced(text, 400);
-
-  useEffect(() =&gt; {
-    if (!query) return;
-    // fires once, 400ms after typing stops
-    fetch(`/api/search?q=${encodeURIComponent(query)}`);
-  }, [query]);
-
-  return &lt;input value={text} onChange={e =&gt; setText(e.target.value)} /&gt;;
-}</code></pre>
-    <p class="fu"><b>Why the cleanup <i>is</i> the debounce.</b> Every keystroke re-runs the effect, and the
-    cleanup from the previous run clears the pending timer. The timer only ever completes if the value stops
-    changing. If you forget the cleanup you have not debounced anything &mdash; you have delayed every
-    keystroke by 400ms.</p>
-    <p class="fu"><b>The input stays controlled by <code>text</code></b>, not by the debounced value &mdash;
-    otherwise typing would feel frozen for 400ms. Two pieces of state on purpose: one for what is on screen,
-    one for what triggers work.</p>
-  </div>
-
-  <div class="qa">
-    <p class="q">Build a stopwatch or countdown.</p>
-    <p>This one is specifically a cleanup test, plus the stale-closure trap.</p>
-<pre><code>function Stopwatch() {
-  const [seconds, setSeconds] = useState(0);
-  const [running, setRunning] = useState(false);
-
-  useEffect(() =&gt; {
-    if (!running) return;
-    const id = setInterval(() =&gt; setSeconds(s =&gt; s + 1), 1000);
-    return () =&gt; clearInterval(id);
-  }, [running]);
-
-  return (
-    &lt;&gt;
-      &lt;p&gt;{seconds}s&lt;/p&gt;
-      &lt;button onClick={() =&gt; setRunning(r =&gt; !r)}&gt;{running ? 'Pause' : 'Start'}&lt;/button&gt;
-      &lt;button onClick={() =&gt; { setRunning(false); setSeconds(0); }}&gt;Reset&lt;/button&gt;
-    &lt;/&gt;
-  );
-}</code></pre>
-    <p class="fu"><b>The trap:</b> <code>setSeconds(seconds + 1)</code> would stick at 1 forever. The interval
-    callback is created once and closes over <code>seconds</code> as it was then &mdash; always 0. The updater
-    form <code>s =&gt; s + 1</code> asks React for the current value instead, so there is nothing stale to
-    capture. This is <i>the</i> stale-closure bug, and naming it by that phrase is worth saying.</p>
-    <p class="fu"><b>If they ask about accuracy:</b> <code>setInterval</code> drifts, because it is not
-    guaranteed to fire on time and the drift accumulates. For a real timer, store the start timestamp and
-    compute elapsed time from <code>Date.now()</code> on each tick.</p>
-  </div>
-
-  <div class="qa">
-    <p class="q">Write a useLocalStorage hook.</p>
-    <p>A favourite, because it has three traps in ten lines: parsing can throw, writing can throw in private
-    mode, and reading storage on every render is wasteful.</p>
-<pre><code>function useLocalStorage(key, initial) {
-  const [value, setValue] = useState(() =&gt; {  // lazy: runs once, not every render
-    try {
-      const raw = localStorage.getItem(key);
-      return raw !== null ? JSON.parse(raw) : initial;
-    } catch {
-      return initial;  // bad JSON, or storage blocked
-    }
-  });
-
-  useEffect(() =&gt; {
-    try {
-      localStorage.setItem(key, JSON.stringify(value));
-    } catch {
-      // private mode / quota exceeded -- not worth crashing the app over
-    }
-  }, [key, value]);
-
-  return [value, setValue];
-}</code></pre>
-    <p class="fu"><b>The function form of useState is the detail.</b> <code>useState(JSON.parse(...))</code>
-    would read and parse storage on <i>every</i> render and throw the result away.
-    <code>useState(() =&gt; ...)</code> runs only on the first render.</p>
-    <p class="fu"><b>If the app is server-rendered:</b> <code>localStorage</code> does not exist on the
-    server, so that initialiser throws during SSR. You either guard with <code>typeof window !==
-    'undefined'</code> or read it in an effect after mount instead.</p>
-  </div>
-
-  <div class="qa">
-    <p class="q">Build a controlled form with validation.</p>
-    <p>Keep one state object and validate on submit. The two things graded are that errors are keyed by field,
-    and that you do not submit an invalid form.</p>
-<pre><code>function SignupForm({ onSubmit }) {
-  const [form, setForm]     = useState({ email: '', password: '' });
-  const [errors, setErrors] = useState({});
-
-  const update = (e) =&gt;
-    setForm(prev =&gt; ({ ...prev, [e.target.name]: e.target.value }));
-
-  const validate = ({ email, password }) =&gt; {
-    const next = {};
-    if (!email.trim())            next.email = 'Email is required';
-    else if (!email.includes('@')) next.email = 'That does not look like an email';
-    if (password.length &lt; 8)      next.password = 'At least 8 characters';
-    return next;
-  };
-
-  const submit = (e) =&gt; {
-    e.preventDefault();
-    const found = validate(form);
-    setErrors(found);
-    if (Object.keys(found).length === 0) onSubmit(form);
-  };
-
-  return (
-    &lt;form onSubmit={submit} noValidate&gt;
-      &lt;input name="email" value={form.email} onChange={update}
-             aria-invalid={!!errors.email} /&gt;
-      {errors.email &amp;&amp; &lt;span role="alert"&gt;{errors.email}&lt;/span&gt;}
-
-      &lt;input name="password" type="password" value={form.password} onChange={update}
-             aria-invalid={!!errors.password} /&gt;
-      {errors.password &amp;&amp; &lt;span role="alert"&gt;{errors.password}&lt;/span&gt;}
-
-      &lt;button type="submit"&gt;Sign up&lt;/button&gt;
-    &lt;/form&gt;
-  );
-}</code></pre>
-    <p class="fu"><b>One <code>update</code> handler for every field</b> &mdash; using
-    <code>[e.target.name]</code> as a computed key &mdash; rather than one handler per input. That is the bit
-    they are checking.</p>
-    <p class="fu"><b>Worth saying:</b> the same validation has to run on the server, because anyone can skip
-    the form entirely. In Workzaa the schema is shared so both sides use one definition.</p>
-  </div>
-
-  <div class="qa">
-    <p class="q">When does memo, useMemo or useCallback actually help?</p>
-    <p>They may hand you a slow list and ask you to fix it. The honest answer first: most of the time these do
-    nothing, because the comparison costs about as much as the render.</p>
-    <p>They help in exactly two situations.</p>
-    <ul>
-      <li><b>An expensive calculation</b> you want to skip when its inputs have not changed &mdash;
-      <code>useMemo</code>.</li>
-      <li><b>A prop passed into a memoised child.</b> A new function or object on every render makes the
-      child's <code>memo</code> useless, because the prop is never equal. <code>useCallback</code> and
-      <code>useMemo</code> keep the reference stable.</li>
-    </ul>
-<pre><code>const Row = memo(function Row({ item, onSelect }) {
-  return &lt;li onClick={() =&gt; onSelect(item.id)}&gt;{item.name}&lt;/li&gt;;
-});
-
-function List({ items, filter }) {
-  // recomputed only when items or filter change
-  const visible = useMemo(
-    () =&gt; items.filter(i =&gt; i.name.includes(filter)),
-    [items, filter]
-  );
-
-  // stable reference, so memo(Row) can actually skip re-rendering
-  const onSelect = useCallback((id) =&gt; console.log(id), []);
-
-  return &lt;ul&gt;{visible.map(i =&gt; &lt;Row key={i.id} item={i} onSelect={onSelect} /&gt;)}&lt;/ul&gt;;
-}</code></pre>
-    <div class="say">
-      <span class="lab">Say this</span>
-      <p>"I'd measure before adding these. The Profiler tells you which component is actually slow, and
-      usually the fix is rendering fewer rows rather than memoising the ones you render."</p>
-      <p>"Where they genuinely matter is a callback passed to a memoised child &mdash; without useCallback
-      the prop is a new function every render, so the memo never hits."</p>
-    </div>
-    <p class="fu"><b>If the list is long, the real fix is virtualisation</b> &mdash; only render the rows on
-    screen. Memoising ten thousand rows is still ten thousand rows.</p>
-  </div>
-
   <h3>Node and Express &mdash; build this endpoint</h3>
 
   <p>Usually "write me a small API" in a sandbox, with an in-memory array instead of a database. The grading
