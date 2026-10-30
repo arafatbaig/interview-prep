@@ -1,14 +1,17 @@
-  <p class="lede">This is the only page you need. Everything on it comes from your resume and your real
-  work. If you know this page, you can handle most interviews. Ignore every other section unless a specific
-  interview needs it.</p>
+  <p class="lede">This is the only page you need. It covers the HR call, all four projects, every tech
+  topic, behavioural questions and the coding round. Every answer is short and comes from your real work.
+  Ignore every other section unless a specific company needs it.</p>
 
   <div class="warnbox">
     <span class="lab">How to use this page</span>
-    <p><b>One part per day. 45 minutes. Out loud.</b> Read one part, close the page, say the answers in your
-    own words. Don't memorise word for word. If you can explain it to a friend, you know it.</p>
-    <p>Day 1: Parts 1 and 2. Day 2: Part 3. Day 3: Parts 4 and 5. Day 4: Part 6. Day 5: Part 7. Day 6: say
-    everything once, quickly. Day 7: rest. Then repeat the week. Keep applying every day alongside this.</p>
-    <p>Missed a day? Just continue from where you stopped. No guilt, no starting over.</p>
+    <p><b>One part a day, about 45 minutes, out loud.</b> Read the part, close the page, say the answers in
+    your own words. Don't memorise word for word. If you can explain it to a friend, you know it.</p>
+    <p>Day 1: Parts 1 and 2. Day 2: Part 3A. Day 3: Part 3B. Day 4: Parts 4 and 5. Day 5: Part 6 (JS, TS,
+    React). Day 6: Part 6 (the rest). Day 7: Parts 7 and 8. Day 8: rest. Then go round again, faster.</p>
+    <p>Missed a day? Continue from where you stopped. No guilt, no starting over. Keep applying every day
+    alongside this.</p>
+    <p><b>Interview tomorrow?</b> Read only Part 1, Part 2, the bold "if you read nothing else" lines, and
+    Part 9.</p>
   </div>
 
   <h3>Part 1. Introduce yourself (45 seconds)</h3>
@@ -24,107 +27,217 @@
     using n8n, Gemini and a Node API."</p>
     <p>"That's roughly it."</p>
   </div>
-  <p class="fu"><b>Then stop.</b> They will pick payments, deployment or the AI agent. All three are below.</p>
+  <p class="fu"><b>Then stop.</b> Don't list technologies. They will pick payments, deployment or the AI
+  agent, and all three are below.</p>
 
-  <h3>Part 2. The HR questions</h3>
+  <h3>Part 2. The HR and screening questions</h3>
 
-  <div class="qa">
-    <p class="q">What have you been doing since March?</p>
-    <div class="say">
-      <span class="lab">Say this, then stop talking</span>
-      <p>"I've been building ClinicPulse, a WhatsApp AI agent for clinics. It handles bookings, cancellations
-      and FAQs in English and Hindi. Now I'm looking for a full time role in a team."</p>
-    </div>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Question</th><th>Say this</th></tr></thead>
+    <tbody>
+      <tr><td><b>What have you done since March?</b></td><td>"I've been building ClinicPulse, a WhatsApp AI
+        agent for clinics. It handles bookings, cancellations and FAQs in English and Hindi. Now I want a full
+        time role in a team." Then stop talking.</td></tr>
+      <tr><td><b>Why did you leave Alchemy?</b></td><td>Pick the true one: "I'd been there three years and
+        wanted bigger problems." or "The project I was on wrapped up in March." Two sentences. Never
+        criticise them.</td></tr>
+      <tr><td><b>Notice period?</b></td><td>"I can join immediately."</td></tr>
+      <tr><td><b>Expected CTC?</b></td><td>"What range is the role budgeted at?" If they insist: "[X] to [Y]
+        lakhs, flexible for the right role." Write X (your lowest) and Y (X plus 20%) on paper now.</td></tr>
+      <tr><td><b>Current / last CTC?</b></td><td>Your real last salary at Alchemy. Never inflate it; payslips
+        get checked.</td></tr>
+      <tr><td><b>Why should we hire you?</b></td><td>"I'm strongest where mistakes are expensive, like
+        payments. I built escrow with Razorpay, made the webhooks safe against retries, and fixed a race that
+        let money be spent twice. And I can work across the whole stack, from React to deployment."</td></tr>
+      <tr><td><b>Your strength?</b></td><td>"Getting the tricky parts right: payments, auth, race conditions.
+        I like finding why something breaks, not just patching it."</td></tr>
+      <tr><td><b>Your weakness?</b></td><td>"I used to want everything perfect before showing it. Now I share
+        early drafts and get feedback sooner." Real, small, already improving.</td></tr>
+      <tr><td><b>Why this company?</b></td><td>Read their website for 5 minutes first. "You're building [their
+        product], and I want to work on [the part that matches you: React, payments, AI]."</td></tr>
+      <tr><td><b>Where in 5 years?</b></td><td>"Senior engineer, owning bigger parts of a product and helping
+        newer developers."</td></tr>
+      <tr><td><b>Interviewing elsewhere?</b></td><td>"Yes, a couple of processes, nothing at offer stage
+        yet." Never say no.</td></tr>
+      <tr><td><b>Comfortable with office / relocation?</b></td><td>Decide your honest answer before the call.
+        If yes, say "Yes" with energy.</td></tr>
+      <tr><td><b>Team size and your role at Alchemy?</b></td><td>Know your real numbers: how many developers,
+        who reviewed your code, how work came to you (tickets, sprints).</td></tr>
+    </tbody>
+  </table>
   </div>
 
-  <div class="qa">
-    <p class="q">Notice period?</p>
-    <div class="say"><span class="lab">Say this</span><p>"I can join immediately."</p></div>
-  </div>
+  <h3>Part 3A. Workzaa: the main story</h3>
 
-  <div class="qa">
-    <p class="q">Expected CTC?</p>
-    <div class="say">
-      <span class="lab">Say this</span>
-      <p>"What range is the role budgeted at?" If they insist: "I'm looking at [X] to [Y] lakhs, flexible for
-      the right role."</p>
-    </div>
-    <p class="fu"><b>Write X and Y on paper now.</b> X is the lowest you would accept. Y is about 20% more.</p>
-  </div>
-
-  <div class="qa">
-    <p class="q">Why did you leave Alchemy?</p>
-    <div class="say">
-      <span class="lab">Say this (pick the one that is true)</span>
-      <p>"I'd been there three years and wanted to work on bigger problems." <i>or</i> "The project I was on
-      wrapped up in March."</p>
-    </div>
-    <p class="fu"><b>Two sentences, never criticise them, never apologise.</b></p>
-  </div>
-
-  <h3>Part 3. Workzaa: your main project</h3>
+  <p><b>If you read nothing else in Part 3:</b> the pitch, the architecture, how a payment is confirmed, the
+  wallet race, state management and deployment.</p>
 
   <div class="qa">
     <p class="q">Tell me about Workzaa.</p>
     <div class="say">
       <span class="lab">Say this</span>
-      <p>"Workzaa is a marketplace where brands hire creators. The brand pays upfront, we hold the money in
-      escrow, and it's released to the creator's wallet when the brand approves the work, or automatically
-      after 7 days."</p>
-      <p>"I built across the stack: a React and TypeScript front end with four areas, the public site, the
-      creator and brand workspaces and the admin console, and the Node and Express API on MongoDB."</p>
+      <p>"A marketplace where brands hire creators. The brand pays upfront, we hold the money in escrow, and
+      the creator is paid when the brand approves the work, or automatically after 7 days. So neither side has
+      to trust the other."</p>
+      <p>"There's a public marketplace, a workspace for brands and for creators, and an admin console. I worked
+      across React and Node, and owned the money side and the deployment."</p>
     </div>
   </div>
 
   <div class="qa">
-    <p class="q">How do payments work? (Story 1: webhooks)</p>
-    <p>Plain words: Razorpay tells our server "payment done" by calling a URL, the webhook. Two dangers. Someone
-    could fake that call, and Razorpay may send the same call twice.</p>
+    <p class="q">Is it live? How many users?</p>
+    <div class="say">
+      <span class="lab">Say this, honestly</span>
+      <p>"It runs on a development server, not production, so no real users yet. What is real is the Razorpay
+      integration, working end to end with verified webhooks. Payouts to bank are the next phase; today money
+      reaches a wallet balance."</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <p class="q">Walk me through the architecture.</p>
+    <p>Follow one action through the system. Don't list boxes.</p>
     <div class="say">
       <span class="lab">Say this</span>
-      <p>"Razorpay notifies us through a webhook. First I verify the signature, an HMAC of the raw request body
-      with our secret, so a fake call is rejected."</p>
-      <p>"Second, Razorpay can retry, so each event ID is stored with a unique index. If the same event comes
-      twice, the second one is ignored. That's idempotency: a retry can never pay twice."</p>
+      <p>"Three parts: a React app, a Node and Express API, and MongoDB. Files go to Cloudflare R2."</p>
+      <p>"Take a brand clicking Approve. React sends the request with the login token. The API checks the
+      token and that this brand owns this order. Then the rule runs: the order must be in the submitted
+      state, we take commission, and the rest goes to the creator's wallet, with a ledger line written
+      together with it."</p>
+      <p>"The code is in layers: route, controller, service, model. The rule lives in the service, so the same
+      rule runs when a brand clicks Approve and when the 7-day auto-approve job runs."</p>
+      <p>"It runs as three Docker containers on one EC2 server behind a Cloudflare Tunnel, and GitHub Actions
+      tests and deploys every merge to main."</p>
     </div>
   </div>
 
   <div class="qa">
-    <p class="q">What was the hardest problem? (Story 2: the wallet race)</p>
-    <p>Plain words: two requests at the same moment both read "balance 100", both think there's enough, and
-    both spend it. The money is spent twice.</p>
+    <p class="q">How does the escrow and commission work?</p>
     <div class="say">
       <span class="lab">Say this</span>
-      <p>"The code read the balance, checked it, then wrote the new balance. Two requests at the same time could
-      both pass the check and spend the same money."</p>
-      <p>"I replaced it with one atomic update: update the wallet only if the balance is at least the amount,
-      and subtract in the same operation. If nothing was updated, the balance wasn't enough. The database does
-      the check and the write together, so the race is gone. Every change is also written to a ledger with the
-      balance before and after."</p>
+      <p>"The brand pays, and we record it as held, money we owe, not revenue. The creator submits, the brand
+      approves, commission comes off and the rest moves to the creator's wallet. 7 days of silence counts as
+      approval. A rejection becomes a dispute that an admin can refund, release or split."</p>
+      <p>"Commission is 10% from each side. The rate is config, and the rate used is saved on the order, so
+      changing it later doesn't rewrite old orders. Every step writes the order state and a ledger line
+      together, so money never moves without a recorded reason."</p>
     </div>
   </div>
 
   <div class="qa">
-    <p class="q">Tell me about deployment. (Story 3)</p>
+    <p class="q">How do you know a payment really succeeded?</p>
+    <p>Plain words: the customer showing you "I paid" on their phone is the browser. The bank's SMS is the
+    webhook. Only trust the bank's SMS.</p>
     <div class="say">
       <span class="lab">Say this</span>
-      <p>"The app runs in Docker Compose on an AWS EC2 server, behind a Cloudflare Tunnel, so the server has no
-      open inbound ports. GitHub Actions runs typecheck, tests and build on every merge, then deploys."</p>
-      <p>"We once had an outage when two builds overlapped and the server ran out of memory. I fixed it by
-      stopping builds from running at the same time."</p>
+      <p>"Two things come back: the browser returns to our success page, and Razorpay calls our webhook. We
+      only trust the webhook. The browser can close or someone can type the success URL."</p>
+      <p>"The webhook URL is public, so we check in order. Verify Razorpay's signature on the raw body, because
+      parsing the JSON changes the bytes. Deduplicate: the event ID has a unique index, so a retry does
+      nothing. Update the order only if it's still in the expected state. Check the amount. Reply 200
+      quickly so Razorpay doesn't keep retrying."</p>
+      <p>"Short version: verify, then deduplicate, then act."</p>
     </div>
+    <p class="fu"><b>"What if the webhook never arrives?"</b> "The order stays pending, and a job can ask
+    Razorpay's API for the status. We never mark it paid because the browser said so."</p>
   </div>
 
   <div class="qa">
-    <p class="q">Anything else you improved?</p>
+    <p class="q">What was the hardest problem? (the wallet race)</p>
+    <p>Plain words: you and a friend share an account with &#8377;1,000 and both withdraw &#8377;1,000 at two
+    ATMs at the same second. Both see enough money, both get cash. That was the bug.</p>
     <div class="say">
-      <span class="lab">Pick one</span>
-      <p><b>Uploads:</b> "Files were stored as base64 inside MongoDB. I moved them to Cloudflare R2 with
-      presigned URLs, so the browser uploads straight to storage. Smaller payloads, smaller database."</p>
-      <p><b>Auth:</b> "I moved login from Supabase to our own JWT, with short access tokens and refresh tokens,
-      without logging existing users out."</p>
+      <span class="lab">Say this</span>
+      <p>"The code read the balance, checked it, then wrote the new balance, in three steps. Two requests at the
+      same moment both passed the check and both spent the money."</p>
+      <p>"I moved the check into the update: subtract only if the balance is at least the amount. The database
+      does it as one operation, so only one request wins. If zero records changed, it's 'not enough balance'.
+      Every change also writes a ledger line, and tests check the balance never goes negative."</p>
+      <p>"The lesson: when two requests can touch the same data, let the database decide."</p>
+    </div>
+    <p class="fu"><b>"Why not a transaction?"</b> "For one document, a conditional update is simpler and
+    faster. I'd use a transaction when several documents must change together. In MongoDB that needs a
+    replica set." <b>"How did you test it?"</b> "Fire two withdrawals together with Promise.all and check
+    exactly one succeeds."</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you store money?</p>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"As whole paise, an integer, with the currency code. &#8377;250.50 is 25050. Never a float, because
+      0.1 can't be stored exactly and totals drift. It started as decimals and I migrated it, which is a
+      decision I'd now take from day one."</p>
     </div>
   </div>
+
+  <h3>Part 3B. Workzaa: the follow-ups</h3>
+
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Question</th><th>Say this</th></tr></thead>
+    <tbody>
+      <tr><td><b>How do you manage state in React?</b></td><td>"Two kinds. Server data, like orders and
+        profiles, lives in TanStack Query, which handles caching, refetching, loading and errors. Local state,
+        like modals, tabs, the user and theme, is in context or the component. No Redux: once server data is in
+        the query cache there was nothing left for it. One hook per endpoint, components never call the API
+        directly."</td></tr>
+      <tr><td><b>How does login work?</b></td><td>"bcrypt for passwords. Two tokens: a 30 minute access token
+        kept in memory, sent on every request, and a 30 day refresh token in an httpOnly cookie, stored on the
+        server so it can be revoked. Middleware checks the token, the role, and that the thing belongs to this
+        user."</td></tr>
+      <tr><td><b>Refresh token rotation?</b></td><td>"Each refresh gives a new refresh token and kills the old
+        one. If an old one is used again, someone stole it, so we log out that whole session."</td></tr>
+      <tr><td><b>Token expires mid-session?</b></td><td>"The HTTP client catches the 401, refreshes, and
+        retries the request. If five requests fail at once, only the first starts the refresh and the others
+        wait on the same promise. Otherwise rotation would log the user out."</td></tr>
+      <tr><td><b>localStorage for tokens?</b></td><td>"No. Any script on the page can read localStorage, so
+        an XSS bug would leak the token. Access token in memory, refresh token in an httpOnly cookie."</td></tr>
+      <tr><td><b>The Supabase migration?</b></td><td>"I moved login from Supabase to our own JWT without logging
+        users out. Both ran side by side, old sessions expired naturally, and each password was re-hashed at
+        that person's next login, since a hash can't be converted in bulk."</td></tr>
+      <tr><td><b>File uploads?</b></td><td>"They were base64 in MongoDB, about 33% bigger. Now the browser gets
+        a short-lived presigned URL, uploads straight to Cloudflare R2, and we store only the key. Files never
+        pass through Node."</td></tr>
+      <tr><td><b>Real-time / WebSockets?</b></td><td>"No websockets in Workzaa; the client polls, faster on
+        active screens. Data changed slowly and the API runs as several copies. To add Socket.IO: verify the
+        token on connect, a room per user, the Redis adapter so all servers share events, emit from the
+        service layer, and keep REST for loading data."</td></tr>
+      <tr><td><b>Why MongoDB?</b></td><td>"A creator profile with packages, add-ons and portfolio is one
+        document, so one read instead of many joins. The weak spot is money: orders, ledger and balances change
+        together, which SQL does best. Starting again, I'd put money in SQL."</td></tr>
+      <tr><td><b>Why Vite, not Next.js?</b></td><td>"Almost everything is behind a login, so server rendering
+        and SEO don't help much. Next.js would help the public marketplace pages."</td></tr>
+      <tr><td><b>Code splitting?</b></td><td>"Route-level with React.lazy and Suspense, so the admin console
+        isn't downloaded by a creator."</td></tr>
+      <tr><td><b>Is hiding admin buttons secure?</b></td><td>"No, that's only UX. The API checks the role on
+        every request. The server is the real lock."</td></tr>
+      <tr><td><b>How do you deploy?</b></td><td>"Docker Compose with three containers on EC2, behind a
+        Cloudflare Tunnel, so no inbound ports are open. GitHub Actions checks types, runs tests and builds on
+        every push, and deploys on merge to main. Releasing is merging a PR."</td></tr>
+      <tr><td><b>A production incident?</b></td><td>"The server ran out of memory because two builds ran at
+        once. I found it from the memory graph and process list. Quick fix: added swap and moved to a properly
+        sized instance. Permanent fix: changed the pipeline so builds can't overlap."</td></tr>
+      <tr><td><b>How did you test it?</b></td><td>"Money rules as invariants: money in equals money out, balance
+        never negative, commission plus payout equals total. Integration tests on a test database for login,
+        checkout, approve and refund. The gap is front-end tests; I'd add end-to-end tests for login and
+        checkout first."</td></tr>
+      <tr><td><b>What breaks at 10x traffic?</b></td><td>"In order: database reads on marketplace listings, the
+        single server, in-memory rate-limit counters once there are several servers, then polling. To scale
+        out: rate limits into Redis, and the scheduled job must run on only one instance."</td></tr>
+      <tr><td><b>What would you do differently?</b></td><td>"Money in SQL. A proper double-entry ledger. And a
+        queue for slow work like emails and webhook retries."</td></tr>
+      <tr><td><b>Add Stripe?</b></td><td>"Payments sit behind one interface: create payment, verify webhook,
+        refund. Stripe would be a second implementation. Escrow and ledger code don't change."</td></tr>
+      <tr><td><b>Security measures?</b></td><td>"bcrypt, short tokens, httpOnly cookies, ownership checks on
+        every route, input validation with Zod, rate limits (stricter on login), helmet headers, CORS limited
+        to our domain, same error for wrong email or password."</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="fu"><b>Only claim what your code really does.</b> If something here isn't in your code, say
+  "I'd add..." instead.</p>
 
   <h3>Part 4. ClinicPulse: your AI project</h3>
 
@@ -132,12 +245,22 @@
     <p class="q">Tell me about ClinicPulse.</p>
     <div class="say">
       <span class="lab">Say this</span>
-      <p>"It's a WhatsApp AI agent for clinics. Patients message the clinic number and it handles bookings,
-      cancellations, rescheduling and FAQs, 24/7, in English and Hindi. One system serves many clinics, each
-      seeing only its own data."</p>
-      <p>"A message goes from Twilio to n8n. An LLM, Gemini 2.5 Flash, labels what the patient wants, and n8n
-      sends it to the right flow. That flow asks for missing details, validates them, and calls my Node API,
-      which saves to MongoDB, adds a Google Calendar event and emails the admin."</p>
+      <p>"A WhatsApp AI agent for dermatology clinics. Patients message the clinic's number and it handles
+      bookings, cancellations, rescheduling, reminders and FAQs, 24/7, in English and Hindi. One system serves
+      many clinics, each seeing only its own data. I built it mostly myself with support from one backend
+      developer."</p>
+    </div>
+  </div>
+
+  <div class="qa">
+    <p class="q">Walk me through how it works.</p>
+    <div class="say">
+      <span class="lab">Say this</span>
+      <p>"A patient sends 'I want to book for tomorrow'. Twilio receives it and calls a webhook in n8n. An
+      intent router, Gemini 2.5 Flash through OpenRouter, labels it: booking, cancellation, reschedule, FAQ or
+      brochure. n8n sends it to that sub-workflow, which asks for missing details and validates them, then
+      calls my Node API. The API saves to MongoDB, creates a Google Calendar event and emails the admin. The
+      patient gets a reply, and every message is mirrored to Chatwoot for staff."</p>
     </div>
   </div>
 
@@ -146,99 +269,412 @@
     <div class="say">
       <span class="lab">Say this. It's the most important AI answer.</span>
       <p>"The AI only works out what the patient wants. Facts are handled by code: dates are validated, doctors
-      come from the database, and only the API can save a booking. So even if the model is wrong, a bad
-      booking can't be saved."</p>
+      come from the database, and only the API can save a booking. Even if the model is wrong, a bad booking
+      can't be saved. A wrong intent costs one extra message, and a human can take over."</p>
     </div>
   </div>
 
-  <h3>Part 5. The two smaller projects (one line each)</h3>
-
-  <div class="say">
-    <span class="lab">Employee dashboard</span>
-    <p>"A React and TypeScript dashboard with AG Grid that stays fast with 50,000 rows. I debounced the
-    search, cached the quick filter and gave rows stable IDs so the grid doesn't rebuild everything."</p>
-  </div>
-  <div class="say">
-    <span class="lab">Movers SaaS</span>
-    <p>"Multi-tenant software for moving companies, from enquiry to billing. Pricing comes from a rate card
-    and can't go below a 20% margin, and one shared TypeScript package keeps client and server rules the
-    same."</p>
-  </div>
-
-  <h3>Part 6. Tech questions they ask most (short answers)</h3>
-
   <div class="tablewrap">
   <table>
-    <thead><tr><th>Question</th><th>Your answer</th></tr></thead>
+    <thead><tr><th>Question</th><th>Say this</th></tr></thead>
     <tbody>
-      <tr><td><b>Closure</b></td><td>A function that remembers variables from where it was created, even after
-        that outer function has finished.</td></tr>
-      <tr><td><b>Event loop</b></td><td>JS runs one thing at a time. Slow work (timers, network) waits outside.
-        When the call stack is empty, the loop runs finished callbacks. Promises (microtasks) run before
-        timers.</td></tr>
-      <tr><td><b>== vs ===</b></td><td>== converts types before comparing. === doesn't. Always use ===.</td></tr>
-      <tr><td><b>let, const, var</b></td><td>var is function scoped and hoisted. let and const are block
-        scoped. const can't be reassigned.</td></tr>
-      <tr><td><b>Promise and async/await</b></td><td>A promise is a value that arrives later. async/await is
-        cleaner syntax for it. Use try/catch for errors, Promise.all to run things in parallel.</td></tr>
-      <tr><td><b>Debounce</b></td><td>Wait until the user stops typing for a moment, then run once. I used it
-        for search on the dashboard.</td></tr>
-      <tr><td><b>Why React re-renders</b></td><td>When its state or props change, or its parent
-        re-renders.</td></tr>
-      <tr><td><b>useEffect</b></td><td>Runs side effects after render, like fetching or subscriptions. The
-        dependency array decides when it runs again. Return a function to clean up.</td></tr>
-      <tr><td><b>useMemo / useCallback</b></td><td>useMemo remembers a computed value, useCallback remembers a
-        function, so they don't change on every render. Use them only when there's a real cost.</td></tr>
-      <tr><td><b>Keys in lists</b></td><td>Keys tell React which item is which. Use a stable ID, not the
-        index, or the wrong rows update.</td></tr>
-      <tr><td><b>Server state</b></td><td>I use TanStack Query: it caches API data, refetches and handles
-        loading and errors, so I don't store API data by hand in global state.</td></tr>
-      <tr><td><b>type vs interface</b></td><td>Both describe shapes. Interfaces can be extended and merged;
-        types can do unions. I use interface for objects, type for unions.</td></tr>
-      <tr><td><b>Generics</b></td><td>A type parameter, like a function argument for types, so one function
-        works with many types safely.</td></tr>
-      <tr><td><b>Express middleware</b></td><td>Functions that run in order on each request, like auth,
-        validation and logging. Each calls next() or sends a response. Errors go to an error middleware with
-        four arguments.</td></tr>
-      <tr><td><b>JWT auth</b></td><td>Short-lived access token on each request, longer refresh token to get a
-        new one. Rotate the refresh token each time, and if an old one is reused, log that session out.</td></tr>
-      <tr><td><b>MongoDB index</b></td><td>Lets a query find documents without scanning everything. Index the
-        fields you filter and sort by. A unique index also blocks duplicates.</td></tr>
-      <tr><td><b>Aggregation</b></td><td>A pipeline of steps like $match, $group, $sort, $lookup to compute
-        reports in the database.</td></tr>
-      <tr><td><b>SQL vs MongoDB</b></td><td>SQL: fixed tables, joins, strong relations. MongoDB: flexible
-        documents, good when data is read together.</td></tr>
-      <tr><td><b>HTTP codes</b></td><td>200 OK, 201 created, 400 bad input, 401 not logged in, 403 not
-        allowed, 404 not found, 409 conflict, 500 server error.</td></tr>
-      <tr><td><b>Docker</b></td><td>Packages the app with everything it needs, so it runs the same everywhere.
-        Compose runs several containers together.</td></tr>
-      <tr><td><b>CI/CD</b></td><td>Every push runs checks and tests automatically, and a merge deploys
-        automatically.</td></tr>
-      <tr><td><b>Testing</b></td><td>Unit tests for logic, integration tests for API routes. Jest or Vitest,
-        Supertest for APIs, React Testing Library for components.</td></tr>
+      <tr><td><b>Why n8n and a separate API?</b></td><td>"n8n owns the conversation: what to ask next, which
+        branch. The API owns data and rules. Flows can change fast without touching the data rules, and the
+        voice agent reuses the same API."</td></tr>
+      <tr><td><b>Why Gemini Flash via OpenRouter?</b></td><td>"It runs on every message, so speed and cost
+        matter most, and it handles Hindi well. OpenRouter makes switching models a config change."</td></tr>
+      <tr><td><b>Hindi and English?</b></td><td>"Each clinic picks a default. Fixed messages are templates per
+        language in MongoDB, and the AI replies in the clinic's language."</td></tr>
+      <tr><td><b>Multi-tenancy?</b></td><td>"Every document has a clinic ID, every request works out its clinic
+        first, and every query filters by it."</td></tr>
+      <tr><td><b>Security?</b></td><td>"n8n calls the API with a shared secret header. Dashboard routes use
+        JWT. Phone numbers are masked in logs."</td></tr>
+      <tr><td><b>Redis?</b></td><td>"Caches clinic config and message templates, which every message needs and
+        rarely change."</td></tr>
+      <tr><td><b>Two patients, same slot?</b></td><td>"Check-then-save has a race. The safe way is a unique
+        index on clinic, doctor and slot, so the database rejects the second." Say honestly which one your
+        code does.</td></tr>
+      <tr><td><b>The voice agent?</b></td><td>"A separate Python service with Pipecat. Sarvam turns speech to
+        text and back, Gemini decides the reply, and it calls the same API. The hard part is keeping the delay
+        under about a second, so each step streams."</td></tr>
+      <tr><td><b>Hardest part?</b></td><td>"Multi-step chats. Patients answer out of order or change the date
+        halfway, so each flow tracks what it has and asks only for what's missing."</td></tr>
+      <tr><td><b>What would you improve?</b></td><td>"A unique index for slots, automated tests for the flows,
+        and measuring how often the router picks the wrong intent."</td></tr>
+      <tr><td><b>Where does it run?</b></td><td>"A Hostinger VPS, with n8n self-hosted so cost stays fixed per
+        month."</td></tr>
     </tbody>
   </table>
   </div>
 
-  <h3>Part 7. When you don't know something</h3>
+  <h3>Part 5. The two smaller projects</h3>
+
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Question</th><th>Say this</th></tr></thead>
+    <tbody>
+      <tr><td><b>Employee dashboard: what is it?</b></td><td>"A React and TypeScript dashboard on AG Grid,
+        built as a take-home assignment. Search, filters, sorting, KPI cards and CSV export, and it stays fast
+        at 50,000 rows."</td></tr>
+      <tr><td><b>How is it fast?</b></td><td>"Search is debounced, the quick filter text is cached, and rows
+        have stable IDs with getRowId, so the grid updates only what changed. AG Grid also only draws the rows
+        on screen."</td></tr>
+      <tr><td><b>Why client-side, not server-side?</b></td><td>"The data fits in the browser, and server-side
+        row model is an Enterprise feature. For millions of rows I'd page and filter on the server."</td></tr>
+      <tr><td><b>Movers SaaS: what is it?</b></td><td>"Multi-tenant software for moving companies, from
+        enquiry, survey and quotation to booking and billing. A dashboard for the company, a customer portal
+        with no login, and an admin console."</td></tr>
+      <tr><td><b>How is each company's data kept separate?</b></td><td>"The company ID comes from the token,
+        never the request body, and a database plugin adds the company filter to every query automatically, so
+        no one can forget it. A test runs as company A and asks for B's data, expecting nothing."</td></tr>
+      <tr><td><b>Pricing?</b></td><td>"Priced from a rate card, stored in paise, and no discount can go below a
+        20% margin."</td></tr>
+      <tr><td><b>Why a monorepo?</b></td><td>"Client and server share one TypeScript package for types,
+        validation and pricing, so they can't disagree."</td></tr>
+      <tr><td><b>Double submits?</b></td><td>"The client sends a key per attempt; a repeat returns the first
+        result. Status changes only apply if the record is still in the expected state."</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Part 6. Tech questions (short answers)</h3>
+
+  <p><b>JavaScript</b></p>
+  <div class="tablewrap">
+  <table>
+    <tbody>
+      <tr><td><b>Closure</b></td><td>A function that remembers variables from where it was created, even after
+        the outer function finished. Used in debounce and private counters.</td></tr>
+      <tr><td><b>Event loop</b></td><td>JS runs one thing at a time. Slow work waits outside. When the stack is
+        empty, finished callbacks run. Promises (microtasks) run before timers.</td></tr>
+      <tr><td><b>var, let, const</b></td><td>var: function scope, hoisted as undefined. let and const: block
+        scope. const can't be reassigned, but an object inside can still change.</td></tr>
+      <tr><td><b>Hoisting</b></td><td>Declarations move to the top before running. Function declarations work
+        early; let and const throw if used before the line.</td></tr>
+      <tr><td><b>== vs ===</b></td><td>== converts types first. === doesn't. Use ===.</td></tr>
+      <tr><td><b>this</b></td><td>Depends on how a function is called. Arrow functions don't have their own
+        this; they use the outer one.</td></tr>
+      <tr><td><b>Promises, async/await</b></td><td>A promise is a value that comes later. async/await reads like
+        normal code. try/catch for errors. Promise.all runs in parallel and fails if one fails;
+        Promise.allSettled waits for all.</td></tr>
+      <tr><td><b>map, filter, reduce</b></td><td>map changes each item, filter keeps some, reduce turns the list
+        into one value.</td></tr>
+      <tr><td><b>Shallow vs deep copy</b></td><td>Spread copies one level; nested objects are still shared.
+        structuredClone makes a deep copy.</td></tr>
+      <tr><td><b>Debounce vs throttle</b></td><td>Debounce: run once after the user stops (search). Throttle: run
+        at most once per interval (scroll).</td></tr>
+      <tr><td><b>Prototype</b></td><td>Objects inherit from another object through the prototype chain. Classes
+        are nicer syntax for it.</td></tr>
+      <tr><td><b>null vs undefined</b></td><td>undefined: never set. null: set to "nothing" on purpose.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p><b>TypeScript</b></p>
+  <div class="tablewrap">
+  <table>
+    <tbody>
+      <tr><td><b>type vs interface</b></td><td>Both describe shapes. Interfaces can be extended and merged;
+        types can do unions. Interface for objects, type for unions.</td></tr>
+      <tr><td><b>any vs unknown</b></td><td>any turns checking off. unknown forces you to check the type before
+        using it. Prefer unknown.</td></tr>
+      <tr><td><b>Generics</b></td><td>A type parameter, so one function works with many types safely, like
+        useState&lt;User&gt;.</td></tr>
+      <tr><td><b>Utility types</b></td><td>Partial (all optional), Pick (some fields), Omit (remove fields),
+        Record (key to value map).</td></tr>
+      <tr><td><b>Union and narrowing</b></td><td>A value can be one of several types; check with typeof, in, or
+        a status field to narrow it.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p><b>React</b></p>
+  <div class="tablewrap">
+  <table>
+    <tbody>
+      <tr><td><b>Why it re-renders</b></td><td>Its state or props change, its parent re-renders, or a context it
+        uses changes.</td></tr>
+      <tr><td><b>Virtual DOM</b></td><td>React builds a description of the UI, compares it with the last one,
+        and updates only what changed in the real page.</td></tr>
+      <tr><td><b>Props vs state</b></td><td>Props come from the parent and are read only. State belongs to the
+        component and changes over time.</td></tr>
+      <tr><td><b>useEffect</b></td><td>For syncing with outside things: fetching, subscriptions, timers.
+        Dependencies decide when it reruns. Return a cleanup. Don't use it to compute values from
+        props.</td></tr>
+      <tr><td><b>memo, useMemo, useCallback</b></td><td>React.memo skips re-rendering a child if props didn't
+        change. useMemo remembers a value, useCallback remembers a function. Only when there's a real
+        cost.</td></tr>
+      <tr><td><b>useRef</b></td><td>Holds a value that survives renders without causing one, or points to a DOM
+        element.</td></tr>
+      <tr><td><b>Keys</b></td><td>Tell React which item is which. Use a stable ID, not the index.</td></tr>
+      <tr><td><b>Controlled vs uncontrolled</b></td><td>Controlled: React state holds the input value.
+        Uncontrolled: the DOM holds it and you read it with a ref.</td></tr>
+      <tr><td><b>Context vs Redux vs Query</b></td><td>Context for rarely changing things (user, theme). Server
+        data in TanStack Query. Redux or Zustand only for big shared client state.</td></tr>
+      <tr><td><b>Custom hook</b></td><td>A function starting with "use" that reuses stateful logic, like
+        useDebounce or useOrders.</td></tr>
+      <tr><td><b>Errors</b></td><td>Error boundaries catch render errors and show a fallback. API errors handled
+        through the query's error state.</td></tr>
+      <tr><td><b>Slow page?</b></td><td>Measure first with React DevTools Profiler. Then fix: memo, split
+        context, virtualise long lists, lazy-load routes.</td></tr>
+      <tr><td><b>Lifting state up</b></td><td>If two siblings need the same state, move it to their
+        parent.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p><b>Next.js</b></p>
+  <div class="tablewrap">
+  <table>
+    <tbody>
+      <tr><td><b>CSR, SSR, SSG</b></td><td>CSR: browser builds the page. SSR: server builds it on each request.
+        SSG: built once at build time. SSR and SSG help first load and SEO.</td></tr>
+      <tr><td><b>Server vs client components</b></td><td>Server components run on the server and send no JS.
+        Add "use client" when you need state, effects or click handlers.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p><b>Node and Express</b></p>
+  <div class="tablewrap">
+  <table>
+    <tbody>
+      <tr><td><b>Why Node is fast</b></td><td>One thread with non-blocking I/O. It waits for the database
+        without blocking other requests. Heavy CPU work does block it.</td></tr>
+      <tr><td><b>Middleware</b></td><td>Functions that run in order on each request: auth, validation, logging.
+        Each calls next() or sends a response.</td></tr>
+      <tr><td><b>Error handling</b></td><td>Throw errors, catch async ones, and one error middleware with four
+        arguments turns them into responses. Never leak stack traces.</td></tr>
+      <tr><td><b>Using all CPU cores</b></td><td>Run several copies: cluster, PM2, or more containers behind a
+        load balancer. Worker threads for heavy CPU work.</td></tr>
+      <tr><td><b>Streams</b></td><td>Process data in pieces instead of loading it all, like big file
+        downloads.</td></tr>
+      <tr><td><b>Env variables</b></td><td>Secrets in env, never in code. Validate them at startup so the app
+        fails early.</td></tr>
+      <tr><td><b>REST basics</b></td><td>Nouns in URLs, HTTP verbs for actions: GET read, POST create, PUT/PATCH
+        update, DELETE remove.</td></tr>
+      <tr><td><b>Status codes</b></td><td>200 OK, 201 created, 400 bad input, 401 not logged in, 403 not
+        allowed, 404 not found, 409 conflict, 429 too many requests, 500 server error.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p><b>Databases</b></p>
+  <div class="tablewrap">
+  <table>
+    <tbody>
+      <tr><td><b>Index</b></td><td>Lets a query find data without scanning everything. Index fields you filter
+        and sort by. A unique index also blocks duplicates. Too many slow down writes.</td></tr>
+      <tr><td><b>Embed vs reference</b></td><td>Embed data read together and small (packages in a profile).
+        Reference data that grows a lot or is shared (orders).</td></tr>
+      <tr><td><b>Aggregation</b></td><td>A pipeline: $match, $group, $sort, $lookup, to build reports in the
+        database.</td></tr>
+      <tr><td><b>Transactions</b></td><td>Several changes that all succeed or all fail. In MongoDB, needs a
+        replica set.</td></tr>
+      <tr><td><b>SQL vs MongoDB</b></td><td>SQL: tables, joins, strong consistency, good for money. MongoDB:
+        flexible documents, good when data is read together.</td></tr>
+      <tr><td><b>Redis</b></td><td>In-memory store for caching, rate limits, sessions and queues. Very fast, data
+        can expire.</td></tr>
+      <tr><td><b>N+1 problem</b></td><td>One query for a list, then one per item. Fix with one query using
+        $in, a join, or populate.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p><b>Security</b></p>
+  <div class="tablewrap">
+  <table>
+    <tbody>
+      <tr><td><b>XSS</b></td><td>An attacker's script runs on your page. React escapes text by default; avoid
+        dangerouslySetInnerHTML; keep tokens out of localStorage.</td></tr>
+      <tr><td><b>CSRF</b></td><td>Another site makes your browser send a request with your cookies. Fix with
+        SameSite cookies or CSRF tokens.</td></tr>
+      <tr><td><b>Injection</b></td><td>User input treated as a query. Validate input with a schema (Zod), never
+        build queries from raw strings.</td></tr>
+      <tr><td><b>CORS</b></td><td>The browser blocks other sites from calling your API unless the server allows
+        that origin. Allow only your own domain.</td></tr>
+      <tr><td><b>Passwords</b></td><td>Hash with bcrypt (slow, with salt). Never store or log the real
+        password.</td></tr>
+      <tr><td><b>Authentication vs authorization</b></td><td>Authentication: who are you. Authorization: what are
+        you allowed to do.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p><b>APIs and real-time</b></p>
+  <div class="tablewrap">
+  <table>
+    <tbody>
+      <tr><td><b>REST vs GraphQL</b></td><td>REST: fixed endpoints, simple, cacheable. GraphQL: one endpoint, the
+        client asks for exactly the fields it needs.</td></tr>
+      <tr><td><b>Polling, SSE, WebSocket</b></td><td>Polling: ask every few seconds, simple. SSE: server pushes
+        one way. WebSocket: both ways, live (chat).</td></tr>
+      <tr><td><b>Socket.IO</b></td><td>WebSocket with reconnects, rooms and fallbacks. Several servers need the
+        Redis adapter.</td></tr>
+      <tr><td><b>Idempotency</b></td><td>Doing it twice has the same result as once. Needed for webhooks and
+        payments.</td></tr>
+      <tr><td><b>Rate limiting</b></td><td>Limit requests per user or IP per minute; return 429. Store counters
+        in Redis when there are several servers.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p><b>CSS, HTML and the browser</b></p>
+  <div class="tablewrap">
+  <table>
+    <tbody>
+      <tr><td><b>Flexbox vs Grid</b></td><td>Flexbox: one direction (a row of buttons). Grid: rows and columns
+        together (a page layout).</td></tr>
+      <tr><td><b>Box model</b></td><td>Content, padding, border, margin. box-sizing: border-box makes width
+        include padding and border.</td></tr>
+      <tr><td><b>Positioning</b></td><td>relative: moves from its spot. absolute: placed inside the nearest
+        positioned parent. fixed: stuck to the screen. sticky: scrolls then sticks.</td></tr>
+      <tr><td><b>Specificity</b></td><td>inline style beats id, id beats class, class beats tag.</td></tr>
+      <tr><td><b>Responsive</b></td><td>Mobile first, flexible layouts, media queries, relative units.</td></tr>
+      <tr><td><b>Accessibility</b></td><td>Semantic tags (button, nav), labels on inputs, alt text, keyboard
+        navigation, good contrast.</td></tr>
+      <tr><td><b>Cookies vs localStorage</b></td><td>Cookies go to the server on each request and can be
+        httpOnly. localStorage stays in the browser and any script can read it.</td></tr>
+      <tr><td><b>Core Web Vitals</b></td><td>LCP: main content load speed. INP: response to clicks. CLS: layout
+        jumping.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p><b>DevOps, Git, AWS and scaling</b></p>
+  <div class="tablewrap">
+  <table>
+    <tbody>
+      <tr><td><b>Docker</b></td><td>Packages the app with everything it needs so it runs the same everywhere.
+        Image is the recipe, container is the running copy. Compose runs several together.</td></tr>
+      <tr><td><b>Container vs VM</b></td><td>Containers share the host's OS kernel, so they're light and start
+        fast. A VM has its own full OS.</td></tr>
+      <tr><td><b>Multi-stage build</b></td><td>Build in one stage, copy only the result into a small final
+        image.</td></tr>
+      <tr><td><b>CI/CD</b></td><td>Every push runs checks and tests automatically; merging deploys
+        automatically.</td></tr>
+      <tr><td><b>merge vs rebase</b></td><td>Merge keeps history with a merge commit. Rebase replays your commits
+        on top for a straight line. Never rebase shared branches.</td></tr>
+      <tr><td><b>Merge conflict</b></td><td>Open the file, keep the right parts, test, commit. Talk to the other
+        person if unsure.</td></tr>
+      <tr><td><b>AWS used</b></td><td>EC2 for the server. Know S3 (files), CloudFront (CDN), RDS (managed
+        database), load balancer.</td></tr>
+      <tr><td><b>Vertical vs horizontal scaling</b></td><td>Vertical: a bigger server. Horizontal: more servers
+        behind a load balancer. Horizontal needs a stateless API.</td></tr>
+      <tr><td><b>Caching</b></td><td>Browser, CDN, Redis, database. Hard part is keeping it fresh: expiry times
+        or clearing on update.</td></tr>
+      <tr><td><b>Message queue</b></td><td>Slow work (emails, PDFs) goes to a queue and a worker handles it, so
+        the request returns fast.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p><b>Testing</b></p>
+  <div class="tablewrap">
+  <table>
+    <tbody>
+      <tr><td><b>Types of tests</b></td><td>Unit: one function. Integration: API route with a real test
+        database. End-to-end: a real browser clicking through.</td></tr>
+      <tr><td><b>Tools</b></td><td>Jest or Vitest, Supertest for APIs, React Testing Library for components,
+        Playwright or Cypress for end-to-end.</td></tr>
+      <tr><td><b>What to test first</b></td><td>The flows where a bug costs most: payments, login,
+        checkout.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Part 7. Behavioural questions</h3>
+
+  <p>Use the same shape every time: <b>what happened, what you did, what changed.</b> Keep it to 4
+  sentences. Use your real stories.</p>
+
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Question</th><th>Which story to tell</th></tr></thead>
+    <tbody>
+      <tr><td><b>A mistake you made</b></td><td>Storing money as decimals. "I migrated it to paise, and now I
+        treat that as a rule from day one."</td></tr>
+      <tr><td><b>A hard bug</b></td><td>The wallet race.</td></tr>
+      <tr><td><b>A production problem</b></td><td>The out-of-memory outage from overlapping builds.</td></tr>
+      <tr><td><b>A decision and its trade-off</b></td><td>Polling instead of websockets: simpler, costs some
+        empty requests, and you know the upgrade path.</td></tr>
+      <tr><td><b>Learning something new fast</b></td><td>ClinicPulse: n8n, Twilio and LLMs. "I built a small
+        working flow first, then grew it."</td></tr>
+      <tr><td><b>Disagreeing with someone</b></td><td>"I explain my reason with facts, listen to theirs, and if
+        we still disagree, try the smaller option first or let the lead decide. Once decided, I commit to
+        it."</td></tr>
+      <tr><td><b>Tight deadline</b></td><td>"I split must-have from nice-to-have, told people early what would
+        slip, and shipped the important part on time."</td></tr>
+      <tr><td><b>Debugging something only in production</b></td><td>"Check logs and metrics first, reproduce
+        with the same data, then fix and add a test so it can't return."</td></tr>
+      <tr><td><b>Reviewing code</b></td><td>"Correctness and security first, then readability. I ask questions
+        rather than give orders."</td></tr>
+      <tr><td><b>Something you've never built</b></td><td>"Read the docs, build the smallest version, ask
+        someone who's done it, then improve."</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Part 8. The coding round</h3>
+
+  <div class="warnbox">
+    <span class="lab">The 5 steps, every time</span>
+    <p><b>1.</b> Repeat the problem and ask about edge cases (empty input, duplicates, big numbers).
+    <b>2.</b> Say the simple solution first, even if slow. <b>3.</b> Improve it and say the Big O.
+    <b>4.</b> Code while talking. <b>5.</b> Test with a small example, and an edge case.</p>
+    <p>Talking out loud matters more than finishing. Silence is what fails people.</p>
+  </div>
+
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Pattern</th><th>Use it when</th></tr></thead>
+    <tbody>
+      <tr><td><b>Hash map</b></td><td>Counting, finding duplicates, two sum. Turns O(n&sup2;) into O(n).</td></tr>
+      <tr><td><b>Two pointers</b></td><td>Sorted array, pairs, reversing, removing duplicates.</td></tr>
+      <tr><td><b>Sliding window</b></td><td>Longest or shortest subarray or substring with a rule.</td></tr>
+      <tr><td><b>Stack</b></td><td>Valid brackets, "next greater element", undo.</td></tr>
+      <tr><td><b>Binary search</b></td><td>Sorted data; halves the search each step, O(log n).</td></tr>
+      <tr><td><b>Sorting and intervals</b></td><td>Merging overlapping ranges, meeting rooms.</td></tr>
+      <tr><td><b>BFS / DFS</b></td><td>Trees, graphs, grids, islands, shortest path (BFS).</td></tr>
+      <tr><td><b>Recursion</b></td><td>Trees, all combinations, subsets.</td></tr>
+      <tr><td><b>Dynamic programming</b></td><td>Same smaller problem repeats: climbing stairs, coin
+        change.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p><b>JavaScript tasks to practise writing from memory:</b> debounce, throttle, deep clone, flatten an
+  array, Promise.all, memoize, group by, a simple event emitter.</p>
+  <p><b>React tasks to practise building in 30 to 45 minutes:</b> todo list, search with debounce and API
+  fetch, pagination, tabs, modal, form with validation, star rating, infinite scroll, a counter with a
+  custom hook.</p>
+  <p><b>Node tasks:</b> a CRUD REST API with Express, validation, error middleware, and auth middleware.</p>
+
+  <h3>Part 9. In the room</h3>
 
   <div class="say">
-    <span class="lab">Say this, calmly</span>
+    <span class="lab">When you don't know</span>
     <p>"I haven't used that directly. The closest I've worked with is [X]. My guess is it works like [Y].
     Is that right?"</p>
   </div>
-  <p>This is a good answer, not a failure. Nobody knows everything. Interviewers mark you down for guessing
-  confidently, not for saying you don't know.</p>
+  <p>Saying you don't know is fine. Guessing confidently and being wrong is what costs you.</p>
 
   <div class="say">
     <span class="lab">At the end, ask them</span>
     <p>"What would I be working on in the first few months?"</p>
-    <p>"How many more rounds are there?"</p>
+    <p>"How many more rounds are there, and what are they?"</p>
+  </div>
+
+  <div class="warnbox">
+    <span class="lab">The night before</span>
+    <p>Say Part 1 out loud twice. Read the company's website for 10 minutes. Check your internet, camera and
+    mic. Keep your resume, a glass of water and your CTC note next to you. Sleep. Studying late the night
+    before helps less than sleep does.</p>
   </div>
 
   <div class="hi">
     <span class="lab">Hinglish</span>
-    <p>Bas yeh ek page. Roz ek part, 45 minute, bol ke. Baaki sab sections abhi bhool jao.</p>
-    <p>Tumhare paas teen strong stories hain: webhook, wallet race, deployment. Aur ek AI project. Yeh kaafi
+    <p>Sab kuch is ek page pe hai. Roz ek part, 45 minute, bol ke. Baaki sections abhi bhool jao.</p>
+    <p>Tumhare paas strong stories hain: webhook, wallet race, deployment outage, aur ek AI project. Yeh kaafi
     hai. Ek din chhoot gaya to koi baat nahi, agle din wahin se shuru karo.</p>
   </div>
