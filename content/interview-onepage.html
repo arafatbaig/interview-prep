@@ -1,13 +1,16 @@
-  <p class="lede">This is the only page you need. It covers the HR call, all four projects, every tech
-  topic, behavioural questions and the coding round. Every answer is short and comes from your real work.
+  <p class="lede">This is the only page you need. It covers the HR call, all four projects, every MERN
+  question plus TypeScript, Next.js, CSS and DevOps, behavioural and senior questions, and the coding
+  round. Every answer is short and comes from your real work.
   Ignore every other section unless a specific company needs it.</p>
 
   <div class="warnbox">
     <span class="lab">How to use this page</span>
     <p><b>One part a day, about 45 minutes, out loud.</b> Read the part, close the page, say the answers in
     your own words. Don't memorise word for word. If you can explain it to a friend, you know it.</p>
-    <p>Day 1: Parts 1 and 2. Day 2: Part 3A. Day 3: Part 3B. Day 4: Parts 4 and 5. Day 5: Part 6 (JS, TS,
-    React). Day 6: Part 6 (the rest). Day 7: Parts 7 and 8. Day 8: rest. Then go round again, faster.</p>
+    <p>Day 1: Parts 1 and 2. Day 2: Part 3A. Day 3: Part 3B. Day 4: Parts 4 and 5. Day 5: JavaScript and
+    TypeScript. Day 6: React and Next.js. Day 7: Node and Express. Day 8: MongoDB, full-stack and security.
+    Day 9: patterns, scaling, performance, CSS, testing, DevOps. Day 10: Parts 7 and 8. Day 11: rest. Then go
+    round again, faster.</p>
     <p>Missed a day? Continue from where you stopped. No guilt, no starting over. Keep applying every day
     alongside this.</p>
     <p><b>Interview tomorrow?</b> Read only Part 1, Part 2, the bold "if you read nothing else" lines, and
@@ -339,33 +342,69 @@
 
   <h3>Part 6. Tech questions (short answers)</h3>
 
+  <p>This covers every question in the MERN list, plus TypeScript, Next.js, CSS and DevOps. One or two lines
+  each. If you can say the line, you can answer the question.</p>
+
   <p><b>JavaScript</b></p>
   <div class="tablewrap">
   <table>
     <tbody>
-      <tr><td><b>Closure</b></td><td>A function that remembers variables from where it was created, even after
-        the outer function finished. Used in debounce and private counters.</td></tr>
-      <tr><td><b>Event loop</b></td><td>JS runs one thing at a time. Slow work waits outside. When the stack is
-        empty, finished callbacks run. Promises (microtasks) run before timers.</td></tr>
+      <tr><td><b>Data types</b></td><td>Primitives: string, number, bigint, boolean, undefined, null, symbol.
+        Everything else is an object (arrays, functions, dates). Primitives are copied by value, objects by
+        reference.</td></tr>
       <tr><td><b>var, let, const</b></td><td>var: function scope, hoisted as undefined. let and const: block
         scope. const can't be reassigned, but an object inside can still change.</td></tr>
       <tr><td><b>Hoisting</b></td><td>Declarations move to the top before running. Function declarations work
-        early; let and const throw if used before the line.</td></tr>
+        early; let and const throw if used before their line.</td></tr>
+      <tr><td><b>Closure</b></td><td>A function that remembers variables from where it was created, even after
+        the outer function finished. Used in debounce and private counters.</td></tr>
       <tr><td><b>== vs ===</b></td><td>== converts types first. === doesn't. Use ===.</td></tr>
-      <tr><td><b>this</b></td><td>Depends on how a function is called. Arrow functions don't have their own
-        this; they use the outer one.</td></tr>
-      <tr><td><b>Promises, async/await</b></td><td>A promise is a value that comes later. async/await reads like
-        normal code. try/catch for errors. Promise.all runs in parallel and fails if one fails;
-        Promise.allSettled waits for all.</td></tr>
+      <tr><td><b>this</b></td><td>Set by how a function is called: obj.fn() means obj; plain call means
+        undefined in strict mode; call, apply and bind set it by hand.</td></tr>
+      <tr><td><b>Arrow vs regular functions</b></td><td>Arrows have no own this or arguments, can't be used with
+        new, and are shorter. Good for callbacks; regular functions for object methods.</td></tr>
+      <tr><td><b>Event bubbling, capturing</b></td><td>A click travels down from the top (capturing), then back
+        up from the target (bubbling). Event delegation: one listener on the parent handles clicks for all
+        children. stopPropagation stops it.</td></tr>
+      <tr><td><b>null vs undefined</b></td><td>undefined: never set. null: set to "nothing" on purpose.</td></tr>
+      <tr><td><b>Template literals</b></td><td>Backtick strings with ${value} inside and real line
+        breaks.</td></tr>
+      <tr><td><b>Prototypal inheritance</b></td><td>Each object links to a prototype; missing properties are
+        looked up along that chain. Classes are nicer syntax over this.</td></tr>
+      <tr><td><b>Promises</b></td><td>A value that arrives later: pending, then fulfilled or rejected. Chain with
+        .then, catch errors with .catch. Promise.all fails if one fails; allSettled waits for all; race takes
+        the first.</td></tr>
+      <tr><td><b>async/await</b></td><td>Cleaner syntax over promises. await pauses that function only, not the
+        whole program. try/catch for errors.</td></tr>
+      <tr><td><b>Callback hell</b></td><td>Callbacks nested inside callbacks, hard to read. Fix with promises,
+        async/await, and small named functions.</td></tr>
+      <tr><td><b>Event loop</b></td><td>JS runs one thing at a time. Slow work waits outside. When the call stack
+        is empty, the loop runs waiting callbacks.</td></tr>
+      <tr><td><b>Microtasks vs macrotasks</b></td><td>Microtasks (promise callbacks) all run right after the
+        current code. Macrotasks (setTimeout, I/O) run one per loop turn. So a resolved promise runs before a
+        0 ms timeout.</td></tr>
+      <tr><td><b>Higher-order function</b></td><td>Takes or returns a function: map, filter, reduce, debounce.</td></tr>
       <tr><td><b>map, filter, reduce</b></td><td>map changes each item, filter keeps some, reduce turns the list
         into one value.</td></tr>
-      <tr><td><b>Shallow vs deep copy</b></td><td>Spread copies one level; nested objects are still shared.
+      <tr><td><b>Destructuring</b></td><td>Pull values out: const { name } = user; const [a, b] = arr. Can set
+        defaults and rename.</td></tr>
+      <tr><td><b>Spread vs rest</b></td><td>Same dots. Spread expands: [...arr], {...obj}. Rest collects:
+        function f(...args).</td></tr>
+      <tr><td><b>Shallow vs deep copy</b></td><td>Spread copies one level; nested objects stay shared.
         structuredClone makes a deep copy.</td></tr>
-      <tr><td><b>Debounce vs throttle</b></td><td>Debounce: run once after the user stops (search). Throttle: run
-        at most once per interval (scroll).</td></tr>
-      <tr><td><b>Prototype</b></td><td>Objects inherit from another object through the prototype chain. Classes
-        are nicer syntax for it.</td></tr>
-      <tr><td><b>null vs undefined</b></td><td>undefined: never set. null: set to "nothing" on purpose.</td></tr>
+      <tr><td><b>Generators, iterators</b></td><td>An iterator gives values one at a time with next(). A generator
+        (function*) uses yield to pause and resume, good for lazy sequences.</td></tr>
+      <tr><td><b>Currying</b></td><td>Turn f(a, b) into f(a)(b), so you can fix some arguments early, like
+        add(5) giving a function that adds 5.</td></tr>
+      <tr><td><b>Debounce vs throttle</b></td><td>Debounce: run once after the user stops (search). Throttle: at
+        most once per interval (scroll).</td></tr>
+      <tr><td><b>WeakMap, WeakSet</b></td><td>Keys must be objects and don't stop garbage collection. Good for
+        caching data about an object without leaking memory.</td></tr>
+      <tr><td><b>Symbol</b></td><td>A unique value, used as a property key that can't clash with others.</td></tr>
+      <tr><td><b>Proxy</b></td><td>Wraps an object and intercepts get and set. Used for validation, logging,
+        and reactive libraries like Vue.</td></tr>
+      <tr><td><b>Garbage collection</b></td><td>The engine frees memory nothing can reach any more (mark and
+        sweep). Leaks come from forgotten timers, listeners, global variables and growing caches.</td></tr>
     </tbody>
   </table>
   </div>
@@ -374,16 +413,20 @@
   <div class="tablewrap">
   <table>
     <tbody>
+      <tr><td><b>Why TypeScript</b></td><td>Catches mistakes before running, better autocomplete, and types act
+        as documentation.</td></tr>
       <tr><td><b>type vs interface</b></td><td>Both describe shapes. Interfaces can be extended and merged;
         types can do unions. Interface for objects, type for unions.</td></tr>
-      <tr><td><b>any vs unknown</b></td><td>any turns checking off. unknown forces you to check the type before
-        using it. Prefer unknown.</td></tr>
+      <tr><td><b>any vs unknown</b></td><td>any turns checking off. unknown forces a check before use. Prefer
+        unknown.</td></tr>
       <tr><td><b>Generics</b></td><td>A type parameter, so one function works with many types safely, like
         useState&lt;User&gt;.</td></tr>
-      <tr><td><b>Utility types</b></td><td>Partial (all optional), Pick (some fields), Omit (remove fields),
-        Record (key to value map).</td></tr>
+      <tr><td><b>Utility types</b></td><td>Partial (all optional), Required, Pick (some fields), Omit (remove
+        fields), Record (key to value map), ReturnType.</td></tr>
       <tr><td><b>Union and narrowing</b></td><td>A value can be one of several types; check with typeof, in, or
         a status field to narrow it.</td></tr>
+      <tr><td><b>enum vs union</b></td><td>enum creates real code at runtime; a union of strings
+        ('active' | 'inactive') is lighter and usually enough.</td></tr>
     </tbody>
   </table>
   </div>
@@ -392,33 +435,78 @@
   <div class="tablewrap">
   <table>
     <tbody>
-      <tr><td><b>Why it re-renders</b></td><td>Its state or props change, its parent re-renders, or a context it
-        uses changes.</td></tr>
-      <tr><td><b>Virtual DOM</b></td><td>React builds a description of the UI, compares it with the last one,
-        and updates only what changed in the real page.</td></tr>
+      <tr><td><b>What is React</b></td><td>A library for building UIs from components. You describe what the
+        screen should look like for given state, and React updates the page.</td></tr>
+      <tr><td><b>JSX</b></td><td>HTML-like syntax in JavaScript. It compiles to function calls that create
+        elements. Use className, and {} for values.</td></tr>
+      <tr><td><b>Components</b></td><td>Reusable functions that take props and return UI.</td></tr>
+      <tr><td><b>Functional vs class</b></td><td>Classes use this.state and lifecycle methods. Functions use
+        hooks, are shorter, and are the modern standard.</td></tr>
       <tr><td><b>Props vs state</b></td><td>Props come from the parent and are read only. State belongs to the
         component and changes over time.</td></tr>
+      <tr><td><b>Lifecycle</b></td><td>Mount, update, unmount. In classes: componentDidMount, componentDidUpdate,
+        componentWillUnmount. With hooks: useEffect with [] for mount, deps for update, cleanup for
+        unmount.</td></tr>
+      <tr><td><b>Virtual DOM</b></td><td>React builds a description of the UI, compares it with the last one,
+        and changes only what differs in the real page.</td></tr>
+      <tr><td><b>Reconciliation</b></td><td>That comparison. Different element type means rebuild that part;
+        same type means update it; keys match list items.</td></tr>
+      <tr><td><b>Events</b></td><td>onClick={handler}, camelCase names. React passes a synthetic event that works
+        the same in every browser.</td></tr>
+      <tr><td><b>Conditional rendering</b></td><td>if before return, cond ? a : b, or cond &amp;&amp; a. Watch
+        out: 0 &amp;&amp; x renders 0.</td></tr>
+      <tr><td><b>Why hooks</b></td><td>State and side effects in function components, and logic can be reused
+        through custom hooks instead of HOCs.</td></tr>
+      <tr><td><b>Rules of hooks</b></td><td>Only at the top level, never in loops or ifs, and only in components
+        or custom hooks.</td></tr>
+      <tr><td><b>useState</b></td><td>Holds a value; setting it re-renders. Use the function form
+        setCount(c =&gt; c + 1) when the new value depends on the old.</td></tr>
       <tr><td><b>useEffect</b></td><td>For syncing with outside things: fetching, subscriptions, timers.
         Dependencies decide when it reruns. Return a cleanup. Don't use it to compute values from
         props.</td></tr>
-      <tr><td><b>memo, useMemo, useCallback</b></td><td>React.memo skips re-rendering a child if props didn't
-        change. useMemo remembers a value, useCallback remembers a function. Only when there's a real
-        cost.</td></tr>
       <tr><td><b>useRef</b></td><td>Holds a value that survives renders without causing one, or points to a DOM
         element.</td></tr>
-      <tr><td><b>Keys</b></td><td>Tell React which item is which. Use a stable ID, not the index.</td></tr>
-      <tr><td><b>Controlled vs uncontrolled</b></td><td>Controlled: React state holds the input value.
-        Uncontrolled: the DOM holds it and you read it with a ref.</td></tr>
-      <tr><td><b>Context vs Redux vs Query</b></td><td>Context for rarely changing things (user, theme). Server
-        data in TanStack Query. Redux or Zustand only for big shared client state.</td></tr>
-      <tr><td><b>Custom hook</b></td><td>A function starting with "use" that reuses stateful logic, like
-        useDebounce or useOrders.</td></tr>
-      <tr><td><b>Errors</b></td><td>Error boundaries catch render errors and show a fallback. API errors handled
-        through the query's error state.</td></tr>
-      <tr><td><b>Slow page?</b></td><td>Measure first with React DevTools Profiler. Then fix: memo, split
-        context, virtualise long lists, lazy-load routes.</td></tr>
+      <tr><td><b>Context API</b></td><td>Passes data deep without prop drilling. Good for user, theme, language.
+        Every consumer re-renders when the value changes, so not for fast-changing data.</td></tr>
       <tr><td><b>Lifting state up</b></td><td>If two siblings need the same state, move it to their
         parent.</td></tr>
+      <tr><td><b>Controlled vs uncontrolled</b></td><td>Controlled: React state holds the input value.
+        Uncontrolled: the DOM holds it and you read it with a ref.</td></tr>
+      <tr><td><b>React.memo</b></td><td>Skips re-rendering a child when its props didn't change.</td></tr>
+      <tr><td><b>useMemo, useCallback</b></td><td>useMemo remembers a computed value, useCallback remembers a
+        function, so they stay the same between renders. Use only when there's a real cost.</td></tr>
+      <tr><td><b>Performance</b></td><td>Measure with the Profiler, then: memo, keep state close to where it's
+        used, split context, virtualise long lists, lazy-load routes, debounce input.</td></tr>
+      <tr><td><b>Code splitting, lazy loading</b></td><td>React.lazy(() =&gt; import('./Page')) inside
+        Suspense, so that code downloads only when needed.</td></tr>
+      <tr><td><b>Keys</b></td><td>Tell React which item is which. Use a stable ID, not the index.</td></tr>
+      <tr><td><b>Custom hooks</b></td><td>A function starting with "use" that reuses stateful logic, like
+        useDebounce or useOrders.</td></tr>
+      <tr><td><b>HOC</b></td><td>A function that takes a component and returns a new one with extra behaviour,
+        like withAuth. Mostly replaced by hooks.</td></tr>
+      <tr><td><b>Render props</b></td><td>Passing a function as a prop that decides what to render. Also mostly
+        replaced by hooks.</td></tr>
+      <tr><td><b>Error boundaries</b></td><td>A class component with componentDidCatch that shows a fallback when
+        a child crashes while rendering. Doesn't catch errors in events or async code.</td></tr>
+      <tr><td><b>Portals</b></td><td>Render a child into another DOM node, like document.body, for modals and
+        tooltips so parent CSS doesn't clip them.</td></tr>
+      <tr><td><b>Suspense and concurrent features</b></td><td>Suspense shows a fallback while code or data
+        loads. Concurrent rendering lets React pause less urgent updates; useTransition marks them as
+        low-priority.</td></tr>
+      <tr><td><b>React 18</b></td><td>Automatic batching (several setStates, one render, even in timeouts and
+        promises), createRoot, useTransition, useDeferredValue, streaming SSR.</td></tr>
+      <tr><td><b>SSR</b></td><td>Server renders HTML first for faster first paint and SEO; React then hydrates it
+        in the browser. Usually done with Next.js.</td></tr>
+      <tr><td><b>State in big apps</b></td><td>Server data in TanStack Query, shared client state in Context or
+        Zustand or Redux, everything else local.</td></tr>
+      <tr><td><b>Redux</b></td><td>One store, state changed only by dispatching actions, reducers are pure
+        functions. Redux Toolkit removes boilerplate.</td></tr>
+      <tr><td><b>Redux middleware</b></td><td>Code between dispatch and the reducer, for async calls and logging,
+        like thunk. RTK Query handles API data.</td></tr>
+      <tr><td><b>Structure for big apps</b></td><td>Group by feature (orders/, auth/), each with its components,
+        hooks and API calls; shared UI in one folder.</td></tr>
+      <tr><td><b>Testing components</b></td><td>React Testing Library: render, find by role or text like a user,
+        click, check the result. Test behaviour, not internals. Mock the API.</td></tr>
     </tbody>
   </table>
   </div>
@@ -427,56 +515,221 @@
   <div class="tablewrap">
   <table>
     <tbody>
-      <tr><td><b>CSR, SSR, SSG</b></td><td>CSR: browser builds the page. SSR: server builds it on each request.
-        SSG: built once at build time. SSR and SSG help first load and SEO.</td></tr>
-      <tr><td><b>Server vs client components</b></td><td>Server components run on the server and send no JS.
-        Add "use client" when you need state, effects or click handlers.</td></tr>
+      <tr><td><b>CSR, SSR, SSG, ISR</b></td><td>CSR: browser builds the page. SSR: server builds it per request.
+        SSG: built once at build time. ISR: static but rebuilt every so often.</td></tr>
+      <tr><td><b>Server vs client components</b></td><td>Server components run on the server and send no JS. Add
+        "use client" when you need state, effects or click handlers.</td></tr>
     </tbody>
   </table>
   </div>
 
-  <p><b>Node and Express</b></p>
+  <p><b>Node.js</b></p>
   <div class="tablewrap">
   <table>
     <tbody>
-      <tr><td><b>Why Node is fast</b></td><td>One thread with non-blocking I/O. It waits for the database
-        without blocking other requests. Heavy CPU work does block it.</td></tr>
-      <tr><td><b>Middleware</b></td><td>Functions that run in order on each request: auth, validation, logging.
+      <tr><td><b>Node vs browser JS</b></td><td>Same language, different environment. Node has fs, process,
+        network servers; no window or DOM.</td></tr>
+      <tr><td><b>Event-driven, non-blocking</b></td><td>One main thread. I/O is handed off, and a callback runs
+        when it's done, so one server handles many requests. Heavy CPU work blocks everything.</td></tr>
+      <tr><td><b>Blocking vs non-blocking</b></td><td>readFileSync waits and blocks all users; readFile or
+        await fs.promises continues and calls back later.</td></tr>
+      <tr><td><b>npm, package.json</b></td><td>npm installs packages. package.json lists dependencies, scripts and
+        versions; package-lock.json pins exact versions.</td></tr>
+      <tr><td><b>CommonJS vs ES modules</b></td><td>CommonJS: require and module.exports, loaded at runtime. ES
+        modules: import and export, analysed before running, standard today.</td></tr>
+      <tr><td><b>Module loading</b></td><td>require checks core modules, then file paths, then node_modules up
+        the folders. Each module runs once and is cached.</td></tr>
+      <tr><td><b>process object</b></td><td>Info about the running app: process.env, argv, exit, memoryUsage,
+        and events like uncaughtException.</td></tr>
+      <tr><td><b>fs module</b></td><td>Read, write, delete files and folders. Use the promise versions; streams
+        for big files.</td></tr>
+      <tr><td><b>Streams</b></td><td>Data in pieces instead of all at once. Readable, Writable, Duplex,
+        Transform. pipe() connects them and handles slow readers (backpressure).</td></tr>
+      <tr><td><b>Custom streams</b></td><td>Extend Readable and implement _read, or Writable with _write, or use
+        stream.Readable.from().</td></tr>
+      <tr><td><b>Buffers</b></td><td>Raw binary data, like file or network bytes. The Razorpay webhook signature
+        is checked on the raw buffer.</td></tr>
+      <tr><td><b>EventEmitter</b></td><td>on(name, fn) to listen, emit(name, data) to fire. Streams and servers
+        are built on it.</td></tr>
+      <tr><td><b>nextTick, setImmediate, setTimeout</b></td><td>process.nextTick runs first, before anything
+        else. setTimeout(0) runs in the timers phase. setImmediate runs after I/O in the same loop turn.</td></tr>
+      <tr><td><b>Error handling</b></td><td>try/catch with await, .catch on promises, one error middleware in
+        Express, and log then restart on uncaughtException.</td></tr>
+      <tr><td><b>Env variables</b></td><td>process.env, loaded from .env in development, real secrets from the
+        server or a secret manager. Validate at startup.</td></tr>
+      <tr><td><b>Child processes</b></td><td>Run another program: exec for short commands, spawn for streaming
+        output, fork for another Node script.</td></tr>
+      <tr><td><b>Cluster</b></td><td>Runs one copy of the app per CPU core sharing one port. PM2 does this for
+        you.</td></tr>
+      <tr><td><b>Worker threads</b></td><td>Real threads for heavy CPU work (image processing, big calculations)
+        so the main thread stays free.</td></tr>
+      <tr><td><b>Garbage collection</b></td><td>V8 frees unreachable memory. Watch for leaks with heap snapshots;
+        avoid global caches that only grow.</td></tr>
+      <tr><td><b>Performance</b></td><td>Don't block the loop, use async I/O, cache, add indexes, compress
+        responses, run several processes, stream big data.</td></tr>
+      <tr><td><b>Profiling</b></td><td>node --inspect with Chrome DevTools, clinic.js, or metrics from APM tools
+        to find slow functions and leaks.</td></tr>
+      <tr><td><b>Security</b></td><td>Validate input, keep packages updated (npm audit), secrets in env, rate
+        limits, helmet, never run eval on user input.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p><b>Express</b></p>
+  <div class="tablewrap">
+  <table>
+    <tbody>
+      <tr><td><b>What and why</b></td><td>A small Node framework for routes and middleware. Saves writing raw
+        HTTP code.</td></tr>
+      <tr><td><b>Basic server</b></td><td>const app = express(); app.use(express.json()); app.get('/', handler);
+        app.listen(3000).</td></tr>
+      <tr><td><b>Routes</b></td><td>app.get, post, put, patch, delete with a path and a handler (req,
+        res).</td></tr>
+      <tr><td><b>Middleware</b></td><td>Functions (req, res, next) that run in order: auth, validation, logging.
         Each calls next() or sends a response.</td></tr>
-      <tr><td><b>Error handling</b></td><td>Throw errors, catch async ones, and one error middleware with four
-        arguments turns them into responses. Never leak stack traces.</td></tr>
-      <tr><td><b>Using all CPU cores</b></td><td>Run several copies: cluster, PM2, or more containers behind a
-        load balancer. Worker threads for heavy CPU work.</td></tr>
-      <tr><td><b>Streams</b></td><td>Process data in pieces instead of loading it all, like big file
-        downloads.</td></tr>
-      <tr><td><b>Env variables</b></td><td>Secrets in env, never in code. Validate them at startup so the app
-        fails early.</td></tr>
-      <tr><td><b>REST basics</b></td><td>Nouns in URLs, HTTP verbs for actions: GET read, POST create, PUT/PATCH
-        update, DELETE remove.</td></tr>
-      <tr><td><b>Status codes</b></td><td>200 OK, 201 created, 400 bad input, 401 not logged in, 403 not
-        allowed, 404 not found, 409 conflict, 429 too many requests, 500 server error.</td></tr>
+      <tr><td><b>next()</b></td><td>Passes control to the next middleware. next(err) jumps to the error
+        handler.</td></tr>
+      <tr><td><b>app.use vs app.get</b></td><td>app.use runs for every method and every path that starts with the
+        prefix. app.get only for GET on that exact path.</td></tr>
+      <tr><td><b>Route vs query params</b></td><td>/users/:id gives req.params.id. /users?page=2 gives
+        req.query.page.</td></tr>
+      <tr><td><b>Body parsing</b></td><td>express.json() fills req.body for JSON. express.urlencoded() for
+        forms.</td></tr>
+      <tr><td><b>Static files</b></td><td>app.use(express.static('public')). In production, a CDN is
+        better.</td></tr>
+      <tr><td><b>404</b></td><td>A middleware at the end, after all routes, that sends 404.</td></tr>
+      <tr><td><b>Error middleware</b></td><td>Four arguments (err, req, res, next), placed last. Sends a clean
+        message and status, logs the details.</td></tr>
+      <tr><td><b>Routers</b></td><td>express.Router() groups routes by feature, mounted with
+        app.use('/api/orders', ordersRouter).</td></tr>
+      <tr><td><b>Auth middleware</b></td><td>Read the Bearer token, verify it, attach req.user, else 401. A second
+        one checks the role, else 403.</td></tr>
+      <tr><td><b>CORS</b></td><td>The cors package, with origin set to your own domain and credentials: true if
+        you use cookies.</td></tr>
+      <tr><td><b>Sessions</b></td><td>express-session keeps a session ID in a cookie and data on the server,
+        stored in Redis in production. JWT is the stateless alternative.</td></tr>
+      <tr><td><b>Rate limiting</b></td><td>express-rate-limit, stricter on login, with a Redis store when there
+        are several servers.</td></tr>
+      <tr><td><b>Template engines</b></td><td>EJS or Pug render HTML on the server. Rare now that React builds
+        the UI.</td></tr>
+      <tr><td><b>File uploads</b></td><td>multer for multipart forms, or better, presigned URLs so files go
+        straight to S3 or R2.</td></tr>
+      <tr><td><b>Validation, sanitisation</b></td><td>Check every body against a schema (Zod or Joi) before the
+        handler. Sanitise to remove dangerous input, like $ operators in Mongo queries.</td></tr>
+      <tr><td><b>helmet</b></td><td>Sets security headers in one line: content security policy, no sniffing, HSTS,
+        hides X-Powered-By.</td></tr>
+      <tr><td><b>Logging, monitoring</b></td><td>A middleware that logs method, path, status and time with a
+        request ID. Tools: morgan, pino, winston.</td></tr>
+      <tr><td><b>Big app structure</b></td><td>routes, controllers, services, models. Controllers handle HTTP,
+        services hold business rules, models talk to the database.</td></tr>
+      <tr><td><b>Transactions</b></td><td>Start a Mongoose session, run the related writes inside
+        withTransaction, so all succeed or all are rolled back.</td></tr>
+      <tr><td><b>Caching</b></td><td>Cache-Control headers for browsers and CDNs, Redis for expensive queries,
+        cleared or expired when data changes.</td></tr>
+      <tr><td><b>Production security</b></td><td>HTTPS, helmet, CORS, rate limits, validation, no stack traces in
+        responses, updated packages, secrets in env.</td></tr>
     </tbody>
   </table>
   </div>
 
-  <p><b>Databases</b></p>
+  <p><b>MongoDB and Mongoose</b></p>
   <div class="tablewrap">
   <table>
     <tbody>
-      <tr><td><b>Index</b></td><td>Lets a query find data without scanning everything. Index fields you filter
-        and sort by. A unique index also blocks duplicates. Too many slow down writes.</td></tr>
-      <tr><td><b>Embed vs reference</b></td><td>Embed data read together and small (packages in a profile).
-        Reference data that grows a lot or is shared (orders).</td></tr>
-      <tr><td><b>Aggregation</b></td><td>A pipeline: $match, $group, $sort, $lookup, to build reports in the
-        database.</td></tr>
-      <tr><td><b>Transactions</b></td><td>Several changes that all succeed or all fail. In MongoDB, needs a
-        replica set.</td></tr>
-      <tr><td><b>SQL vs MongoDB</b></td><td>SQL: tables, joins, strong consistency, good for money. MongoDB:
-        flexible documents, good when data is read together.</td></tr>
+      <tr><td><b>MongoDB vs SQL</b></td><td>SQL: tables, fixed schema, joins, strong for related money data.
+        MongoDB: flexible JSON-like documents, good when data is read together.</td></tr>
+      <tr><td><b>Documents, collections</b></td><td>A document is one record (like a row). A collection is a group
+        of documents (like a table).</td></tr>
+      <tr><td><b>BSON</b></td><td>Binary JSON that MongoDB stores. Adds types JSON lacks: ObjectId, Date,
+        Decimal128, binary.</td></tr>
+      <tr><td><b>Data types</b></td><td>String, Number (Int, Double, Decimal128), Boolean, Date, ObjectId, Array,
+        embedded Object, Null.</td></tr>
+      <tr><td><b>CRUD</b></td><td>insertOne, find, updateOne with $set or $inc, deleteOne.</td></tr>
+      <tr><td><b>find vs findOne</b></td><td>find returns all matches (a cursor or array). findOne returns the
+        first match or null.</td></tr>
+      <tr><td><b>Queries</b></td><td>Filters with operators: $gt, $lt, $in, $regex, $and, $or. Projection to pick
+        fields, sort, limit.</td></tr>
+      <tr><td><b>Connecting</b></td><td>mongoose.connect(uri) once at startup; the driver keeps a connection pool
+        that is reused.</td></tr>
+      <tr><td><b>Mongoose</b></td><td>Adds schemas, validation, middleware and populate on top of the driver.</td></tr>
+      <tr><td><b>Schema</b></td><td>Defines fields, types, required, defaults, enums and indexes; a model is built
+        from it.</td></tr>
+      <tr><td><b>Validation</b></td><td>required, min, max, enum, match, and custom validators. Runs on save, and
+        on update with runValidators.</td></tr>
+      <tr><td><b>Mongoose middleware</b></td><td>pre and post hooks on save, find and more. Example: hash the
+        password in pre('save').</td></tr>
+      <tr><td><b>Index</b></td><td>Lets a query find data without scanning everything. Compound indexes follow
+        the order you filter and sort. Unique blocks duplicates. Too many slow down writes.</td></tr>
+      <tr><td><b>Aggregation</b></td><td>A pipeline: $match, $group, $sort, $project, $lookup, $unwind, to build
+        reports in the database.</td></tr>
+      <tr><td><b>Relationships</b></td><td>Embed when data is small and read together (packages in a profile).
+        Reference by ID when it grows or is shared (orders).</td></tr>
+      <tr><td><b>Joins</b></td><td>$lookup in aggregation (like a left join), or populate in Mongoose.</td></tr>
+      <tr><td><b>populate</b></td><td>Replaces a stored ID with the actual document, using a second query
+        behind the scenes.</td></tr>
+      <tr><td><b>Pagination</b></td><td>skip and limit is simple but slow on deep pages. Cursor pagination,
+        "after this ID", is fast at any depth.</td></tr>
+      <tr><td><b>Transactions</b></td><td>Several writes that all succeed or all fail. Need a replica set. Use only
+        when several documents must change together.</td></tr>
+      <tr><td><b>Schema design</b></td><td>Design for how you read data. Avoid unbounded arrays. Index what you
+        query.</td></tr>
+      <tr><td><b>Query optimisation</b></td><td>Run explain() to see if an index is used, add the right index,
+        return only needed fields, use lean() in Mongoose.</td></tr>
+      <tr><td><b>Replication</b></td><td>A replica set: one primary takes writes, secondaries copy it. If the
+        primary dies, a secondary takes over.</td></tr>
+      <tr><td><b>Sharding</b></td><td>Split one big collection across several servers by a shard key, for data
+        too big for one machine.</td></tr>
+      <tr><td><b>Storage engine</b></td><td>WiredTiger is the default: compression and document-level
+        locking.</td></tr>
+      <tr><td><b>Full-text search</b></td><td>A text index with $text queries, or Atlas Search for better
+        ranking.</td></tr>
+      <tr><td><b>GridFS</b></td><td>Stores files bigger than 16 MB in chunks inside MongoDB. Usually S3 is
+        better.</td></tr>
+      <tr><td><b>Change streams</b></td><td>Listen to inserts and updates in real time, for live updates or
+        syncing. Need a replica set.</td></tr>
+      <tr><td><b>Migrations</b></td><td>Scripts that update existing documents to a new shape, run once and
+        tracked, like migrate-mongo.</td></tr>
+      <tr><td><b>Backup and recovery</b></td><td>mongodump and mongorestore, or Atlas automatic backups. Test
+        restoring, not just backing up.</td></tr>
+      <tr><td><b>Monitoring</b></td><td>Slow query log, profiler, Atlas metrics: slow queries, connections,
+        memory.</td></tr>
+      <tr><td><b>Security</b></td><td>Auth on, a user with least privilege, no public network access, TLS, and
+        sanitise input against $ operator injection.</td></tr>
+      <tr><td><b>Types of databases</b></td><td>Relational (Postgres) for related data and money. Document
+        (Mongo) for flexible data. Key-value (Redis) for cache. Search (Elasticsearch) for text
+        search.</td></tr>
       <tr><td><b>Redis</b></td><td>In-memory store for caching, rate limits, sessions and queues. Very fast, data
         can expire.</td></tr>
-      <tr><td><b>N+1 problem</b></td><td>One query for a list, then one per item. Fix with one query using
-        $in, a join, or populate.</td></tr>
+      <tr><td><b>N+1 problem</b></td><td>One query for a list, then one per item. Fix with one query using $in,
+        $lookup or populate.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p><b>Full-stack, APIs and real-time</b></p>
+  <div class="tablewrap">
+  <table>
+    <tbody>
+      <tr><td><b>MERN app structure</b></td><td>client/ (React) and server/ (Express: routes, controllers,
+        services, models), with shared types if it's a monorepo. The API serves JSON only.</td></tr>
+      <tr><td><b>REST principles</b></td><td>Resources as nouns (/orders/12), HTTP verbs for actions, the right
+        status codes, stateless requests, versioning (/api/v1).</td></tr>
+      <tr><td><b>Status codes</b></td><td>200 OK, 201 created, 204 no content, 400 bad input, 401 not logged in,
+        403 not allowed, 404 not found, 409 conflict, 429 too many requests, 500 server error.</td></tr>
+      <tr><td><b>Auth in MERN</b></td><td>Login returns tokens; React sends the access token on each request;
+        Express middleware verifies it and checks roles and ownership.</td></tr>
+      <tr><td><b>JWT</b></td><td>A signed token with header, payload and signature. The server checks the
+        signature, no database lookup. Keep it short-lived; it can't be cancelled before it expires.</td></tr>
+      <tr><td><b>REST vs GraphQL</b></td><td>REST: fixed endpoints, simple, cacheable. GraphQL: one endpoint, the
+        client asks for exactly the fields it needs.</td></tr>
+      <tr><td><b>WebSockets</b></td><td>A connection that stays open both ways, for chat and live updates.
+        Socket.IO adds reconnects and rooms; several servers need the Redis adapter.</td></tr>
+      <tr><td><b>Polling vs SSE vs WebSocket</b></td><td>Polling: ask every few seconds. SSE: server pushes one
+        way. WebSocket: both ways.</td></tr>
+      <tr><td><b>File upload and storage</b></td><td>Presigned URL from the API, browser uploads to S3 or R2,
+        database stores only the key.</td></tr>
+      <tr><td><b>Idempotency</b></td><td>Doing it twice gives the same result as once. Needed for webhooks and
+        payments.</td></tr>
     </tbody>
   </table>
   </div>
@@ -485,36 +738,109 @@
   <div class="tablewrap">
   <table>
     <tbody>
+      <tr><td><b>Common vulnerabilities</b></td><td>Injection, XSS, CSRF, broken auth, exposed secrets, missing
+        access checks, outdated packages (the OWASP Top 10).</td></tr>
+      <tr><td><b>SQL and NoSQL injection</b></td><td>User input treated as part of a query. SQL: parameterised
+        queries. Mongo: validate types with a schema and strip $ operators.</td></tr>
       <tr><td><b>XSS</b></td><td>An attacker's script runs on your page. React escapes text by default; avoid
-        dangerouslySetInnerHTML; keep tokens out of localStorage.</td></tr>
+        dangerouslySetInnerHTML; use a CSP header; keep tokens out of localStorage.</td></tr>
       <tr><td><b>CSRF</b></td><td>Another site makes your browser send a request with your cookies. Fix with
         SameSite cookies or CSRF tokens.</td></tr>
-      <tr><td><b>Injection</b></td><td>User input treated as a query. Validate input with a schema (Zod), never
-        build queries from raw strings.</td></tr>
+      <tr><td><b>Secure sessions</b></td><td>Short access tokens, httpOnly Secure SameSite cookies, refresh
+        rotation, logout that really revokes.</td></tr>
+      <tr><td><b>Passwords</b></td><td>bcrypt or argon2 with salt; never store or log the real password; enforce a
+        minimum length; rate-limit login.</td></tr>
+      <tr><td><b>Sensitive data</b></td><td>Secrets in env or a secret manager, never in Git. Mask personal data in
+        logs. Encrypt sensitive fields.</td></tr>
+      <tr><td><b>HTTPS, TLS</b></td><td>Encrypts traffic so no one can read or change it. Certificates from
+        Let's Encrypt or Cloudflare; redirect HTTP to HTTPS.</td></tr>
+      <tr><td><b>Security headers</b></td><td>CSP, HSTS, X-Content-Type-Options, X-Frame-Options. helmet sets
+        them.</td></tr>
       <tr><td><b>CORS</b></td><td>The browser blocks other sites from calling your API unless the server allows
         that origin. Allow only your own domain.</td></tr>
-      <tr><td><b>Passwords</b></td><td>Hash with bcrypt (slow, with salt). Never store or log the real
-        password.</td></tr>
       <tr><td><b>Authentication vs authorization</b></td><td>Authentication: who are you. Authorization: what are
         you allowed to do.</td></tr>
     </tbody>
   </table>
   </div>
 
-  <p><b>APIs and real-time</b></p>
+  <p><b>Design patterns and architecture</b></p>
   <div class="tablewrap">
   <table>
     <tbody>
-      <tr><td><b>REST vs GraphQL</b></td><td>REST: fixed endpoints, simple, cacheable. GraphQL: one endpoint, the
-        client asks for exactly the fields it needs.</td></tr>
-      <tr><td><b>Polling, SSE, WebSocket</b></td><td>Polling: ask every few seconds, simple. SSE: server pushes
-        one way. WebSocket: both ways, live (chat).</td></tr>
-      <tr><td><b>Socket.IO</b></td><td>WebSocket with reconnects, rooms and fallbacks. Several servers need the
-        Redis adapter.</td></tr>
-      <tr><td><b>Idempotency</b></td><td>Doing it twice has the same result as once. Needed for webhooks and
-        payments.</td></tr>
-      <tr><td><b>Rate limiting</b></td><td>Limit requests per user or IP per minute; return 429. Store counters
-        in Redis when there are several servers.</td></tr>
+      <tr><td><b>MVC</b></td><td>Model (data), View (UI), Controller (handles requests). In MERN: Mongoose models,
+        React as the view, Express controllers.</td></tr>
+      <tr><td><b>Repository pattern</b></td><td>All database calls go through one class per entity, so services
+        don't know about Mongo and tests can swap in a fake.</td></tr>
+      <tr><td><b>Singleton</b></td><td>Only one instance, like the database connection. In Node, a module export
+        is already cached as one instance.</td></tr>
+      <tr><td><b>Factory</b></td><td>A function that decides which object to create, like a payment provider
+        factory returning Razorpay or Stripe.</td></tr>
+      <tr><td><b>Observer</b></td><td>Subscribers get notified when something happens. EventEmitter is this
+        pattern.</td></tr>
+      <tr><td><b>Dependency injection</b></td><td>Pass dependencies in instead of creating them inside, so you can
+        swap them in tests.</td></tr>
+      <tr><td><b>Middleware / chain</b></td><td>Express itself: each step handles the request or passes it
+        on.</td></tr>
+      <tr><td><b>SOLID</b></td><td>Single responsibility, open for extension, replaceable subtypes, small
+        interfaces, depend on abstractions.</td></tr>
+      <tr><td><b>Clean architecture</b></td><td>Business rules in the centre, frameworks and databases on the
+        outside; the centre doesn't depend on them.</td></tr>
+      <tr><td><b>Event-driven architecture</b></td><td>Parts communicate by publishing events (order.paid) that
+        others react to, often through a queue. Loosely coupled.</td></tr>
+      <tr><td><b>Monolith vs microservices</b></td><td>Monolith: one app, simple to build and deploy. Microservices:
+        small services deployed separately, scale on their own, but harder to run. Start with a monolith.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p><b>Scaling and system design</b></p>
+  <div class="tablewrap">
+  <table>
+    <tbody>
+      <tr><td><b>Scalable MERN app</b></td><td>Stateless API behind a load balancer, several instances, Redis for
+        cache and sessions, indexes, a CDN for the React build, a queue for slow work.</td></tr>
+      <tr><td><b>Vertical vs horizontal</b></td><td>Vertical: a bigger server. Horizontal: more servers behind a
+        load balancer. Horizontal needs a stateless API.</td></tr>
+      <tr><td><b>Load balancing</b></td><td>Spreads requests across servers: round robin, least connections, or
+        by IP. Health checks remove dead servers. Nginx or AWS ALB.</td></tr>
+      <tr><td><b>Caching</b></td><td>Browser, CDN, Redis, database. Hard part is keeping it fresh: expiry times or
+        clearing on update.</td></tr>
+      <tr><td><b>Database scaling</b></td><td>Indexes first, then caching, read replicas for reads, sharding when
+        data is too big for one server.</td></tr>
+      <tr><td><b>Message queues</b></td><td>Slow work (emails, PDFs) goes to a queue (BullMQ with Redis, RabbitMQ,
+        SQS) and a worker handles it, so requests return fast and failures can retry.</td></tr>
+      <tr><td><b>CDN</b></td><td>Copies static files to servers near users. Faster loads, less load on your
+        server.</td></tr>
+      <tr><td><b>Docker</b></td><td>Packages the app with everything it needs so it runs the same everywhere.
+        Image is the recipe, container is the running copy. Compose runs several together.</td></tr>
+      <tr><td><b>Container vs VM</b></td><td>Containers share the host's kernel, so they're light and start fast.
+        A VM has a full OS.</td></tr>
+      <tr><td><b>Multi-stage build</b></td><td>Build in one stage, copy only the result into a small final
+        image.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p><b>Performance</b></p>
+  <div class="tablewrap">
+  <table>
+    <tbody>
+      <tr><td><b>Memoisation</b></td><td>Cache a function's result for the same inputs. useMemo in React, a Map in
+        plain JS.</td></tr>
+      <tr><td><b>Efficient pagination</b></td><td>Cursor based with an index, not big skip values.</td></tr>
+      <tr><td><b>DB queries and connections</b></td><td>Indexes, only needed fields, lean(), avoid N+1, reuse the
+        connection pool.</td></tr>
+      <tr><td><b>Bundling, minification</b></td><td>Vite or webpack join files, remove unused code (tree shaking),
+        and shrink it, so the browser downloads less.</td></tr>
+      <tr><td><b>Images and assets</b></td><td>WebP or AVIF, right sizes, lazy loading, a CDN, long cache headers
+        on hashed file names.</td></tr>
+      <tr><td><b>Memory</b></td><td>Clear timers and listeners on cleanup, don't keep growing caches, stream big
+        data.</td></tr>
+      <tr><td><b>PWA</b></td><td>A web app that can be installed and work offline, using a service worker and a
+        manifest.</td></tr>
+      <tr><td><b>Core Web Vitals</b></td><td>LCP: main content load speed. INP: response to clicks. CLS: layout
+        jumping.</td></tr>
     </tbody>
   </table>
   </div>
@@ -527,58 +853,65 @@
         together (a page layout).</td></tr>
       <tr><td><b>Box model</b></td><td>Content, padding, border, margin. box-sizing: border-box makes width
         include padding and border.</td></tr>
-      <tr><td><b>Positioning</b></td><td>relative: moves from its spot. absolute: placed inside the nearest
-        positioned parent. fixed: stuck to the screen. sticky: scrolls then sticks.</td></tr>
+      <tr><td><b>Positioning</b></td><td>relative: moves from its spot. absolute: inside the nearest positioned
+        parent. fixed: stuck to the screen. sticky: scrolls then sticks.</td></tr>
       <tr><td><b>Specificity</b></td><td>inline style beats id, id beats class, class beats tag.</td></tr>
       <tr><td><b>Responsive</b></td><td>Mobile first, flexible layouts, media queries, relative units.</td></tr>
       <tr><td><b>Accessibility</b></td><td>Semantic tags (button, nav), labels on inputs, alt text, keyboard
         navigation, good contrast.</td></tr>
-      <tr><td><b>Cookies vs localStorage</b></td><td>Cookies go to the server on each request and can be
-        httpOnly. localStorage stays in the browser and any script can read it.</td></tr>
-      <tr><td><b>Core Web Vitals</b></td><td>LCP: main content load speed. INP: response to clicks. CLS: layout
-        jumping.</td></tr>
+      <tr><td><b>Cookies vs localStorage</b></td><td>Cookies go to the server on each request and can be httpOnly.
+        localStorage stays in the browser and any script can read it.</td></tr>
     </tbody>
   </table>
   </div>
 
-  <p><b>DevOps, Git, AWS and scaling</b></p>
+  <p><b>Testing and code quality</b></p>
   <div class="tablewrap">
   <table>
     <tbody>
-      <tr><td><b>Docker</b></td><td>Packages the app with everything it needs so it runs the same everywhere.
-        Image is the recipe, container is the running copy. Compose runs several together.</td></tr>
-      <tr><td><b>Container vs VM</b></td><td>Containers share the host's OS kernel, so they're light and start
-        fast. A VM has its own full OS.</td></tr>
-      <tr><td><b>Multi-stage build</b></td><td>Build in one stage, copy only the result into a small final
-        image.</td></tr>
-      <tr><td><b>CI/CD</b></td><td>Every push runs checks and tests automatically; merging deploys
-        automatically.</td></tr>
-      <tr><td><b>merge vs rebase</b></td><td>Merge keeps history with a merge commit. Rebase replays your commits
-        on top for a straight line. Never rebase shared branches.</td></tr>
-      <tr><td><b>Merge conflict</b></td><td>Open the file, keep the right parts, test, commit. Talk to the other
-        person if unsure.</td></tr>
-      <tr><td><b>AWS used</b></td><td>EC2 for the server. Know S3 (files), CloudFront (CDN), RDS (managed
-        database), load balancer.</td></tr>
-      <tr><td><b>Vertical vs horizontal scaling</b></td><td>Vertical: a bigger server. Horizontal: more servers
-        behind a load balancer. Horizontal needs a stateless API.</td></tr>
-      <tr><td><b>Caching</b></td><td>Browser, CDN, Redis, database. Hard part is keeping it fresh: expiry times
-        or clearing on update.</td></tr>
-      <tr><td><b>Message queue</b></td><td>Slow work (emails, PDFs) goes to a queue and a worker handles it, so
-        the request returns fast.</td></tr>
-    </tbody>
-  </table>
-  </div>
-
-  <p><b>Testing</b></p>
-  <div class="tablewrap">
-  <table>
-    <tbody>
-      <tr><td><b>Types of tests</b></td><td>Unit: one function. Integration: API route with a real test
+      <tr><td><b>Types of tests</b></td><td>Unit: one function. Integration: an API route with a real test
         database. End-to-end: a real browser clicking through.</td></tr>
       <tr><td><b>Tools</b></td><td>Jest or Vitest, Supertest for APIs, React Testing Library for components,
         Playwright or Cypress for end-to-end.</td></tr>
-      <tr><td><b>What to test first</b></td><td>The flows where a bug costs most: payments, login,
-        checkout.</td></tr>
+      <tr><td><b>Mocking</b></td><td>Replace outside things (payment gateway, email, API) with fakes: jest.mock,
+        vi.mock, or MSW for HTTP in React tests.</td></tr>
+      <tr><td><b>API testing</b></td><td>Supertest against the app with a test database: success, bad input, no
+        auth, wrong user.</td></tr>
+      <tr><td><b>TDD</b></td><td>Write a failing test, write code to pass it, then clean up. Red, green,
+        refactor.</td></tr>
+      <tr><td><b>Coverage</b></td><td>The share of code your tests run (jest --coverage). Aim for the important
+        paths, not 100%.</td></tr>
+      <tr><td><b>Linting, quality</b></td><td>ESLint for mistakes, Prettier for formatting, TypeScript strict
+        mode, Husky to run them before commits, code review.</td></tr>
+      <tr><td><b>What to test first</b></td><td>Where a bug costs most: payments, login, checkout.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p><b>DevOps, Git and production</b></p>
+  <div class="tablewrap">
+  <table>
+    <tbody>
+      <tr><td><b>CI/CD</b></td><td>Every push runs lint, type checks and tests automatically; merging to main
+        deploys automatically.</td></tr>
+      <tr><td><b>Deploying MERN</b></td><td>React build to a CDN or static host; API in Docker on a server or
+        cloud service; managed database like Atlas; env secrets on the server; HTTPS in front.</td></tr>
+      <tr><td><b>Cloud considerations</b></td><td>Cost, region near users, managed services vs running your own,
+        backups, scaling, security groups.</td></tr>
+      <tr><td><b>AWS used</b></td><td>EC2 for the server. Know S3 (files), CloudFront (CDN), RDS (managed
+        database), ALB (load balancer).</td></tr>
+      <tr><td><b>Monitoring and logging</b></td><td>Structured logs (pino), error tracking (Sentry), metrics and
+        alerts (CloudWatch, Grafana), uptime checks.</td></tr>
+      <tr><td><b>Infrastructure as Code</b></td><td>Servers and networks written as code (Terraform,
+        CloudFormation), so setup is repeatable and reviewed.</td></tr>
+      <tr><td><b>Backups, disaster recovery</b></td><td>Automatic database backups, stored elsewhere, and a tested
+        restore.</td></tr>
+      <tr><td><b>merge vs rebase</b></td><td>Merge keeps history with a merge commit. Rebase replays your commits
+        on top for a straight line. Never rebase shared branches.</td></tr>
+      <tr><td><b>Merge conflict</b></td><td>Open the file, keep the right parts, test, commit. Ask the other
+        person if unsure.</td></tr>
+      <tr><td><b>Agile</b></td><td>Work in short sprints with planning, daily standups, review and
+        retrospective; tickets on a board like Jira.</td></tr>
     </tbody>
   </table>
   </div>
@@ -611,6 +944,22 @@
         rather than give orders."</td></tr>
       <tr><td><b>Something you've never built</b></td><td>"Read the docs, build the smallest version, ask
         someone who's done it, then improve."</td></tr>
+      <tr><td><b>Leading a technical discussion</b></td><td>"Write down the options with pros and cons, let
+        everyone speak, decide by what matters most for this product, and record the decision."</td></tr>
+      <tr><td><b>Mentoring a junior</b></td><td>"Pair with them, explain the why, let them try first, and review
+        kindly. I'd rather they ask too much than get stuck quietly."</td></tr>
+      <tr><td><b>Adopting new technology</b></td><td>"Only if it solves a real problem we have. Try it small first,
+        check the community and maintenance, then roll out."</td></tr>
+      <tr><td><b>Technical debt</b></td><td>"Write it down, fix it when we touch that code anyway, and set aside
+        some time each sprint. Fix first what slows us most or risks money or data."</td></tr>
+      <tr><td><b>Features vs technical work</b></td><td>"Explain the debt in business terms, like 'this slows
+        every release', and bundle fixes with features that touch the same area."</td></tr>
+      <tr><td><b>A performance bottleneck in production</b></td><td>"Measure first: metrics, slow query logs,
+        profiling. Find the one biggest cause, fix it, measure again."</td></tr>
+      <tr><td><b>Code quality in a big team</b></td><td>"TypeScript strict, lint and tests in CI, small PRs,
+        code review, and shared conventions written down."</td></tr>
+      <tr><td><b>Agile experience</b></td><td>Describe your real process: sprint length, standups, how tickets
+        came to you, how work was reviewed.</td></tr>
     </tbody>
   </table>
   </div>
