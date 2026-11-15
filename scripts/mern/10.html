@@ -1,100 +1,235 @@
-  <p class="lede">These have no single right answer &mdash; the interviewer is listening for how you think. Each
-  answer below is a structure to follow. <b>Replace the general points with a real example from Workzaa or
-  Onsite Movers</b> wherever you can; a true story beats a perfect framework.</p>
+  <p class="lede">These have no single right answer: the interviewer is listening for how you think. Each
+  answer below gives you a structure to follow in the same six parts as the rest of the page. <b>Replace the
+  general points with a real example from Workzaa or Onsite Movers</b> wherever you can; a true story beats a
+  perfect framework.</p>
 
   <h4>Beyond the code</h4>
 
   <div class="qa">
     <p class="q">How do you lead technical discussions and code reviews?</p>
-    <p><b>Technical discussions:</b> I start by making sure everyone agrees on the <b>problem and the
-    constraints</b> before talking about solutions. Then I lay out two or three options with their
-    trade-offs, invite quieter people to speak, and aim for a clear decision with an owner. Important
-    decisions get written down briefly so we remember why.</p>
-    <p><b>Code reviews:</b></p>
-    <ul>
-      <li>Focus on what matters most: <b>correctness, security, readability</b> &mdash; and let linters
-      handle formatting.</li>
-      <li>Comment on the <b>code, not the person</b>, and explain the "why".</li>
-      <li>Mark small suggestions as optional so people know what's blocking.</li>
-      <li>Keep pull requests small and review quickly, so work doesn't wait.</li>
-      <li>Point out good work too.</li>
-    </ul>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>I get everyone to agree on the problem first, compare a few options openly, and in code reviews I
+      focus on correctness, security and readability, kindly and quickly.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Most technical arguments happen because people are solving different problems. So first, agree on
+      the problem and the limits (time, budget, scale). Then compare two or three options with their
+      trade-offs and end with a clear decision and an owner. In reviews, the goal is better code and a
+      stronger team, not winning.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Discussions: problem and constraints, then options and trade-offs, then decision and owner.</li>
+        <li>Invite quieter people to speak; write short notes on why a decision was made.</li>
+        <li>Reviews: correctness, security, readability first; let linters handle formatting.</li>
+        <li>Comment on the code, not the person; explain the "why"; mark small points as optional.</li>
+        <li>Small PRs, quick reviews, and point out good work too.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Turn a blunt comment into a useful one. Instead of "This is wrong", write: "This query runs inside
+      the loop, so 50 orders means 50 database calls. Could we fetch them in one query with
+      <code>$in</code>? (blocking)" and "nit: maybe rename <code>d</code> to <code>dueDate</code>
+      (optional)".</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>What if you and a colleague strongly disagree?</b> Go back to the shared goal, test both ideas
+        with data or a small spike if possible, and accept the decision once it's made.</li>
+        <li><b>How do you handle a very large PR?</b> Ask to split it, or review it together on a call,
+        starting with the design before the details.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"In a technical discussion I first make sure we all agree on the problem and the constraints, because
+      that's where most disagreements really come from. Then I put two or three options on the table with
+      their trade-offs, make sure quieter people get heard, and we end with a decision and an owner, written
+      down briefly. In code reviews I focus on correctness, security and readability and leave formatting to
+      the linter. I comment on the code, not the person, explain why, and mark what's blocking versus
+      optional, so reviews stay fast and friendly."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">What is your approach to mentoring junior developers?</p>
-    <ul>
-      <li><b>Understand where they are</b> &mdash; their current skills and what they want to grow in.</li>
-      <li><b>Guide, don't just give answers</b> &mdash; ask questions that lead them to the solution, so they
-      learn to solve it next time.</li>
-      <li><b>Give real, gradually bigger tasks</b> with support, not just small bug fixes.</li>
-      <li><b>Pair program</b> on tricky problems.</li>
-      <li><b>Use code reviews to teach</b>, explaining the reasoning behind feedback.</li>
-      <li><b>Make it safe to ask questions</b> and to make mistakes.</li>
-      <li><b>Regular short check-ins</b> and recognising their progress.</li>
-    </ul>
-    <p class="fu">Add a real example if you have one &mdash; someone you helped onboard or unblocked.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>I find out where they are, guide them with questions instead of handing over answers, and give
+      them real work that grows step by step.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>If you just give the answer, they need you again tomorrow. If you ask "what does the error say? where
+      would you look first?", they learn how to think. Juniors also need to feel safe asking "silly"
+      questions, or they stay stuck for hours in silence.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Understand their current skills and goals.</li>
+        <li>Guide with questions; pair program on hard problems.</li>
+        <li>Real tasks, gradually bigger, with support.</li>
+        <li>Use code reviews to teach the reasoning.</li>
+        <li>Make it safe to ask and to fail; short regular check-ins; praise progress.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>A junior is stuck on a CORS error for two hours. Instead of fixing it, you ask them to read the exact
+      browser error, then open the Network tab together and look at the preflight request. They find the
+      missing header themselves, and next time they don't need you. Use a real story like this if you have
+      one.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>How do you balance mentoring with your own deadlines?</b> Set fixed times, like a daily 15-minute
+        slot, and a rule to ask after 30 minutes stuck.</li>
+        <li><b>How do you know mentoring is working?</b> They ask better questions, need less review, and
+        start reviewing others.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"I start by understanding where the person is and what they want to get better at. When they're
+      stuck, I guide them with questions rather than giving the answer, so they learn how to debug next time,
+      and I pair with them on tricky problems. I give them real tasks that grow in size, and I use code
+      reviews to explain the reasoning behind feedback. Most of all I try to make it safe to ask questions
+      early, because a junior stuck in silence loses far more time than a quick question costs."</p></div>
+    <p class="fu">Add a real example if you have one: someone you helped onboard or unblocked.</p>
   </div>
 
   <div class="qa">
     <p class="q">How do you evaluate and adopt new technologies?</p>
-    <p>I start from the <b>problem</b>, not the hype: what does our current tool fail to do, and what would it
-    cost us to keep living with that?</p>
-    <p>Then I check the candidate against practical questions:</p>
-    <ul>
-      <li>Does it actually solve our problem better?</li>
-      <li>Is it <b>mature</b> &mdash; active maintenance, community, documentation, security record?</li>
-      <li>What's the <b>learning curve</b> for the team, and can we hire for it?</li>
-      <li>How does it fit our existing stack, and how hard is it to <b>undo</b>?</li>
-      <li>What are the licence and cost implications?</li>
-    </ul>
-    <p>If it looks good, I build a <b>small proof of concept</b> or try it on a low-risk part of the system,
-    share the results with the team, and roll it out gradually with documentation.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>I start from a real problem, check the tool's maturity and cost to the team, prove it with a small
+      proof of concept, and roll it out gradually.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>A new tool is a long-term commitment: the team has to learn it, maintain it and hire for it. So the
+      first question is never "is it cool?" but "what does our current tool fail to do, and what does that cost
+      us?" Then a small, low-risk trial shows whether it really helps before everyone depends on it.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Problem first, not hype.</li>
+        <li>Maturity: maintenance activity, community, docs, security record.</li>
+        <li>Team cost: learning curve, hiring, fit with the current stack.</li>
+        <li>How hard is it to undo? Licence and price?</li>
+        <li>Proof of concept on a low-risk part, share results, roll out with docs.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>The team wants to move from plain <code>useEffect</code> fetching to TanStack Query. You list the
+      current pain (duplicate loading code, no caching, stale data), try it on one page, compare code size and
+      bugs, show the team, then move other pages over one at a time.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>When do you say no?</b> When the gain is small, the tool is young or poorly maintained, or the
+        team has no time to learn it right now.</li>
+        <li><b>How do you avoid half-finished migrations?</b> Agree a clear end date and track remaining
+        usages so two ways of doing things don't live forever.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"I start from the problem, not the hype: what is our current tool failing to do, and what does that
+      cost us? Then I check the candidate's maturity, community and security record, the learning curve for
+      the team, how well it fits our stack, and how hard it would be to undo. If it still looks good, I build a
+      small proof of concept on a low-risk part of the system and share the results. Adoption then happens
+      gradually, with documentation and a plan to finish the migration."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">What are your strategies for technical debt management?</p>
-    <ul>
-      <li><b>Make it visible</b> &mdash; record debt as tickets with its impact, so it isn't just complaints.</li>
-      <li><b>Prioritise by impact</b> &mdash; fix debt that slows the team down, causes bugs or creates
-      security risk; ignore debt in code nobody touches.</li>
-      <li><b>Pay it down continuously</b> &mdash; reserve a share of each sprint (for example 15&ndash;20%),
-      and follow the <b>boy scout rule</b>: leave code a bit better than you found it.</li>
-      <li><b>Bundle refactoring with feature work</b> in the same area.</li>
-      <li><b>Prevent new debt</b> with code reviews, tests, linting and CI.</li>
-      <li><b>Explain it in business terms</b> &mdash; slower delivery, more incidents &mdash; so product
-      managers support the time spent.</li>
-    </ul>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Make debt visible, fix what actually slows us down or adds risk, pay it down a little every sprint,
+      and stop new debt with reviews and CI.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Technical debt is like a loan: taking a shortcut today means paying "interest" later in slower work
+      and more bugs. Some debt is fine, some is dangerous. Debt in code nobody touches costs almost nothing,
+      while debt in the checkout flow costs you every week.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Make it visible: tickets with the impact written down.</li>
+        <li>Prioritise by impact: speed, bugs, security. Ignore debt in code nobody changes.</li>
+        <li>Reserve a share of each sprint (for example 15 to 20%); boy scout rule.</li>
+        <li>Bundle refactors with feature work in the same area.</li>
+        <li>Prevent new debt: reviews, tests, linting, CI; explain it in business terms.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Instead of "the order code is messy, can we refactor?", say to the product manager: "Every change to
+      orders takes two extra days and caused three bugs last quarter. Two days of cleanup now will save that on
+      every future order feature." (Use your real numbers, not these.)</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Is all technical debt bad?</b> No. A deliberate shortcut to hit a launch is fine if it's
+        logged and scheduled.</li>
+        <li><b>What about a full rewrite?</b> Usually a last resort. Replace parts step by step (the
+        "strangler" pattern) so you keep shipping.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"First I make the debt visible, as tickets that state the real impact, not just complaints. Then I
+      prioritise by impact: debt that slows the team down, causes bugs or creates security risk comes first,
+      and debt in code nobody touches can wait. We pay it down continuously, with a share of each sprint and
+      by cleaning up the area we're already working in. I explain it to product in business terms, like
+      slower releases or more incidents, and we prevent new debt with reviews, tests and CI."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">How do you handle performance bottlenecks in production systems?</p>
-    <ol>
-      <li><b>Confirm and measure</b> &mdash; look at monitoring: which endpoint, since when, how many users
-      affected. Check p95/p99 latency, not just averages.</li>
-      <li><b>Mitigate first if users are hurting</b> &mdash; scale up, roll back a recent deploy, or enable
-      caching to stabilise.</li>
-      <li><b>Find the root cause</b> &mdash; APM traces, slow query logs, <code>explain()</code>, CPU and
-      memory profiles. Usually it's the database, an external API, a blocked event loop, or a memory
-      leak.</li>
-      <li><b>Fix it</b> &mdash; add an index, cache, paginate, move work to a queue, remove N+1 queries.</li>
-      <li><b>Verify</b> with metrics and a load test that it's really better.</li>
-      <li><b>Prevent recurrence</b> &mdash; add an alert, a performance test, and a short post-mortem.</li>
-    </ol>
-    <p class="fu"><b>Your real example:</b> the Workzaa memory-exhaustion incident caused by concurrent builds
-    &mdash; diagnosed, fixed with swap and an instance resize, and the pipeline hardened. Tell it in these
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Measure to confirm it, stabilise if users are hurting, find the root cause with data, fix it,
+      verify the fix, and add a guard so it doesn't come back.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Don't guess. Monitoring tells you which endpoint, since when, and how many users. If users are
+      suffering, first stop the pain (scale up, roll back), then investigate calmly. In a MERN app the cause is
+      usually the database, a slow external API, a blocked event loop, or a memory leak.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Look at p95/p99 latency, not averages.</li>
+        <li>Mitigate first: scale up, roll back, turn on caching.</li>
+        <li>Root cause tools: APM traces, slow query log, <code>explain()</code>, CPU and memory
+        profiles.</li>
+        <li>Common fixes: index, cache, paginate, queue heavy work, remove N+1 queries.</li>
+        <li>Verify with metrics or a load test; add an alert and a short post-mortem.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Tell your Workzaa memory-exhaustion incident in these six steps: what you saw, how you stabilised it,
+      how you found that concurrent builds were the cause, the fix (swap and an instance resize), how you
+      checked it worked, and how you hardened the pipeline.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>How do you spot a blocked event loop in Node?</b> All endpoints slow down together while CPU is
+        high; measure event loop delay and profile with <code>--cpu-prof</code> or clinic.js.</li>
+        <li><b>How do you find a slow MongoDB query?</b> The profiler or Atlas Query Insights, then
+        <code>explain("executionStats")</code> to look for a collection scan (COLLSCAN).</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"I first confirm the problem in monitoring: which part, since when, and how many users, looking at
+      p95 rather than averages. If users are hurting, I stabilise first, by scaling up or rolling back. Then I
+      find the root cause with data: traces, slow query logs, <code>explain()</code>, or memory and CPU
+      profiles. After the fix I verify it in the metrics and add an alert or test so it doesn't return. A real
+      example was a memory-exhaustion problem on our Workzaa server caused by concurrent builds, which I
+      diagnosed, fixed with swap and a larger instance, and then hardened the pipeline."</p></div>
+    <p class="fu"><b>Your real example:</b> the Workzaa memory-exhaustion incident caused by concurrent builds,
+    diagnosed, fixed with swap and an instance resize, and the pipeline hardened. Tell it in these
     steps.</p>
   </div>
 
   <div class="qa">
     <p class="q">What is your experience with system design and architecture decisions?</p>
-    <p>Answer with a <b>real decision</b>, using this structure:</p>
-    <ol>
-      <li><b>Context</b> &mdash; what problem and constraints (scale, team size, deadline, budget).</li>
-      <li><b>Options</b> you considered.</li>
-      <li><b>The decision and why</b> &mdash; the trade-off you accepted.</li>
-      <li><b>The result</b> &mdash; what improved, and what you'd do differently.</li>
-    </ol>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Answer with one real decision: the context, the options, what you chose and why, and the
+      result.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>The interviewer doesn't want a list of buzzwords. They want to see that you understand trade-offs:
+      every choice gives something up. One true story told in four clear steps shows more experience than ten
+      technologies named in a row.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Context: the problem and the limits (scale, team, deadline, budget).</li>
+        <li>Options you considered.</li>
+        <li>The decision and the trade-off you accepted.</li>
+        <li>The result, and what you'd do differently.</li>
+        <li>Check every detail matches what you really built.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Workzaa file storage: files were stored as base64 inside MongoDB. Options: keep it, use GridFS, or
+      move to object storage. You chose Cloudflare R2 with presigned uploads. Result: smaller API payloads and
+      a database freed from file bytes. Say this in the four steps.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>What were the downsides of your choice?</b> Always have one ready, for example an extra service
+        to manage and handling uploads that start but never finish.</li>
+        <li><b>How would it change at 10 times the scale?</b> Talk about your production roadmap: S3 and
+        CloudFront, a container registry, multi-AZ hosting, Secrets Manager.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"One decision I worked on was moving Workzaa's file storage out of MongoDB. Files were being stored as
+      base64 in documents, which made payloads large and filled the database with file bytes. I moved uploads
+      to Cloudflare R2 using presigned URLs, so the browser uploads directly and the database only stores a
+      reference. That made the API payloads smaller and freed the database from file data. I've also migrated
+      auth from Supabase to our own JWT with refresh tokens, and written a production roadmap for the next
+      stage of hosting."</p></div>
     <p class="fu"><b>Examples you can use:</b> moving Workzaa file storage from base64-in-MongoDB to Cloudflare
     R2 presigned uploads (smaller payloads, database freed from file bytes); migrating auth from Supabase to
     native JWT with refresh tokens; exposing the dev environment through Cloudflare Tunnel so no inbound ports
@@ -104,67 +239,152 @@
 
   <div class="qa">
     <p class="q">How do you ensure code quality and maintainability in large teams?</p>
-    <ul>
-      <li><b>Shared standards, enforced by tools</b> &mdash; ESLint, Prettier and TypeScript, so style isn't
-      debated in reviews.</li>
-      <li><b>Mandatory pull request reviews</b>, with small focused PRs.</li>
-      <li><b>CI that blocks merging</b> unless lint, typecheck, tests and build pass.</li>
-      <li><b>Automated tests</b> at the right levels &mdash; unit, integration, a few end-to-end.</li>
-      <li><b>Clear architecture and folder conventions</b> so everyone knows where code belongs.</li>
-      <li><b>Documentation</b> &mdash; a good README, setup steps, and short records of major decisions.</li>
-      <li><b>Shared components and utilities</b> instead of duplicated code.</li>
-      <li><b>Regular refactoring</b> and tracking technical debt.</li>
-      <li><b>Knowledge sharing</b> &mdash; pairing, internal talks, rotating ownership.</li>
-    </ul>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Automate the standards with linters, TypeScript and CI, review every change in small pull
+      requests, and keep tests, docs and structure clear.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>In a big team you can't rely on everyone remembering the rules, so tools enforce them. CI blocks a
+      merge if lint, types, tests or the build fail. Humans then spend review time on what tools can't check:
+      logic, design and readability.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>ESLint, Prettier, TypeScript: style is never debated in reviews.</li>
+        <li>Required PR reviews; small, focused PRs.</li>
+        <li>CI blocks merging unless lint, typecheck, tests and build pass.</li>
+        <li>Tests at the right levels: unit, integration, a few end-to-end.</li>
+        <li>Clear folder conventions, README and decision records, shared components, knowledge sharing.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code># .github/workflows/ci.yml (runs on every pull request)
+- run: npm ci
+- run: npm run lint
+- run: npx tsc --noEmit
+- run: npm test
+- run: npm run build</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>How do you stop CI becoming slow?</b> Cache dependencies, run jobs in parallel, and only run
+        what changed in a monorepo.</li>
+        <li><b>What is an ADR?</b> An Architecture Decision Record: a short note of a decision, the options,
+        and why, kept in the repo.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"I let tools enforce the basics: ESLint, Prettier and TypeScript, with CI that blocks a merge unless
+      lint, type checks, tests and the build all pass. Every change goes through a pull request review, and I
+      push for small PRs so reviews are fast and thorough. Beyond that, a clear folder structure, shared UI
+      components instead of copies, a good README and short decision records help new people find their way.
+      Regular refactoring and knowledge sharing stop the codebase slowly decaying."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">What are your approaches to troubleshooting complex production issues?</p>
-    <ol>
-      <li><b>Stay calm and assess impact</b> &mdash; how many users, how severe. Communicate early to the team
-      and stakeholders.</li>
-      <li><b>Stabilise first</b> &mdash; roll back, disable a feature flag, or scale up before hunting the root
-      cause.</li>
-      <li><b>Gather evidence</b> &mdash; logs, metrics, traces, error tracking. Ask <b>what changed</b>:
-      deploys, config, traffic, dependencies.</li>
-      <li><b>Form a hypothesis and test it</b> &mdash; narrow down step by step; reproduce it in staging if
-      possible.</li>
-      <li><b>Fix and verify</b> with monitoring.</li>
-      <li><b>Write a blameless post-mortem</b> &mdash; timeline, root cause, and action items so it doesn't
-      happen again.</li>
-    </ol>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Assess impact and communicate, stabilise first, gather evidence and ask what changed, test one
+      hypothesis at a time, then fix, verify and write a blameless post-mortem.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>In an incident, the first job is to stop the damage, not to understand it. Rolling back is often
+      faster than finding the bug. Once things are stable, work like a detective: collect clues (logs, metrics,
+      recent deploys), make one guess, test it, and narrow down. Afterwards, learn from it without blaming
+      anyone.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Assess impact; tell the team and stakeholders early.</li>
+        <li>Stabilise: roll back, feature flag off, scale up.</li>
+        <li>Evidence: logs, metrics, traces; ask "what changed?" (deploy, config, traffic, dependency).</li>
+        <li>One hypothesis at a time; reproduce in staging if you can.</li>
+        <li>Fix, verify, blameless post-mortem with action items.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Tell the Workzaa memory-exhaustion incident in exactly this order: impact, stabilise, evidence,
+      hypothesis (concurrent builds), fix (swap and instance resize), and prevention (pipeline hardened).</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>What goes in a post-mortem?</b> Timeline, impact, root cause, what went well, and action items
+        with owners.</li>
+        <li><b>What if you can't reproduce it?</b> Add more logging or tracing around the suspect area and
+        wait for it to happen again with better data.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"I first assess how bad it is and tell the team and stakeholders early. Then I stabilise before
+      hunting the cause, for example by rolling back or turning off a feature flag. Next I gather evidence from
+      logs, metrics and traces and ask what changed recently, and I test one hypothesis at a time. Once it's
+      fixed and verified in monitoring, I write a blameless post-mortem with action items. That's how I
+      handled the memory-exhaustion incident on Workzaa, which turned out to be caused by concurrent
+      builds."</p></div>
     <p class="fu">Tell the Workzaa memory-exhaustion incident in this exact order.</p>
   </div>
 
   <div class="qa">
     <p class="q">How do you balance feature development with technical improvements?</p>
-    <ul>
-      <li><b>Treat technical work as part of delivery</b>, not a separate wish list &mdash; a regular share of
-      capacity (for example 20%) goes to improvements.</li>
-      <li><b>Connect improvements to business value</b> &mdash; faster releases, fewer bugs, lower cost,
-      better performance &mdash; so product owners can prioritise them fairly.</li>
-      <li><b>Improve while building features</b> in the same area, instead of big separate rewrites.</li>
-      <li><b>Prioritise by risk and impact</b> &mdash; security and reliability issues come first.</li>
-      <li><b>Accept short-term shortcuts consciously</b> when a deadline matters, but log them and schedule
-      the fix.</li>
-      <li><b>Avoid big-bang rewrites</b>; improve incrementally.</li>
-    </ul>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Treat technical work as part of delivery: reserve regular capacity for it, tie it to business
+      value, and improve code while building features in the same area.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>If you only build features, the code slowly gets harder to change and features get slower. If you
+      only polish, the business waits. The balance comes from small, steady improvements, explained in terms
+      product managers care about: speed, bugs, cost and risk.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>A regular share of capacity (for example 20%) for improvements.</li>
+        <li>Link each improvement to business value.</li>
+        <li>Improve the area you are already working in.</li>
+        <li>Security and reliability first.</li>
+        <li>Conscious shortcuts for deadlines, logged and scheduled; no big-bang rewrites.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>You are adding a new payment method, and the payment module has no tests. You add tests for the
+      existing flow as part of the feature ticket, which protects the launch and pays down debt at the same
+      time.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>What if product says there's no time?</b> Show the cost of not doing it with data, offer a
+        smaller version, and log the risk clearly if they still decide to wait.</li>
+        <li><b>When is it OK to cut corners?</b> For a real deadline or an experiment, as long as the shortcut
+        is written down and scheduled.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"I don't treat technical work as a separate wish list. A regular share of capacity goes to
+      improvements, and I connect each one to business value, like faster releases or fewer incidents, so
+      product can prioritise it fairly. Where I can, I improve the code in the same area as the feature I'm
+      building. If a deadline forces a shortcut, I take it on purpose, log it, and schedule the fix. Security
+      and reliability issues always come first, and I avoid big rewrites in favour of step-by-step
+      changes."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">What is your experience with agile development methodologies?</p>
-    <p>Describe how your team actually worked. A typical Scrum setup:</p>
-    <ul>
-      <li><b>Sprints</b> of one or two weeks with <b>sprint planning</b> to pick and estimate work.</li>
-      <li><b>Daily stand-ups</b> &mdash; progress, plans and blockers.</li>
-      <li><b>Backlog grooming</b> &mdash; clarifying and breaking down user stories with acceptance
-      criteria.</li>
-      <li><b>Sprint review / demo</b> to stakeholders, and a <b>retrospective</b> to improve how the team
-      works.</li>
-      <li>Tools: Jira, Linear or GitHub Projects.</li>
-    </ul>
-    <p>Some teams use <b>Kanban</b> instead &mdash; continuous flow with limits on work in progress, which suits
-    support and maintenance work.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Describe how your team really worked, usually Scrum-style sprints or Kanban, and what you
+      personally did in it.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Agile means building in small pieces, showing them often, and adjusting based on feedback. Scrum does
+      this in fixed sprints with set meetings. Kanban is a continuous flow of tickets with a limit on how much
+      is in progress at once. Interviewers care less about the textbook and more about your part in it.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Scrum: one or two week sprints, planning, daily stand-up, review/demo, retrospective.</li>
+        <li>Backlog grooming: user stories with acceptance criteria.</li>
+        <li>Kanban: continuous flow, work-in-progress limits; suits support work.</li>
+        <li>Tools: Jira, Linear, GitHub Projects.</li>
+        <li>Only describe what your team really did.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Prepare three short points about you: how you broke a feature into tickets, how you estimated or
+      demoed it, and one thing the team changed after a retrospective. Say them in under a minute.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>What do you do when a sprint goal is at risk?</b> Raise it early, cut scope with the product
+        owner, and protect the most important item.</li>
+        <li><b>Scrum or Kanban?</b> Scrum for planned feature work; Kanban when work arrives unpredictably,
+        like support and maintenance.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"I've worked in an agile way where we plan work in short cycles, break features into small tickets,
+      and demo progress often. A typical setup is Scrum: sprint planning, daily stand-ups to share progress and
+      blockers, a review with stakeholders, and a retrospective. My part was breaking features into tickets
+      with clear acceptance criteria, estimating, and demoing what I built. I also like Kanban for support
+      work, where tasks arrive unpredictably."</p></div>
     <p class="fu">Say what <b>you</b> did in it: breaking features into tickets, estimating, demoing, and
-    something the team changed after a retrospective.</p>
+    something the team changed after a retrospective. Make the professional answer match how your team
+    really worked.</p>
   </div>

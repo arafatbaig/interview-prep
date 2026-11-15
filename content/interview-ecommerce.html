@@ -1,5 +1,7 @@
-  <p class="lede">Every question an interviewer asks about an e-commerce build, with the answer in the shape
-  a good one takes. This is the third project you can talk about, alongside Workzaa and the movers SaaS.</p>
+  <p class="lede">Every question an interviewer asks about an e-commerce build, in the same six parts as the
+  Workzaa page: one-line answer, simple explanation, remember, practice example, senior follow-ups, and the
+  professional answer you say in the room. This is the third project you can talk about, alongside Workzaa
+  and the movers SaaS.</p>
 
   <div class="warnbox">
     <span class="lab">Read this before you use the section</span>
@@ -8,261 +10,770 @@
     <p>Wherever a line says <b>Check this is true</b>, replace it with what you actually built. If something
     here is not true of your project, cut it. An answer that falls apart on the second question is worse
     than saying "I did not build that part".</p>
-    <p>Send me the real details &mdash; the stack, whether it went live, what you personally built &mdash; and
-    I will rewrite this section to match, the way the Workzaa one is written.</p>
+    <p>Send me the real details (the stack, whether it went live, what you personally built) and I will
+    rewrite this section to match, the way the Workzaa one is written.</p>
   </div>
 
   <h3>The pitch</h3>
 
   <div class="qa">
     <p class="q">Tell me about this project.</p>
-    <p>"It is an e-commerce platform &mdash; a storefront customers buy from, and an admin dashboard the
-    business runs it with."</p>
-    <p>"On the customer side: browsing and searching products, a cart, checkout and payment, and order
-    history. On the admin side: products and stock, orders, and the numbers the business actually looks
-    at."</p>
-    <p>"It is React on the front end and Node with MongoDB on the back."</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>It is an e-commerce platform: a storefront customers buy from, and an admin dashboard the business
+      runs it with.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>There are two sides. Customers see a shop: they browse, add to cart and pay. The business sees a
+      control room: products, stock, orders and sales numbers. Both sides use the same back end.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Customer side: browse and search, cart, checkout and payment, order history.</li>
+        <li>Admin side: products and stock, orders, the business numbers.</li>
+        <li>Stack: React front end, Node and MongoDB back end.</li>
+        <li>Check this is true: the stack, whether admin was the same app or separate, and whether it went
+        live.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Tell it as one customer's journey: someone finds a shirt, adds it to the cart, pays, and the order
+      appears on the admin dashboard for the business to pack. Say it in under 30 seconds.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Did it go live?</b> Say plainly yes or no. If no, say "it stayed a build" and move on.</li>
+        <li><b>Why MongoDB for a store?</b> Products have different fields per type, which fits documents.
+        For money and stock you still need careful atomic updates.</li>
+        <li><b>What part are you proudest of?</b> Pick checkout or the dashboard, only if you built it.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"It is an e-commerce platform, a storefront customers buy from and an admin dashboard the business
+      runs it with. On the customer side there is browsing and searching products, a cart, checkout and
+      payment, and order history. On the admin side there are products and stock, orders, and the numbers the
+      business actually looks at. It is React on the front end and Node with MongoDB on the back."</p></div>
     <p class="fu"><b>Check this is true:</b> the stack, and whether the admin dashboard was part of the same
-    app or separate. Also say plainly whether it went live with real customers or stayed a build &mdash; they
-    will ask, and the answer changes which questions come next.</p>
+    app or separate. Also say plainly whether it went live with real customers or stayed a build. They will
+    ask, and the answer changes which questions come next.</p>
   </div>
 
   <div class="qa">
     <p class="q">What problem does it solve?</p>
-    <p>"The business was selling without a system behind it &mdash; orders arriving through messages and
-    calls, stock tracked by hand, and no reliable view of what was selling."</p>
-    <p>"So the platform gives customers a proper way to buy, and gives the business one place where stock,
-    orders and revenue are all in step."</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>It gives customers a proper way to buy, and gives the business one place where stock, orders and
+      revenue stay in step.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Before, orders came in through messages and calls, and stock was counted by hand. Things got lost,
+      and nobody knew what was really selling. The platform puts all of that in one system.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Before: orders by messages and calls, stock tracked by hand, no clear sales view.</li>
+        <li>After: one system for buying, stock, orders and revenue.</li>
+        <li>Check this is true: was it a real client, your own product, or a learning project?</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Picture a small clothing shop taking orders on WhatsApp. Two people ask for the last medium shirt,
+      both are told yes, and one is disappointed. A real stock count in a real system stops that.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Who were the users?</b> Answer honestly: client, own product, or learning project.</li>
+        <li><b>How did you know it worked?</b> Only give numbers you really have. If none, say it was not
+        live long enough to measure.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"The business was selling without a system behind it. Orders arrived through messages and calls,
+      stock was tracked by hand, and there was no reliable view of what was selling. So the platform gives
+      customers a proper way to buy, and gives the business one place where stock, orders and revenue are all
+      in step."</p></div>
     <p class="fu"><b>Check this is true:</b> who it was for. A real client, your own product, or a learning
-    project. Say which &mdash; "it was a personal project to learn the full flow" is a perfectly good answer
-    and far better than being caught implying customers you did not have.</p>
+    project. Say which. "It was a personal project to learn the full flow" is a perfectly good answer and far
+    better than being caught implying customers you did not have.</p>
   </div>
 
   <div class="qa">
     <p class="q">What was your role?</p>
-    <p>Be exact here. Name the parts you built yourself, and say who did the rest if you worked with
-    others.</p>
-    <p>"I built <b>[the parts you built]</b>. <b>[Someone else]</b> handled <b>[the rest]</b>."</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Name exactly the parts you built yourself, and say who did the rest.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>The interviewer will dig into whatever you say you built. So say only what is really yours. Saying
+      less but true is much safer than saying more and getting caught on the next question.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Template: "I built [your parts]. [Someone else] handled [the rest]."</li>
+        <li>Each part you name will get deep questions.</li>
+        <li>Check this is true: fill the brackets with your real parts and real team.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Say it out loud with your real parts, for example: "I built the checkout and the admin dashboard."
+      Then ask yourself: can I answer three questions about each one? If not, remove it.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Who reviewed your code?</b> Give the real answer, even if it was nobody.</li>
+        <li><b>What did you not build?</b> Name it calmly. It shows honesty.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"I built [the parts you built]. [Someone else] handled [the rest]. The parts I know best are the ones
+      I just named, so I'm happy to go deep on any of them."</p></div>
     <p class="fu"><b>Check this is true.</b> "I built the checkout and the admin dashboard" invites deep
-    questions about those two &mdash; which is good, if they are genuinely yours.</p>
+    questions about those two, which is good if they are genuinely yours.</p>
   </div>
 
   <h3>Architecture</h3>
 
   <div class="qa">
     <p class="q">Walk me through the architecture.</p>
-    <p>"React on the front end, a Node and Express API, and MongoDB for the data. The browser only ever talks
-    to the API, and all the rules live on the server."</p>
-    <p>"The server is in layers: routes, then controllers that read the request and send the response, then
-    services with the business rules, then the models. Product images and other files go to object storage,
-    not into the database."</p>
-    <p>"The storefront and the admin dashboard use the same API, with different permissions."</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>React talks only to a Node and Express API, the API holds all the rules, and MongoDB stores the
+      data.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>The browser is just the shop window. Every decision (price, stock, who can see what) happens on the
+      server. Inside the server, code is split into layers so each part has one job.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Layers: routes, controllers (read request, send response), services (business rules), models.</li>
+        <li>Images and files go to object storage, not the database.</li>
+        <li>Storefront and admin use the same API with different permissions.</li>
+        <li>Check this matches your code.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Follow one request: the browser calls <code>POST /orders</code>, the route sends it to the order
+      controller, the controller calls the order service, the service checks stock and price, and the model
+      saves to MongoDB.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Why separate services from controllers?</b> Business rules can be tested without HTTP, and
+        reused by jobs or other routes.</li>
+        <li><b>Why not store images in MongoDB?</b> It makes the database big and slow to back up, and object
+        storage plus a CDN serves files faster.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"React on the front end, a Node and Express API, and MongoDB for the data. The browser only ever
+      talks to the API, and all the rules live on the server. The server is in layers: routes, then
+      controllers that read the request and send the response, then services with the business rules, then
+      the models. Product images and other files go to object storage, not into the database. The storefront
+      and the admin dashboard use the same API, with different permissions."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">How is the data modelled?</p>
-    <p>"Five collections carry most of it."</p>
-    <ul>
-      <li><b>Products</b> &mdash; name, description, images, price, category, and stock.</li>
-      <li><b>Categories</b> &mdash; so products can be browsed and filtered.</li>
-      <li><b>Users</b> &mdash; account details and addresses.</li>
-      <li><b>Orders</b> &mdash; who bought what, at what price, with a status.</li>
-      <li><b>Carts</b> &mdash; what someone has picked but not yet bought.</li>
-    </ul>
-    <p>"The important detail is that an order stores <b>a copy</b> of the price and product name at the time
-    of purchase. It does not just point at the product. If the price changes next week, last week's order
-    must still show what the customer actually paid."</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Five main collections (products, categories, users, orders, carts), and each order keeps a copy of
+      the price and name at the time of purchase.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>A collection is like a table. The key idea is the order copy. A shop receipt shows what you paid
+      that day, even if the price changes later. The order works the same way: it stores its own copy, not just
+      a link to the product.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li><b>Products:</b> name, description, images, price, category, stock.</li>
+        <li><b>Categories:</b> for browsing and filtering. <b>Users:</b> account details and addresses.</li>
+        <li><b>Orders:</b> who bought what, at what price, with a status. <b>Carts:</b> picked but not
+        bought.</li>
+        <li>Order stores a <b>copy</b> of price and name. Say this even if they don't ask.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>// order item: a copy, not just a reference
+{ productId: "p123", name: "Blue Shirt", price: 999, qty: 2 }</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Why not just reference the product?</b> If the price or name changes, old orders would show
+        the wrong amount.</li>
+        <li><b>Embed or reference addresses?</b> Embed them in the user, and copy the shipping address into
+        the order for the same reason as the price.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Five collections carry most of it: products, categories, users, orders and carts. The important
+      detail is that an order stores a copy of the price and product name at the time of purchase. It does
+      not just point at the product. If the price changes next week, last week's order must still show what
+      the customer actually paid."</p></div>
     <p class="fu">That copy-at-purchase-time point is the one that makes this answer sound experienced. Say it
     even if they do not ask.</p>
   </div>
 
   <div class="qa">
-    <p class="q">How do you handle product variants &mdash; sizes and colours?</p>
-    <p>"Each variant is its own entry under the product, with its own stock and its own price if it differs.
-    So a shirt has one product record, and a variant for each size and colour combination."</p>
-    <p>"Stock lives on the variant, not on the product, because that is what actually runs out. The cart and
-    the order both refer to a specific variant."</p>
+    <p class="q">How do you handle product variants, like sizes and colours?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Each size and colour combination is its own variant under the product, with its own stock.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>A shop does not run out of "shirts". It runs out of "blue shirts in medium". So stock must sit on
+      the variant, the exact thing that runs out. The cart and order point to that exact variant.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>One product record, many variants.</li>
+        <li>Stock on the variant, not the product. Price on the variant if it differs.</li>
+        <li>Cart and order refer to a specific variant.</li>
+        <li>Check this is true: if you had no variants, say so.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>{ name: "Shirt", variants: [
+  { sku: "SH-BL-M", color: "blue", size: "M", stock: 4 },
+  { sku: "SH-BL-L", color: "blue", size: "L", stock: 0 } ] }</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Variants inside the product or a separate collection?</b> Inside is simple when there are few
+        per product; a separate collection is better if there are hundreds.</li>
+        <li><b>How do you reduce stock on one variant?</b> An atomic update that matches the variant and
+        checks stock in the same operation.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Each variant is its own entry under the product, with its own stock and its own price if it
+      differs. So a shirt has one product record, and a variant for each size and colour combination. Stock
+      lives on the variant, not on the product, because that is what actually runs out. The cart and the order
+      both refer to a specific variant."</p></div>
     <p class="fu"><b>Check this is true.</b> If your version had no variants, say so plainly: "we sold single
-    items, so I did not build variants &mdash; if I had, I would put stock on the variant."</p>
+    items, so I did not build variants. If I had, I would put stock on the variant."</p>
   </div>
 
   <div class="qa">
     <p class="q">How does search and filtering work?</p>
-    <p>"Filters are database queries with an index behind them &mdash; category, price range, whether it is in
-    stock, and a sort. They are validated so nobody can ask for something unindexed or request ten thousand
-    rows."</p>
-    <p>"Text search is a text index on the name and description, which handles whole words but not typos."</p>
-    <p class="fu"><b>Worth adding:</b> "for real product search I would use something like Elasticsearch or
-    Atlas Search, because customers misspell things and a plain text index returns nothing." That shows you
-    know the limit of what you built.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Filters are validated, indexed database queries, and text search uses a text index that matches
+      whole words but not typos.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>An index is like the index at the back of a book: the database jumps straight to the right rows.
+      Validation stops anyone asking for something slow or huge. A basic text index finds "shirt" but not
+      "shrit".</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Filters: category, price range, in stock, sort.</li>
+        <li>Validated, with a maximum page size, so nobody requests ten thousand rows.</li>
+        <li>MongoDB text index on name and description: whole words, no typo tolerance.</li>
+        <li>For real search: Elasticsearch or Atlas Search (they support fuzzy matching).</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>// compound index for "category + sort by price"
+productSchema.index({ category: 1, price: 1 });
+productSchema.index({ name: "text", description: "text" });</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>How do you check a query uses the index?</b> Run <code>explain()</code> and look for an index
+        scan (IXSCAN) instead of a collection scan (COLLSCAN).</li>
+        <li><b>Why not use a regex for search?</b> A regex with a leading wildcard cannot use an index well,
+        so it scans everything.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Filters are database queries with an index behind them: category, price range, whether it is in
+      stock, and a sort. They are validated so nobody can ask for something unindexed or request ten thousand
+      rows. Text search is a text index on the name and description, which handles whole words but not typos.
+      For real product search I would use something like Elasticsearch or Atlas Search, because customers
+      misspell things and a plain text index returns nothing."</p></div>
+    <p class="fu"><b>Worth adding:</b> the Elasticsearch or Atlas Search line. It shows you know the limit of
+    what you built.</p>
   </div>
 
   <div class="qa">
     <p class="q">How is the list page paginated?</p>
-    <p>"Page number and page size for the admin tables, where people expect to jump to page five."</p>
-    <p>"For the storefront, continuing after the last item seen is better &mdash; it stays fast however deep
-    you scroll, and it does not repeat or skip items when new products are added while someone is
-    browsing."</p>
-    <p>"Either way the API returns only the fields the list needs, not whole product documents with every
-    image and description."</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Page numbers for admin tables, and "continue after the last item" (cursor pagination) for the
+      storefront.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Admins want to jump to page five, so page numbers suit them. Shoppers just scroll. For scrolling it
+      is better to say "give me the next 20 after this item". It stays fast, and it does not repeat or skip
+      items when new products are added.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Admin: page number and page size (skip and limit).</li>
+        <li>Storefront: cursor, meaning continue after the last item seen.</li>
+        <li>Skip gets slower the deeper you go; a cursor does not.</li>
+        <li>Return only the fields the list needs.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>// next page after the last product id seen
+Product.find({ _id: { $gt: lastId } })
+  .sort({ _id: 1 }).limit(20).select("name price image");</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>How do you cursor-paginate when sorting by price?</b> Use price plus id as the cursor, so ties
+        are broken in a stable way.</li>
+        <li><b>Why is skip slow?</b> The database still walks past all the skipped records before returning
+        the page.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Page number and page size for the admin tables, where people expect to jump to page five. For the
+      storefront, continuing after the last item seen is better. It stays fast however deep you scroll, and it
+      does not repeat or skip items when new products are added while someone is browsing. Either way the API
+      returns only the fields the list needs, not whole product documents with every image and
+      description."</p></div>
   </div>
 
   <h3>Cart and checkout</h3>
 
   <div class="qa">
     <p class="q">Where does the cart live?</p>
-    <p>"For a logged-in customer, in the database, so it follows them between their phone and their
-    laptop."</p>
-    <p>"For a guest, in the browser. When they log in, the two are merged rather than one overwriting the
-    other."</p>
-    <p>"The cart stores product and variant ids and quantities &mdash; not prices. Prices are always read
-    fresh from the server, otherwise someone could edit the cart in their browser and pay whatever they
-    liked."</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>In the database for logged-in users, in the browser for guests, merged at login, and it never
+      stores prices.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Saving the cart in the database lets it follow you from phone to laptop. Guests have no account, so
+      their cart stays in the browser. The cart only keeps ids and quantities. If it kept prices, a user could
+      edit them in the browser and pay less.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Logged in: database. Guest: browser.</li>
+        <li>At login the two are merged, not overwritten.</li>
+        <li>Stores product id, variant id and quantity. No prices.</li>
+        <li>Prices are always read fresh from the server.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>A guest adds a shirt on their phone, then logs in. Their saved cart already has shoes. After the
+      merge, the cart has both the shirt and the shoes.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Same item in both carts at merge?</b> Add the quantities, then cap at the stock available.</li>
+        <li><b>Do old carts stay forever?</b> You can expire them with a TTL index in MongoDB.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"For a logged-in customer, in the database, so it follows them between their phone and their laptop.
+      For a guest, in the browser, and when they log in the two are merged rather than one overwriting the
+      other. The cart stores product and variant ids and quantities, not prices. Prices are always read fresh
+      from the server, otherwise someone could edit the cart in their browser and pay whatever they
+      liked."</p></div>
     <p class="fu">That last sentence is a security answer disguised as a design answer. Say it.</p>
   </div>
 
   <div class="qa">
     <p class="q">Walk me through what happens at checkout.</p>
-    <ol>
-      <li>The customer's cart is re-read from the database &mdash; never trusted from the browser.</li>
-      <li>Each item is checked: does the product still exist, is it still in stock, and what is the price
-      <b>now</b>.</li>
-      <li>The total is calculated on the server: items, delivery, tax, any discount.</li>
-      <li>An order is created with status <b>pending</b>, storing a copy of each item's name and price.</li>
-      <li>A payment is started with the gateway for that exact amount.</li>
-      <li>When payment is confirmed, the order moves to <b>paid</b> and stock is reduced.</li>
-    </ol>
-    <p>"The order exists before the payment does, so if payment fails there is still a record of what the
-    customer tried to buy."</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Re-read the cart, re-check stock and price, total it on the server, create a pending order, start
+      payment, and mark it paid when payment is confirmed.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>The server trusts nothing from the browser. It checks everything again right at the moment of buying.
+      The order is saved before payment, so even a failed payment leaves a record of what the customer tried
+      to buy.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>1. Re-read cart from the database. 2. Check each item exists, is in stock, and its price now.</li>
+        <li>3. Server totals items, delivery, tax, discount.</li>
+        <li>4. Create order as <b>pending</b> with a copy of each name and price.</li>
+        <li>5. Start payment for that exact amount. 6. On confirmation: <b>paid</b>, stock reduced.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Say the six steps out loud with one shirt at &#8377;999: cart re-read, still in stock, price still
+      &#8377;999, total with delivery, pending order saved, payment started, webhook says paid, stock goes from
+      4 to 3.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>What if the price changed since it was added?</b> Use the new price and show the customer
+        before they pay.</li>
+        <li><b>What happens to pending orders that never get paid?</b> A job marks them failed or expired
+        after a while.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"The customer's cart is re-read from the database, never trusted from the browser. Each item is
+      checked: does the product still exist, is it still in stock, and what is the price now. The total is
+      calculated on the server, including delivery, tax and any discount. An order is created with status
+      pending, storing a copy of each item's name and price, and a payment is started with the gateway for
+      that exact amount. When payment is confirmed, the order moves to paid and stock is reduced. The order
+      exists before the payment does, so if payment fails there is still a record."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">What if two people buy the last item at the same time?</p>
-    <p>"That is the classic race, and checking stock and then reducing it in two separate steps does not
-    solve it &mdash; both requests can pass the check before either one writes."</p>
-    <p>"So the check goes inside the update: reduce the stock only if it is still greater than or equal to the
-    quantity being bought, in one operation. Then I look at whether a record was actually changed. If not,
-    that customer gets told the item just went out of stock."</p>
-    <p>"There is also a rule on the field so stock can never go below zero, even if someone later writes code
-    that forgets to check."</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Put the stock check inside the update, in one atomic operation, so the database decides who
+      wins.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>If you check stock first and reduce it second, both buyers can pass the check before either one
+      reduces it. Then you sell one item twice. Doing the check and the reduce in one step means only one
+      request can succeed.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>"Check, then write" in two steps is a race condition.</li>
+        <li>Fix: update only if stock is still at least the quantity, in one operation.</li>
+        <li>Then check whether a record was changed. If not, tell that customer it sold out.</li>
+        <li>A rule on the field (minimum 0) as a safety net.</li>
+        <li>Same reasoning as the Workzaa wallet bug.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>const res = await Product.updateOne(
+  { _id: id, stock: { $gte: qty } },
+  { $inc: { stock: -qty } });
+if (res.modifiedCount === 0) throw new Error("Out of stock");</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Is the schema min: 0 rule enough on its own?</b> No. Mongoose validators do not run on
+        <code>updateOne</code> by default, so the atomic filter is the real fix.</li>
+        <li><b>What if the order has several items?</b> Use a MongoDB transaction so all items are reduced or
+        none are.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"That is the classic race, and checking stock and then reducing it in two separate steps does not
+      solve it, because both requests can pass the check before either one writes. So the check goes inside
+      the update: reduce the stock only if it is still greater than or equal to the quantity being bought, in
+      one operation. Then I look at whether a record was actually changed. If not, that customer is told the
+      item just went out of stock. There is also a rule on the field so stock can never go below zero."</p></div>
     <p class="fu"><b>This is your strongest e-commerce answer</b>, and it is the same reasoning as the wallet
     bug on Workzaa. Interviewers love this question.</p>
   </div>
 
   <div class="qa">
     <p class="q">How do you stop a double-click creating two orders?</p>
-    <p>"The client sends a key it generated for that checkout attempt. The server stores it with a unique
-    index, so the second request with the same key returns the first order instead of creating another
-    one."</p>
-    <p>"Double-clicks, impatient refreshes and retries on a bad connection all become harmless."</p>
-    <p class="fu"><b>Check this is true.</b> If you did not build this, say what you did instead &mdash;
-    disabling the button is a real answer, and then add: "but that only fixes the browser. The proper fix is
-    on the server."</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>The client sends an idempotency key, and a unique index on the server makes the second request
+      return the first order.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>"Idempotent" means doing it twice has the same effect as doing it once. The browser makes one random
+      key per checkout attempt. If the same key arrives again, the server knows it is a repeat and does not
+      create a new order.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>One key per checkout attempt, made by the client.</li>
+        <li>Stored with a unique index on the server.</li>
+        <li>Fixes double-clicks, refreshes and retries on bad connections.</li>
+        <li>Check this is true. Disabling the button only fixes the browser.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>orderSchema.index({ idempotencyKey: 1 }, { unique: true });
+// duplicate key error (code 11000) means: return the existing order</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Why not just disable the button?</b> A retry or a second tab still sends a second request.
+        The server has to protect itself.</li>
+        <li><b>When does the key change?</b> On a new checkout attempt, for example after the cart
+        changes.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"The client sends a key it generated for that checkout attempt. The server stores it with a unique
+      index, so the second request with the same key returns the first order instead of creating another one.
+      Double-clicks, impatient refreshes and retries on a bad connection all become harmless."</p></div>
+    <p class="fu"><b>Check this is true.</b> If you did not build this, say what you did instead. Disabling
+    the button is a real answer, and then add: "but that only fixes the browser. The proper fix is on the
+    server."</p>
   </div>
 
   <div class="qa">
     <p class="q">How is stock handled between adding to cart and paying?</p>
-    <p>"Adding to a cart does not reserve anything. Stock is only reduced when the payment succeeds."</p>
-    <p>"That means an item can sell out while it is sitting in someone's cart, which is why the stock check
-    happens again at checkout rather than only when it was added."</p>
-    <p class="fu"><b>If they push:</b> the alternative is to reserve stock for a few minutes at checkout with
-    an expiry. That is better for flash sales, and it costs you a background job to release expired
-    reservations.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Adding to cart reserves nothing; stock is reduced only when payment succeeds, so it is checked
+      again at checkout.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Putting something in a cart is like picking it up in a shop without paying. Someone else can still
+      buy the last one. That is why checkout checks stock again.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>No reservation on add to cart.</li>
+        <li>Stock reduced only on successful payment.</li>
+        <li>An item can sell out while in someone's cart.</li>
+        <li>Alternative: reserve for a few minutes at checkout, with an expiry.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>A flash sale: 10 phones, 500 shoppers. Without reservations, many reach payment and then hear "sold
+      out". With a 10-minute reservation, only 10 can be paying at once, and unpaid reservations go back.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>What does reservation cost you?</b> A background job (or TTL) to release expired holds, and
+        more complex stock maths.</li>
+        <li><b>When is no reservation fine?</b> Normal traffic with plenty of stock.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Adding to a cart does not reserve anything. Stock is only reduced when the payment succeeds. That
+      means an item can sell out while it is sitting in someone's cart, which is why the stock check happens
+      again at checkout rather than only when it was added. For flash sales I would reserve stock for a few
+      minutes at checkout with an expiry, which costs a background job to release expired
+      reservations."</p></div>
   </div>
+
   <h3>Payments</h3>
 
   <div class="qa">
     <p class="q">How does the payment flow work?</p>
-    <p>"The server creates an order with the gateway for the amount it calculated, and gives the browser back
-    an identifier. The customer pays through the gateway's own checkout, so card details never touch our
-    server."</p>
-    <p>"Then two things come back. The browser returns to a success page, and the gateway's server calls ours
-    with a webhook."</p>
-    <p>"We only act on the webhook. The browser callback just shows the customer a confirmation."</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>The server creates a gateway order, the customer pays on the gateway's checkout, and we only act
+      on the signed webhook.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Card details go to the payment gateway, never to our server. After payment, two messages come back:
+      the browser lands on a success page, and the gateway's server calls ours (a webhook). The browser can
+      lie or disappear, so only the webhook counts.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Server creates the gateway order with the amount it calculated.</li>
+        <li>Card details never touch our server.</li>
+        <li>Browser callback: only shows a confirmation.</li>
+        <li>Webhook: signed, server to server, the only thing we act on.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>A customer pays, then their phone loses signal before the success page loads. The browser never
+      reports back, but the webhook still arrives and the order is marked paid.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Why not trust the browser?</b> The user can close the tab, lose signal, or call that URL
+        themselves.</li>
+        <li><b>What does the success page show if the webhook is late?</b> "Payment processing", and it
+        checks the order status again.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"The server creates an order with the gateway for the amount it calculated, and gives the browser
+      back an identifier. The customer pays through the gateway's own checkout, so card details never touch
+      our server. Then two things come back: the browser returns to a success page, and the gateway's server
+      calls ours with a webhook. We only act on the webhook. The browser callback just shows the customer a
+      confirmation."</p></div>
     <p class="fu"><b>Expect:</b> "why not trust the browser?" Because the user can close the tab, lose signal,
     or call that URL themselves. The webhook is signed and comes from the gateway.</p>
   </div>
 
   <div class="qa">
     <p class="q">How do you make the webhook safe?</p>
-    <ul>
-      <li><b>Verify the signature first</b>, on the raw body. Parsing the JSON and rebuilding it changes the
-      bytes and the signature no longer matches.</li>
-      <li><b>Store the gateway's event id with a unique index</b>, so the same event arriving twice fails to
-      insert and does nothing.</li>
-      <li><b>Only move the order if it is still pending</b>, checked in the same update.</li>
-      <li><b>Compare the amount</b> against what we expected for that order. If it differs, do not mark it
-      paid &mdash; flag it.</li>
-      <li><b>Reply quickly</b>, because gateways time out and retry.</li>
-    </ul>
-    <p>"The summary is: verify, then deduplicate, then act."</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Verify the signature on the raw body, deduplicate by event id, then act only if the order is still
+      pending and the amount matches.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Anyone can send a request to your webhook URL, so you check the signature to prove it came from the
+      gateway. Gateways also send the same event more than once, so you make sure you act on it only once.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Verify signature on the <b>raw</b> body (parsed and rebuilt JSON changes the bytes).</li>
+        <li>Store the event id with a unique index, so a repeat does nothing.</li>
+        <li>Move the order only if still pending, in the same update.</li>
+        <li>Compare the amount. If it differs, flag it, do not mark paid.</li>
+        <li>Reply quickly. Summary: verify, deduplicate, act.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>app.post("/webhook", express.raw({ type: "application/json" }), handler);
+// handler: verify HMAC on req.body (a Buffer), then parse</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>How do you compare signatures safely?</b> With a constant-time compare such as
+        <code>crypto.timingSafeEqual</code>.</li>
+        <li><b>What if processing is slow?</b> Save the event, reply 200, and process it in the
+        background.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"First I verify the signature on the raw body, because parsing the JSON and rebuilding it changes the
+      bytes. Then I store the gateway's event id with a unique index, so the same event arriving twice fails to
+      insert and does nothing. I only move the order if it is still pending, checked in the same update, and I
+      compare the amount against what we expected. If it differs, I flag it instead of marking it paid. And I
+      reply quickly, because gateways time out and retry. Verify, then deduplicate, then act."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">What if the payment succeeds but your server is down?</p>
-    <p>"The gateway retries the webhook, usually several times over the following hours, so most of it heals
-    by itself."</p>
-    <p>"For the rest, a scheduled job looks at orders still pending after a while and asks the gateway
-    directly what happened to that payment. That closes the gap where a webhook is lost entirely."</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>The gateway retries the webhook, and a reconciliation job asks the gateway about orders still
+      pending.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Gateways do not give up after one failed call; they try again over the next hours. But sometimes a
+      webhook is lost for good. So a scheduled job checks old pending orders and asks the gateway directly
+      what happened.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Gateway retries over the following hours.</li>
+        <li>Scheduled reconciliation job for orders pending too long.</li>
+        <li>It asks the gateway for the payment status directly.</li>
+        <li>"Retries plus reconciliation." Most candidates only say retries.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>The server is down for 20 minutes during a deploy. Three customers paid. Retries fix two. The
+      reconciliation job runs every 15 minutes, finds the third order still pending, asks the gateway, and
+      marks it paid.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Can the job and a late webhook both mark it paid?</b> Not twice, because both only move the
+        order if it is still pending.</li>
+        <li><b>How would you notice this problem?</b> An alert on orders pending longer than a set time.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"The gateway retries the webhook, usually several times over the following hours, so most of it heals
+      by itself. For the rest, a scheduled job looks at orders still pending after a while and asks the
+      gateway directly what happened to that payment. That closes the gap where a webhook is lost entirely.
+      And because both paths only update an order that is still pending, it can never be processed
+      twice."</p></div>
     <p class="fu">Saying "retries plus a reconciliation job" is the answer they are listening for. Most
     candidates only say retries.</p>
   </div>
 
   <div class="qa">
     <p class="q">How do refunds and cancellations work?</p>
-    <p>"A refund is a request to the gateway, and then a record on our side &mdash; the order moves to
-    refunded and the stock goes back."</p>
-    <p>"The refund is not marked complete when we ask for it. It is marked complete when the gateway confirms
-    it, because it can fail."</p>
-    <p class="fu"><b>Check this is true.</b> If you did not build refunds, say so and describe how you would:
-    that is a perfectly respectable answer for a project of this size.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>We ask the gateway for a refund, and mark it complete only when the gateway confirms it.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Asking for a refund is not the same as the refund happening. It can fail. So we wait for the gateway
+      to say it worked, then move the order to refunded and put the stock back.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Refund request goes to the gateway.</li>
+        <li>On confirmation: order becomes refunded, stock goes back.</li>
+        <li>Not complete when asked, complete when confirmed.</li>
+        <li>Check this is true: if you did not build refunds, say so.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>An admin refunds an order. The order shows "refund pending". Later the gateway's refund webhook
+      arrives, and the order becomes "refunded" and the shirt goes back into stock.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Partial refunds?</b> Store each refund as its own record with an amount, and never let the
+        total exceed what was paid.</li>
+        <li><b>Who can refund?</b> Only an admin.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"A refund is a request to the gateway, and then a record on our side: the order moves to refunded and
+      the stock goes back. The refund is not marked complete when we ask for it. It is marked complete when
+      the gateway confirms it, because it can fail."</p></div>
+    <p class="fu"><b>Check this is true.</b> If you did not build refunds, say so and describe how you would.
+    That is a perfectly respectable answer for a project of this size.</p>
   </div>
 
   <h3>Orders and the admin dashboard</h3>
 
   <div class="qa">
     <p class="q">What statuses does an order go through?</p>
-    <p>"Pending, paid, packed, shipped, delivered &mdash; and cancelled or refunded as the exits."</p>
-    <p>"They are not set directly anywhere in the code. There is one definition of which status can follow
-    which, and everything goes through it. So an order cannot jump from pending straight to delivered because
-    someone called the wrong function."</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Pending, paid, packed, shipped, delivered, with cancelled and refunded as exits, all controlled by
+      one transition map.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>There is one list in the code that says which status can come after which. Nothing sets the status
+      directly. So an order can never jump from pending to delivered by mistake.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Pending, paid, packed, shipped, delivered.</li>
+        <li>Exits: cancelled, refunded.</li>
+        <li>One definition of allowed transitions; everything goes through it.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>const next = { pending: ["paid", "cancelled"], paid: ["packed", "refunded"],
+  packed: ["shipped"], shipped: ["delivered"] };
+if (!next[order.status]?.includes(to)) throw new Error("Bad move");</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>What stops two admins changing it at once?</b> Include the current status in the update
+        filter, so the second change finds nothing to update.</li>
+        <li><b>How do you keep history?</b> Push each change with a time and who did it into a status history
+        array.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Pending, paid, packed, shipped, delivered, and cancelled or refunded as the exits. They are not set
+      directly anywhere in the code. There is one definition of which status can follow which, and everything
+      goes through it. So an order cannot jump from pending straight to delivered because someone called the
+      wrong function."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">What is on the admin dashboard?</p>
-    <p>"The things the business actually looks at: today's orders and revenue, orders waiting to be packed,
-    products that are low or out of stock, and what is selling."</p>
-    <p>"Each card is a link that opens the list it counts, with the same filter applied. So the number and the
-    list can never disagree &mdash; they are the same query."</p>
-    <p class="fu">That last point is worth saying even unprompted. It is a small design decision that shows
-    you have thought about trust in numbers.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Today's orders and revenue, orders to pack, low-stock products and best sellers, and each card opens
+      the list it counts.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>The dashboard shows what the owner checks every morning. Clicking a number opens the exact list behind
+      it, using the same filter. So the number and the list always agree, and the owner can trust them.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Today's orders and revenue.</li>
+        <li>Orders waiting to be packed.</li>
+        <li>Low or out-of-stock products, and what is selling.</li>
+        <li>Card and list use the same query, so they never disagree.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>The card says "7 orders to pack". The admin clicks it and sees exactly 7 orders, because the list uses
+      the same filter (status is paid).</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>What does "today" mean?</b> The business's time zone (for India, IST), not the server's UTC
+        clock.</li>
+        <li><b>Is revenue counted on pending orders?</b> No, only paid ones, minus refunds.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"The things the business actually looks at: today's orders and revenue, orders waiting to be packed,
+      products that are low or out of stock, and what is selling. Each card is a link that opens the list it
+      counts, with the same filter applied. So the number and the list can never disagree, because they are the
+      same query."</p></div>
+    <p class="fu">That last point is worth saying even unprompted. It is a small design decision that shows you
+    have thought about trust in numbers.</p>
   </div>
 
   <div class="qa">
     <p class="q">How are the dashboard numbers calculated?</p>
-    <p>"With aggregation in the database, not by loading orders into Node and adding them up. The database
-    groups and sums, and returns a handful of numbers."</p>
-    <p>"For anything heavier, the numbers are calculated on a schedule and stored, so opening the dashboard is
-    reading a small document rather than scanning every order."</p>
-    <p class="fu"><b>Check this is true.</b> If you calculated live with aggregation, say that &mdash; and add
-    "if the order volume grew I would pre-calculate it", which is the honest and correct answer.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>With MongoDB aggregation, so the database does the sums, and heavy numbers are pre-calculated on a
+      schedule.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Loading every order into Node to add them up is slow and uses lots of memory. The database can group
+      and sum, and send back just a few numbers. For bigger totals, a job calculates them in advance and saves
+      them.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Aggregation pipeline in the database, not a loop in Node.</li>
+        <li>Returns a handful of numbers.</li>
+        <li>Heavy ones: scheduled and stored, so the dashboard reads a small document.</li>
+        <li>Check this is true: if you calculated live, say so.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>Order.aggregate([
+  { $match: { status: "paid", createdAt: { $gte: startOfDay } } },
+  { $group: { _id: null, revenue: { $sum: "$total" }, count: { $sum: 1 } } } ]);</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>How do you keep the aggregation fast?</b> Put <code>$match</code> first, with an index on status
+        and date.</li>
+        <li><b>How fresh are pre-calculated numbers?</b> As fresh as the schedule; say so on the card.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"With aggregation in the database, not by loading orders into Node and adding them up. The database
+      groups and sums, and returns a handful of numbers. For anything heavier, the numbers are calculated on a
+      schedule and stored, so opening the dashboard is reading a small document rather than scanning every
+      order."</p></div>
+    <p class="fu"><b>Check this is true.</b> If you calculated live with aggregation, say that, and add "if the
+    order volume grew I would pre-calculate it", which is the honest and correct answer.</p>
   </div>
 
   <div class="qa">
     <p class="q">How do permissions work?</p>
-    <p>"Customers can only see their own orders. Staff can see all orders and manage products. Only an admin
-    can change prices, issue refunds or manage other users."</p>
-    <p>"Every protected route checks three things: is the token valid, is this role allowed, and does this
-    record belong to this person. The last one is the important one &mdash; without it a customer can change
-    an order id in the URL and read someone else's order."</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Every protected route checks a valid token, an allowed role, and that the record belongs to this
+      person.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Customers see only their own orders. Staff manage orders and products. Only admins change prices,
+      refund or manage users. The third check, ownership, is the one people forget: without it, changing an
+      order id in the URL shows someone else's order.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Customer: own orders only. Staff: all orders, products.</li>
+        <li>Admin only: prices, refunds, managing users.</li>
+        <li>Three checks: token valid, role allowed, record owned.</li>
+        <li>Missing ownership check = IDOR (Insecure Direct Object Reference).</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>// ownership is part of the query itself
+const order = await Order.findOne({ _id: req.params.id, userId: req.user.id });
+if (!order) return res.status(404).end();</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Why 404 and not 403?</b> 404 does not even confirm the order exists.</li>
+        <li><b>Is hiding the admin button enough?</b> No. The server must check; the button is only for
+        looks.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Customers can only see their own orders. Staff can see all orders and manage products. Only an admin
+      can change prices, issue refunds or manage other users. Every protected route checks three things: is
+      the token valid, is this role allowed, and does this record belong to this person. The last one is the
+      important one. Without it a customer can change an order id in the URL and read someone else's
+      order."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">How does the admin upload product images?</p>
-    <p>"The browser asks the API for a short-lived upload link, uploads the image straight to object storage,
-    and then tells the API the key. We store the key, not the file."</p>
-    <p>"So images never pass through the API, which keeps memory flat, and they are served from a CDN rather
-    than from Node."</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>The browser gets a short-lived upload link from the API, uploads straight to object storage, and
+      the API stores only the key.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>The API gives the browser a temporary pass (a pre-signed URL) to put one file in storage. The image
+      goes directly there, not through Node. Node only saves the file's name, so its memory stays low, and a
+      CDN serves the images fast.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Short-lived pre-signed upload link.</li>
+        <li>Browser uploads straight to object storage.</li>
+        <li>Store the key, not the file. Serve from a CDN.</li>
+        <li>Check this is true: if you used multer and server disk, say so.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>The admin picks a 3 MB photo. The browser asks the API for a link valid for a few minutes, uploads the
+      photo directly, then sends the API the key <code>products/p123/main.jpg</code>, which is saved on the
+      product.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>How do you stop huge or wrong files?</b> Limit content type and size when creating the link,
+        and check again after upload.</li>
+        <li><b>Why not multer to server disk?</b> Server disks are not backed up, do not scale past one
+        server, and serving images from Node is slow.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"The browser asks the API for a short-lived upload link, uploads the image straight to object
+      storage, and then tells the API the key. We store the key, not the file. So images never pass through
+      the API, which keeps memory flat, and they are served from a CDN rather than from Node."</p></div>
     <p class="fu"><b>Check this is true.</b> If you used multer and stored files on the server, say that, then
     say why you would change it: server disks are not backed up, do not scale to more than one server, and
     serving images from Node is slow.</p>
@@ -272,99 +783,276 @@
 
   <div class="qa">
     <p class="q">The product listing page is slow. What do you do?</p>
-    <p>"Find out why before changing anything. Usually it is one of four things."</p>
-    <ul>
-      <li><b>The query</b> &mdash; missing an index on what is being filtered or sorted.</li>
-      <li><b>Too much data</b> &mdash; returning whole documents when the card needs a name, a price and one
-      image.</li>
-      <li><b>Images</b> &mdash; full-size photos being scaled down in the browser.</li>
-      <li><b>Too many requests</b> &mdash; fetching each product's category separately instead of together.</li>
-    </ul>
-    <p>"Then caching, because a product list changes rarely and is read constantly."</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Measure first, then check the four usual causes: query, too much data, images, too many requests,
+      and then add caching.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Guessing wastes time. First find where the time goes: the database, the network or the browser. Then
+      fix that one thing. Caching comes last, because it can hide a real problem.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li><b>Query:</b> missing index on filter or sort.</li>
+        <li><b>Too much data:</b> whole documents when the card needs name, price, one image.</li>
+        <li><b>Images:</b> full-size photos scaled down in the browser.</li>
+        <li><b>Too many requests:</b> fetching each product's category separately.</li>
+        <li>Then cache: the list is read often and changed rarely.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Open the Network tab: the API call takes 1.8 seconds. Run <code>explain()</code> on the query: it
+      shows COLLSCAN. Add an index on category and price, and the call drops a lot. Say this order of steps
+      out loud.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>How do you fix "too many requests"?</b> Fetch categories in one query with <code>$in</code>,
+        or populate once, instead of one call per product.</li>
+        <li><b>How do you know it got better?</b> Compare the same measurement before and after.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Find out why before changing anything. Usually it is one of four things: the query is missing an
+      index on what is being filtered or sorted, it returns whole documents when the card needs a name, a
+      price and one image, full-size images are being scaled down in the browser, or each product's category
+      is fetched separately instead of together. Then caching, because a product list changes rarely and is
+      read constantly."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">How do you optimise images on a store?</p>
-    <p>"Images are most of the weight of an e-commerce page, so this matters more here than anywhere
-    else."</p>
-    <ul>
-      <li>Modern formats, WebP or AVIF, with a fallback.</li>
-      <li>Several sizes generated on upload, so a phone downloads a phone-sized image.</li>
-      <li>Width and height set, so the page does not jump as they load.</li>
-      <li>Lazy loading below the fold, and the main product image loaded eagerly.</li>
-      <li>Served through a CDN.</li>
-    </ul>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Modern formats, several sizes, fixed width and height, lazy loading below the fold, and a
+      CDN.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Images are most of the weight of a shop page. A phone should not download a giant desktop photo. Each
+      fix makes the page lighter or stops it jumping around while loading.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>WebP or AVIF, with a fallback.</li>
+        <li>Several sizes made on upload (<code>srcset</code>), so phones get small ones.</li>
+        <li>Width and height set, so the layout does not jump (CLS).</li>
+        <li>Lazy load below the fold; load the main product image eagerly.</li>
+        <li>Serve through a CDN.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>&lt;img src="shirt-800.webp" srcset="shirt-400.webp 400w, shirt-800.webp 800w"
+  sizes="(max-width: 600px) 400px, 800px" width="800" height="800"
+  loading="lazy" alt="Blue shirt"&gt;</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Why not lazy-load the main image?</b> It is usually the LCP (Largest Contentful Paint) image,
+        so lazy loading it makes the page feel slower.</li>
+        <li><b>Where are the sizes made?</b> On upload by a job, or on the fly by an image CDN.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Images are most of the weight of an e-commerce page, so this matters more here than anywhere else. I
+      use modern formats like WebP or AVIF with a fallback, and generate several sizes on upload so a phone
+      downloads a phone-sized image. Width and height are set so the page does not jump as they load. Images
+      below the fold are lazy loaded, the main product image is loaded eagerly, and everything is served
+      through a CDN."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">What would you cache, and what would you never cache?</p>
-    <p>"Cache the product list and individual product pages &mdash; read constantly, changed rarely. Cache
-    categories and anything on the home page."</p>
-    <p>"Never cache the cart, stock levels, or anything about an order. Showing someone a stale cart or an
-    out-of-date stock number causes exactly the bug you were trying to avoid."</p>
-    <p>"When a product changes, delete its cached copy rather than waiting for the timer."</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Cache what is read often and changes rarely, like products and categories; never cache the cart,
+      stock or orders.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>A cache is a saved copy so you don't ask the database every time. That is great for a product page.
+      But an old copy of a cart or a stock count gives the user wrong information, which causes the exact bugs
+      you were trying to avoid.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Cache: product list, product pages, categories, home page.</li>
+        <li>Never: cart, stock levels, anything about an order.</li>
+        <li>When a product changes, delete its cached copy (invalidate) instead of waiting for the timer.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>The admin changes a shirt's price from &#8377;999 to &#8377;799. The save code deletes the cache key
+      <code>product:p123</code>, so the next visitor sees &#8377;799 straight away, not after the cache
+      expires.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Where would the cache live?</b> Redis for API data, and a CDN for pages and images.</li>
+        <li><b>What if many requests miss at once?</b> Only let one rebuild the cache while others wait
+        (avoids a "cache stampede").</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Cache the product list and individual product pages, because they are read constantly and changed
+      rarely. Cache categories and anything on the home page. Never cache the cart, stock levels, or anything
+      about an order. Showing someone a stale cart or an out-of-date stock number causes exactly the bug you
+      were trying to avoid. When a product changes, I delete its cached copy rather than waiting for the
+      timer."</p></div>
   </div>
 
   <h3>Security</h3>
 
   <div class="qa">
     <p class="q">What are the security risks in a store, specifically?</p>
-    <ul>
-      <li><b>Price tampering</b> &mdash; the browser sending what it thinks the price is. The server always
-      recalculates.</li>
-      <li><b>Reading someone else's order</b> &mdash; fixed by the ownership check, not by hiding the
-      link.</li>
-      <li><b>Discount code abuse</b> &mdash; codes need usage limits, expiry, and a check that one person
-      cannot use it repeatedly.</li>
-      <li><b>Card data</b> &mdash; never touches our server. The gateway's own checkout handles it, so we are
-      not storing card numbers at all.</li>
-      <li><b>The usual</b> &mdash; validate input, hash passwords, rate limit login, secure cookies.</li>
-    </ul>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Price tampering, reading other people's orders, discount abuse and card data, plus the usual web
+      basics.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>A store handles money, so attackers try to pay less or see other people's data. Most fixes come from
+      one rule: never trust the browser. The server recalculates, checks ownership and enforces limits.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li><b>Price tampering:</b> server always recalculates.</li>
+        <li><b>Other people's orders:</b> ownership check, not hidden links.</li>
+        <li><b>Discount abuse:</b> usage limits, expiry, per-customer limit.</li>
+        <li><b>Card data:</b> never touches our server; the gateway handles it.</li>
+        <li><b>Basics:</b> validate input, hash passwords, rate limit login, secure cookies.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>An attacker opens DevTools and changes the cart request to say the price is &#8377;1. It makes no
+      difference, because the server ignores any price from the browser and reads it from the database.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>How do you hash passwords?</b> bcrypt or argon2, never plain SHA.</li>
+        <li><b>Why does not touching card data matter?</b> It keeps you out of most PCI DSS (card security
+        rules) work.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Price tampering, where the browser sends what it thinks the price is, so the server always
+      recalculates. Reading someone else's order, which is fixed by an ownership check, not by hiding the
+      link. Discount code abuse, so codes need usage limits, expiry and a per-customer check. Card data never
+      touches our server, because the gateway's own checkout handles it. And the usual: validate input, hash
+      passwords, rate limit login and use secure cookies."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">How do you handle discount codes?</p>
-    <p>"A code is a record with rules: a percentage or fixed amount, a minimum order value, an expiry, a total
-    usage limit and a per-customer limit."</p>
-    <p>"It is applied on the server during the checkout calculation, never in the browser. And the usage count
-    is increased in the same operation that checks it, so two simultaneous uses cannot both slip past the
-    limit."</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>A code is a record with rules, applied on the server at checkout, and its usage count is checked
+      and increased in one atomic operation.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>The code's rules live in the database: how much off, minimum order, expiry and limits. The browser
+      only sends the code text. Checking the limit and adding one to the count in the same step stops two
+      people both using the last allowed use.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Percentage or fixed amount, minimum order value, expiry.</li>
+        <li>Total usage limit and per-customer limit.</li>
+        <li>Applied on the server during checkout, never in the browser.</li>
+        <li>Count increased in the same operation that checks it (same idea as the stock race).</li>
+        <li>Check this is true: if you did not build discounts, skip it.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>await Coupon.updateOne(
+  { code, expiresAt: { $gt: new Date() }, $expr: { $lt: ["$used", "$limit"] } },
+  { $inc: { used: 1 } });</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>What if payment fails after the count went up?</b> Give the use back when the order is
+        cancelled or expires.</li>
+        <li><b>How do you enforce per-customer limits?</b> A separate redemption record per user and code,
+        with a unique index.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"A code is a record with rules: a percentage or fixed amount, a minimum order value, an expiry, a total
+      usage limit and a per-customer limit. It is applied on the server during the checkout calculation, never
+      in the browser. And the usage count is increased in the same operation that checks it, so two
+      simultaneous uses cannot both slip past the limit."</p></div>
     <p class="fu"><b>Check this is true.</b> If you did not build discounts, skip the question rather than
-    inventing an answer &mdash; the follow-ups get specific quickly.</p>
+    inventing an answer. The follow-ups get specific quickly.</p>
   </div>
 
   <h3>The hard parts</h3>
 
   <div class="qa">
     <p class="q">What was the hardest problem on this project?</p>
-    <p>The strongest option, if it is true of your build, is the stock race at checkout:</p>
-    <p>"Making sure two people cannot buy the last item. The obvious code checks stock and then reduces it,
-    and that is wrong &mdash; both requests can pass the check before either writes. I moved the check inside
-    the update so the database decides, and then looked at whether a row actually changed to know who won."</p>
-    <p class="fu"><b>Check this is true.</b> If the hard part for you was something else &mdash; the payment
-    integration, the dashboard aggregations, image handling &mdash; use that instead. The shape is the same:
-    what was hard, what you tried, what you changed, what you learned.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>If true for you: making sure two people cannot buy the last item at the same time.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>The obvious code looks correct but fails when two requests arrive together. The fix was to let the
+      database decide, by checking and reducing stock in one step. Tell it as a story: what was hard, what you
+      tried, what you changed, what you learned.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Shape: problem, first attempt, change, lesson.</li>
+        <li>Problem: check-then-reduce lets both requests pass.</li>
+        <li>Fix: check inside the update, then see if a record changed.</li>
+        <li>Check this is true. If your hard part was payments, dashboard or images, use that instead.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Tell it in four sentences: "Stock could go wrong under load. My first code checked and then reduced.
+      I moved the check into the update. I learned to let the database handle concurrency."</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>How did you find it?</b> Give the real answer: a test, a review, or reasoning about it.</li>
+        <li><b>How would you test it?</b> Fire many purchase requests at once for one item with stock 1, and
+        check only one succeeds.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Making sure two people cannot buy the last item. The obvious code checks stock and then reduces it,
+      and that is wrong, because both requests can pass the check before either writes. I moved the check
+      inside the update so the database decides, and then looked at whether a record actually changed to know
+      who won."</p></div>
+    <p class="fu"><b>Check this is true.</b> If the hard part for you was something else (the payment
+    integration, the dashboard aggregations, image handling), use that instead. The shape is the same: what
+    was hard, what you tried, what you changed, what you learned.</p>
   </div>
 
   <div class="qa">
     <p class="q">What would you do differently?</p>
-    <p>Pick two or three you actually believe. Common honest ones for a project this size:</p>
-    <ul>
-      <li>"Store money as whole paise from the start, not as decimals."</li>
-      <li>"Put slow work &mdash; order emails, invoice PDFs &mdash; on a queue instead of doing it inside the
-      request."</li>
-      <li>"Build the admin dashboard numbers as scheduled calculations, because they get slower with every
-      order."</li>
-      <li>"Write tests for the checkout maths first, since that is where a bug costs money."</li>
-    </ul>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Pick two or three you truly believe, such as storing money as whole paise and putting slow work on
+      a queue.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>This question checks if you can look back honestly. Name real improvements, not fake weaknesses.
+      Each one should have a short reason.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Store money as whole paise, not decimals.</li>
+        <li>Slow work (order emails, invoice PDFs) on a queue, not inside the request.</li>
+        <li>Dashboard numbers as scheduled calculations.</li>
+        <li>Tests for checkout maths first, where a bug costs money.</li>
+        <li>Pick only the ones you actually believe.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>0.1 + 0.2        // 0.30000000000000004 (decimals drift)
+10 + 20          // 30 paise, always exact</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Why paise?</b> JavaScript decimals are floating point, so sums can be slightly off. Whole
+        numbers are exact.</li>
+        <li><b>Which queue?</b> Something like BullMQ on Redis, with retries.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"I would store money as whole paise from the start, not as decimals, because floating point sums can
+      drift. I would put slow work like order emails and invoice PDFs on a queue instead of doing it inside
+      the request. And I would write tests for the checkout maths first, since that is where a bug costs
+      money."</p></div>
+    <p class="fu">Pick two or three you actually believe. Do not list all four.</p>
   </div>
 
   <div class="qa">
     <p class="q">What breaks first if traffic goes up ten times?</p>
-    <p>"The product list queries, because that is the most-hit page. Then images, if they are not on a CDN.
-    Then the dashboard aggregations, which get slower with every order ever placed."</p>
-    <p>"In that order: index and cache the product queries, move images to a CDN, and pre-calculate the
-    dashboard numbers on a schedule."</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Product list queries first, then images if not on a CDN, then dashboard aggregations, and I would
+      fix them in that order.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Start with the busiest page, because it gets hit the most. Then the heaviest files. Then the slow
+      reports that get worse with every order. Giving an order, not just a list, shows you can prioritise.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>1. Product list queries: index and cache.</li>
+        <li>2. Images: move to a CDN.</li>
+        <li>3. Dashboard aggregations: pre-calculate on a schedule.</li>
+        <li>Answer with an <b>order</b>, not a list.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>A big sale is announced. Say what you would check the day before: product query indexes and cache,
+      images on the CDN, and dashboard numbers switched to scheduled ones.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>How would you know before it breaks?</b> A load test, and monitoring on response times and
+        database load.</li>
+        <li><b>What about the API servers?</b> Keep them stateless, so you can run more copies behind a load
+        balancer.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"The product list queries, because that is the most-hit page. Then images, if they are not on a CDN.
+      Then the dashboard aggregations, which get slower with every order ever placed. So in that order: index
+      and cache the product queries, move images to a CDN, and pre-calculate the dashboard numbers on a
+      schedule."</p></div>
     <p class="fu">Answering with an <b>order</b> rather than a list is what makes this sound senior.</p>
   </div>
 
@@ -375,7 +1063,6 @@
     <p><b>Decide which project you lead with.</b> If this one went live with real customers and real payments,
     it may be stronger than Workzaa. If it was a build or a learning project, lead with Workzaa and keep this
     as your second example.</p>
-    <p><b>Send me the real details</b> &mdash; stack, whether it was live, what you personally built, and the
-    hardest thing you hit &mdash; and I will rewrite this in your own facts, the way the Workzaa section is
-    written.</p>
+    <p><b>Send me the real details</b> (stack, whether it was live, what you personally built, and the hardest
+    thing you hit) and I will rewrite this in your own facts, the way the Workzaa section is written.</p>
   </div>

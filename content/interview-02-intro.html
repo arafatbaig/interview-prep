@@ -5,12 +5,14 @@
     <span class="lab">The one thing to get right</span>
     <p>Say it like you are talking to a person, not reciting something. Slightly flat and factual is
     better than polished. If a line sounds like it came off a website, cut it.</p>
+    <p>Every question below has six parts: a one-line answer, a simple explanation, what to remember, a
+    practice example, the follow-ups they may ask, and the full answer to say in the room.</p>
   </div>
 
   <h3>The shape</h3>
 
-  <p>Four short beats. Do not memorise a paragraph &mdash; memorise the beats, and let the words come out a
-  bit differently each time.</p>
+  <p>Four short beats. Do not memorise a paragraph. Memorise the beats, and let the words come out a bit
+  differently each time.</p>
 
   <ol>
     <li><b>Who you are.</b> Role and how long. One line.</li>
@@ -19,68 +21,193 @@
     <li><b>Stop.</b> A short closing line, then silence.</li>
   </ol>
 
-  <p>Most people get beats 1 and 2 right and then ramble through 3. Keep beat 3 to one thing you owned, not a
-  list of everything you touched.</p>
+  <h3>The questions</h3>
 
-  <h3>The default version &mdash; about 45 seconds</h3>
-
-  <div class="say">
-    <span class="lab">Say this</span>
-    <p>"Sure. I'm Arafat, a full-stack developer with about three and a half years of experience &mdash;
-    mostly React on the front end and Node with MongoDB on the back."</p>
-    <p>"Most of that time has been on a marketplace product called Workzaa. Brands hire creators there, and
-    the platform holds the payment until the work is approved."</p>
-    <p>"I worked on both sides, the UI and the API. The part I handled most was the payments side &mdash; how
-    money is held and released, the wallet, the commission. I also set up the deployment, so Docker on AWS
-    and the CI/CD pipelines."</p>
-    <p>"Before that I built an e-commerce platform with an admin dashboard, and a SaaS product for a movers
-    and packers company."</p>
-    <p>"That's roughly it."</p>
+  <div class="qa">
+    <p class="q">Tell me about yourself.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>I'm a full-stack developer with about three and a half years in React and Node, mostly on a
+      marketplace called Workzaa, where I handled the payments side and the deployment.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Four beats, about 45 seconds: who you are, the main product, the part you owned, then stop. Most
+      people get beats 1 and 2 right and then ramble through 3. Keep beat 3 to one thing you owned, not a
+      list of everything you touched. Whatever you mention is what they ask about next, so you are choosing
+      the next hour.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>About three and a half years, mostly React on the front end and Node with MongoDB on the back.</li>
+        <li>Workzaa: brands hire creators, the platform holds the payment until the work is approved.</li>
+        <li>Beat 3: the payments side (how money is held and released, the wallet, the commission) and the
+        deployment (Docker on AWS, CI/CD pipelines).</li>
+        <li>Other projects get one line only.</li>
+        <li>End with "That's roughly it." No pitch at the end.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Time yourself. Say the four beats in about 45 seconds. If you go over, cut from beat 2, not beat 3.
+      Then check: does your answer leave these hooks? "How does the escrow work?", "What was the hardest
+      thing on the payments side?", "You handled deployment too?"</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>How does the escrow work?</b> The brand pays up front, the platform holds the money, and the
+        creator is paid only after the brand approves the work. Your strongest ground.</li>
+        <li><b>What was the hardest thing on the payments side?</b> Making it safe: state-checked updates so
+        two requests can't both succeed, and a ledger with the balance before and after.</li>
+        <li><b>You handled deployment too?</b> Yes: Docker on EC2, pipelines so a merge deploys
+        automatically, and fixing an out-of-memory outage during overlapping builds.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Sure. I'm Arafat, a full-stack developer with about three and a half years of experience, mostly
+      React on the front end and Node with MongoDB on the back."</p>
+      <p>"Most of that time has been on a marketplace product called Workzaa. Brands hire creators there, and
+      the platform holds the payment until the work is approved."</p>
+      <p>"I worked on both sides, the UI and the API. The part I handled most was the payments side: how
+      money is held and released, the wallet, the commission. I also set up the deployment, so Docker on AWS
+      and the CI/CD pipelines."</p>
+      <p>"Before that I built an e-commerce platform with an admin dashboard, and a SaaS product for a movers
+      and packers company."</p>
+      <p>"That's roughly it."</p></div>
+    <p class="fu"><b>No pitch at the end.</b> "That's roughly it" hands the conversation back, which is what
+    you want. They will pick something from it and ask.</p>
   </div>
 
-  <p>Notice there is no pitch at the end. "That's roughly it" hands the conversation back, which is what you
-  want. They will pick something from it and ask.</p>
-
-  <h3>The short version &mdash; about 25 seconds</h3>
-
-  <div class="say">
-    <span class="lab">When they say "briefly"</span>
-    <p>"I'm a full-stack developer, around three and a half years, mainly MERN &mdash; React, Node, Express,
-    MongoDB."</p>
-    <p>"Most of my work has been on a marketplace product where payments are held until the work is approved.
-    I worked across the stack and handled the Docker and AWS deployment."</p>
-    <p>"I've also built an e-commerce platform with its admin dashboard, and a multi-tenant SaaS for a movers
-    business."</p>
+  <div class="qa">
+    <p class="q">Tell me about yourself, briefly.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>I'm a full-stack MERN developer with around three and a half years, mostly on a marketplace where
+      payments are held until the work is approved.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Same four beats, about 25 seconds. "Briefly" means they are short on time, so you drop the detail
+      from beat 3 but keep what you owned. Name the stack once, then move on.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>About 25 seconds.</li>
+        <li>MERN means MongoDB, Express, React, Node.</li>
+        <li>Keep: worked across the stack, handled the Docker and AWS deployment.</li>
+        <li>Other projects in one line.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Say the default version, then say this short one straight after. Notice what you dropped: the
+      wallet and commission detail, and the "That's roughly it" line.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>What was the marketplace?</b> Workzaa: brands hire creators, and the platform holds the payment
+        until the brand approves.</li>
+        <li><b>What does multi-tenant mean?</b> One app serves many separate customers, and each one's data
+        is kept apart.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"I'm a full-stack developer, around three and a half years, mainly MERN: React, Node, Express,
+      MongoDB."</p>
+      <p>"Most of my work has been on a marketplace product where payments are held until the work is
+      approved. I worked across the stack and handled the Docker and AWS deployment."</p>
+      <p>"I've also built an e-commerce platform with its admin dashboard, and a multi-tenant SaaS for a
+      movers business."</p></div>
   </div>
 
-  <h3>If you want to say why you are here</h3>
-
-  <div class="say">
-    <span class="lab">Add one line at the end</span>
-    <p>"I'm looking for a role where I can keep doing full-stack work, but on a product with more users."</p>
+  <div class="qa">
+    <p class="q">Walk me through your experience.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Same four beats, but I stretch the part I owned with one real example from payments and one from
+      infrastructure.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>This is a longer question, so they want depth, not a longer list. Keep the four beats and give beat 3
+      one concrete example for each thing you owned. An example proves you did the work. A list only says you
+      were near it.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Payments: money is held or released only through updates that check the current state, so two
+        requests can't both succeed.</li>
+        <li>Every change is written to a ledger with the balance before and after, so a wrong number can be
+        traced.</li>
+        <li>Infrastructure: moved to Docker on EC2, pipelines so a merge deploys automatically.</li>
+        <li>Fixed an outage where the server ran out of memory during overlapping builds.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Two people click "release payment" at the same moment. Explain out loud why only one succeeds: the
+      update only runs if the money is still in the "held" state, so the second request finds nothing to
+      change.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Why a ledger, not just a balance field?</b> A balance only shows the current number. A ledger
+        shows every change, so you can see where a wrong number came from.</li>
+        <li><b>What caused the outage?</b> Overlapping builds used up the server's memory. Explain the fix
+        you actually made.</li>
+        <li><b>How does a merge become a deploy?</b> The CI/CD pipeline builds the Docker image and deploys
+        it to EC2 automatically.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"I'm a full-stack developer, about three and a half years, mostly React and Node with MongoDB. Most
+      of that has been on Workzaa, a marketplace where the platform holds the payment until the work is
+      approved."</p>
+      <p>"On the payments side, the main thing was making it safe. Money is only held or released through
+      updates that check the current state, so two requests can't both succeed. And every change is written
+      to a ledger with the balance before and after, so if a number looks wrong you can trace exactly where it
+      came from."</p>
+      <p>"On the infrastructure side I moved us to Docker on EC2, set up the pipelines so a merge deploys
+      automatically, and fixed an outage where the server ran out of memory during overlapping builds."</p></div>
   </div>
 
-  <p>Only add it if it is true and you can say it plainly. A reason that sounds rehearsed is worse than no
-  reason.</p>
+  <div class="qa">
+    <p class="q">Why are you looking for a new role?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>I want to keep doing full-stack work, but on a product with more users.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>They want to know what you are moving towards. One plain, true line is enough. A reason that sounds
+      rehearsed is worse than no reason, so only say it if it is true and you can say it simply.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>One line, forward looking.</li>
+        <li>Never criticise your last company.</li>
+        <li>Only say it if it is true for you.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Add this line to the end of your introduction and say the whole thing. If it sounds forced, leave it
+      out and wait until they ask.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Why more users?</b> Say what interests you about scale, in your own words.</li>
+        <li><b>Why did you leave your last job?</b> Use your true answer from the screening call page, in two
+        sentences.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"I'm looking for a role where I can keep doing full-stack work, but on a product with more
+      users."</p></div>
+  </div>
 
-  <h3>When they say "walk me through your experience"</h3>
-
-  <p>That is a longer question. Keep the same four beats, and stretch beat 3 with one example instead of a
-  list.</p>
-
-  <div class="say">
-    <span class="lab">Extend beat 3 like this</span>
-    <p>"On the payments side, the main thing was making it safe. Money is only held or released through
-    updates that check the current state, so two requests can't both succeed. And every change is written to
-    a ledger with the balance before and after, so if a number looks wrong you can trace exactly where it came
-    from."</p>
-    <p>"On the infrastructure side I moved us to Docker on EC2, set up the pipelines so a merge deploys
-    automatically, and fixed an outage where the server ran out of memory during overlapping builds."</p>
+  <div class="qa">
+    <p class="q">Which project should I name first?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Workzaa by default, and mention the others in a single line.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>The project you name first is the one they will ask about, so choose on purpose. If you list all
+      three equally, they pick, and they usually pick the one you know least well.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li><b>Workzaa:</b> your default. Payments and escrow give you the deepest material, and you ran the
+        deployment and CI/CD.</li>
+        <li><b>E-commerce:</b> if it went live with real customers and real payments, and you built checkout.
+        Real users beat a pre-launch product.</li>
+        <li><b>Movers SaaS:</b> if they care about multi-tenancy or testing. Bring it up yourself for those
+        two topics.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>The job post mentions multi-tenant SaaS. You still open with Workzaa, then say: "I've also built a
+      multi-tenant SaaS for a movers business." When multi-tenancy comes up, you bring the movers project in
+      yourself.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Which project are you proudest of?</b> Workzaa, because of the payments and deployment
+        work.</li>
+        <li><b>Is Workzaa live?</b> Not in production yet. It runs on a development server, with a real Razorpay
+        integration working end to end.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Most of my time has been on Workzaa, a marketplace where brands hire creators and we hold the
+      payment until the work is approved. I've also built an e-commerce platform with an admin dashboard and a
+      SaaS for a movers business, and I'm happy to go into any of them."</p></div>
   </div>
 
   <h3>Which project to name first</h3>
-
-  <p>You have three. The one you name first is the one they will ask about, so choose on purpose.</p>
 
   <div class="tablewrap">
   <table>
@@ -96,25 +223,11 @@
   </table>
   </div>
 
-  <p>Name one, mention the others in a single line. Listing all three equally means they pick, and they
-  usually pick the one you know least well.</p>
-
-  <h3>What it should make them ask</h3>
-
-  <p>A good introduction leaves two or three obvious hooks. Yours leaves these:</p>
-  <ul>
-    <li>"How does the escrow work?" &mdash; your strongest ground.</li>
-    <li>"What was the hardest thing on the payments side?" &mdash; you have three stories ready.</li>
-    <li>"You handled deployment too?" &mdash; Docker, AWS, CI/CD, and the outage.</li>
-  </ul>
-  <p>If none of those come up, they will ask something generic instead. That is the cost of a vague
-  introduction.</p>
-
   <h3>How to say it</h3>
 
   <ul>
-    <li><b>Start with a filler word.</b> "Sure &mdash;" or "So &mdash;". It sounds like a person thinking,
-    not a recording.</li>
+    <li><b>Start with a filler word.</b> "Sure," or "So,". It sounds like a person thinking, not a
+    recording.</li>
     <li><b>Slow down on beat 3.</b> That is the part you want them to hear.</li>
     <li><b>Stop when you are done.</b> Do not trail off into "yeah, so, that's about it, um". Say your last
     line and stop.</li>
@@ -138,9 +251,9 @@
 
   <div class="hi">
     <span class="lab">Hinglish</span>
-    <p>Yaad rakhne ki cheez: intro mein sab kuch nahi batana hai. Char cheezein &mdash; kaun ho, kahan kaam
+    <p>Yaad rakhne ki cheez: intro mein sab kuch nahi batana hai. Char cheezein: kaun ho, kahan kaam
     kiya, <b>khud ne kya banaya</b>, bas. Teesri wali sabse important hai.</p>
-    <p>Aur end mein ruk jao. "That's roughly it" bol ke chup ho jao &mdash; unko sawal poochhne do. Zyada
+    <p>Aur end mein ruk jao. "That's roughly it" bol ke chup ho jao, unko sawal poochhne do. Zyada
     bologe to interview tumhare strongest topic se hat jayega.</p>
   </div>
 
@@ -151,13 +264,13 @@
     <li>Say it out loud, timed. Aim for forty-five seconds.</li>
     <li>If you went over, cut from beat 2, not beat 3.</li>
     <li>Say it again without looking at the page.</li>
-    <li>Say it once more, slightly differently. If you can do that, you know it &mdash; if you can only say it
+    <li>Say it once more, slightly differently. If you can do that, you know it. If you can only say it
     word for word, you have memorised it, which sounds worse.</li>
   </ol>
 
   <div class="warnbox">
     <span class="lab">The point of all this</span>
     <p>You are not proving anything in the first ninety seconds. You are choosing what the next hour is
-    about. Name the payments work and the deployment work, and that is where the questions go &mdash; which is
+    about. Name the payments work and the deployment work, and that is where the questions go, which is
     exactly where you want them.</p>
   </div>

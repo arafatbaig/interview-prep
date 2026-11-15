@@ -1,5 +1,6 @@
-  <p class="lede">Your newest project and the one with AI in it, so expect it to come up early. Each answer
-  has two parts: what it means in plain words, then the exact sentences to say.</p>
+  <p class="lede">Your newest project and the one with AI in it, so expect it to come up early. Every
+  question has the same six parts: a one-line answer, a simple explanation, facts to remember, a practice
+  example, senior follow-ups, and the full professional answer to say in the room.</p>
 
   <div class="warnbox">
     <span class="lab">How this sits on your resume</span>
@@ -22,48 +23,107 @@
 
   <div class="qa">
     <p class="q">Tell me about this project.</p>
-    <p>Clinics get most of their appointment requests on WhatsApp, and a receptionist answers them by hand.
-    ClinicPulse replaces that with an AI agent on the clinic's WhatsApp number. Patients book, cancel,
-    reschedule and ask questions, any time of day, in English or Hindi.</p>
-    <p>It is <b>multi-tenant</b>: one system serves many clinics, and each clinic only sees its own data.</p>
-    <div class="say">
-      <span class="lab">Say this</span>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>ClinicPulse is a WhatsApp AI agent for dermatology clinics that books, cancels and reschedules
+      appointments and answers questions, in English or Hindi.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Clinics get most appointment requests on WhatsApp, and a receptionist answers them by hand.
+      ClinicPulse puts an AI agent on the clinic's WhatsApp number instead, so patients get an answer at any
+      hour. It is <b>multi-tenant</b>: one system serves many clinics, and each clinic only sees its own
+      data.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Five intents: booking, cancellation, reschedule, FAQ, brochure.</li>
+        <li>Twilio for WhatsApp, n8n for the conversation, Gemini 2.5 Flash through OpenRouter for the AI.</li>
+        <li>Node, Express and TypeScript API on MongoDB, with Redis for caching.</li>
+        <li>English and Hindi. Hard cases go to a human admin (through Chatwoot).</li>
+        <li>It is a project, not a job. Built mostly solo, with one backend developer helping.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>A patient messages the clinic at 11 pm: "Can I see the doctor tomorrow for acne?" Nobody is at the
+      desk, but the agent asks for the missing details, books the slot, and replies with a confirmation.
+      Say this story out loud in under 30 seconds.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Is it live with real clinics?</b> Give the honest status. Don't claim users or numbers you
+        can't back up.</li>
+        <li><b>Why dermatology?</b> It's a clinic type with lots of repeat bookings and common questions
+        (timings, prices, treatments), which suits an agent.</li>
+        <li><b>What happens when the agent can't help?</b> The conversation goes to a human admin, who
+        already sees the full chat in Chatwoot.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
       <p>"ClinicPulse is a WhatsApp AI agent for dermatology clinics. Patients message the clinic's WhatsApp
-      number and the agent handles bookings, cancellations, rescheduling, reminders and FAQs, 24/7, in
-      English and Hindi."</p>
-      <p>"It is multi-tenant, so one backend serves several clinics with their data kept separate. When the
-      agent can't handle something, the conversation goes to a human admin."</p>
-      <p>"The stack is Twilio for WhatsApp, n8n for the conversation workflows, Gemini 2.5 Flash through
-      OpenRouter for the AI, and a Node, Express and TypeScript API on MongoDB with Redis."</p>
-    </div>
+      number and the agent handles bookings, cancellations, rescheduling, reminders and FAQs, 24/7, in English
+      and Hindi. It is multi-tenant, so one backend serves several clinics with their data kept separate. When
+      the agent can't handle something, the conversation goes to a human admin. The stack is Twilio for
+      WhatsApp, n8n for the conversation workflows, Gemini 2.5 Flash through OpenRouter for the AI, and a
+      Node, Express and TypeScript API on MongoDB with Redis."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">What problem does it solve?</p>
-    <p>A small clinic loses patients in two ways. Messages that arrive after hours get answered late, and the
-    patient books somewhere else. And the receptionist spends the day typing the same answers: timings,
-    prices, "is the doctor available tomorrow".</p>
-    <div class="say">
-      <span class="lab">Say this</span>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Clinics lose patients to slow WhatsApp replies, and staff waste hours typing the same answers;
+      the agent fixes both.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>A small clinic loses patients in two ways. Messages that arrive after hours get answered late, and
+      the patient books somewhere else. And the receptionist spends the day typing the same answers: timings,
+      prices, "is the doctor available tomorrow". The agent answers instantly, and staff only handle the
+      cases that need a person.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Problem 1: late replies after hours, so patients go elsewhere.</li>
+        <li>Problem 2: the front desk repeats the same answers all day.</li>
+        <li>Fix: instant replies at any hour, humans only for the hard cases.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Think of a busy clinic on a Monday morning. Twenty WhatsApp messages came in overnight, and half of
+      them ask "what are your timings?". The agent has already answered all of them, and booked three
+      patients, before the receptionist arrives.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Why WhatsApp and not a website form?</b> In India, patients already use WhatsApp to contact
+        clinics. Meeting them there means nothing new to install or learn.</li>
+        <li><b>How would you measure success?</b> Reply time, how many bookings are completed without a human,
+        and how many chats get handed to staff.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
       <p>"Clinics get most booking requests on WhatsApp, and someone answers them by hand. Messages after
       hours go unanswered and those patients go elsewhere, and the front desk spends hours on the same
-      questions."</p>
-      <p>"The agent answers instantly at any hour, and the staff only step in for the cases that need a
-      person."</p>
-    </div>
+      questions. The agent answers instantly at any hour, and the staff only step in for the cases that need
+      a person."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">What was your role?</p>
-    <p>Be exact. It was a solo project with support from one backend developer. Name what you built and
-    don't claim the rest.</p>
-    <div class="say">
-      <span class="lab">Say this</span>
-      <p>"I built it mostly on my own, with support from one backend developer."</p>
-      <p>"I designed all the n8n workflows: the intent router and every sub-workflow. I built the backend API,
-      the database design, the Google Calendar sync, the admin emails, the Redis caching and the Twilio
-      integration. I also built a separate voice agent in Python."</p>
-    </div>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>I built it mostly on my own, with support from one backend developer.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Be exact. Name what you built and don't claim the rest. A clear, honest split is more believable
+      than "I did everything".</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>You: all the n8n workflows (the intent router and every sub-workflow).</li>
+        <li>You: the backend API, database design, Google Calendar sync, admin emails, Redis caching and the
+        Twilio integration.</li>
+        <li>You: the separate Python voice agent.</li>
+        <li>One backend developer supported you. Check what exactly they did, and know it by heart.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Practise saying the split in one breath: "Workflows, API, database, calendar, emails, caching,
+      Twilio and the voice agent were mine; the other developer helped with [your real answer]."</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>What did the other developer work on?</b> Answer straight away with the real parts.</li>
+        <li><b>Who reviewed your code?</b> Give the honest answer. If nobody did, say how you checked your own
+        work (testing by hand, logs, the other developer looking at it).</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"I built it mostly on my own, with support from one backend developer. I designed all the n8n
+      workflows: the intent router and every sub-workflow. I built the backend API, the database design, the
+      Google Calendar sync, the admin emails, the Redis caching and the Twilio integration. I also built a
+      separate voice agent in Python."</p></div>
     <p class="fu"><b>Know which parts the other developer did.</b> If they ask "what did the other person
     work on?", answer straight away. Hesitating there sounds worse than any honest answer.</p>
   </div>
@@ -72,81 +132,151 @@
 
   <div class="qa">
     <p class="q">Walk me through the architecture.</p>
-    <p>The clearest way is to follow one message, step by step. Say "a patient types 'I want to book for
-    tomorrow'" and walk it through.</p>
-    <ol>
-      <li><b>WhatsApp to Twilio.</b> The patient messages the clinic number. Twilio owns the WhatsApp Business
-      connection.</li>
-      <li><b>Twilio to n8n.</b> Twilio calls a webhook in n8n with the message.</li>
-      <li><b>Intent router.</b> An AI node reads the message and picks one label: booking, cancellation,
-      reschedule, faq or brochure.</li>
-      <li><b>Sub-workflow.</b> n8n hands off to the workflow for that label. Booking asks for whatever is
-      missing: name, date, reason, which doctor.</li>
-      <li><b>Validation.</b> The workflow checks the answers: no past dates, no missing fields, a valid phone
-      number.</li>
-      <li><b>Backend API.</b> Once everything is there, it calls the Node API, which saves the appointment in
-      MongoDB, creates a Google Calendar event and emails the admin.</li>
-      <li><b>Reply.</b> The patient gets a WhatsApp reply, and the whole conversation is copied to Chatwoot so
-      clinic staff can read it.</li>
-    </ol>
-    <div class="say">
-      <span class="lab">Say this</span>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>WhatsApp to Twilio, Twilio to n8n, an AI intent router picks a sub-workflow, and the sub-workflow
+      calls our Node API, which saves the booking.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>The clearest way is to follow one message, step by step. Twilio owns the WhatsApp connection and
+      calls a <b>webhook</b> (a URL that Twilio calls when a message arrives) in n8n. n8n decides what the
+      patient wants and asks for missing details. The API does the saving, the calendar and the email.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>1. WhatsApp to Twilio. 2. Twilio webhook to n8n. 3. AI intent router picks one label.</li>
+        <li>4. Sub-workflow asks for what is missing: name, date, reason, which doctor.</li>
+        <li>5. Validation: no past dates, no missing fields, a valid phone number.</li>
+        <li>6. Node API saves to MongoDB, creates a Google Calendar event, emails the admin (Nodemailer).</li>
+        <li>7. WhatsApp reply to the patient; the conversation is mirrored to Chatwoot.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Draw it on paper as seven boxes in a line, then say it out loud:</p>
+      <pre><code>Patient -&gt; Twilio -&gt; n8n webhook -&gt; intent router
+  -&gt; booking sub-workflow -&gt; Node API (MongoDB, Calendar, email)
+  -&gt; WhatsApp reply + Chatwoot mirror</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Where is the conversation state kept between messages?</b> Say exactly where your workflows
+        store it. Check this in your code before the interview.</li>
+        <li><b>What if the API is down when n8n calls it?</b> The booking is not saved, so the patient should
+        get a "please try again" reply or go to a human. Say what your workflow actually does.</li>
+        <li><b>How do you know a webhook call really came from Twilio?</b> Twilio signs each request with an
+        <code>X-Twilio-Signature</code> header that you can verify. Only claim this if you check it.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
       <p>"Let me follow one message. A patient sends 'I want to book for tomorrow' to the clinic's WhatsApp
-      number. Twilio receives it and calls a webhook in n8n."</p>
-      <p>"The first step in n8n is an intent router. An LLM classifies the message as booking, cancellation,
-      reschedule, FAQ or brochure, and n8n sends it to the sub-workflow for that intent."</p>
-      <p>"The booking workflow asks for whatever is missing, like the name, date or doctor, and validates each
-      answer. When it has everything, it calls our Node API. The API saves the appointment in MongoDB, creates
-      the Google Calendar event and emails the clinic admin."</p>
-      <p>"Then the patient gets a confirmation on WhatsApp, and the conversation is mirrored to Chatwoot so
-      staff can see it in real time."</p>
-    </div>
+      number. Twilio receives it and calls a webhook in n8n. The first step in n8n is an intent router: an LLM
+      classifies the message as booking, cancellation, reschedule, FAQ or brochure, and n8n sends it to the
+      sub-workflow for that intent. The booking workflow asks for whatever is missing, validates each answer,
+      and then calls our Node API, which saves the appointment in MongoDB, creates the Google Calendar event
+      and emails the clinic admin. Then the patient gets a confirmation on WhatsApp, and the conversation is
+      mirrored to Chatwoot so staff can see it in real time."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">Why split it into n8n and a separate backend?</p>
-    <p>They do different jobs. n8n is good at <b>conversation flow</b>: what to ask next, branching, calling
-    the AI. The backend is good at <b>data that must be correct</b>: tenants, appointments, auth, the
-    calendar. Keeping data in the API means one place owns the rules, whatever the conversation does.</p>
-    <div class="say">
-      <span class="lab">Say this</span>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>n8n owns the conversation, and the backend owns the data and the rules.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>They do different jobs. n8n is good at <b>conversation flow</b>: what to ask next, branching, calling
+      the AI. The backend is good at <b>data that must be correct</b>: tenants, appointments, auth, the
+      calendar. Keeping data in the API means one place owns the rules, whatever the conversation does.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>n8n: what to ask, which branch, when to call the AI.</li>
+        <li>API: which clinic, which slots, saving the appointment, auth.</li>
+        <li>The API is the single source of truth.</li>
+        <li>Proof the split works: the voice agent calls the same API.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Think of a restaurant. The waiter (n8n) talks to the customer and takes the order in any order the
+      customer likes. The kitchen (the API) has fixed rules about what can be cooked. A new waiter can be
+      trained fast without changing the kitchen.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Isn't that two systems to run?</b> Yes, it's more moving parts. The gain is that a workflow
+        change can never break the data rules.</li>
+        <li><b>Could you drop n8n later?</b> Yes. Because the rules live in the API, the conversation layer
+        could be rewritten in code without touching the data.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
       <p>"n8n owns the conversation: what to ask, which branch to take, when to call the AI. The backend owns
-      the data and the rules: which clinic, which slots, saving the appointment."</p>
-      <p>"So the workflows can change quickly without touching the data rules, and the API is the single
-      source of truth. The voice agent calls the same API, which is a good sign the split was right."</p>
-    </div>
+      the data and the rules: which clinic, which slots, saving the appointment. So the workflows can change
+      quickly without touching the data rules, and the API is the single source of truth. The voice agent
+      calls the same API, which is a good sign the split was right."</p></div>
   </div>
 
   <h3>The AI part</h3>
 
   <div class="qa">
     <p class="q">How does the intent router work?</p>
-    <p>The LLM is given the patient's message and a short list of allowed labels. It must answer with one
-    label only. n8n then uses that label like any normal switch statement. The AI makes one small decision;
-    it doesn't run the whole conversation.</p>
-    <div class="say">
-      <span class="lab">Say this</span>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>An LLM reads the message and returns exactly one label from a fixed list, and n8n switches on that
+      label.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>The LLM is given the patient's message and a short list of allowed labels. It must answer with one
+      label only. n8n then uses that label like any normal switch statement. The AI makes one small decision;
+      it doesn't run the whole conversation.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Five labels: booking, cancellation, reschedule, faq, brochure.</li>
+        <li>Model: Gemini 2.5 Flash, called through OpenRouter.</li>
+        <li>n8n Switch on the label picks the sub-workflow.</li>
+        <li>Narrow job means reliable results.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>The idea of the prompt, in short:</p>
+      <pre><code>Classify the patient's message into exactly one of:
+booking, cancellation, reschedule, faq, brochure.
+Reply with the label only.
+
+Message: "kal 5 baje appointment chahiye"
+-&gt; booking</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>What if the model returns something not on the list?</b> Treat it as unknown and fall back,
+        for example ask the patient again or send to a human. Check what your workflow does.</li>
+        <li><b>Does the router see earlier messages?</b> Say honestly whether you pass chat history or only
+        the latest message.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
       <p>"The router is an LLM call with a fixed list of intents: booking, cancellation, reschedule, FAQ and
       brochure. It has to return exactly one of them, and n8n switches on that value to pick the
-      sub-workflow."</p>
-      <p>"Keeping the AI's job that narrow makes it reliable. Classifying a short message into five buckets is
-      something these models do very well."</p>
-    </div>
+      sub-workflow. Keeping the AI's job that narrow makes it reliable. Classifying a short message into five
+      buckets is something these models do very well."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">What stops the AI from booking a wrong date, or making something up?</p>
-    <p>This is the most important question about any AI project. The answer is that the AI never has the
-    final say on facts. Dates are validated in code, available doctors come from the database, and only the
-    API writes a booking.</p>
-    <div class="say">
-      <span class="lab">Say this</span>
-      <p>"The AI understands the message, but it never decides facts. Dates are checked in code, so a past date
-      or a missing field is rejected and the agent asks again. Doctors are matched against the clinic's real
-      doctor list, not invented."</p>
-      <p>"And nothing is booked until the API accepts it. The API is ordinary code with its own validation, so
-      even if the model got something wrong, a bad booking can't be saved."</p>
-    </div>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>The AI never has the final say on facts: dates are checked in code, doctors come from the
+      database, and only the API can save a booking.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>This is the most important question about any AI project. The AI only understands the message.
+      Anything that must be correct is checked by normal code. So even if the model makes a mistake, the
+      mistake can't become a wrong booking.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Past dates and missing fields are rejected in code, and the agent asks again.</li>
+        <li>Doctors are matched against the clinic's real doctor list.</li>
+        <li>Nothing is booked until the API accepts it, with its own validation.</li>
+        <li>A wrong intent costs one extra message, never a wrong booking.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>A patient on 15 November types "book me for 10 November". The AI reads it as a booking, but the date
+      check in code sees a past date, and the agent replies "That date has passed, which day would you like?"
+      The bad date never reaches the database.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>What if it picks the wrong intent?</b> The sub-workflow asks questions that don't fit, and the
+        patient corrects it in the next message, or it goes to a human admin.</li>
+        <li><b>What is a hallucination?</b> When an LLM states something that sounds right but is made up.
+        That's why facts come from the database, not from the model.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"The AI understands the message, but it never decides facts. Dates are checked in code, so a past
+      date or a missing field is rejected and the agent asks again. Doctors are matched against the clinic's
+      real doctor list, not invented. And nothing is booked until the API accepts it. The API is ordinary
+      code with its own validation, so even if the model got something wrong, a bad booking can't be
+      saved."</p></div>
     <p class="fu"><b>If they push: "what if it picks the wrong intent?"</b> "Then the sub-workflow asks
     questions that don't fit, and the patient corrects it in the next message, or it goes to a human admin.
     A wrong label costs one extra message, never a wrong booking."</p>
@@ -154,91 +284,244 @@
 
   <div class="qa">
     <p class="q">Why Gemini 2.5 Flash, and why through OpenRouter?</p>
-    <div class="say">
-      <span class="lab">Say this</span>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Flash is fast and cheap for a small job on every message, and OpenRouter lets me swap models with
+      a config change.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>The model runs on every single message, so speed and cost matter more than raw intelligence. Flash
+      is Google's fast, low-cost model and it handles Hindi and English well. OpenRouter is one API in front
+      of many models from different companies, so changing model is changing a name, not rewriting code.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Small task, high volume: pick speed and cost.</li>
+        <li>Flash handles both Hindi and English.</li>
+        <li>OpenRouter: one API, many models, OpenAI-style request format.</li>
+        <li>Models change every few months, so easy swapping matters.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>If a newer, cheaper model comes out next month, you change the model name in the n8n node, for
+      example from <code>google/gemini-2.5-flash</code> to another model ID, and test. Nothing else changes.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Downside of OpenRouter?</b> One more company between you and the model, and a small fee on top
+        of the model price. For an early project, the flexibility is worth it.</li>
+        <li><b>Did you compare models?</b> Only say yes if you really tested others. Otherwise say you chose
+        on speed, cost and language support.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
       <p>"The model's job is small and runs on every message, so speed and cost matter more than raw
-      intelligence. Flash is fast and cheap, and it handles Hindi and English well."</p>
-      <p>"OpenRouter gives one API for many models, so switching to another model is a config change, not a
-      rewrite. That matters because models change every few months."</p>
-    </div>
+      intelligence. Flash is fast and cheap, and it handles Hindi and English well. OpenRouter gives one API
+      for many models, so switching to another model is a config change, not a rewrite. That matters because
+      models change every few months."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">How does Hindi and English work?</p>
-    <p>Each clinic sets a default language. The fixed messages, like confirmations and reminders, are
-    templates stored per language in MongoDB. The AI replies in the clinic's language.</p>
-    <div class="say">
-      <span class="lab">Say this</span>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Each clinic has a default language; fixed messages are templates per language, and the AI is told
+      to reply in that language.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Each clinic sets a default language. The fixed messages, like confirmations and reminders, are templates stored
+      per language in MongoDB and cached in Redis. Templates mean the important messages always say exactly
+      the same thing; the AI isn't writing them fresh each time.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Default language per clinic.</li>
+        <li>Templates per language in MongoDB, cached in Redis.</li>
+        <li>The AI is told to respond in the clinic's language.</li>
+        <li>Important messages use templates, not free AI text.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>A clinic in Lucknow sets Hindi as its default. A booking confirmation comes from the Hindi template,
+      with the patient's name, date and doctor filled in. The wording is the same for every patient.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>What if a patient writes in the other language?</b> Say what your code does. Don't claim
+        automatic language detection unless you built it.</li>
+        <li><b>What about Hinglish?</b> The LLM understands mixed Hindi and English well for classifying, and
+        the fixed replies still come from templates.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
       <p>"Each clinic picks a default language. The standard messages are templates stored per language in
-      MongoDB and cached in Redis, and the AI is told to respond in the clinic's language."</p>
-      <p>"Using templates for the important messages means a confirmation always says exactly the same thing.
-      The AI isn't writing it fresh each time."</p>
-    </div>
+      MongoDB and cached in Redis, and the AI is told to respond in the clinic's language. Using templates for
+      the important messages means a confirmation always says exactly the same thing. The AI isn't writing it
+      fresh each time."</p></div>
   </div>
 
   <h3>The backend</h3>
 
   <div class="qa">
     <p class="q">How does multi-tenancy work?</p>
-    <p>Every clinic is a tenant. Every appointment, contact and setting belongs to one clinic. Each request
-    first works out which clinic it is for, then every query is filtered by that clinic.</p>
-    <div class="say">
-      <span class="lab">Say this</span>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Every document has a clinic ID, each request finds its clinic first, and every query is filtered
+      by that clinic.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Every clinic is a <b>tenant</b>. Every appointment, contact and setting belongs to one clinic. Each
+      request first works out which clinic it is for, then every query is filtered by that clinic. So clinics
+      share one database but can't see each other's data, like flats in one building with separate keys.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>One backend, one database, many clinics.</li>
+        <li>Every document carries a clinic ID.</li>
+        <li>Clinic is found first (for example from the WhatsApp number the message came to), then used in
+        every query.</li>
+        <li>Check this matches your code: how exactly the clinic is identified.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>// every query includes the clinic
+Appointment.find({ clinicId: req.clinic._id, date })</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>What if a developer forgets the filter?</b> That's the risk. Putting the clinic filter in one
+        shared helper or middleware, plus a compound index starting with clinicId, makes forgetting less
+        likely.</li>
+        <li><b>Why not one database per clinic?</b> More isolation but much more to run. Shared database with
+        a clinic ID is the normal choice for many small tenants.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
       <p>"One backend serves every clinic. Every document has a clinic ID, and every request works out its
-      clinic first, from the WhatsApp number the message came to, then filters every query by it."</p>
-      <p>"So one clinic can never read another clinic's appointments, even though they share one database."</p>
-    </div>
+      clinic first, from the WhatsApp number the message came to, then filters every query by it. So one
+      clinic can never read another clinic's appointments, even though they share one database."</p></div>
     <p class="fu"><b>Check this against your code:</b> how exactly the clinic is found (the Twilio "to"
     number, an ID in the webhook path, or something else). Say what you actually built.</p>
   </div>
 
   <div class="qa">
     <p class="q">How is the API secured?</p>
-    <p>Two kinds of callers, so two kinds of auth. n8n is a machine, so it sends a <b>shared secret</b> in a
-    header. The admin dashboard routes are used by people, so they use <b>JWT</b>.</p>
-    <div class="say">
-      <span class="lab">Say this</span>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>n8n sends a shared secret in a header, the dashboard routes use JWT, and phone numbers are masked
+      in logs.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Two kinds of callers, so two kinds of auth. n8n is a machine, so it sends a <b>shared secret</b> (a
+      password both sides know) in a header. The admin dashboard is used by people who log in, so it uses
+      <b>JWT</b> (a signed token given after login). Because this is patient data, logs hide phone numbers.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Machine to API: shared secret in a header.</li>
+        <li>People to API: JWT on dashboard routes.</li>
+        <li>PII masking: phone numbers shown as stars plus the last four digits in logs.</li>
+        <li>PII means personally identifiable information.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>function maskPhone(p: string) {
+  return "*".repeat(p.length - 4) + p.slice(-4);
+}
+// "+919876543210" -&gt; "*********3210"</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>What if the shared secret leaks?</b> Rotate it in n8n and the API env at the same time. Keep it
+        in environment variables, never in code, and always use HTTPS.</li>
+        <li><b>How should the secret be compared?</b> With a constant-time compare, like Node's
+        <code>crypto.timingSafeEqual</code>, so timing can't leak it. Only claim this if your code does it.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
       <p>"There are two kinds of callers. n8n calls the API with a shared secret in a header, so only our
-      workflows can create bookings. Dashboard routes use JWT, because people log in there."</p>
-      <p>"And because this is patient data, phone numbers are masked in logs, shown as stars and the last
-      four digits, so the logs never hold full personal details."</p>
-    </div>
+      workflows can create bookings. Dashboard routes use JWT, because people log in there. And because this
+      is patient data, phone numbers are masked in logs, shown as stars and the last four digits, so the logs
+      never hold full personal details."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">What do you use Redis for?</p>
-    <div class="say">
-      <span class="lab">Say this</span>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Caching clinic config and message templates, because every message needs them and they rarely
+      change.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Redis is a very fast in-memory store. Every incoming message needs the clinic's settings and
+      templates. Reading them from MongoDB every time is wasted work, so they are kept in Redis and read from
+      there.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Cached: clinic config and message templates.</li>
+        <li>Why: read on every message, changed rarely.</li>
+        <li>Pattern: check Redis first, on a miss read MongoDB and save to Redis.</li>
+        <li>Check this matches your code: TTL, clearing on update, or both.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>let cfg = await redis.get(`clinic:${id}:config`);
+if (!cfg) {
+  cfg = JSON.stringify(await Clinic.findById(id));
+  await redis.set(`clinic:${id}:config`, cfg, { EX: 3600 });
+}</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>How does the cache stay correct?</b> Say your real rule: a TTL (expiry time), deleting the key
+        when the clinic updates its settings, or both.</li>
+        <li><b>What if Redis goes down?</b> The code should fall back to MongoDB. It's slower, but nothing
+        breaks.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
       <p>"Clinic config and message templates. Every incoming message needs them, and they rarely change, so
-      reading them from MongoDB every time was wasted work, so they're cached in Redis."</p>
-    </div>
+      reading them from MongoDB every time was wasted work, so they're cached in Redis."</p></div>
     <p class="fu"><b>Know your expiry rule.</b> If they ask "how does the cache stay correct?", say whether
     you use a TTL, clear it on update, or both.</p>
   </div>
 
   <div class="qa">
     <p class="q">How does Google Calendar sync work?</p>
-    <div class="say">
-      <span class="lab">Say this</span>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>When the API saves an appointment, it creates an event in the clinic's Google Calendar.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Clinic staff already use Google Calendar. So instead of making them open a new tool, every booking
+      shows up there, with the patient, the doctor and the time slot.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Triggered by the API after the appointment is saved.</li>
+        <li>Event holds patient, doctor and time slot.</li>
+        <li>Staff see bookings in the calendar they already use.</li>
+        <li>Check this matches your code: what happens to the event on cancel and reschedule.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>A patient books 5 pm Tuesday with Dr. Sharma. A few seconds later the receptionist sees "Riya, acne
+      consult, Dr. Sharma" on Tuesday 5 pm in the clinic's Google Calendar.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>What happens on cancel or reschedule?</b> Say what your API does: delete or update the event.
+        To do that you need to store the calendar event ID on the appointment.</li>
+        <li><b>What if the Calendar API call fails?</b> The appointment in MongoDB is the source of truth. Say
+        honestly whether you retry or just log the error.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
       <p>"When the API saves an appointment, it creates an event in the clinic's Google Calendar with the
       patient, the doctor and the time slot. Staff see bookings in the calendar they already use, without
-      opening another tool."</p>
-    </div>
+      opening another tool."</p></div>
     <p class="fu"><b>Know what happens on cancel or reschedule.</b> Does the API delete or move the
     calendar event? They will likely ask.</p>
   </div>
 
   <div class="qa">
     <p class="q">How do you stop two patients booking the same slot?</p>
-    <p>This is the same idea as the wallet race in Workzaa. If two patients ask for 5 pm at the same moment,
-    "check if free, then save" can let both through. The safe pattern is to make the database refuse the
-    second one, for example with a unique index on clinic, doctor and slot.</p>
-    <div class="say">
-      <span class="lab">Say this</span>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>The safe way is to let the database refuse the second booking, with a unique index on clinic,
+      doctor and time slot.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>This is the same idea as the wallet race in Workzaa. If two patients ask for 5 pm at the same moment,
+      "check if free, then save" can let both through, because both checks happen before either save. That is
+      a <b>race condition</b>. A unique index makes the database itself reject the second insert.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>"Check then save" has a race: both requests can see the slot free.</li>
+        <li>Fix: unique index on clinicId, doctorId and slot.</li>
+        <li>The second insert fails with a duplicate key error (code 11000 in MongoDB).</li>
+        <li>Check this matches your code: how double booking is prevented today.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>appointmentSchema.index(
+  { clinicId: 1, doctorId: 1, slot: 1 },
+  { unique: true }
+);
+// on error.code === 11000: offer the next free slot</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>What about cancelled appointments?</b> A cancelled booking would still block the slot. Use a
+        partial index that only covers active bookings, or delete the record on cancel.</li>
+        <li><b>Why not a lock?</b> A lock works but adds complexity. A unique index is simpler and the database
+        guarantees it.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
       <p>"Checking 'is it free?' and then saving has a race: two requests can both see it free. The safe way
       is to let the database decide, with a unique index on clinic, doctor and time slot. The second insert
-      fails, and the agent offers the patient the next free slot."</p>
-    </div>
+      fails, and the agent offers the patient the next free slot."</p></div>
     <p class="fu"><b>Be honest here.</b> If your code checks first and then saves, say "right now it checks
     then saves; the fix I'd make is a unique index", and explain the race. Interviewers like it when you know
     the weakness in your own system.</p>
@@ -248,27 +531,69 @@
 
   <div class="qa">
     <p class="q">What is Chatwoot doing here?</p>
-    <div class="say">
-      <span class="lab">Say this</span>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Chatwoot is an open-source support inbox where every WhatsApp conversation is mirrored, so staff
+      can see it live.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Clinic staff need to see what the agent is saying to patients. Every message, from the patient and
+      from the agent, is copied into Chatwoot. When a chat goes to a human, the admin already has the full
+      history and doesn't have to ask the patient to repeat anything.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Chatwoot: open-source customer support inbox.</li>
+        <li>Both sides of the chat are mirrored.</li>
+        <li>Staff see conversations in real time.</li>
+        <li>Makes the handoff to a human smooth.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>A patient asks about a skin reaction after a treatment. The agent hands it to a human. The doctor's
+      assistant opens Chatwoot, reads the whole chat, and replies with the right context.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Why not build your own inbox?</b> An inbox is a big product by itself. Using an existing
+        open-source one saved weeks.</li>
+        <li><b>Is mirroring patient chats a privacy risk?</b> Yes, so access to Chatwoot must be limited to
+        clinic staff. Say what access control you set up.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
       <p>"Chatwoot is an open-source support inbox. Every WhatsApp message, from the patient and from the
       agent, is mirrored there, so clinic admins see every conversation in real time. When the agent hands a
-      chat to a human, the admin already has the full history."</p>
-    </div>
+      chat to a human, the admin already has the full history."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">Tell me about the voice agent.</p>
-    <p>It is a separate service that answers phone calls like a receptionist. Speech comes in, gets turned
-    into text, the AI decides what to say, and the reply is turned back into speech. Pipecat is the Python
-    framework that connects those pieces in real time.</p>
-    <div class="say">
-      <span class="lab">Say this</span>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>A separate Python service built with Pipecat that talks to callers, using Sarvam for speech and
+      Gemini for the reply, and it calls the same backend API.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>It answers like a receptionist on a call. Speech comes in and is turned into text (<b>STT</b>), the
+      AI decides what to say, and the reply is turned back into speech (<b>TTS</b>). Pipecat is the
+      open-source Python framework that connects those pieces as a real-time pipeline.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Python, Pipecat, a separate service from the WhatsApp agent.</li>
+        <li>Sarvam for STT and TTS, built for Indian languages.</li>
+        <li>Gemini 2.5 Flash decides the reply.</li>
+        <li>Same backend API, so phone and WhatsApp bookings end up in one place.</li>
+        <li>Hard part: speed. Each step adds delay.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>caller audio -&gt; Sarvam STT -&gt; Gemini (reply text)
+  -&gt; Sarvam TTS -&gt; audio back to caller
+  (booking? -&gt; same Node API)</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>What is the hard part of voice?</b> Speed. People notice a pause of more than about a second,
+        so each step streams its output instead of waiting for the full sentence.</li>
+        <li><b>What if the caller talks over the agent?</b> That's called interruption, or barge-in. Pipecat
+        has support for it. Only say you handled it if you did.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
       <p>"It's a separate Python service built with Pipecat, a framework for real-time voice AI. Sarvam
       converts speech to text and back, which works well for Indian languages, and Gemini 2.5 Flash decides
-      the reply."</p>
-      <p>"It calls the same backend API as the WhatsApp agent, so a phone booking and a WhatsApp booking end
-      up in the same place."</p>
-    </div>
+      the reply. It calls the same backend API as the WhatsApp agent, so a phone booking and a WhatsApp
+      booking end up in the same place."</p></div>
     <p class="fu"><b>The hard part of voice is speed.</b> If they ask, say: "Every step adds delay, and
     people notice a pause of more than a second. Pipecat streams each step instead of waiting for the full
     sentence, which keeps it feeling like a conversation."</p>
@@ -276,52 +601,135 @@
 
   <div class="qa">
     <p class="q">Where does it run?</p>
-    <div class="say">
-      <span class="lab">Say this</span>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>On a Hostinger VPS, with n8n self-hosted there along with the backend.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>A VPS is a rented virtual server. n8n's cloud plans charge by the number of workflow runs, but the
+      self-hosted version has no per-run limit. Every message triggers several runs, so self-hosting keeps
+      the cost fixed.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Hostinger VPS.</li>
+        <li>n8n self-hosted, backend on the same server.</li>
+        <li>Fixed monthly cost instead of paying per workflow run.</li>
+        <li>Trade-off: you look after updates, backups and uptime yourself.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>One booking chat might be ten messages, and each message runs the router plus a sub-workflow. That
+      is twenty or more runs for one booking. On a per-run plan that adds up fast; on your own server it
+      costs nothing extra.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>What if the VPS goes down?</b> Everything stops, because it's one server. For production, add
+        backups, uptime alerts and later a second server.</li>
+        <li><b>How would you scale it?</b> Run n8n in queue mode with workers, and run more API instances
+        behind a load balancer.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
       <p>"On a Hostinger VPS. n8n is self-hosted there along with the backend. Self-hosting n8n keeps the cost
       fixed instead of paying per workflow run, which matters because every message triggers several
-      runs."</p>
-    </div>
+      runs."</p></div>
   </div>
 
   <h3>The questions that test whether you really built it</h3>
 
   <div class="qa">
     <p class="q">What was the hardest part?</p>
-    <p>Pick a problem that is real and specific. A strong one is the multi-step conversation: the patient
-    gives details out of order, changes their mind, or answers a question with another question.</p>
-    <div class="say">
-      <span class="lab">Say this</span>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Multi-step conversations, because real patients don't answer questions in order.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Pick a problem that is real and specific. Patients give details out of order, change their mind, or
+      answer a question with another question. So the workflow can't be a fixed list of questions. It has to
+      remember what it already has and only ask for what is missing.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Problem: details out of order, changed answers, side questions.</li>
+        <li>Fix: each sub-workflow tracks what it has and asks only for what is missing.</li>
+        <li>Each answer is validated as it comes in, not at the end.</li>
+        <li>A real bug story from your own work beats this general answer.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Patient: "Tomorrow 5 pm." Agent: "Sure, what's your name?" Patient: "Actually make it Thursday. How
+      much is a consultation?" The workflow updates the date, answers the price question, and then asks for
+      the name again.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>How did you test it?</b> Be honest: mostly by hand, by chatting with it like a real
+        patient.</li>
+        <li><b>What would you do differently?</b> Write down the conversation states first, and build test
+        chats that can be replayed.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
       <p>"The hardest part was multi-step conversations. Real patients don't answer in order. They give the
-      date before the name, change the date halfway, or ask about prices in the middle of booking."</p>
-      <p>"So each sub-workflow tracks what it already has and only asks for what's still missing. And every
-      answer is validated as it comes in, so a bad date is caught at that step, not at the end."</p>
-    </div>
+      date before the name, change the date halfway, or ask about prices in the middle of booking. So each
+      sub-workflow tracks what it already has and only asks for what's still missing. And every answer is
+      validated as it comes in, so a bad date is caught at that step, not at the end."</p></div>
     <p class="fu"><b>Swap in your own story if you have a better one.</b> A real bug you fixed, with what
     went wrong and how you found it, always beats a general answer.</p>
   </div>
 
   <div class="qa">
     <p class="q">What would you improve?</p>
-    <div class="say">
-      <span class="lab">Say this</span>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>A unique index against double booking, automated tests for the workflows, and measuring how often
+      the router picks the wrong intent.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Interviewers want to see that you know the weak spots in your own system. Pick real ones and say why
+      each matters. Three clear points is enough.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>1. Unique index on the slot, so double booking is impossible.</li>
+        <li>2. Automated tests for the n8n flows (today mostly tested by hand).</li>
+        <li>3. Track router accuracy, so you measure instead of guess.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>For point 3: log each message with the label the router chose, and let the admin mark wrong ones.
+      After a month you can say "the router is right 9 times out of 10" with real data, not a feeling.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Which would you do first?</b> The unique index. It's small, and it protects data
+        correctness.</li>
+        <li><b>How do you test an n8n workflow?</b> Send fixed sample messages to the webhook and check the
+        replies and the saved data.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
       <p>"Three things. First, a unique index on the slot, so double booking is impossible at the database
       level. Second, automated tests for the workflows: right now n8n flows are mostly tested by hand. Third,
       tracking how often the router picks the wrong intent, so I could measure accuracy instead of judging
-      it by feel."</p>
-    </div>
+      it by feel."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">Why n8n and not plain code for the conversation?</p>
-    <div class="say">
-      <span class="lab">Say this</span>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Speed of change: conversation flows change all the time, and n8n lets me change and see them
+      visually.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>n8n is a workflow automation tool where you connect steps (called nodes) on a visual canvas. As you
+      see how real patients talk, the flow changes often. In n8n you change a branch and see the whole flow.
+      It also has Twilio and AI nodes built in. The cost is that workflows are harder to test and version
+      than code.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Pro: fast changes, visual flow, built-in Twilio and LLM nodes.</li>
+        <li>Con: harder to test and version than code.</li>
+        <li>That's why anything that must be correct lives in the API.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>A clinic says patients keep asking for "the price list". In n8n you add that to the brochure branch
+      in a few minutes and see it on the canvas. In plain code it would be an edit, a test and a deploy.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>How do you version n8n workflows?</b> Export them as JSON and keep them in git. Only claim this
+        if you do it.</li>
+        <li><b>When would you move to code?</b> When the flows stabilise and you need proper tests, or when
+        the logic gets too complex to read on a canvas.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
       <p>"Speed of change. Conversation flows change all the time as you see how real patients talk, and in
-      n8n I can change a branch and see the whole flow visually. It also has Twilio and LLM nodes built
-      in."</p>
-      <p>"The trade-off is that workflows are harder to test and version than code. That's why anything that
-      must be correct lives in the API, not in n8n."</p>
-    </div>
+      n8n I can change a branch and see the whole flow visually. It also has Twilio and LLM nodes built in.
+      The trade-off is that workflows are harder to test and version than code. That's why anything that
+      must be correct lives in the API, not in n8n."</p></div>
   </div>
 
   <h3>Words you should not fumble</h3>

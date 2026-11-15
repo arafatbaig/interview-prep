@@ -2,38 +2,110 @@
 
   <div class="qa">
     <p class="q">What is React and what makes it different from other frameworks?</p>
-    <p>React is a <b>JavaScript library for building user interfaces</b> out of reusable components, made by
-    Meta.</p>
-    <p>What makes it different:</p>
-    <ul>
-      <li><b>Declarative</b> &mdash; you describe what the UI should look like for the current state, and
-      React updates the DOM for you.</li>
-      <li><b>Component-based</b> &mdash; the UI is built from small, reusable pieces.</li>
-      <li><b>Only the view layer</b> &mdash; unlike Angular, routing, forms and data fetching are your choice
-      of library.</li>
-      <li><b>One-way data flow</b> &mdash; data goes from parent to child, which makes bugs easier to
-      trace.</li>
-      <li>Uses a <b>virtual DOM</b> to update efficiently, and has a huge ecosystem.</li>
-    </ul>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>React is a JavaScript library from Meta for building user interfaces out of small, reusable
+      components.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>You describe what the screen should look like for the current data, and React updates the page for
+      you. That style is called <b>declarative</b>. React only handles the view (the UI), so routing, forms and
+      data fetching come from other libraries or a framework like Next.js. Angular, by comparison, is a full
+      framework that ships all of those pieces together.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Declarative: describe the UI, React changes the DOM.</li>
+        <li>Component-based: the UI is built from small reusable pieces.</li>
+        <li>One-way data flow: data goes from parent to child, so bugs are easier to trace.</li>
+        <li>Library, not a full framework. React 19 is the current major version (2026).</li>
+        <li>react.dev recommends starting new apps with a framework (Next.js, React Router) or Vite. Create
+        React App is deprecated.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>The same component works for any data you give it:</p>
+      <pre><code>function Greeting({ name }) {
+  return &lt;h1&gt;Hello, {name}&lt;/h1&gt;;
+}
+// when name changes, React updates only the text</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Why call it a library and not a framework?</b> It only renders UI. You choose your own router,
+        state and data tools, or use a framework built on React such as Next.js.</li>
+        <li><b>What is new in React 19?</b> Actions for forms, <code>useActionState</code>,
+        <code>useOptimistic</code>, the <code>use()</code> API, ref as a normal prop, and stable Server
+        Components.</li>
+        <li><b>React or Angular for a new project?</b> React for flexibility and a huge ecosystem; Angular when
+        a team wants one opinionated, all-in-one framework.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"React is a JavaScript library from Meta for building user interfaces with components. It's
+      declarative: I describe what the UI should look like for the current state, and React works out the DOM
+      changes. Data flows one way, from parent to child, which makes the app predictable. Unlike Angular, it
+      only covers the view layer, so I pick the router and data tools, or use a framework like Next.js. I've
+      used it with TypeScript for all my frontend work."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">What is JSX and how does it work?</p>
-    <p>JSX is a syntax that lets you write <b>HTML-like code inside JavaScript</b>. Browsers can't read it, so
-    a compiler like Babel or SWC turns it into normal function calls.</p>
-<pre><code>const el = &lt;h1 className="title"&gt;Hello {name}&lt;/h1&gt;;
-<span class="c">// becomes</span>
-const el = React.createElement("h1", { className: "title" }, "Hello ", name);</code></pre>
-    <p>Rules to remember: use <code>className</code> instead of <code>class</code>, put JavaScript
-    expressions in <code>{ }</code>, return a single parent element (or a fragment <code>&lt;&gt;&lt;/&gt;</code>),
-    and close every tag.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>JSX is HTML-like syntax inside JavaScript that a compiler turns into normal function calls that
+      create React elements.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Browsers cannot read JSX. A build tool (Babel, SWC, or esbuild inside Vite) converts each tag into a
+      function call. Since React 17 this uses the "new JSX transform", which calls <code>jsx()</code> from
+      <code>react/jsx-runtime</code>, so you no longer need <code>import React</code> in every file. The result
+      is a plain JavaScript object that describes what to show.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Use <code>className</code>, not <code>class</code>, and <code>htmlFor</code>, not
+        <code>for</code>.</li>
+        <li>Put JavaScript expressions inside <code>{ }</code>.</li>
+        <li>Return one parent element, or a fragment <code>&lt;&gt;&lt;/&gt;</code>.</li>
+        <li>Close every tag, including <code>&lt;img /&gt;</code>.</li>
+        <li>JSX escapes values by default, which helps prevent XSS.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>What the compiler does to one line:</p>
+      <pre><code>const el = &lt;h1 className="title"&gt;Hello {name}&lt;/h1&gt;;
+
+// roughly becomes
+import { jsx } from "react/jsx-runtime";
+const el = jsx("h1", { className: "title", children: ["Hello ", name] });</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Is JSX required?</b> No. You can call <code>createElement</code> yourself, but JSX is far easier
+        to read.</li>
+        <li><b>Why can't you use an if statement inside JSX?</b> Only expressions go inside braces. Use a
+        ternary, <code>&amp;&amp;</code>, or an if before the return.</li>
+        <li><b>How does JSX help against XSS?</b> Text inside braces is escaped. Only
+        <code>dangerouslySetInnerHTML</code> skips that, so sanitise anything you pass to it.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"JSX is a syntax extension that lets me write HTML-like markup in JavaScript. The browser never sees
+      it: Babel or SWC compiles each tag into a function call, and with the modern JSX transform that's
+      <code>jsx()</code> from <code>react/jsx-runtime</code>. Each call returns a plain object describing the
+      UI. A few rules follow from it being JavaScript: <code>className</code> instead of <code>class</code>,
+      expressions in braces, and one root element or a fragment. It also escapes values by default, which is a
+      nice safety win against XSS."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">Explain the concept of components in React.</p>
-    <p>A component is a <b>reusable, self-contained piece of UI</b> &mdash; a function that takes inputs
-    (props) and returns what should appear on screen.</p>
-<pre><code>function UserCard({ name, role }) {
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>A component is a reusable piece of UI: a function that takes props and returns JSX.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Think of Lego blocks. A <code>Button</code> goes inside a <code>Form</code>, the form goes inside a
+      <code>Page</code>. Each block looks after its own markup, logic and state, so you can build, test and
+      reuse it on its own. A component should be a <b>pure</b> function of its props and state: same input,
+      same output.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Names start with a capital letter, or React treats them as HTML tags.</li>
+        <li>Inputs are props; private changing data is state.</li>
+        <li>Keep rendering pure: no side effects while rendering, put them in effects or event handlers.</li>
+        <li>Don't define a component inside another component: it gets recreated and loses its state every
+        render.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>function UserCard({ name, role }) {
   return (
     &lt;div className="card"&gt;
       &lt;h3&gt;{name}&lt;/h3&gt;
@@ -42,118 +114,327 @@ const el = React.createElement("h1", { className: "title" }, "Hello ", name);</c
   );
 }
 
-&lt;UserCard name="Ali" role="Developer" /&gt;</code></pre>
-    <p>You build a page by combining small components into bigger ones &mdash; a <code>Button</code> inside a
-    <code>Form</code> inside a <code>Page</code>. Component names must start with a capital letter.</p>
+&lt;UserCard name="Ali" role="Developer" /&gt;</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>How do you decide when to split a component?</b> When it does more than one job, gets long, or
+        a piece is repeated somewhere else.</li>
+        <li><b>What are Server Components?</b> Components that run only on the server (for example in the
+        Next.js App Router). They can read data directly and send no JavaScript to the browser.</li>
+        <li><b>What is composition?</b> Passing components as <code>children</code> or props instead of
+        inheriting from them. React prefers composition over inheritance.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"A component is a self-contained, reusable piece of UI. In modern React it's just a function that
+      takes props and returns JSX, and it can hold its own state with hooks. I build pages by composing small
+      components, like a button inside a form inside a page. I keep them pure while rendering and push side
+      effects into event handlers or effects. I split a component when it starts doing more than one job or
+      when I need the same piece in two places."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">What is the difference between functional and class components?</p>
-    <ul>
-      <li><b>Class components</b> extend <code>React.Component</code>, hold state in <code>this.state</code>,
-      update it with <code>this.setState</code>, and use lifecycle methods like
-      <code>componentDidMount</code>.</li>
-      <li><b>Functional components</b> are plain functions. Since React 16.8 they use <b>hooks</b>
-      (<code>useState</code>, <code>useEffect</code>) for state and side effects.</li>
-    </ul>
-    <p>Functional components are shorter, avoid <code>this</code> confusion, and make logic easy to share
-    through custom hooks. All new code uses them; classes are only in older code. Error boundaries are the
-    one thing that still needs a class.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Class components extend <code>React.Component</code> and use lifecycle methods; functional
+      components are plain functions that use hooks, and they are the standard today.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Before hooks (React 16.8, 2019), only classes could hold state. Classes keep state in
+      <code>this.state</code>, change it with <code>this.setState</code>, and react to events like "mounted"
+      through methods like <code>componentDidMount</code>. Function components do the same with
+      <code>useState</code> and <code>useEffect</code>, with less code and no <code>this</code> confusion.
+      Classes still work in React 19, so you will see them in older code.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Hooks arrived in React 16.8.</li>
+        <li>Class: <code>this.state</code>, <code>setState</code>, lifecycle methods. Function: hooks.</li>
+        <li>Logic sharing: classes needed HOCs or render props; functions use custom hooks.</li>
+        <li>Error boundaries still need a class (no hook for it, even in React 19).</li>
+        <li>React 19 removed some old class features: string refs and legacy context.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>class Counter extends React.Component {
+  state = { count: 0 };
+  render() {
+    return &lt;button onClick={() =&gt; this.setState({ count: this.state.count + 1 })}&gt;
+      {this.state.count}&lt;/button&gt;;
+  }
+}
+
+function Counter() {
+  const [count, setCount] = useState(0);
+  return &lt;button onClick={() =&gt; setCount(count + 1)}&gt;{count}&lt;/button&gt;;
+}</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Would you rewrite old class components?</b> Not just for the sake of it. I convert them when I
+        am already changing that code, with tests in place.</li>
+        <li><b>How does <code>setState</code> differ from <code>useState</code>'s setter?</b>
+        <code>setState</code> merges the object into state; the hook setter replaces the value, so you spread
+        objects yourself.</li>
+        <li><b>Can hooks be used in classes?</b> No. Wrap the class with a small function component or a HOC
+        that calls the hook.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Class components extend <code>React.Component</code>, keep state in <code>this.state</code>, and use
+      lifecycle methods like <code>componentDidMount</code>. Functional components are plain functions, and
+      since React 16.8 they use hooks for state and effects. Functions are shorter, avoid <code>this</code>
+      binding problems, and share logic cleanly with custom hooks, so all my new code uses them. Classes still
+      work and I can read and maintain them. The one thing that still needs a class is an error boundary."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">What are props and how do you pass data between components?</p>
-    <p>Props are the <b>inputs a parent passes to a child</b>, like arguments to a function. They are
-    <b>read-only</b> inside the child.</p>
-<pre><code>function Parent() {
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Props are read-only inputs a parent passes to a child, like arguments to a function.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Data moves down the tree through props. A child must never change its props. If the child needs to
+      tell the parent something, the parent passes a function as a prop and the child calls it. If two
+      siblings need the same data, you move that data up to their shared parent.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Parent to child: props.</li>
+        <li>Child to parent: a callback prop.</li>
+        <li>Between siblings: lift state to the common parent.</li>
+        <li>Deep in the tree: Context, or a store like Redux Toolkit or Zustand.</li>
+        <li>React 19: <code>ref</code> is a normal prop for function components, so
+        <code>forwardRef</code> is no longer needed.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>function Parent() {
   const [count, setCount] = useState(0);
-  return &lt;Child count={count} onIncrement={() =&gt; setCount(count + 1)} /&gt;;
+  return &lt;Child count={count} onIncrement={() =&gt; setCount(c =&gt; c + 1)} /&gt;;
 }
 
 function Child({ count, onIncrement }) {
   return &lt;button onClick={onIncrement}&gt;Clicked {count}&lt;/button&gt;;
-}</code></pre>
-    <ul>
-      <li><b>Parent &rarr; child</b>: pass props.</li>
-      <li><b>Child &rarr; parent</b>: the parent passes a function; the child calls it.</li>
-      <li><b>Between siblings</b>: lift the state to their common parent.</li>
-      <li><b>Deep in the tree</b>: Context, Redux or Zustand.</li>
-    </ul>
+}</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>What is prop drilling?</b> Passing props through many layers that don't use them. Fix it with
+        composition (pass <code>children</code>), Context, or a store.</li>
+        <li><b>What is the <code>children</code> prop?</b> Whatever you put between a component's tags. It
+        lets you build wrappers like <code>Card</code> or <code>Layout</code>.</li>
+        <li><b>How do you type props?</b> With a TypeScript type or interface. PropTypes checks were removed
+        for function components in React 19.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Props are the inputs a parent gives a child, and they're read-only inside the child. Data flows down
+      through props, and to send something back up, the parent passes a callback that the child calls. When
+      siblings need the same data, I lift the state to their nearest common parent. If I find myself passing
+      props through many levels, I use composition first, then Context or a store like Zustand. I type props
+      with TypeScript so mistakes show up before runtime."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">What is state in React and how do you manage it?</p>
-    <p>State is <b>data a component owns that can change over time</b>. When state changes, React re-renders
-    the component to show the new value.</p>
-<pre><code>const [items, setItems] = useState([]);
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>State is data a component owns that can change over time; when it changes, React re-renders the
+      component.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Props come from outside, state lives inside. You never change state directly: you call the setter
+      with a new value, and React schedules a re-render. Where you keep state depends on who needs it. Keep it
+      as close as possible to where it is used, and treat data from the server as its own kind of state.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Never mutate: create a new array or object (<code>[...items, x]</code>).</li>
+        <li>Use the function form when the new value depends on the old one: <code>setCount(c =&gt; c +
+        1)</code>.</li>
+        <li>Local: <code>useState</code> or <code>useReducer</code>. Shared: lift up, Context, Zustand or Redux
+        Toolkit.</li>
+        <li>Server data: TanStack Query (caching, refetching), not a global store.</li>
+        <li>Don't store values you can calculate from other state.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>const [items, setItems] = useState([]);
 
-setItems([...items, newItem]);                <span class="c">// never mutate — create a new array</span>
-setCount(prev =&gt; prev + 1);                  <span class="c">// use a function when based on the old value</span></code></pre>
-    <p>How to manage it depends on who needs it: <code>useState</code> or <code>useReducer</code> for local
-    state, lifting state up for siblings, Context for low-frequency global data like theme or user, Redux
-    Toolkit or Zustand for complex shared state, and TanStack Query for data from the server.</p>
+setItems(prev =&gt; [...prev, newItem]);     // new array, never push
+const total = items.length;                // derived, not stored</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Why can't you mutate state?</b> React compares by reference. If the array is the same object,
+        React thinks nothing changed and may skip the re-render.</li>
+        <li><b>Is <code>setState</code> synchronous?</b> No. Updates are batched and the new value shows up on
+        the next render.</li>
+        <li><b>When <code>useReducer</code> over <code>useState</code>?</b> When many pieces of state change
+        together or the update logic is complex.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"State is data a component owns that changes over time, and updating it through the setter triggers a
+      re-render. I always update immutably and use the function form when the next value depends on the
+      previous one. For managing it, I keep state as local as possible, lift it up when siblings share it, and
+      use Context for rarely changing things like the logged-in user or theme. For server data I prefer
+      TanStack Query, and for complex shared client state, Zustand or Redux Toolkit."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">Explain the component lifecycle methods.</p>
-    <p>Every component goes through three phases:</p>
-    <ul>
-      <li><b>Mounting</b> &mdash; added to the screen. Class: <code>componentDidMount</code>.</li>
-      <li><b>Updating</b> &mdash; re-rendered when props or state change. Class:
-      <code>componentDidUpdate</code>.</li>
-      <li><b>Unmounting</b> &mdash; removed. Class: <code>componentWillUnmount</code>.</li>
-    </ul>
-    <p>In functional components, <code>useEffect</code> covers all three:</p>
-<pre><code>useEffect(() =&gt; {
-  const socket = connect();          <span class="c">// mount</span>
-  return () =&gt; socket.close();       <span class="c">// unmount (cleanup)</span>
-}, []);                              <span class="c">// [] = run once on mount</span>
-
-useEffect(() =&gt; { fetchUser(id); }, [id]);   <span class="c">// runs again when id updates</span></code></pre>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>A component mounts, updates and unmounts; classes hook into each phase with lifecycle methods, and
+      function components use <code>useEffect</code>.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Mounting is when the component first appears on screen. Updating is every re-render after props or
+      state change. Unmounting is when it is removed. Class components have a method for each moment. In
+      function components you don't think in phases: an effect "syncs" with its dependencies and cleans up
+      after itself.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Mount: <code>constructor</code>, <code>render</code>, <code>componentDidMount</code>.</li>
+        <li>Update: <code>shouldComponentUpdate</code>, <code>render</code>,
+        <code>componentDidUpdate</code>.</li>
+        <li>Unmount: <code>componentWillUnmount</code>.</li>
+        <li>Rarer ones: <code>getDerivedStateFromProps</code>, <code>getSnapshotBeforeUpdate</code>.</li>
+        <li>Old <code>componentWillMount</code>, <code>componentWillReceiveProps</code> and
+        <code>componentWillUpdate</code> are unsafe (prefixed <code>UNSAFE_</code>).</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>useEffect(() =&gt; {
+  const socket = connect(roomId);    // like componentDidMount / DidUpdate
+  return () =&gt; socket.close();       // like componentWillUnmount
+}, [roomId]);                        // re-run only when roomId changes</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Why does my effect run twice in development?</b> Strict Mode mounts, unmounts and remounts once
+        to catch missing cleanup. It does not happen in production.</li>
+        <li><b>What replaces <code>shouldComponentUpdate</code>?</b> <code>React.memo</code> for function
+        components, or the React Compiler which memoises automatically.</li>
+        <li><b>Effect vs <code>useLayoutEffect</code>?</b> <code>useLayoutEffect</code> runs before the
+        browser paints, for measuring layout. Normal effects run after paint.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Every component goes through mounting, updating and unmounting. In class components that's
+      <code>componentDidMount</code>, <code>componentDidUpdate</code> and <code>componentWillUnmount</code>,
+      plus <code>shouldComponentUpdate</code> to skip renders. In function components I use
+      <code>useEffect</code>: the effect runs after render, the dependency array controls when it re-runs, and
+      the returned function is the cleanup. I think of it as syncing with something outside React rather than
+      as lifecycle phases. Strict Mode runs effects twice in development, which helps me catch missing
+      cleanup."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">What is the virtual DOM and how does it work?</p>
-    <p>The virtual DOM is a <b>lightweight JavaScript copy of the real DOM</b>. Changing the real DOM is slow
-    because the browser has to recalculate layout and repaint.</p>
-    <p>How it works:</p>
-    <ol>
-      <li>When state changes, React creates a <b>new virtual DOM tree</b>.</li>
-      <li>It <b>compares</b> it with the previous tree &mdash; this is called <b>diffing</b>.</li>
-      <li>It updates <b>only the parts of the real DOM that changed</b>, in one batch.</li>
-    </ol>
-    <p>The whole process is called <b>reconciliation</b>. The benefit is that you write simple declarative code
-    and React makes the updates efficient.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>The virtual DOM is a lightweight JavaScript description of the UI that React compares between
+      renders, so it only changes the parts of the real DOM that need it.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Changing the real page often is slow, because the browser may need to recalculate layout and repaint.
+      So when state changes, React first builds a new tree of plain objects, compares it with the old tree
+      (this is <b>diffing</b>), and then applies only the differences to the real DOM. The whole process is
+      called <b>reconciliation</b>.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Steps: state changes, new tree is built, diff with old tree, minimal DOM updates.</li>
+        <li>Two phases: <b>render</b> (calculate changes) and <b>commit</b> (apply them to the DOM).</li>
+        <li>The real win is simple declarative code, not that it is always faster than hand-written DOM
+        code.</li>
+        <li>Keys help React match list items between renders.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>A list of 100 todos. You tick one checkbox. React re-runs the component and builds a new tree, but the
+      diff finds that only one <code>&lt;li&gt;</code> class changed, so only that one element is touched in
+      the browser. Say this out loud as your example.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Is the virtual DOM always faster?</b> No. It adds work. It's "fast enough" while letting you
+        write simple code. Libraries like Svelte and Solid skip it.</li>
+        <li><b>Does re-render mean the DOM changes?</b> No. A re-render recalculates the tree; the DOM only
+        changes if the diff finds a difference.</li>
+        <li><b>What is Fiber?</b> React's internal engine (since React 16) that splits rendering into small
+        units so it can pause and prioritise work.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"The virtual DOM is a JavaScript object tree that describes what the UI should look like. When state
+      changes, React builds a new tree, diffs it against the previous one, and commits only the real changes
+      to the browser DOM. That process is called reconciliation. The main benefit isn't raw speed, it's that I
+      can write declarative code and React keeps DOM updates minimal for me. A re-render doesn't mean the DOM
+      changed, only that React recalculated."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">How do you handle events in React?</p>
-    <p>You pass a <b>function</b> to an event prop written in camelCase, like <code>onClick</code> or
-    <code>onChange</code>. React gives your handler a <b>SyntheticEvent</b>, which works the same in every
-    browser.</p>
-<pre><code>function Form() {
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>You pass a function to a camelCase prop like <code>onClick</code>, and React calls it with a
+      SyntheticEvent that works the same in every browser.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Instead of <code>addEventListener</code>, you attach handlers right in JSX. React wraps the browser
+      event in a <b>SyntheticEvent</b> with the same methods (<code>preventDefault</code>,
+      <code>stopPropagation</code>). Internally React listens at the root of your app (since React 17) and
+      sends each event to the right handler.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Pass the function, don't call it: <code>onClick={handleClick}</code>, not
+        <code>onClick={handleClick()}</code>.</li>
+        <li>To pass an argument, wrap it: <code>onClick={() =&gt; remove(id)}</code>.</li>
+        <li><code>e.preventDefault()</code> to stop a form reload; returning <code>false</code> does not
+        work.</li>
+        <li>Event pooling was removed in React 17, so you can read <code>e</code> later.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>function Form({ id }) {
   const handleSubmit = (e) =&gt; {
-    e.preventDefault();                  <span class="c">// stop the page reload</span>
+    e.preventDefault();          // stop the page reload
     save();
   };
   return (
     &lt;form onSubmit={handleSubmit}&gt;
-      &lt;button onClick={() =&gt; remove(id)}&gt;Delete&lt;/button&gt;  <span class="c">{/* arrow to pass arguments */}</span>
+      &lt;button type="button" onClick={() =&gt; remove(id)}&gt;Delete&lt;/button&gt;
     &lt;/form&gt;
   );
-}</code></pre>
-    <p>Pass the function, don't call it: <code>onClick={handleClick}</code>, not
-    <code>onClick={handleClick()}</code>.</p>
+}</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Are inline arrow functions a performance problem?</b> Usually no. They only matter when passed
+        to a memoised child, where a new function each render breaks the memo.</li>
+        <li><b>How does React 19 change form handling?</b> You can pass a function to
+        <code>&lt;form action={fn}&gt;</code>. React calls it with the <code>FormData</code>, handles pending
+        state, and resets the form.</li>
+        <li><b>How do you listen to window events?</b> Add the listener in <code>useEffect</code> and remove
+        it in the cleanup.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"I attach handlers with camelCase props like <code>onClick</code> and <code>onChange</code>, passing
+      the function itself rather than calling it. React gives the handler a SyntheticEvent, a cross-browser
+      wrapper, and since React 17 it delegates events from the app's root. On forms I call
+      <code>preventDefault</code> to stop the reload, and if I need to pass an ID I wrap the call in an arrow
+      function. For global events like window resize, I add and remove the listener inside an effect."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">What is conditional rendering in React?</p>
-    <p>Showing different UI depending on a condition, using normal JavaScript.</p>
-<pre><code>if (loading) return &lt;Spinner /&gt;;                         <span class="c">// early return</span>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Showing different UI depending on a condition, using normal JavaScript: if, the ternary operator,
+      or <code>&amp;&amp;</code>.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>There is no special template syntax in React. Because JSX is JavaScript, you use the tools you
+      already know. An early <code>return</code> handles loading and error screens. A ternary picks one of two
+      things. <code>&amp;&amp;</code> shows something or nothing. Returning <code>null</code> renders
+      nothing.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Early return for loading and errors.</li>
+        <li>Ternary <code>a ? b : c</code> for either/or.</li>
+        <li><code>cond &amp;&amp; &lt;X /&gt;</code> for show or hide.</li>
+        <li>Trap: <code>{items.length &amp;&amp; &lt;List /&gt;}</code> prints <b>0</b> when empty. Use
+        <code>items.length &gt; 0</code>.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>if (loading) return &lt;Spinner /&gt;;                 // early return
 
-{isLoggedIn ? &lt;Dashboard /&gt; : &lt;Login /&gt;}              <span class="c">// ternary: one or the other</span>
-
-{error &amp;&amp; &lt;p className="error"&gt;{error}&lt;/p&gt;}          <span class="c">// &amp;&amp;: show or nothing</span></code></pre>
+{isLoggedIn ? &lt;Dashboard /&gt; : &lt;Login /&gt;}       // one or the other
+{error &amp;&amp; &lt;p className="error"&gt;{error}&lt;/p&gt;}   // show or nothing
+{items.length &gt; 0 &amp;&amp; &lt;List items={items} /&gt;}   // not items.length &amp;&amp;</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Does hiding with a condition keep the component's state?</b> No. Removing it unmounts it and
+        state is lost. Hiding it with CSS (or React 19.2's <code>&lt;Activity&gt;</code>) keeps it.</li>
+        <li><b>How do you handle many conditions?</b> Move them into a small helper component or an object map
+        instead of nested ternaries.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Conditional rendering just means using JavaScript to decide what to show. I use early returns for
+      loading and error states, a ternary when it's one thing or another, and <code>&amp;&amp;</code> when
+      it's show or nothing. I avoid nested ternaries and pull complex logic into a separate component. One
+      trap I watch for is <code>items.length &amp;&amp;</code>, which renders a 0 when the list is empty, so I
+      always compare with <code>&gt; 0</code>."</p></div>
     <p class="fu"><b>Common trap:</b> <code>{items.length &amp;&amp; &lt;List /&gt;}</code> shows a
     <b>0</b> on screen when the array is empty. Write <code>{items.length &gt; 0 &amp;&amp; &lt;List /&gt;}</code>.</p>
   </div>
@@ -162,68 +443,167 @@ useEffect(() =&gt; { fetchUser(id); }, [id]);   <span class="c">// runs again wh
 
   <div class="qa">
     <p class="q">What are React hooks and why were they introduced?</p>
-    <p>Hooks are functions that let <b>functional components use state and other React features</b>, like
-    <code>useState</code>, <code>useEffect</code>, <code>useContext</code>, <code>useRef</code> and
-    <code>useMemo</code>.</p>
-    <p>They were introduced in React 16.8 because class components had problems: logic was hard to reuse
-    (it needed wrappers like HOCs and render props), related code was split across lifecycle methods, and
-    <code>this</code> confused people. Hooks let you group logic by what it does and share it with custom
-    hooks.</p>
-    <p><b>Two rules:</b> call hooks only at the top level (not inside loops or conditions), and only inside
-    React components or custom hooks &mdash; because React tracks hooks by the order they are called.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Hooks are functions like <code>useState</code> and <code>useEffect</code> that let function
+      components use state and other React features; they came in React 16.8 to replace classes.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Classes had three problems. Reusing logic needed wrappers (HOCs, render props) that piled up. Related
+      code was split across different lifecycle methods. And <code>this</code> confused people. Hooks let you
+      group code by what it does and share it with custom hooks. React tracks hooks by the <b>order</b> they
+      are called, which is why the rules exist.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Rule 1: call hooks only at the top level, never in loops, conditions or nested functions.</li>
+        <li>Rule 2: call them only in components or custom hooks.</li>
+        <li>Common: <code>useState</code>, <code>useEffect</code>, <code>useContext</code>,
+        <code>useRef</code>, <code>useMemo</code>, <code>useCallback</code>, <code>useReducer</code>.</li>
+        <li>React 19 added <code>useActionState</code>, <code>useOptimistic</code>,
+        <code>useFormStatus</code> and the <code>use()</code> API.</li>
+        <li><code>use()</code> is the exception: it can be called inside an if.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>// wrong: hook order changes between renders
+if (isOpen) { const [x, setX] = useState(0); }
+
+// right: always call, then use conditionally
+const [x, setX] = useState(0);</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Why does order matter?</b> React stores hook values in a list per component and matches them by
+        call position. Skipping one shifts all the rest.</li>
+        <li><b>How do you enforce the rules?</b> With <code>eslint-plugin-react-hooks</code>, which also
+        checks effect dependencies.</li>
+        <li><b>What does <code>use()</code> do?</b> It reads a promise (suspending until it resolves) or a
+        context, and unlike other hooks it can be called conditionally.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Hooks are functions that give function components access to state, effects, context and refs. They
+      arrived in React 16.8 because class components made logic hard to reuse, scattered related code across
+      lifecycle methods, and had confusing <code>this</code> binding. With hooks I group logic by purpose and
+      share it through custom hooks. I follow the two rules, top level only and only in components or hooks,
+      and the ESLint plugin enforces them. React 19 added newer ones like <code>useActionState</code>,
+      <code>useOptimistic</code> and <code>use()</code>."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">Explain <code>useState</code> and <code>useEffect</code> with examples.</p>
-    <p><code>useState</code> adds state. It returns the current value and a function to update it; updating
-    it re-renders the component.</p>
-    <p><code>useEffect</code> runs <b>side effects</b> after render &mdash; fetching data, subscriptions,
-    timers, changing the document title. The dependency array controls when it runs.</p>
-<pre><code>function UserProfile({ userId }) {
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b><code>useState</code> stores a value that triggers a re-render when it changes;
+      <code>useEffect</code> runs side effects after render, controlled by a dependency array.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p><code>useState</code> gives you the current value and a setter. <code>useEffect</code> is for talking
+      to things outside React: the network, timers, subscriptions, the document title. The dependency array
+      tells React when to run it again, and the function you return cleans up before the next run or when the
+      component goes away.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>No array: runs after every render. <code>[]</code>: once after mount. <code>[a, b]</code>: when a
+        or b changes.</li>
+        <li>Always clean up timers, listeners and requests.</li>
+        <li>Don't use an effect to calculate values from state; calculate during render.</li>
+        <li>For real apps, fetch with TanStack Query or a framework instead of raw effects.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>function UserProfile({ userId }) {
   const [user, setUser] = useState(null);
 
   useEffect(() =&gt; {
     const controller = new AbortController();
     fetch(`/api/users/${userId}`, { signal: controller.signal })
       .then(r =&gt; r.json())
-      .then(setUser);
-    return () =&gt; controller.abort();       <span class="c">// cleanup if userId changes or unmounts</span>
-  }, [userId]);                            <span class="c">// re-run when userId changes</span>
+      .then(setUser)
+      .catch(() =&gt; {});
+    return () =&gt; controller.abort();   // cancel if userId changes
+  }, [userId]);
 
-  return user ? &lt;h1&gt;{user.name}&lt;/h1&gt; : &lt;p&gt;Loading…&lt;/p&gt;;
-}</code></pre>
-    <p>No array: runs after every render. <code>[]</code>: once on mount. <code>[a, b]</code>: when those
-    change.</p>
+  return user ? &lt;h1&gt;{user.name}&lt;/h1&gt; : &lt;p&gt;Loading...&lt;/p&gt;;
+}</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Why the AbortController?</b> If the user switches quickly, an old slow response could overwrite
+        the new one (a race condition). Aborting prevents that.</li>
+        <li><b>What is a stale closure?</b> The effect sees old state because a value is missing from the
+        dependency array. Add it, or use the function form of the setter.</li>
+        <li><b>When do you not need an effect?</b> For derived values and for reacting to a click. Put that
+        logic in render or in the event handler.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"<code>useState</code> holds a value and gives me a setter, and calling the setter re-renders the
+      component. <code>useEffect</code> runs side effects after render, like fetching data or subscribing to
+      something. The dependency array decides when it re-runs, and the cleanup function runs before the next
+      effect and on unmount. For example, when fetching a user by ID I put the ID in the dependencies and
+      abort the old request in the cleanup to avoid race conditions. I avoid effects for derived data and use
+      TanStack Query for most server data."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">What is the Context API and when would you use it?</p>
-    <p>Context lets you share data with <b>any component in a tree without passing props through every
-    level</b> (prop drilling).</p>
-<pre><code>const ThemeContext = createContext("light");
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Context shares a value with every component below a provider, without passing props through each
+      level.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Passing props through five components that don't use them is called <b>prop drilling</b>. Context
+      lets you put a value at the top and read it anywhere below. It's best for data many parts of the app need
+      but that changes rarely, because every component reading the context re-renders when the value
+      changes.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Three steps: <code>createContext</code>, wrap with a provider, read with <code>useContext</code>
+        (or <code>use()</code>).</li>
+        <li>React 19: render <code>&lt;ThemeContext value={...}&gt;</code> directly;
+        <code>.Provider</code> still works.</li>
+        <li>Good for theme, logged-in user, language.</li>
+        <li>Not a state manager by itself, and not ideal for fast-changing data.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>const ThemeContext = createContext("light");
 
 function App() {
   const [theme, setTheme] = useState("dark");
   return (
-    &lt;ThemeContext.Provider value={{ theme, setTheme }}&gt;
+    &lt;ThemeContext value={{ theme, setTheme }}&gt;
       &lt;Page /&gt;
-    &lt;/ThemeContext.Provider&gt;
+    &lt;/ThemeContext&gt;
   );
 }
 
 function Button() {
-  const { theme } = useContext(ThemeContext);   <span class="c">// read it anywhere below</span>
-}</code></pre>
-    <p>Use it for data many components need and that changes rarely: <b>theme, logged-in user, language</b>.
-    It's not ideal for frequently changing data, because every consumer re-renders when the value
-    changes.</p>
+  const { theme } = useContext(ThemeContext);
+  return &lt;button className={theme}&gt;Save&lt;/button&gt;;
+}</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>How do you stop extra re-renders?</b> Memoise the value with <code>useMemo</code>, split one
+        big context into smaller ones, or move fast-changing data to Zustand.</li>
+        <li><b>Context or Redux?</b> Context for a few rarely changing values; a store when lots of
+        components update shared state often or you need devtools and middleware.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Context lets me share a value with a whole subtree without prop drilling. I create a context, wrap
+      part of the app in a provider, and read it with <code>useContext</code>. In React 19 the context itself
+      can be rendered as the provider. I use it for things like the logged-in user, theme or language, which
+      many components need but rarely change. For frequently changing shared state I prefer Zustand or Redux
+      Toolkit, because every context consumer re-renders when the value changes."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">What are higher-order components (HOCs)?</p>
-    <p>A higher-order component is a <b>function that takes a component and returns a new component</b> with
-    extra behaviour added. It's a pattern for reusing logic.</p>
-<pre><code>function withAuth(Component) {
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>A HOC is a function that takes a component and returns a new component with extra behaviour
+      added.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>It's like a gift wrapper: the gift (your component) is the same, but the wrapper adds something, such
+      as a login check or extra data. HOCs were the main way to reuse logic before hooks. Today custom hooks
+      usually replace them, because stacked HOCs make it hard to see where a prop came from.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Pattern: <code>const Enhanced = withSomething(Component)</code>.</li>
+        <li>Examples: Redux's old <code>connect()</code>, <code>React.memo()</code>.</li>
+        <li>Downsides: wrapper hell, prop name clashes, unclear prop sources.</li>
+        <li>Pass through all props, and never create a HOC inside render.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>function withAuth(Component) {
   return function Protected(props) {
     const { user } = useAuth();
     if (!user) return &lt;Navigate to="/login" /&gt;;
@@ -231,16 +611,40 @@ function Button() {
   };
 }
 
-export default withAuth(Dashboard);</code></pre>
-    <p>Examples: Redux's old <code>connect()</code> and React's <code>memo()</code>. Today <b>custom hooks</b>
-    are usually preferred, because HOCs add wrapper layers and make it unclear where props come from.</p>
+export default withAuth(Dashboard);</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Where are HOCs still useful?</b> Wrapping class components that can't use hooks, and some
+        library APIs like <code>memo</code>.</li>
+        <li><b>Why not create a HOC inside render?</b> It makes a new component type each render, so React
+        unmounts and remounts it and state is lost.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"A higher-order component is a function that takes a component and returns an enhanced one, for
+      example <code>withAuth(Dashboard)</code> that redirects if no one is logged in. It was the standard way
+      to share logic before hooks, and you see it in older Redux code with <code>connect</code>. Today I
+      usually write a custom hook instead, because stacked HOCs make it unclear where props come from. I still
+      recognise and maintain them in older codebases."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">Explain lifting state up.</p>
-    <p>When two components need to <b>share the same state</b>, you move that state to their <b>closest
-    common parent</b>. The parent owns it and passes the value and an updater function down as props.</p>
-<pre><code>function Parent() {
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>When two components need the same state, you move it to their closest common parent and pass it
+      down as props.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>If a search box and a results list each kept their own copy of the search text, they could get out of
+      sync. So the parent owns the text, gives the value to both, and gives the search box a function to change
+      it. Now there is one <b>single source of truth</b>.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Move state to the nearest common parent, not to the very top.</li>
+        <li>Pass down the value and an updater function.</li>
+        <li>One source of truth: no duplicated state.</li>
+        <li>Lifting through many levels is the sign to use Context or a store.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>function SearchPage() {
   const [query, setQuery] = useState("");
   return (
     &lt;&gt;
@@ -248,53 +652,142 @@ export default withAuth(Dashboard);</code></pre>
       &lt;Results query={query} /&gt;
     &lt;/&gt;
   );
-}</code></pre>
-    <p>This keeps a <b>single source of truth</b> so the two components never get out of sync. If you're
-    lifting through many levels, that's the sign to use Context or a store.</p>
+}</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>What's the cost?</b> The parent re-renders on every change, and so do its children. Keep the
+        lifted state as low as possible.</li>
+        <li><b>Could the URL hold this state?</b> Yes. For search and filters, putting it in the query string
+        makes it shareable and survives a refresh.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Lifting state up means moving shared state to the closest common parent of the components that need
+      it. The parent owns the state and passes the value and a setter down as props. That gives one source of
+      truth, so a search box and its results list can never disagree. I lift only as high as needed, because
+      everything under that parent re-renders. If I'm lifting through many levels, I switch to Context, a
+      store, or the URL for things like filters."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">What are controlled vs uncontrolled components?</p>
-    <ul>
-      <li><b>Controlled</b> &mdash; React state holds the input's value. You set <code>value</code> and update
-      it in <code>onChange</code>. Good for instant validation, formatting and dependent fields.</li>
-      <li><b>Uncontrolled</b> &mdash; the DOM holds the value. You read it with a <code>ref</code> when
-      needed, like on submit. Less code, fewer re-renders.</li>
-    </ul>
-<pre><code><span class="c">// controlled</span>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>A controlled input's value lives in React state; an uncontrolled input keeps its own value in the
+      DOM and you read it when needed.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Controlled: you set <code>value</code> and update state in <code>onChange</code>, so React always
+      knows what's typed. That's good for live validation and formatting. Uncontrolled: you give a
+      <code>defaultValue</code> and read the value with a ref or from <code>FormData</code> on submit. Less
+      code and fewer re-renders.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Controlled: <code>value</code> + <code>onChange</code>. Uncontrolled: <code>defaultValue</code> +
+        ref or <code>FormData</code>.</li>
+        <li>File inputs are always uncontrolled.</li>
+        <li>React Hook Form uses uncontrolled inputs for speed on big forms.</li>
+        <li>React 19 form Actions read values from <code>FormData</code>, which fits uncontrolled inputs.</li>
+        <li>Don't switch one input between the two (warning: value goes from undefined to a string).</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>// controlled
 &lt;input value={email} onChange={e =&gt; setEmail(e.target.value)} /&gt;
 
-<span class="c">// uncontrolled</span>
-const ref = useRef();
-&lt;input ref={ref} defaultValue="" /&gt;   <span class="c">// read ref.current.value on submit</span></code></pre>
-    <p>File inputs are always uncontrolled. React Hook Form uses uncontrolled inputs for performance on large
-    forms.</p>
+// uncontrolled
+const ref = useRef(null);
+&lt;input ref={ref} defaultValue="" /&gt;   // read ref.current.value on submit</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Which do you use for a large form?</b> React Hook Form with a Zod schema: uncontrolled inputs
+        for performance, but still validated.</li>
+        <li><b>Why the "uncontrolled to controlled" warning?</b> The initial value was
+        <code>undefined</code>. Start state as an empty string.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"In a controlled component, React state is the source of truth: I set <code>value</code> and update
+      it in <code>onChange</code>, which is great for live validation or formatting. In an uncontrolled one,
+      the DOM keeps the value and I read it with a ref or from <code>FormData</code> on submit. Controlled is
+      more code and re-renders on every keystroke, so for large forms I use React Hook Form, which is mostly
+      uncontrolled. File inputs are always uncontrolled."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">How do you optimise React application performance?</p>
-    <ul>
-      <li><b>Measure first</b> with the React DevTools Profiler.</li>
-      <li><b>Avoid unnecessary re-renders</b> &mdash; keep state close to where it's used; use
-      <code>React.memo</code>, <code>useMemo</code> and <code>useCallback</code> where it helps.</li>
-      <li><b>Code splitting</b> &mdash; <code>React.lazy</code> and <code>Suspense</code> per route.</li>
-      <li><b>Virtualise long lists</b> with react-window or TanStack Virtual.</li>
-      <li><b>Stable keys</b> in lists (IDs, not indexes).</li>
-      <li><b>Debounce</b> search inputs; use <code>useTransition</code> for heavy updates.</li>
-      <li><b>Optimise images</b> and reduce bundle size.</li>
-      <li><b>Cache server data</b> with TanStack Query to avoid refetching.</li>
-    </ul>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Measure first with the Profiler, then cut unnecessary re-renders, ship less JavaScript, and avoid
+      rendering what the user can't see.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Most React slowness comes from three things: too many re-renders, too much code downloaded up front,
+      and too many DOM nodes (like a 5,000-row table). Fix the one you actually measured, not the one you
+      guess. The React Compiler (stable since late 2025) now adds a lot of memoisation automatically.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Measure: React DevTools Profiler, Lighthouse, Core Web Vitals.</li>
+        <li>Re-renders: keep state local, <code>memo</code>, <code>useMemo</code>,
+        <code>useCallback</code>, or the React Compiler.</li>
+        <li>Bundle: code split routes with <code>lazy</code> and <code>Suspense</code>.</li>
+        <li>Long lists: virtualise with TanStack Virtual or react-window.</li>
+        <li>Inputs: debounce, or <code>useTransition</code> / <code>useDeferredValue</code>; cache server data
+        with TanStack Query.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>A product table with 3,000 rows lags when you type in the filter. Profiler shows every row re-renders.
+      Fix: virtualise the table so only about 30 rows exist in the DOM, and wrap the filter update in
+      <code>useDeferredValue</code> so typing stays smooth.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Does the React Compiler mean no more <code>useMemo</code>?</b> Mostly, for new code. It
+        memoises automatically at build time, but you still fix bad state placement yourself.</li>
+        <li><b>How do you find what re-renders?</b> Profiler with "record why each component rendered", or
+        the "highlight updates" option.</li>
+        <li><b>Keys and performance?</b> Stable IDs let React reuse list items; index keys can cause extra work
+        and bugs on reorder.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"I start by measuring with the React Profiler and Lighthouse instead of guessing. If the problem is
+      re-renders, I move state closer to where it's used and memoise expensive children, or let the React
+      Compiler do it. If it's load time, I split code by route with <code>lazy</code> and
+      <code>Suspense</code> and trim the bundle. For long lists I virtualise, for heavy filtering I use
+      <code>useDeferredValue</code>, and I cache server data with TanStack Query so we don't refetch. Then I
+      measure again to confirm the fix."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">What is <code>React.memo</code> and when should you use it?</p>
-    <p><code>React.memo</code> wraps a component so it <b>skips re-rendering when its props haven't
-    changed</b> (compared shallowly).</p>
-<pre><code>const ProductRow = React.memo(function ProductRow({ product, onSelect }) {
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b><code>React.memo</code> wraps a component so it skips re-rendering when its props are shallowly
+      equal to last time.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Normally, when a parent re-renders, all its children re-render too. <code>memo</code> adds a check:
+      "are the props the same as before?" If yes, React reuses the last result. "Shallow" means it compares
+      each prop with <code>Object.is</code>, so a new object or function with the same content still counts as
+      different.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Use it for components that re-render often with the same props and are costly to render.</li>
+        <li>New inline objects or functions break it; stabilise them with <code>useMemo</code> /
+        <code>useCallback</code>.</li>
+        <li>It does not stop re-renders caused by the component's own state or context.</li>
+        <li>With the React Compiler you rarely need to add it by hand.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>const ProductRow = memo(function ProductRow({ product, onSelect }) {
   return &lt;li onClick={() =&gt; onSelect(product.id)}&gt;{product.name}&lt;/li&gt;;
-});</code></pre>
-    <p>Use it when a component renders often with the <b>same props</b> and is expensive to render &mdash;
-    like rows in a big list. Don't wrap everything: the prop comparison has a cost too.</p>
+});
+
+// in the parent: keep onSelect stable, or memo is useless
+const onSelect = useCallback(id =&gt; setSelected(id), []);</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Why not wrap everything?</b> The comparison costs time and memory, and it often fails anyway
+        because of new props.</li>
+        <li><b>Can you customise the comparison?</b> Yes, pass a second argument
+        <code>arePropsEqual(prev, next)</code>, but it's easy to get wrong.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"<code>React.memo</code> wraps a component and skips its re-render when the props are shallowly equal
+      to the previous render. I use it where the Profiler shows a costly component re-rendering with the same
+      props, like rows in a big list. It only works if the props are stable, so I pair it with
+      <code>useCallback</code> and <code>useMemo</code> in the parent. I don't wrap everything, because the
+      comparison has a cost, and with the React Compiler most of this is automatic now."</p></div>
     <p class="fu"><b>Catch:</b> if you pass a new object or an inline function each render, the props always
     look different and memo does nothing. Stabilise them with <code>useMemo</code> and
     <code>useCallback</code>.</p>
@@ -302,29 +795,64 @@ const ref = useRef();
 
   <div class="qa">
     <p class="q">Explain the <code>useCallback</code> and <code>useMemo</code> hooks.</p>
-    <ul>
-      <li><code>useMemo</code> <b>remembers a calculated value</b> and only recalculates when its dependencies
-      change.</li>
-      <li><code>useCallback</code> <b>remembers a function</b> so it keeps the same reference between
-      renders.</li>
-    </ul>
-<pre><code>const filtered = useMemo(
-  () =&gt; products.filter(p =&gt; p.name.includes(query)),   <span class="c">// expensive work</span>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b><code>useMemo</code> caches a calculated value and <code>useCallback</code> caches a function,
+      both until their dependencies change.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Every render runs your component function again, which recreates every value and function inside it.
+      Usually that is fine. <code>useMemo</code> helps when a calculation is slow. <code>useCallback</code>
+      helps when a function is passed to a memoised child or used in an effect's dependency list, because a
+      new function each render would break the memo or re-run the effect.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li><code>useCallback(fn, deps)</code> is the same as <code>useMemo(() =&gt; fn, deps)</code>.</li>
+        <li>Use for slow work, or for stable references to memo children and effect deps.</li>
+        <li>Don't use for cheap things: it adds overhead and noise.</li>
+        <li>They are performance hints, not guarantees; React may drop the cache.</li>
+        <li>The React Compiler adds this memoisation automatically.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>const filtered = useMemo(
+  () =&gt; products.filter(p =&gt; p.name.includes(query)),
   [products, query]
 );
 
-const handleSelect = useCallback((id) =&gt; setSelected(id), []);  <span class="c">// stable for memo children</span></code></pre>
-    <p>Use <code>useMemo</code> for expensive calculations; use <code>useCallback</code> when passing
-    functions to memoised children or into effect dependencies. They add overhead, so don't use them for
-    cheap things.</p>
+const handleSelect = useCallback(id =&gt; setSelected(id), []);</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>What happens with a missing dependency?</b> You get a stale value or function that uses old
+        state. The ESLint hooks rule warns you.</li>
+        <li><b>How do you know if a calculation is "expensive"?</b> Time it with
+        <code>console.time</code>; react.dev suggests about 1 ms or more is worth memoising.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"<code>useMemo</code> remembers the result of a calculation and <code>useCallback</code> remembers a
+      function, and both only recompute when their dependencies change. I use <code>useMemo</code> for
+      genuinely slow work like filtering a large list, and <code>useCallback</code> when I pass a handler to a
+      memoised child or an effect needs a stable function. I don't sprinkle them everywhere, because they add
+      overhead. In projects using the React Compiler, I mostly leave this to the compiler."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">What is code splitting and lazy loading in React?</p>
-    <p><b>Code splitting</b> breaks your JavaScript bundle into smaller chunks. <b>Lazy loading</b> downloads
-    a chunk only when it's actually needed. Together they make the first page load faster, because users
-    don't download code for pages they haven't visited.</p>
-<pre><code>const AdminPanel = React.lazy(() =&gt; import("./AdminPanel"));
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Code splitting breaks the bundle into chunks, and lazy loading downloads a chunk only when it's
+      needed, so the first load is faster.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Without splitting, a user opening the login page downloads the code for the admin panel too. With
+      <code>React.lazy</code> and a dynamic <code>import()</code>, the bundler (Vite, webpack) makes a separate
+      file, and the browser fetches it the first time that component renders. <code>Suspense</code> shows a
+      fallback while it loads.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li><code>lazy(() =&gt; import("./X"))</code> plus <code>&lt;Suspense fallback&gt;</code>.</li>
+        <li>Declare <code>lazy</code> at the top level of a module, not inside a component.</li>
+        <li>Split by route first, then heavy widgets: charts, editors, maps.</li>
+        <li>The lazy module needs a default export.</li>
+        <li>Next.js splits by route automatically.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>const AdminPanel = lazy(() =&gt; import("./AdminPanel"));
 
 function App() {
   return (
@@ -334,17 +862,43 @@ function App() {
       &lt;/Routes&gt;
     &lt;/Suspense&gt;
   );
-}</code></pre>
-    <p>Best places to split: routes, and heavy components like charts, editors and maps.</p>
+}</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>What if the chunk fails to load?</b> Wrap it in an error boundary with a retry, common after a
+        new deploy removes old chunks.</li>
+        <li><b>Can splitting hurt?</b> Too many tiny chunks mean many requests. Preload chunks the user is
+        likely to need next, for example on hover.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Code splitting divides the JavaScript bundle into smaller chunks, and lazy loading fetches a chunk
+      only when it's needed. In React I use <code>React.lazy</code> with a dynamic import and wrap it in
+      <code>Suspense</code> to show a fallback. I split by route first, then by heavy components like charts
+      or rich-text editors. I also put an error boundary around lazy parts, so a failed chunk download shows a
+      retry instead of a blank page."</p></div>
   </div>
 
   <h4>Advanced</h4>
 
   <div class="qa">
     <p class="q">How do you create custom hooks and what are their benefits?</p>
-    <p>A custom hook is a function whose name starts with <code>use</code> and that calls other hooks. It
-    lets you <b>pull reusable logic out of components</b>.</p>
-<pre><code>function useDebounce(value, delay = 300) {
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>A custom hook is a function whose name starts with <code>use</code> and that calls other hooks, so
+      you can reuse stateful logic across components.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>If two components both debounce input or both track window size, you move that logic into one
+      function like <code>useDebounce</code>. Each component that calls it gets its <b>own</b> separate state.
+      Hooks share logic, not data. The <code>use</code> prefix tells React's lint rules to check the hook
+      rules inside it.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Name must start with <code>use</code>.</li>
+        <li>It may call other hooks; same rules apply (top level only).</li>
+        <li>Each caller gets independent state.</li>
+        <li>Benefits: reuse, shorter components, logic testable on its own.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>function useDebounce(value, delay = 300) {
   const [debounced, setDebounced] = useState(value);
   useEffect(() =&gt; {
     const t = setTimeout(() =&gt; setDebounced(value), delay);
@@ -353,45 +907,126 @@ function App() {
   return debounced;
 }
 
-const search = useDebounce(query);   <span class="c">// in any component</span></code></pre>
-    <p>Benefits: reuse logic across components, keep components short and readable, and test logic
-    separately. Each component using the hook gets its <b>own</b> state &mdash; hooks share logic, not
-    data.</p>
+const search = useDebounce(query);   // in any component</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>How do you test a custom hook?</b> With <code>renderHook</code> from React Testing
+        Library.</li>
+        <li><b>Do two components using the same hook share state?</b> No. To share data, put it in Context or
+        a store and read that inside the hook.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"A custom hook is just a function starting with <code>use</code> that calls other hooks. When I see
+      the same stateful logic in two components, like debouncing a search box or calling an API with loading
+      and error state, I pull it into a hook. Each component gets its own copy of the state, so hooks share
+      logic, not data. It keeps components short and lets me test the logic with
+      <code>renderHook</code>."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">Explain React's reconciliation algorithm.</p>
-    <p>Reconciliation is how React works out <b>what changed</b> between two renders and updates only that
-    part of the DOM. Comparing two trees perfectly would be too slow, so React uses two assumptions to do it
-    quickly:</p>
-    <ol>
-      <li><b>Different element types produce different trees.</b> If a <code>&lt;div&gt;</code> becomes a
-      <code>&lt;section&gt;</code>, React throws away the old subtree and builds a new one, losing its
-      state.</li>
-      <li><b>Keys identify list items.</b> A stable <code>key</code> tells React which item is which between
-      renders, so it can reorder instead of rebuilding.</li>
-    </ol>
-    <p>That's why keys should be stable IDs, not array indexes: with indexes, inserting an item at the top
-    can make React attach the wrong state to the wrong row. Since React 16 this runs on <b>Fiber</b>, which
-    lets rendering be split up and prioritised.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Reconciliation is how React compares the new element tree with the old one and updates only what
+      changed, using two shortcuts: element type and keys.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>A perfect tree comparison would be far too slow, so React makes two assumptions to do it in linear
+      time. First, if an element's type changes (a <code>div</code> becomes a <code>section</code>, or
+      <code>A</code> becomes <code>B</code>), React throws away the old subtree and its state. Second, in lists,
+      the <code>key</code> tells React which item is which, so it can move items instead of rebuilding
+      them.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Different type: destroy and rebuild, state is lost.</li>
+        <li>Same type: keep the DOM node and update changed attributes.</li>
+        <li>Keys: stable unique IDs, not array indexes.</li>
+        <li>Runs on Fiber (since React 16): work is split up and can be paused and prioritised.</li>
+        <li>Changing a <code>key</code> on purpose resets a component's state.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>// bad: index keys; insert at top and input state shifts rows
+{todos.map((t, i) =&gt; &lt;TodoRow key={i} todo={t} /&gt;)}
+
+// good
+{todos.map(t =&gt; &lt;TodoRow key={t.id} todo={t} /&gt;)}
+
+// reset a form when the user changes
+&lt;ProfileForm key={userId} /&gt;</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>When are index keys OK?</b> When the list never reorders, filters or inserts, and items have no
+        state.</li>
+        <li><b>What does Fiber add?</b> Interruptible rendering, which powers concurrent features like
+        <code>useTransition</code> and Suspense.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Reconciliation is React's diffing step. When state changes, React compares the new element tree to
+      the old one using two rules: if the element type changes, it replaces the whole subtree, and in lists it
+      matches items by key. That keeps it fast. It's why I use stable IDs as keys, because index keys can
+      attach state to the wrong row after an insert. I also use a changing key on purpose to reset a form.
+      Since React 16 this runs on the Fiber engine, which lets rendering be paused and prioritised."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">What are render props and how do they compare to hooks?</p>
-    <p>A render prop is a <b>prop whose value is a function</b> that returns JSX. The component handles some
-    logic and calls that function with the data, letting the parent decide what to render.</p>
-<pre><code>&lt;MouseTracker render={({ x, y }) =&gt; &lt;p&gt;Mouse at {x}, {y}&lt;/p&gt;} /&gt;</code></pre>
-    <p>It solved logic reuse before hooks, but it causes deep nesting ("wrapper hell") when you combine
-    several. <b>Hooks do the same job more simply</b>:</p>
-<pre><code>const { x, y } = useMouse();</code></pre>
-    <p>Render props still appear in some libraries, but hooks are preferred today.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>A render prop is a prop that is a function returning JSX, letting a component share its logic
+      while the parent decides what to draw; hooks do the same job with less nesting.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>The component does the work (for example, tracks the mouse) and calls your function with the data. You
+      decide the markup. It solved logic sharing before hooks, but using several together creates deeply
+      nested code. A hook returns the data directly, so the code stays flat.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Render prop = function as a prop (or as <code>children</code>).</li>
+        <li>Problem: nesting ("wrapper hell") when combined.</li>
+        <li>Hooks replace most uses today.</li>
+        <li>Still seen in some libraries, for example list or form components that take a render
+        function.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>// render prop
+&lt;MouseTracker render={({ x, y }) =&gt; &lt;p&gt;Mouse at {x}, {y}&lt;/p&gt;} /&gt;
+
+// hook
+const { x, y } = useMouse();
+return &lt;p&gt;Mouse at {x}, {y}&lt;/p&gt;;</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Is there a case where a render prop is still better?</b> When a component must control
+        <i>where</i> in its own markup your content goes, like a virtualised list rendering each row.</li>
+        <li><b>Downside of inline render functions?</b> A new function each render breaks
+        <code>memo</code> on the receiving component.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"A render prop is a prop whose value is a function that returns JSX. The component handles the logic,
+      like tracking the mouse or loading data, and calls that function with the result so the parent decides
+      what to render. It was a common way to share logic before hooks, but combining several made deeply
+      nested code. A custom hook does the same thing and returns the data directly, so I use hooks for new
+      code. Render props still make sense when a component needs to control where your content is
+      placed."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">How do you implement error boundaries in React?</p>
-    <p>An error boundary is a component that <b>catches JavaScript errors while rendering its children</b> and
-    shows a fallback UI instead of crashing the whole app. It must be a <b>class component</b>.</p>
-<pre><code>class ErrorBoundary extends React.Component {
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>An error boundary is a class component with <code>getDerivedStateFromError</code> and
+      <code>componentDidCatch</code> that catches render errors in its children and shows a fallback.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Without one, a crash in one widget unmounts the whole app and the user sees a blank page. A boundary
+      works like a fuse box: only the broken section goes dark. There is still no hook for this in React 19,
+      so it must be a class, or you use the <code>react-error-boundary</code> package, which wraps that class
+      for you.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li><code>getDerivedStateFromError</code>: switch to the fallback UI.</li>
+        <li><code>componentDidCatch</code>: log the error (for example to Sentry).</li>
+        <li>Does <b>not</b> catch errors in event handlers, async code (setTimeout, promises), SSR, or the
+        boundary itself.</li>
+        <li>React 19 adds root options <code>onCaughtError</code> and <code>onUncaughtError</code> for
+        logging.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>class ErrorBoundary extends React.Component {
   state = { hasError: false };
   static getDerivedStateFromError() { return { hasError: true }; }
   componentDidCatch(error, info) { logToSentry(error, info); }
@@ -400,108 +1035,281 @@ const search = useDebounce(query);   <span class="c">// in any component</span><
   }
 }
 
-&lt;ErrorBoundary&gt;&lt;Dashboard /&gt;&lt;/ErrorBoundary&gt;</code></pre>
-    <p>They <b>don't</b> catch errors in event handlers, async code or server rendering &mdash; use
-    try/catch for those. Many teams use the <code>react-error-boundary</code> package.</p>
+&lt;ErrorBoundary&gt;&lt;Dashboard /&gt;&lt;/ErrorBoundary&gt;</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Where do you place them?</b> One at the top as a last resort, plus one around each route or
+        risky widget so one failure doesn't take down the page.</li>
+        <li><b>How do you handle event handler errors?</b> try/catch in the handler and set error state.
+        Throwing from a render after that lets the boundary catch it.</li>
+        <li><b>How does a user recover?</b> Offer a "Try again" button that resets the boundary
+        (<code>resetErrorBoundary</code> in react-error-boundary).</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"An error boundary catches errors thrown while rendering its children and shows a fallback instead of
+      unmounting the whole app. It still has to be a class component with
+      <code>getDerivedStateFromError</code> to show the fallback and <code>componentDidCatch</code> to log the
+      error, though in practice I use the <code>react-error-boundary</code> package. I put one at the root and
+      more around routes and risky widgets. Boundaries don't catch event handler or async errors, so I handle
+      those with try/catch."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">What are the best practices for React application architecture?</p>
-    <ul>
-      <li><b>Organise by feature</b> (<code>features/auth</code>, <code>features/cart</code>) rather than by
-      file type, once the app grows.</li>
-      <li><b>Small, focused components</b>; separate UI components from components that fetch data.</li>
-      <li><b>Keep state as local as possible</b>; separate server state (TanStack Query) from client state
-      (Zustand, Redux).</li>
-      <li><b>Custom hooks</b> for reusable logic; an <b>API layer</b> so components never call
-      <code>fetch</code> directly.</li>
-      <li><b>TypeScript</b>, ESLint and Prettier for consistency.</li>
-      <li><b>A shared UI library</b> of buttons, inputs and modals.</li>
-      <li><b>Error boundaries</b>, lazy-loaded routes, and tests for important flows.</li>
-    </ul>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Organise by feature, keep components small, keep state local, separate server state from client
+      state, and put API calls behind hooks or a service layer.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>A good structure means a new developer can guess where code lives. Grouping by feature
+      (<code>features/auth</code>, <code>features/cart</code>) keeps related files together, instead of one
+      giant <code>components</code> folder. Data from the server and UI state (like "is the modal open") are
+      different problems, so they use different tools.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Feature folders once the app grows; shared UI kit for buttons, inputs, modals.</li>
+        <li>Server state: TanStack Query. Client state: <code>useState</code>, Zustand or Redux Toolkit.</li>
+        <li>Components never call <code>fetch</code> directly: use hooks or an API layer.</li>
+        <li>TypeScript, ESLint, Prettier; tests for key flows.</li>
+        <li>Error boundaries and lazy-loaded routes.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>src/
+  features/
+    auth/      LoginForm.tsx  useAuth.ts  authApi.ts
+    orders/    OrderList.tsx  useOrders.ts  ordersApi.ts
+  components/ui/  Button.tsx  Modal.tsx
+  lib/        apiClient.ts
+  routes/</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>How do you stop features depending on each other's internals?</b> Each feature exports a small
+        public <code>index.ts</code>; an ESLint import rule blocks deep imports.</li>
+        <li><b>When do you reach for a framework like Next.js?</b> When you need SEO, server rendering, or
+        Server Components and server actions.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"I organise by feature, so each feature folder holds its components, hooks and API calls. Components
+      stay small, and they get data through custom hooks rather than calling <code>fetch</code> directly. I
+      keep server state in TanStack Query and only the true client state in local state or a small store like
+      Zustand. On top of that: TypeScript, ESLint and Prettier, a shared UI kit, lazy-loaded routes, error
+      boundaries, and tests for the important flows."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">Explain React Suspense and concurrent features.</p>
-    <p><b>Suspense</b> lets a component <b>wait for something</b> &mdash; a lazy-loaded component or data
-    &mdash; and shows a fallback like a spinner until it's ready.</p>
-    <p><b>Concurrent rendering</b> (React 18) means React can <b>pause, interrupt and prioritise</b> rendering
-    work instead of doing it all in one blocking go. Urgent updates like typing stay instant while slower
-    updates happen in the background.</p>
-<pre><code>const [isPending, startTransition] = useTransition();
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Suspense shows a fallback while part of the UI waits for code or data, and concurrent rendering
+      lets React pause and prioritise work so urgent updates stay instant.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Suspense is a "loading zone": anything inside it that isn't ready yet shows the fallback instead.
+      Concurrent rendering (React 18+) means React can start rendering, stop to handle your typing, then
+      continue. You mark slow updates as non-urgent with <code>useTransition</code> or
+      <code>useDeferredValue</code>, and typing never freezes.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Suspense works with <code>lazy</code>, Suspense-enabled data libraries, frameworks, and
+        <code>use(promise)</code> in React 19.</li>
+        <li>It does not detect data fetched inside a plain <code>useEffect</code>.</li>
+        <li><code>useTransition</code> marks an update as non-urgent and gives <code>isPending</code>.</li>
+        <li><code>useDeferredValue</code> gives a lagging copy of a value.</li>
+        <li>In React 19, <code>startTransition</code> accepts async functions (Actions).</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>const [isPending, startTransition] = useTransition();
 
 function onType(value) {
-  setQuery(value);                                   <span class="c">// urgent — input stays responsive</span>
-  startTransition(() =&gt; setResults(search(value)));  <span class="c">// can be interrupted</span>
-}</code></pre>
-    <p>Related hooks: <code>useTransition</code> and <code>useDeferredValue</code>.</p>
+  setQuery(value);                                  // urgent
+  startTransition(() =&gt; setResults(search(value)));  // can be interrupted
+}</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>How does <code>use()</code> work with Suspense?</b> <code>use(promise)</code> suspends until
+        the promise resolves. The promise must be cached (from a framework or library), not created fresh in
+        render.</li>
+        <li><b>Transition or debounce?</b> A transition still renders every keystroke but at low priority; a
+        debounce waits. Debounce is better when each keystroke triggers a network call.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Suspense lets a part of the tree wait for something, a lazy component or data, and shows a fallback
+      until it's ready. Concurrent rendering, from React 18, lets React interrupt a long render to handle
+      something urgent like typing. I use <code>useTransition</code> to mark heavy updates as low priority,
+      for example filtering a big list, so the input stays responsive and I get an <code>isPending</code> flag
+      for a spinner. In React 19 transitions also accept async functions, and <code>use()</code> can read a
+      promise inside Suspense."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">How do you implement server-side rendering (SSR) with React?</p>
-    <p>With SSR, the server <b>renders React to HTML</b> and sends a complete page. The browser shows it
-    immediately, then React <b>hydrates</b> it &mdash; attaches event handlers to make it interactive.</p>
-    <p>Benefits: faster first paint and better SEO, because search engines receive real content.</p>
-    <p>The practical way is <b>Next.js</b>. In the App Router, components are server components by default
-    and can fetch data directly:</p>
-<pre><code>export default async function ProductPage({ params }) {
-  const product = await getProduct(params.id);     <span class="c">// runs on the server</span>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>The server renders React to HTML and sends a full page, then React hydrates it in the browser;
+      in practice I use Next.js to do this.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>With a normal React app, the browser first gets an almost empty page and must download and run
+      JavaScript before anything shows. With SSR, the HTML arrives ready, so users see content sooner and
+      search engines read real text. <b>Hydration</b> means React attaches event handlers to that HTML so it
+      becomes interactive.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Benefits: faster first paint, better SEO and link previews.</li>
+        <li>Next.js App Router: components are Server Components by default and can fetch data directly.</li>
+        <li>In Next.js 15+, <code>params</code> is a Promise, so you <code>await</code> it.</li>
+        <li>Manual way: <code>renderToPipeableStream</code> on the server, <code>hydrateRoot</code> on the
+        client.</li>
+        <li>Hydration mismatch: server and client HTML differ (dates, <code>window</code>, random IDs).</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>// app/products/[id]/page.tsx (Next.js App Router)
+export default async function ProductPage({ params }) {
+  const { id } = await params;
+  const product = await getProduct(id);   // runs on the server
   return &lt;h1&gt;{product.name}&lt;/h1&gt;;
-}</code></pre>
-    <p>Doing it manually uses <code>renderToString</code> or <code>renderToPipeableStream</code> on an
-    Express server and <code>hydrateRoot</code> on the client &mdash; much more work, which is why Next.js is
-    used.</p>
+}</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>SSR vs SSG vs ISR?</b> SSR renders per request; SSG renders at build time; ISR re-generates
+        static pages in the background after a set time.</li>
+        <li><b>How do you fix a hydration mismatch?</b> Don't read browser-only values during render; move
+        them into an effect, or use <code>useId</code> for IDs.</li>
+        <li><b>What is streaming SSR?</b> The server sends HTML in chunks, with Suspense boundaries filling in
+        as data arrives.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"With SSR, the server renders the React tree to HTML so the user sees content immediately, and then
+      React hydrates it on the client to attach event handlers. It helps first load time and SEO. In practice
+      I'd use Next.js: in the App Router, pages are Server Components that can fetch data directly, and
+      Suspense lets the page stream in pieces. Doing it by hand means <code>renderToPipeableStream</code> on an
+      Express server and <code>hydrateRoot</code> in the browser, which is a lot of work to get right. The
+      common bug to watch for is a hydration mismatch."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">What are React portals and their use cases?</p>
-    <p>A portal renders a component's children <b>into a different DOM node</b>, outside the parent's DOM
-    hierarchy, while keeping it part of the React tree &mdash; so state, context and event bubbling still work
-    normally.</p>
-<pre><code>function Modal({ children }) {
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>A portal renders children into a different DOM node, outside the parent's DOM, while they stay
+      part of the same React tree.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>A modal inside a card with <code>overflow: hidden</code> gets cut off. A portal moves the modal's DOM
+      to, say, the end of <code>&lt;body&gt;</code>, so it can sit on top of everything. But React still treats
+      it as a child of the card, so state, context and even event bubbling work as if it never moved.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li><code>createPortal(children, domNode)</code> from <code>react-dom</code>.</li>
+        <li>Use cases: modals, tooltips, dropdowns, toasts.</li>
+        <li>Events bubble through the <b>React</b> tree, not the DOM tree.</li>
+        <li>Handle focus trapping and the Escape key yourself for accessibility (or use the native
+        <code>&lt;dialog&gt;</code>).</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>import { createPortal } from "react-dom";
+
+function Modal({ children }) {
   return createPortal(
     &lt;div className="modal"&gt;{children}&lt;/div&gt;,
-    document.getElementById("modal-root")
+    document.body
   );
-}</code></pre>
-    <p>Use cases: <b>modals, tooltips, dropdowns and toasts</b> &mdash; things that must appear on top of
-    everything and escape a parent's <code>overflow: hidden</code> or <code>z-index</code>.</p>
+}</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Surprise with events?</b> A click inside the portal bubbles to React parents even though the
+        DOM is elsewhere, which can trigger an outside handler by mistake.</li>
+        <li><b>Portals and SSR?</b> <code>document</code> doesn't exist on the server, so render the portal
+        only after mount.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"A portal, created with <code>createPortal</code>, renders a component's output into a different DOM
+      node, often <code>document.body</code>, while it stays part of the React tree. That means context and
+      state still work, and events bubble through React parents as normal. I use portals for modals,
+      tooltips, dropdowns and toasts, which need to escape a parent's <code>overflow: hidden</code> or
+      stacking context. I also make sure modals trap focus and close on Escape for accessibility."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">How do you test React components effectively?</p>
-    <p>Test <b>what the user sees and does</b>, not the internal implementation. The standard tools are
-    <b>Jest or Vitest</b> with <b>React Testing Library</b>, and <b>MSW</b> to mock API calls.</p>
-<pre><code>test("shows an error for a wrong password", async () =&gt; {
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Test what the user sees and does, using Vitest or Jest with React Testing Library, MSW for API
+      mocks, and Playwright for a few end-to-end flows.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Don't test internal state or which hook was called; that breaks every time you refactor. Instead,
+      render the component, find elements the way a user would (by role, label, text), click and type, and
+      check what appears. If a test reads like a user story, it's a good test.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Query priority: <code>getByRole</code>, <code>getByLabelText</code>, then text; test IDs last.</li>
+        <li><code>userEvent</code> over <code>fireEvent</code>; <code>findBy</code> / <code>waitFor</code>
+        for async.</li>
+        <li>MSW mocks the network, so components use their real fetch code.</li>
+        <li>Vitest is the usual choice with Vite projects; Jest is common in older ones.</li>
+        <li><code>react-test-renderer</code> is deprecated in React 19.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>test("shows an error for a wrong password", async () =&gt; {
   render(&lt;LoginForm /&gt;);
   await userEvent.type(screen.getByLabelText(/email/i), "a@b.com");
   await userEvent.type(screen.getByLabelText(/password/i), "wrong");
   await userEvent.click(screen.getByRole("button", { name: /log in/i }));
   expect(await screen.findByText(/invalid credentials/i)).toBeInTheDocument();
-});</code></pre>
-    <ul>
-      <li>Find elements by role and label, the way users and screen readers do.</li>
-      <li>Use <code>findBy</code> and <code>waitFor</code> for async updates.</li>
-      <li>Add a few <b>end-to-end tests</b> with Playwright or Cypress for critical flows like login and
-      checkout.</li>
-    </ul>
+});</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>What do you not test?</b> Implementation details, third-party library internals, and pure
+        styling.</li>
+        <li><b>Unit vs integration vs E2E balance?</b> Many fast component and integration tests, a few E2E
+        tests for login, checkout and payments.</li>
+        <li><b>How do you test a component that uses context?</b> Wrap it in the provider with a custom
+        <code>render</code> helper.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"I test behaviour, not implementation. I use Vitest or Jest with React Testing Library, find elements
+      by role and label like a user would, interact with <code>userEvent</code>, and assert on what appears on
+      screen. For API calls I use MSW, so the component runs its real fetch code against a mocked network.
+      On top of that I keep a small set of Playwright end-to-end tests for critical flows like login and
+      payment. That way I can refactor freely without rewriting tests."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">Explain React 18 features such as concurrent rendering and automatic batching.</p>
-    <ul>
-      <li><b>Concurrent rendering</b> &mdash; React can pause and prioritise rendering, keeping the UI
-      responsive during heavy updates.</li>
-      <li><b>Automatic batching</b> &mdash; multiple state updates are combined into one re-render
-      everywhere, including inside promises and <code>setTimeout</code>. Before React 18 this only happened
-      inside event handlers.</li>
-      <li><b><code>useTransition</code> and <code>useDeferredValue</code></b> &mdash; mark updates as
-      non-urgent.</li>
-      <li><b>New root API</b> &mdash; <code>createRoot</code> replaces <code>ReactDOM.render</code>.</li>
-      <li><b>Streaming SSR with Suspense</b> &mdash; the server sends HTML in pieces as each part is ready.</li>
-      <li><b><code>useId</code></b> &mdash; stable unique IDs that match between server and client.</li>
-      <li><b>Strict Mode</b> runs effects twice in development to catch missing cleanup.</li>
-    </ul>
-    <p class="fu"><b>Worth adding:</b> React 19 builds on this with Actions, <code>useOptimistic</code>,
-    <code>use()</code> and the React Compiler, which memoises automatically.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>React 18 added concurrent rendering, automatic batching everywhere, transitions, streaming SSR,
+      <code>useId</code> and the <code>createRoot</code> API.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Concurrent rendering lets React pause a big render to handle something urgent. Automatic batching
+      means several state updates in a row cause one re-render, not several, even inside a promise or
+      <code>setTimeout</code>. Before React 18, batching only happened inside React event handlers. React 19
+      then built on all of this.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li><code>createRoot</code> turns on the new features (<code>ReactDOM.render</code> was removed in
+        React 19).</li>
+        <li>Automatic batching in promises, timeouts and native handlers too.</li>
+        <li><code>useTransition</code>, <code>useDeferredValue</code>, <code>useId</code>,
+        <code>useSyncExternalStore</code>.</li>
+        <li>Streaming SSR with Suspense; Strict Mode double-runs effects in development.</li>
+        <li>React 19 added Actions, <code>useOptimistic</code>, <code>use()</code>, ref as a prop; the React
+        Compiler is a separate build tool.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>// React 18+: one re-render, not two
+setTimeout(() =&gt; {
+  setCount(c =&gt; c + 1);
+  setFlag(f =&gt; !f);
+}, 1000);
+
+// opt out if you really must
+import { flushSync } from "react-dom";
+flushSync(() =&gt; setCount(1));</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>What is <code>useSyncExternalStore</code> for?</b> Letting stores like Redux or Zustand
+        subscribe safely under concurrent rendering, without "tearing".</li>
+        <li><b>What are Actions in React 19?</b> Async functions used in transitions or
+        <code>&lt;form action&gt;</code>; React tracks pending state, errors and optimistic updates for
+        you.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"React 18's big change was concurrent rendering, enabled through <code>createRoot</code>, which lets
+      React interrupt and prioritise rendering. With it came transitions, <code>useTransition</code> and
+      <code>useDeferredValue</code>, for marking non-urgent updates, and streaming SSR with Suspense. Automatic
+      batching means multiple state updates are grouped into one render everywhere, including promises and
+      timeouts, not just event handlers. React 19 built on that with Actions, <code>useOptimistic</code>,
+      <code>use()</code> and ref as a normal prop."</p></div>
   </div>

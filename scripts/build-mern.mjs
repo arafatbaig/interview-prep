@@ -20,7 +20,7 @@ const src = JSON.parse(fs.readFileSync(path.join(root, 'scripts/mern-questions.j
 const DOCS = {
   'MDN JavaScript': 'https://developer.mozilla.org/en-US/docs/Web/JavaScript',
   'Node docs': 'https://nodejs.org/docs/latest/api/',
-  'Express docs': 'https://expressjs.com/en/4x/api.html',
+  'Express docs': 'https://expressjs.com/en/5x/api.html',
   'react.dev': 'https://react.dev/learn',
   'MongoDB manual': 'https://www.mongodb.com/docs/manual/',
   'Next.js docs': 'https://nextjs.org/docs',
@@ -106,9 +106,9 @@ for (const [heading, items] of Object.entries(src.tips)) {
 }
 
 const html =
-  `  <p class="lede">${total} MERN interview questions, each with an answer written the way you would ` +
-  `explain it to an interviewer &mdash; plain words first, a small example where it helps. Every answer ` +
-  `links to GeeksforGeeks and a wider search if you want to go deeper.</p>\n\n` +
+  `  <p class="lede">${total} MERN interview questions, each in six parts: a one-line answer, a simple ` +
+  `explanation, points to remember, a practice example, senior follow-ups and the professional interview ` +
+  `answer. Every answer links to GeeksforGeeks and a wider search if you want to go deeper.</p>\n\n` +
   parts.join('\n\n') +
   '\n';
 

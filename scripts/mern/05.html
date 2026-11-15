@@ -2,483 +2,1151 @@
 
   <div class="qa">
     <p class="q">What is MongoDB and how does it differ from SQL databases?</p>
-    <p>MongoDB is a <b>NoSQL document database</b>. It stores data as flexible JSON-like documents instead of
-    rows in tables.</p>
-    <table>
-      <thead><tr><th></th><th>MongoDB</th><th>SQL (PostgreSQL, MySQL)</th></tr></thead>
-      <tbody>
-        <tr><td>Structure</td><td>Collections of documents</td><td>Tables of rows and columns</td></tr>
-        <tr><td>Schema</td><td>Flexible</td><td>Fixed, defined up front</td></tr>
-        <tr><td>Relations</td><td>Embed or reference</td><td>Foreign keys and JOINs</td></tr>
-        <tr><td>Scaling</td><td>Horizontal (sharding) built in</td><td>Usually vertical first</td></tr>
-        <tr><td>Query</td><td>JSON-style queries, aggregation</td><td>SQL</td></tr>
-      </tbody>
-    </table>
-    <p>MongoDB suits changing, nested data and fast development. SQL suits strongly related data and complex
-    transactions like banking.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>MongoDB is a NoSQL document database that stores data as flexible JSON-like documents, while SQL
+      databases store rows in fixed tables joined by foreign keys.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>In SQL, you design the tables first and every row must fit them. In MongoDB, one record is one
+      document, and it can hold nested objects and arrays, so data that belongs together is stored together.
+      Think of SQL as a spreadsheet with strict columns, and MongoDB as a folder of forms where each form can
+      have extra sections.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>MongoDB: collections of documents. SQL: tables of rows and columns.</li>
+        <li>Relations: embed or reference in MongoDB; foreign keys and JOINs in SQL.</li>
+        <li>MongoDB has built-in horizontal scaling (sharding); SQL usually scales up a single server first.</li>
+        <li>Both support ACID transactions today (MongoDB since 4.0), but MongoDB is designed so most writes touch one document.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>A blog post with its tags and comments. In SQL that is three tables and two JOINs. In MongoDB it can be
+      one document:</p>
+      <pre><code>{ title: "Hello", tags: ["node", "mongo"], comments: [{ by: "Sara", text: "Nice" }] }</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>When would you pick SQL instead?</b> When data is highly related and needs many joins and strict
+        constraints, like accounting or reporting systems.</li>
+        <li><b>Is MongoDB "schema-less"?</b> The database is flexible, but the app still has a schema. We enforce
+        it with Mongoose, or with MongoDB's own <code>$jsonSchema</code> validation.</li>
+        <li><b>Can MongoDB handle money?</b> Yes, with care: use integers in the smallest unit (paise) or
+        Decimal128, and atomic updates or transactions.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"MongoDB is a document database. Instead of rows in fixed tables, it stores JSON-like documents that
+      can contain nested objects and arrays, grouped into collections. The main difference from SQL is how you
+      model relations: in SQL you normalise and join, in MongoDB you usually embed data that is read together
+      and reference data that grows. MongoDB also has sharding built in for horizontal scale. I pick MongoDB for
+      fast-changing, nested app data, and SQL when the data is deeply relational with heavy reporting."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">What are documents and collections in MongoDB?</p>
-    <p>A <b>document</b> is a single record, stored as key-value pairs like a JSON object. It can contain
-    nested objects and arrays. Every document has a unique <code>_id</code>.</p>
-    <p>A <b>collection</b> is a group of documents, like a table in SQL. Documents in the same collection
-    don't need exactly the same fields.</p>
-<pre><code><span class="c">// one document in the "users" collection</span>
-{
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>A document is one record stored as key-value pairs, and a collection is a group of documents, like
+      a table in SQL.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>A document looks like a JavaScript object: fields, values, nested objects and arrays. Every document
+      has a unique <code>_id</code>. A collection holds many documents, and they do not have to have exactly the
+      same fields, though in a real app they usually do.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Every document has an <code>_id</code>; by default it is an ObjectId.</li>
+        <li>Maximum document size is 16 MB.</li>
+        <li>Collection is like a table, document is like a row, field is like a column.</li>
+        <li>A collection is created automatically on the first insert.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>One document in the <code>users</code> collection:</p>
+      <pre><code>{
   _id: ObjectId("66b1..."),
   name: "Ali",
   email: "ali@example.com",
   address: { city: "Pune" },
   skills: ["React", "Node"]
-}</code></pre>
+}</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>What is inside an ObjectId?</b> 12 bytes: a 4-byte timestamp, a 5-byte random value and a 3-byte
+        counter, so ids are roughly sorted by creation time.</li>
+        <li><b>What if a document keeps growing?</b> It can hit the 16 MB limit, so move growing lists (like
+        comments) into their own collection.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"A document is a single record in MongoDB, stored as key-value pairs, much like a JSON object. It can
+      hold nested objects and arrays, and it always has a unique <code>_id</code>. A collection is a group of
+      documents, similar to a table. The schema is flexible, so documents in one collection can differ, but in
+      practice I keep them consistent with a Mongoose schema."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">Explain BSON and its relationship to JSON.</p>
-    <p><b>BSON</b> means Binary JSON. It is the format MongoDB uses to <b>store</b> documents and send them
-    over the network.</p>
-    <p>You write and read data that looks like JSON, but MongoDB saves it as BSON because it's:</p>
-    <ul>
-      <li><b>Richer</b> &mdash; supports types JSON doesn't, like <code>Date</code>, <code>ObjectId</code>,
-      <code>Decimal128</code> and binary data.</li>
-      <li><b>Faster to scan</b> &mdash; it stores lengths, so MongoDB can skip fields quickly.</li>
-    </ul>
-    <p>Drivers convert between JSON-like objects and BSON automatically.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>BSON is Binary JSON: the format MongoDB uses to store and send documents, with more data types than
+      JSON.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>You write data that looks like JSON, but MongoDB saves it in a binary form. BSON knows types JSON does
+      not have, like dates, ObjectIds and exact decimals. It also stores the length of each part, so the
+      database can skip over fields quickly. The driver converts between the two for you.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>BSON = Binary JSON.</li>
+        <li>Extra types: <code>Date</code>, <code>ObjectId</code>, <code>Decimal128</code>, Int32, Int64, binary data.</li>
+        <li>Faster to scan because lengths are stored.</li>
+        <li>When you send data to the browser it becomes JSON again (ObjectId becomes a string, Date becomes an ISO string).</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Same value, different types:</p>
+      <pre><code>// JSON can only say this is a string
+{ "createdAt": "2026-01-10T10:00:00Z" }
+
+// BSON stores a real Date, so you can sort and compare it
+{ createdAt: ISODate("2026-01-10T10:00:00Z") }</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Is BSON always smaller than JSON?</b> No. It is built for speed and rich types, not size, and can
+        be slightly larger.</li>
+        <li><b>What is Extended JSON?</b> A JSON form that keeps BSON types, like <code>{"$oid": "..."}</code>,
+        used by tools such as <code>mongoexport</code>.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"BSON is the binary format MongoDB uses internally and on the network. As developers we work with
+      JSON-like objects, and the driver converts them to BSON. BSON adds types that JSON lacks, such as Date,
+      ObjectId and Decimal128, and it stores field lengths so the server can scan documents quickly. The
+      practical point is that types matter: a date saved as a string will not sort or compare like a real
+      Date."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">What are the basic CRUD operations in MongoDB?</p>
-<pre><code><span class="c">// Create</span>
-db.users.insertOne({ name: "Ali", age: 25 });
-db.users.insertMany([{ name: "Sara" }, { name: "John" }]);
-
-<span class="c">// Read</span>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Create with <code>insertOne</code>/<code>insertMany</code>, read with <code>find</code>/<code>findOne</code>,
+      update with <code>updateOne</code>/<code>updateMany</code>, and delete with
+      <code>deleteOne</code>/<code>deleteMany</code>.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>CRUD means Create, Read, Update, Delete. Each operation takes a filter (which documents) and, for
+      updates, an update with operators like <code>$set</code> (what to change). If you pass a plain object
+      without operators to a replace call, you overwrite the whole document.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Updates use operators: <code>$set</code>, <code>$inc</code>, <code>$push</code>, <code>$pull</code>, <code>$unset</code>.</li>
+        <li><code>upsert: true</code> inserts if nothing matches.</li>
+        <li>Update results give <code>matchedCount</code> and <code>modifiedCount</code>.</li>
+        <li>A single-document update is atomic.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>db.users.insertOne({ name: "Ali", age: 25 });
 db.users.find({ age: { $gte: 18 } });
-db.users.findOne({ email: "ali@example.com" });
-
-<span class="c">// Update</span>
 db.users.updateOne({ name: "Ali" }, { $set: { age: 26 } });
-db.users.updateMany({ active: false }, { $set: { archived: true } });
-
-<span class="c">// Delete</span>
-db.users.deleteOne({ name: "John" });
-db.users.deleteMany({ archived: true });</code></pre>
-    <p>Always use update operators like <code>$set</code> &mdash; otherwise you replace the whole
-    document.</p>
+db.users.deleteMany({ archived: true });</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>How do you avoid a race when two requests change the same value?</b> Do it in one atomic update
+        with a condition. In Workzaa I used <code>updateOne({ userId, balance: { $gte: amount } }, { $inc: { balance: -amount } })</code>
+        and checked <code>modifiedCount</code>.</li>
+        <li><b>How do you get the updated document back?</b> Use <code>findOneAndUpdate</code> with
+        <code>returnDocument: "after"</code>.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"The basic operations are insertOne and insertMany to create, find and findOne to read, updateOne and
+      updateMany to update, and deleteOne and deleteMany to delete. For updates I always use operators like
+      $set or $inc so I only change what I mean to. I also lean on the fact that a single-document update is
+      atomic: for a wallet debit I put the balance check in the filter and the $inc in the update, then check
+      modifiedCount, so two requests can never both spend the same money."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">How do you connect to MongoDB from Node.js?</p>
-    <p>Most MERN apps use Mongoose. Connect once when the app starts, and reuse that connection.</p>
-<pre><code>const mongoose = require("mongoose");
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Call <code>mongoose.connect()</code> once at startup with the URI from an environment variable, then
+      reuse that connection pool for every request.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Opening a database connection is slow, so you do it once when the app starts. The driver keeps a pool
+      of ready connections and hands them out to requests. Start the HTTP server only after the database is
+      connected, so the app never takes traffic it cannot serve.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Connection string lives in <code>process.env</code>, never in code.</li>
+        <li>Connect once; the driver pool defaults to <code>maxPoolSize: 100</code>.</li>
+        <li>Fail fast: exit if the first connection fails, so Docker or PM2 restarts the app.</li>
+        <li>Without Mongoose, use the official <code>mongodb</code> driver's <code>MongoClient</code>.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>const mongoose = require("mongoose");
 
-async function connectDB() {
+async function start() {
   try {
     await mongoose.connect(process.env.MONGO_URI);
-    console.log("MongoDB connected");
+    app.listen(3000);
   } catch (err) {
     console.error("DB connection failed", err);
     process.exit(1);
   }
 }
-
-connectDB().then(() =&gt; app.listen(3000));</code></pre>
-    <p>The connection string lives in an environment variable. Mongoose keeps a <b>connection pool</b>, so you
-    don't open a new connection per request.</p>
+start();</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>What about serverless functions?</b> Cache the connection in a module-level variable so warm
+        invocations reuse it instead of opening a new one each time.</li>
+        <li><b>How do you shut down cleanly?</b> On SIGTERM, stop accepting requests, then call
+        <code>mongoose.connection.close()</code>.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"I connect once at startup with mongoose.connect, reading the URI from an environment variable. The
+      server only starts listening after the connection succeeds, and if it fails I log and exit so the
+      container restarts. Mongoose keeps a connection pool, so every request reuses existing connections. On
+      shutdown I close the connection cleanly after the server stops taking traffic."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">What is Mongoose and why is it used?</p>
-    <p>Mongoose is an <b>ODM (Object Data Modelling) library</b> for MongoDB and Node.js. MongoDB itself is
-    schema-less; Mongoose adds structure on top.</p>
-    <p>It gives you:</p>
-    <ul>
-      <li><b>Schemas</b> to define the shape of documents.</li>
-      <li><b>Validation</b> &mdash; required fields, min/max, custom rules.</li>
-      <li><b>Middleware (hooks)</b> &mdash; like hashing a password before save.</li>
-      <li><b><code>populate()</code></b> to load referenced documents.</li>
-      <li>Type casting, defaults, virtuals and a cleaner query API.</li>
-    </ul>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Mongoose is an ODM library for Node.js that adds schemas, validation, hooks and helpers like
+      <code>populate()</code> on top of MongoDB.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>ODM means Object Data Modelling. MongoDB will accept any shape of data. Mongoose sits between your code
+      and the database and says "a user must look like this". It checks data before saving, converts types
+      for you, and gives you a cleaner way to write queries.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Schemas, models, validation, type casting, defaults.</li>
+        <li>Middleware (hooks) like hashing a password before save.</li>
+        <li><code>populate()</code> to load referenced documents.</li>
+        <li><code>.lean()</code> returns plain objects, faster for read-only queries.</li>
+        <li>Current major versions are 8 and 9 (Mongoose 9 removed <code>next()</code> in pre hooks; use async functions).</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>const User = mongoose.model("User", new mongoose.Schema({
+  email: { type: String, required: true, lowercase: true },
+}));
+
+await User.create({ email: "ALI@X.COM" });  // saved as "ali@x.com"
+await User.create({});                      // throws ValidationError</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>When would you skip Mongoose?</b> For very high-throughput or analytics code, where the raw
+        driver is faster and you do not need models.</li>
+        <li><b>Does Mongoose protect against NoSQL injection?</b> Partly. Casting helps, and
+        <code>mongoose.set("sanitizeFilter", true)</code> blocks <code>$</code> operators in filters, but you
+        should still validate input.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Mongoose is an object data modelling library for MongoDB in Node. MongoDB itself does not enforce a
+      shape, so Mongoose gives us schemas, validation, type casting and defaults in one place. It also gives
+      middleware hooks, for example hashing a password before save, and populate for references. For heavy
+      read endpoints I use lean so I get plain objects without the document overhead."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">Explain schema definition in Mongoose.</p>
-    <p>A schema defines the <b>fields, types and rules</b> for documents in a collection. You then create a
-    <b>model</b> from it, which you use to query the database.</p>
-<pre><code>const userSchema = new mongoose.Schema(
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>A schema defines the fields, types and rules for documents, and you build a model from it to query
+      the collection.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>The schema is the blueprint: which fields exist, what type each one is, which are required, and their
+      defaults. The model is the tool you use to read and write. The model name "User" maps to the collection
+      "users" automatically.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Field options: <code>type</code>, <code>required</code>, <code>default</code>, <code>enum</code>, <code>min</code>/<code>max</code>, <code>trim</code>, <code>lowercase</code>.</li>
+        <li><code>{ timestamps: true }</code> adds <code>createdAt</code> and <code>updatedAt</code>.</li>
+        <li><code>ref</code> links to another model for <code>populate()</code>.</li>
+        <li><code>unique: true</code> creates an index; it is not a validator.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>const userSchema = new mongoose.Schema(
   {
     name:  { type: String, required: true, trim: true },
     email: { type: String, required: true, unique: true, lowercase: true },
-    age:   { type: Number, min: 18 },
     role:  { type: String, enum: ["user", "admin"], default: "user" },
-    posts: [{ type: mongoose.Schema.Types.ObjectId, ref: "Post" }],
+    balancePaise: { type: Number, default: 0, min: 0 },
   },
-  { timestamps: true }          <span class="c">// adds createdAt and updatedAt</span>
+  { timestamps: true }
 );
-
-const User = mongoose.model("User", userSchema);</code></pre>
+const User = mongoose.model("User", userSchema);</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>What are virtuals?</b> Computed fields that are not stored, like <code>fullName</code> built from
+        first and last name.</li>
+        <li><b>What does <code>strict</code> do?</b> Fields not in the schema are dropped on save by default.</li>
+        <li><b>Why store money as integer paise?</b> Floating point maths gives errors like 0.1 + 0.2; integers
+        are exact.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"A Mongoose schema describes the shape of a document: each field's type, whether it is required,
+      defaults, enums and limits. I usually turn on timestamps and use ref for relations. From the schema I
+      create a model, which is what I query. One thing I watch for is that unique is an index, not a
+      validator, so I still handle the duplicate key error. For money I store integer paise rather than
+      floating point rupees."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">What are MongoDB data types?</p>
-    <p>The common BSON types are:</p>
-    <ul>
-      <li><b>String</b>, <b>Boolean</b></li>
-      <li><b>Number</b> types: Int32, Int64 (Long), Double, and <b>Decimal128</b> for exact money values</li>
-      <li><b>Date</b>, <b>Timestamp</b></li>
-      <li><b>ObjectId</b> &mdash; the default 12-byte unique <code>_id</code></li>
-      <li><b>Array</b>, <b>Object</b> (embedded document)</li>
-      <li><b>Null</b>, <b>Binary data</b>, <b>Regular expression</b></li>
-    </ul>
-    <p>In Mongoose you mainly use <code>String</code>, <code>Number</code>, <code>Boolean</code>,
-    <code>Date</code>, <code>ObjectId</code>, <code>Array</code>, <code>Map</code>, <code>Mixed</code> and
-    <code>Decimal128</code>.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>MongoDB uses BSON types: String, Number types (Int32, Int64, Double, Decimal128), Boolean, Date,
+      ObjectId, Array, embedded Object, Null and Binary.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Because BSON is richer than JSON, MongoDB knows the difference between a whole number, a decimal and a
+      date. Choosing the right type matters: dates stored as strings sort wrongly, and money stored as Double
+      can lose a few paise.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Numbers: Int32, Int64 (Long), Double, Decimal128 (exact decimals).</li>
+        <li>ObjectId is the default 12-byte <code>_id</code>.</li>
+        <li>Mongoose types: String, Number, Boolean, Date, ObjectId, Array, Map, Mixed, Decimal128, UUID, BigInt.</li>
+        <li>Mongoose <code>Number</code> is stored as Double unless it is a whole number that fits Int32 (the driver decides).</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>const orderSchema = new Schema({
+  userId:      { type: Schema.Types.ObjectId, ref: "User" },
+  amountPaise: Number,            // integer, exact
+  paidAt:      Date,
+  items:       [{ sku: String, qty: Number }],
+  meta:        Map,
+});</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>How do you query by type?</b> With <code>$type</code>, for example <code>{ age: { $type: "string" } }</code>
+        to find bad data.</li>
+        <li><b>Decimal128 or integer paise?</b> Both are exact. Integers are simpler in JavaScript, because
+        Decimal128 is not a normal JS number.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"MongoDB stores BSON, so beyond strings, booleans, arrays and nested objects it has several number
+      types, Int32, Int64, Double and Decimal128, plus Date, ObjectId, Binary and Null. In Mongoose I mostly use
+      String, Number, Boolean, Date, ObjectId, arrays and Map. The type choice matters in practice: I store
+      dates as real Dates so they sort, and money as integer paise so there are no rounding errors."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">How do you perform queries in MongoDB?</p>
-    <p>You pass a <b>filter object</b> to <code>find</code>, and use operators for conditions.</p>
-<pre><code>User.find({ age: { $gte: 18, $lte: 30 } });           <span class="c">// comparison</span>
-User.find({ role: { $in: ["admin", "editor"] } });   <span class="c">// in a list</span>
-User.find({ $or: [{ city: "Pune" }, { city: "Mumbai" }] });
-User.find({ "address.city": "Pune" });               <span class="c">// nested field</span>
-User.find({ skills: "React" });                      <span class="c">// array contains</span>
-
-User.find({ active: true })
-  .select("name email")      <span class="c">// only these fields</span>
-  .sort({ createdAt: -1 })   <span class="c">// newest first</span>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>You pass a filter object to <code>find</code> and use operators like <code>$gte</code>,
+      <code>$in</code> and <code>$or</code>, then shape the result with projection, sort and limit.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>The filter is an object that describes what you want. A plain value means "equals". Operators starting
+      with <code>$</code> mean more complex conditions. Dot notation reaches into nested fields, and matching
+      a value against an array means "the array contains it".</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Comparison: <code>$eq $ne $gt $gte $lt $lte $in $nin</code>.</li>
+        <li>Logical: <code>$and $or $not $nor</code>.</li>
+        <li>Nested field: <code>"address.city"</code>; arrays: <code>$elemMatch</code>, <code>$all</code>, <code>$size</code>.</li>
+        <li>Projection (<code>.select()</code>), <code>.sort()</code>, <code>.limit()</code>, <code>.lean()</code>.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>User.find({
+  age: { $gte: 18, $lte: 30 },
+  "address.city": { $in: ["Pune", "Mumbai"] },
+  skills: "React",
+})
+  .select("name email")
+  .sort({ createdAt: -1 })
   .limit(10)
-  .lean();                   <span class="c">// plain objects — faster for reads</span></code></pre>
+  .lean();</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Why <code>$elemMatch</code>?</b> To make several conditions apply to the same array element, not
+        to different elements.</li>
+        <li><b>How do you know a query is fast?</b> Run <code>.explain("executionStats")</code> and check it uses
+        an index (IXSCAN, not COLLSCAN).</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"I query with a filter object: plain values for equality, operators like $gte, $in and $or for
+      conditions, dot notation for nested fields. Then I add a projection so I only return needed fields, a
+      sort, a limit, and lean for read-only endpoints. For anything that runs often, I check explain to make
+      sure it uses an index."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">What is the difference between <code>find()</code> and <code>findOne()</code>?</p>
-    <ul>
-      <li><code>find()</code> returns <b>all</b> matching documents &mdash; an array (a cursor in the raw
-      driver). If nothing matches, you get an empty array.</li>
-      <li><code>findOne()</code> returns the <b>first</b> matching document as a single object. If nothing
-      matches, you get <code>null</code>.</li>
-    </ul>
-<pre><code>const users = await User.find({ active: true });           <span class="c">// [] if none</span>
-const user = await User.findOne({ email });                 <span class="c">// null if none</span>
-const byId = await User.findById(id);                       <span class="c">// shortcut for findOne by _id</span></code></pre>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b><code>find()</code> returns all matching documents as an array (empty if none), and
+      <code>findOne()</code> returns the first match as one object (or <code>null</code>).</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Use <code>find</code> for lists and <code>findOne</code> when you expect one result, like a user by
+      email. The difference in the empty case matters: an empty array is truthy in JavaScript, but
+      <code>null</code> is not, so your "not found" check is different.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li><code>find()</code>: array in Mongoose, a cursor in the raw driver.</li>
+        <li><code>findOne()</code>: object or <code>null</code>.</li>
+        <li><code>findById(id)</code> is a shortcut for <code>findOne({ _id: id })</code>.</li>
+        <li>Without a sort, "first" means natural order, which is not guaranteed.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>const users = await User.find({ active: true });   // [] if none
+if (users.length === 0) { /* empty */ }
+
+const user = await User.findOne({ email });         // null if none
+if (!user) return res.status(404).json({ error: "Not found" });</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Why is a raw driver cursor useful?</b> You can stream large results one by one instead of loading
+        them all into memory.</li>
+        <li><b>How do you get "the latest" one?</b> <code>findOne(filter).sort({ createdAt: -1 })</code>.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"find returns every matching document, as an array in Mongoose or a cursor in the native driver, and
+      gives an empty array when nothing matches. findOne returns just the first match or null. So for a list
+      endpoint I use find with a limit, and for a single resource I use findOne or findById and return 404 when
+      I get null. If the order matters I always add a sort, because without one the first document is not
+      guaranteed."</p></div>
   </div>
 
   <h4>Intermediate</h4>
 
   <div class="qa">
     <p class="q">Explain indexing in MongoDB and its importance.</p>
-    <p>An index is a <b>sorted data structure</b> (a B-tree) that lets MongoDB find documents without scanning
-    the whole collection. Without an index, a query checks every document &mdash; a <b>collection scan</b>
-    &mdash; which becomes very slow as data grows.</p>
-<pre><code>userSchema.index({ email: 1 }, { unique: true });          <span class="c">// single field, unique</span>
-orderSchema.index({ userId: 1, createdAt: -1 });           <span class="c">// compound</span>
-postSchema.index({ title: "text" });                       <span class="c">// text search</span>
-sessionSchema.index({ createdAt: 1 }, { expireAfterSeconds: 3600 });  <span class="c">// TTL — auto-delete</span></code></pre>
-    <p>Trade-off: indexes speed up reads but slow down writes slightly and use memory, so index the fields you
-    actually filter and sort on. Check with <code>.explain("executionStats")</code>.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>An index is a sorted B-tree on chosen fields that lets MongoDB find documents without scanning the
+      whole collection.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>It is like the index at the back of a book. Without it, MongoDB reads every document (a collection
+      scan), which gets slower as data grows. With it, MongoDB jumps straight to the right place. The cost is
+      that every write must also update the index, and indexes use memory.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Types: single field, compound, multikey (arrays), text, TTL, unique, partial, geospatial, wildcard.</li>
+        <li>ESR rule for compound indexes: Equality, then Sort, then Range.</li>
+        <li>TTL index auto-deletes documents after a time.</li>
+        <li>Check with <code>.explain("executionStats")</code>: IXSCAN is good, COLLSCAN is bad.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>userSchema.index({ email: 1 }, { unique: true });
+orderSchema.index({ userId: 1, createdAt: -1 });  // "my orders, newest first"
+sessionSchema.index({ createdAt: 1 }, { expireAfterSeconds: 3600 });</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>What is a covered query?</b> One where all filtered and returned fields are in the index, so
+        MongoDB never reads the documents.</li>
+        <li><b>Should you rely on Mongoose <code>autoIndex</code> in production?</b> Usually no; build indexes
+        deliberately (migration or <code>syncIndexes()</code>) because building on a big collection costs
+        resources.</li>
+        <li><b>What is a partial index?</b> An index on only documents that match a filter, for example only
+        <code>status: "active"</code>, so it stays small.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"An index is a B-tree on one or more fields, so MongoDB can find matching documents directly instead
+      of scanning the whole collection. It is the biggest single lever for read performance. I index the
+      fields I filter and sort on, and for compound indexes I follow the equality, sort, range order. The
+      trade-off is slower writes and more memory, so I do not index everything. I confirm with explain that the
+      query shows IXSCAN and that documents examined is close to documents returned."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">What are MongoDB aggregation pipelines?</p>
-    <p>An aggregation pipeline processes documents through a <b>series of stages</b>, where each stage
-    transforms the data and passes it to the next &mdash; like an assembly line. It's used for reports,
-    grouping, calculations and joins.</p>
-<pre><code>Order.aggregate([
-  { $match: { status: "paid" } },                              <span class="c">// filter</span>
-  { $group: { _id: "$userId", total: { $sum: "$amount" } } },  <span class="c">// group and sum</span>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>An aggregation pipeline passes documents through a list of stages, each one filtering, grouping or
+      reshaping the data, like an assembly line.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>A normal find only filters and returns documents. A pipeline can also group, total, join and reshape
+      them, so the database does the work instead of your Node code. The output of each stage is the input of
+      the next.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Common stages: <code>$match $group $project $sort $limit $lookup $unwind $addFields $facet</code>.</li>
+        <li>Put <code>$match</code> (and <code>$sort</code>) early so they can use indexes.</li>
+        <li>Each stage has a 100 MB memory limit; since MongoDB 6.0 large stages spill to disk by default (<code>allowDiskUseByDefault</code>).</li>
+        <li><code>$facet</code> runs several sub-pipelines at once, e.g. results and total count.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Top 5 customers by paid amount:</p>
+      <pre><code>Order.aggregate([
+  { $match: { status: "paid" } },
+  { $group: { _id: "$userId", total: { $sum: "$amountPaise" } } },
   { $sort: { total: -1 } },
   { $limit: 5 },
-  { $lookup: { from: "users", localField: "_id",               <span class="c">// join</span>
-               foreignField: "_id", as: "user" } },
-]);</code></pre>
-    <p>Common stages: <code>$match</code>, <code>$group</code>, <code>$project</code>, <code>$sort</code>,
-    <code>$lookup</code>, <code>$unwind</code>, <code>$limit</code>. Put <code>$match</code> early so it can
-    use indexes.</p>
+  { $lookup: { from: "users", localField: "_id", foreignField: "_id", as: "user" } },
+]);</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Does Mongoose cast types in aggregate?</b> No. You must convert ids yourself with
+        <code>new mongoose.Types.ObjectId(id)</code>.</li>
+        <li><b>How do you get page results and a total in one query?</b> Use <code>$facet</code> with one branch
+        for the page and one for <code>$count</code>.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"An aggregation pipeline is a sequence of stages. Each stage takes documents, transforms them and
+      passes them on: $match to filter, $group to total, $sort and $limit, $lookup to join, $project to shape
+      the output. I use it for reports and dashboards so the database does the heavy work. I put $match first
+      so it can use an index, and I remember that Mongoose does not cast ids inside aggregate, so I convert them
+      myself."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">How do you implement relationships in MongoDB?</p>
-    <p>Two ways:</p>
-    <ul>
-      <li><b>Embedding</b> &mdash; put related data inside the document. Best for one-to-few data that's
-      always read together, like addresses in a user.</li>
-      <li><b>Referencing</b> &mdash; store the other document's <code>_id</code>. Best for one-to-many with
-      large or growing data, many-to-many, or data used independently.</li>
-    </ul>
-<pre><code><span class="c">// embedding</span>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Either embed the related data inside the document, or reference it by storing the other document's
+      <code>_id</code>.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Embed when the data is small, belongs to one parent and is read together, like a user's addresses.
+      Reference when the data grows without limit, is shared, or is used on its own, like a user's orders. The
+      rule: embed what you read together, reference what grows.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>One-to-few: embed. One-to-many (large): reference from the child. Many-to-many: arrays of ids or a join collection.</li>
+        <li>16 MB document limit, so never embed unbounded lists.</li>
+        <li>Load references with <code>populate()</code> or <code>$lookup</code>.</li>
+        <li>Small duplication (like author name) is fine if it saves a frequent lookup.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>// embedding
 { name: "Ali", addresses: [{ city: "Pune" }, { city: "Delhi" }] }
 
-<span class="c">// referencing</span>
+// referencing
 const postSchema = new Schema({ title: String, author: { type: ObjectId, ref: "User" } });
-await Post.find().populate("author", "name");</code></pre>
-    <p class="fu">A useful rule: embed what you read together; reference what grows without limit (a document
-    has a 16&nbsp;MB cap).</p>
+await Post.find().populate("author", "name");</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Where do you store the reference in one-to-many?</b> On the "many" side (each order stores
+        <code>userId</code>), so the parent's array does not grow forever.</li>
+        <li><b>What about keeping duplicated data in sync?</b> Duplicate only fields that rarely change, and
+        update copies in a background job or transaction when they do.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"There are two ways: embedding and referencing. I embed small, bounded data that is always read with
+      its parent, like addresses on a user. I reference data that grows or is shared, like orders, storing the
+      userId on each order and loading it with populate or $lookup when needed. The 16 MB document limit is the
+      hard reason never to embed an unbounded list. I design around the app's most common queries."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">What are the different types of joins in MongoDB?</p>
-    <p>MongoDB doesn't have SQL JOINs, but offers:</p>
-    <ul>
-      <li><b><code>$lookup</code></b> &mdash; an aggregation stage that behaves like a <b>left outer join</b>.
-      It adds matching documents from another collection as an array.</li>
-      <li><b><code>$lookup</code> with a pipeline</b> &mdash; join with extra conditions and filters.</li>
-      <li><b><code>$unwind</code></b> after <code>$lookup</code> &mdash; turns the array into one document per
-      match, like an inner join.</li>
-      <li><b>Mongoose <code>populate()</code></b> &mdash; not a database join; it runs a second query and
-      stitches the results together.</li>
-    </ul>
-<pre><code>Order.aggregate([
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>MongoDB joins with the <code>$lookup</code> aggregation stage (a left outer join), optionally with a
+      pipeline and <code>$unwind</code>; Mongoose <code>populate()</code> is a second query, not a real
+      join.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p><code>$lookup</code> adds matching documents from another collection as an array. If nothing matches,
+      the array is empty but the main document stays, which is a left outer join. Adding <code>$unwind</code>
+      flattens the array and drops documents with no match, so it behaves like an inner join.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Basic <code>$lookup</code>: <code>from</code>, <code>localField</code>, <code>foreignField</code>, <code>as</code>.</li>
+        <li><code>$lookup</code> with <code>let</code> and <code>pipeline</code> for extra conditions.</li>
+        <li><code>$unwind</code> after it gives inner-join behaviour.</li>
+        <li><code>populate()</code> runs a separate query and merges in Node.</li>
+        <li>Index the <code>foreignField</code>, or every lookup scans the other collection.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>Order.aggregate([
   { $lookup: { from: "users", localField: "userId", foreignField: "_id", as: "user" } },
-  { $unwind: "$user" },
-]);</code></pre>
+  { $unwind: "$user" },   // drop orders without a user, one user object per order
+]);</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>How do you keep the left join while unwinding?</b> Use
+        <code>{ $unwind: { path: "$user", preserveNullAndEmptyArrays: true } }</code>.</li>
+        <li><b>Does <code>$lookup</code> work on sharded collections?</b> Yes, since MongoDB 5.1 the
+        <code>from</code> collection can be sharded.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"MongoDB does not have SQL JOIN syntax, but the $lookup stage does a left outer join, putting matches
+      into an array. When I need extra conditions I use the pipeline form of $lookup, and I add $unwind if I
+      want one joined object per document, which acts like an inner join. Mongoose populate looks similar but
+      it is really a second query merged in Node. Either way I make sure the joined field is indexed."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">Explain validation in Mongoose schemas.</p>
-    <p>Mongoose checks data against schema rules <b>before saving</b>, and throws a
-    <code>ValidationError</code> if something is wrong.</p>
-<pre><code>const userSchema = new Schema({
-  name:  { type: String, required: [true, "Name is required"], minlength: 2 },
-  age:   { type: Number, min: 18, max: 100 },
-  role:  { type: String, enum: ["user", "admin"] },
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Mongoose checks data against schema rules before saving and throws a <code>ValidationError</code> if
+      anything fails.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>You write rules next to each field: required, min, max, enum, a regex, or your own function. When you
+      call <code>save()</code> or <code>create()</code>, Mongoose runs them first. The catch: update queries like
+      <code>updateOne</code> skip validation unless you ask for it.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Built-in: <code>required</code>, <code>min</code>/<code>max</code>, <code>minLength</code>/<code>maxLength</code>, <code>enum</code>, <code>match</code>.</li>
+        <li>Custom: <code>validate: { validator, message }</code>, can be async.</li>
+        <li>Updates need <code>{ runValidators: true }</code>.</li>
+        <li><code>unique</code> is an index; a duplicate gives a MongoDB error with code 11000.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>const userSchema = new Schema({
+  name:  { type: String, required: [true, "Name is required"], minLength: 2 },
   phone: {
     type: String,
-    validate: { validator: v =&gt; /^\d{10}$/.test(v), message: "Invalid phone number" },
+    validate: { validator: (v) =&gt; /^\d{10}$/.test(v), message: "Invalid phone number" },
   },
-});</code></pre>
-    <p>Built-in validators: <code>required</code>, <code>min</code>/<code>max</code>,
-    <code>minlength</code>/<code>maxlength</code>, <code>enum</code>, <code>match</code>. Note that
-    <code>unique</code> is an index, not a validator. Validation doesn't run on updates unless you pass
-    <code>runValidators: true</code>.</p>
+});
+
+await User.updateOne({ _id }, { phone: "12" }, { runValidators: true }); // now rejected</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Is Mongoose validation enough?</b> No. I also validate request bodies at the API edge (Zod or Joi)
+        to return clear 400 errors, and the schema is the last line of defence.</li>
+        <li><b>How do you return a clean error?</b> Catch <code>ValidationError</code> in the error middleware and
+        map <code>err.errors</code> to field messages with a 400.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Mongoose validation is defined in the schema, using built-in rules like required, min, max, enum and
+      match, or custom validator functions. It runs automatically on save and create and throws a
+      ValidationError. Update queries skip it unless I pass runValidators, which is a common bug. I also
+      validate the request body with Zod at the route level, and I handle the 11000 duplicate key error
+      separately because unique is an index, not a validator."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">What are middleware functions in Mongoose?</p>
-    <p>Mongoose middleware, also called <b>hooks</b>, are functions that run <b>before (<code>pre</code>) or
-    after (<code>post</code>)</b> operations like <code>save</code>, <code>validate</code>,
-    <code>find</code> and <code>deleteOne</code>.</p>
-<pre><code>userSchema.pre("save", async function () {
-  if (!this.isModified("password")) return;              <span class="c">// only when password changes</span>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Mongoose middleware, or hooks, are functions that run before (<code>pre</code>) or after
+      (<code>post</code>) operations like <code>save</code>, <code>validate</code>, <code>find</code> and
+      <code>deleteOne</code>.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>A hook is code that runs automatically around a database action, so you do not have to remember to
+      call it everywhere. In document middleware (<code>save</code>), <code>this</code> is the document. In
+      query middleware (<code>find</code>, <code>updateOne</code>), <code>this</code> is the query.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Types: document, query, aggregate and model middleware.</li>
+        <li>Use async functions; Mongoose 9 no longer passes <code>next()</code> to pre hooks.</li>
+        <li><code>save</code> hooks do not run on <code>updateOne</code> or <code>findOneAndUpdate</code>.</li>
+        <li>Uses: hashing passwords, soft deletes, audit logs.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>userSchema.pre("save", async function () {
+  if (!this.isModified("password")) return;
   this.password = await bcrypt.hash(this.password, 12);
 });
 
 userSchema.pre(/^find/, function () {
-  this.where({ deleted: false });                        <span class="c">// hide soft-deleted documents</span>
-});
-
-userSchema.post("save", function (doc) {
-  sendWelcomeEmail(doc.email);
-});</code></pre>
-    <p>Common uses: hashing passwords, soft deletes, audit logs, and updating related data.</p>
+  this.where({ deleted: false });   // hide soft-deleted users
+});</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Why did the password not get hashed on update?</b> Because <code>findOneAndUpdate</code> does not
+        trigger <code>save</code> hooks. Use <code>save()</code> or add a query hook.</li>
+        <li><b>Should a post-save hook send emails?</b> Better to put it in a queue, so a slow email provider
+        does not slow or break the save.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Mongoose middleware are hooks that run before or after an operation. Document hooks like pre save
+      have the document as this, which is where I hash passwords, checking isModified so I do not re-hash.
+      Query hooks like pre find have the query as this, which I have used for soft deletes. The main gotcha is
+      that update queries do not trigger save hooks, so I am careful which path changes sensitive fields. I
+      write hooks as async functions, which is what Mongoose 9 requires."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">How do you handle pagination in MongoDB?</p>
-    <p><b>1. Offset pagination</b> with <code>skip</code> and <code>limit</code> &mdash; simple and supports
-    "jump to page 5", but gets slow on large collections because MongoDB still walks past all the skipped
-    documents.</p>
-<pre><code>const page = 3, limit = 20;
-User.find().sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit);</code></pre>
-    <p><b>2. Cursor (keyset) pagination</b> &mdash; continue from the last item seen. Fast at any size, and
-    ideal for infinite scroll.</p>
-<pre><code>User.find({ _id: { $lt: lastSeenId } }).sort({ _id: -1 }).limit(20);</code></pre>
-    <p>Always sort on an indexed field and return the total or a "next cursor" to the client.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Use <code>skip</code> and <code>limit</code> for simple page numbers, or cursor (keyset) pagination
+      with "after this id" for large data and infinite scroll.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Skip-based pagination is easy and lets the user jump to page 5, but MongoDB still walks past all the
+      skipped documents, so deep pages get slow. Cursor pagination remembers the last item seen and asks for
+      the next ones after it, which stays fast at any depth and does not repeat items when new data arrives.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Offset: <code>.skip((page - 1) * limit).limit(limit)</code>.</li>
+        <li>Cursor: <code>{ _id: { $lt: lastId } }</code> with <code>.sort({ _id: -1 })</code>.</li>
+        <li>Always sort on an indexed, unique (or tie-broken) field.</li>
+        <li>Cap the limit on the server, e.g. max 100.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>// offset
+User.find().sort({ createdAt: -1 }).skip((page - 1) * 20).limit(20);
+
+// cursor
+const items = await User.find(lastId ? { _id: { $lt: lastId } } : {})
+  .sort({ _id: -1 }).limit(21);            // one extra tells us if there is a next page
+const hasMore = items.length &gt; 20;</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>How do you paginate when sorting by a non-unique field like price?</b> Sort by
+        <code>{ price: 1, _id: 1 }</code> and use both values in the cursor.</li>
+        <li><b>Is <code>countDocuments</code> on every page a problem?</b> On big collections, yes. Use
+        <code>estimatedDocumentCount</code>, cache it, or just return "has more".</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"There are two approaches. Offset pagination with skip and limit is simple and supports page numbers,
+      but it slows down on deep pages because MongoDB still walks the skipped documents. For feeds and large
+      lists I use cursor pagination: sort by _id or a tie-broken field, return the last id as a cursor, and the
+      next request asks for items after it. I fetch one extra item to know if there is a next page, cap the
+      limit on the server, and make sure the sort field is indexed."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">What is population in Mongoose and how does it work?</p>
-    <p><code>populate()</code> <b>replaces a stored ObjectId reference with the actual document</b> it points
-    to.</p>
-<pre><code>const postSchema = new Schema({
-  title: String,
-  author: { type: Schema.Types.ObjectId, ref: "User" },
-});
-
-const posts = await Post.find()
-  .populate("author", "name email");   <span class="c">// only these fields</span>
-<span class="c">// post.author is now { _id, name, email } instead of just an id</span></code></pre>
-    <p>Under the hood it isn't a database join: Mongoose runs a <b>second query</b> for the referenced ids and
-    merges the results. It's convenient, but populating many levels deep or large lists can be slow &mdash;
-    then <code>$lookup</code> or embedding may be better.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b><code>populate()</code> replaces a stored ObjectId reference with the actual document it points to,
+      by running a second query.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>A post stores only the author's id. When you call <code>populate("author")</code>, Mongoose collects
+      the ids, runs one extra <code>find</code> on the users collection with <code>$in</code>, and puts the
+      user objects in place of the ids. It is convenient but it is not a database join.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Needs <code>ref: "Model"</code> on the field.</li>
+        <li>Choose fields: <code>populate("author", "name email")</code>.</li>
+        <li>One extra query per populated path; nested populate adds more.</li>
+        <li>If the referenced document is deleted, the field becomes <code>null</code>.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>const posts = await Post.find()
+  .populate("author", "name email")
+  .populate({ path: "comments", populate: { path: "user", select: "name" } })
+  .lean();</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>When would you use <code>$lookup</code> instead?</b> When you need to filter or sort by the joined
+        data, or populate is causing many queries on a hot path.</li>
+        <li><b>What is virtual populate?</b> Defining a virtual on the parent (like a user's posts) so you can
+        populate children without storing an array of ids.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"populate takes a field that stores an ObjectId with a ref, and replaces it with the real document. Under
+      the hood Mongoose runs a second query with $in for all the ids and merges the results in Node, so it is
+      not a database join. I always select only the fields I need. For deep nesting, large lists or when I
+      need to filter by the joined data, I switch to $lookup or reshape the data."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">Explain transaction handling in MongoDB.</p>
-    <p>Since version 4.0, MongoDB supports <b>multi-document ACID transactions</b>: a group of operations
-    that either all succeed or are all rolled back. They require a <b>replica set</b> or sharded cluster
-    (MongoDB Atlas provides this).</p>
-<pre><code>const session = await mongoose.startSession();
-await session.withTransaction(async () =&gt; {
-  await Account.updateOne({ _id: from }, { $inc: { balance: -100 } }, { session });
-  await Account.updateOne({ _id: to },   { $inc: { balance:  100 } }, { session });
-});
-session.endSession();</code></pre>
-    <p>A single-document update is already atomic, so you only need transactions when several documents must
-    change together. Keep them short &mdash; they add overhead.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>MongoDB supports multi-document ACID transactions: a group of writes that either all commit or all
+      roll back, and they need a replica set or sharded cluster.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>A change to one document is already atomic. You need a transaction only when several documents must
+      change together, like moving money from one account to another. You start a session, run the writes with
+      that session, and commit. If anything throws, everything is undone.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Replica sets since 4.0, sharded clusters since 4.2. Atlas gives you a replica set even on the free tier.</li>
+        <li><code>withTransaction()</code> retries on transient errors for you.</li>
+        <li>Pass <code>{ session }</code> to every operation, and end the session in <code>finally</code>.</li>
+        <li>Default time limit is 60 seconds; keep transactions short.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>const session = await mongoose.startSession();
+try {
+  await session.withTransaction(async () =&gt; {
+    await Wallet.updateOne({ userId: from }, { $inc: { balancePaise: -100 } }, { session });
+    await Wallet.updateOne({ userId: to },   { $inc: { balancePaise:  100 } }, { session });
+  });
+} finally {
+  await session.endSession();
+}</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Do you always need a transaction for money?</b> Not for a single wallet. A conditional atomic
+        update like <code>{ balance: { $gte: amount } }</code> with <code>$inc</code> is enough and faster.</li>
+        <li><b>What is a write conflict?</b> Two transactions touching the same document; one aborts and
+        <code>withTransaction</code> retries it.</li>
+        <li><b>Does it work on a local standalone mongod?</b> No. Run a single-node replica set for development.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"MongoDB has had multi-document ACID transactions since 4.0. They need a replica set, which Atlas gives
+      by default. In Mongoose I start a session, run the writes inside session.withTransaction passing the
+      session to each call, and end the session in a finally block; withTransaction also retries transient
+      errors. I only reach for transactions when several documents must change together, because they add
+      overhead. For a single wallet debit, a conditional atomic update is simpler, and that is what I used in
+      Workzaa."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">What are the best practices for MongoDB schema design?</p>
-    <ul>
-      <li><b>Design around how the app queries data</b>, not just how the data looks.</li>
-      <li><b>Embed</b> data that's read together; <b>reference</b> data that grows without limit.</li>
-      <li>Avoid <b>unbounded arrays</b> &mdash; the document size limit is 16&nbsp;MB.</li>
-      <li><b>Index</b> fields used in filters and sorts; use compound indexes that match query order.</li>
-      <li><b>Duplicate a little data</b> (like an author name) when it saves a frequent lookup.</li>
-      <li>Use <b>schema validation</b> and consistent field names.</li>
-      <li>Use <code>timestamps</code>, and consider soft deletes for important data.</li>
-    </ul>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Design around how the app reads and writes data: embed what is read together, reference what grows,
+      and index for your real queries.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>In SQL you design the data first. In MongoDB you start from the screens and APIs: what does each page
+      need in one read? Shape the documents so the most common query needs one lookup. Avoid lists that grow
+      forever inside one document.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Model for access patterns, not just for the data.</li>
+        <li>No unbounded arrays (16 MB limit).</li>
+        <li>Compound indexes that match query order (ESR).</li>
+        <li>Small, deliberate duplication is fine; validate with schemas; use timestamps.</li>
+        <li>Known patterns: subset, computed, bucket, extended reference, schema versioning.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>A product page shows the latest 5 reviews and the average rating. Store those on the product (subset
+      and computed patterns) and keep all reviews in their own collection:</p>
+      <pre><code>{ _id, name, ratingAvg: 4.3, ratingCount: 812,
+  recentReviews: [ /* last 5 only */ ] }</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>How do you enforce the shape at the database level?</b> Add a <code>$jsonSchema</code> validator
+        to the collection, as well as Mongoose.</li>
+        <li><b>How do you handle money?</b> Integer smallest unit (paise) or Decimal128, never Double.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"I start from the access patterns: which screens and endpoints exist and what each needs in one read.
+      Then I embed data that is read together and bounded, and reference data that grows, like orders or
+      comments. I avoid unbounded arrays because of the 16 MB limit, and I add compound indexes that match the
+      real queries. I am fine with a little duplication when it saves a frequent lookup. I also keep money as
+      integer paise and add timestamps everywhere."</p></div>
   </div>
 
   <h4>Advanced</h4>
 
   <div class="qa">
     <p class="q">How do you optimise MongoDB queries and performance?</p>
-    <ul>
-      <li><b>Check with <code>explain()</code></b> &mdash; look for <code>COLLSCAN</code> (bad) versus
-      <code>IXSCAN</code> (good), and compare documents examined with documents returned.</li>
-      <li><b>Add the right indexes</b>; follow the <b>ESR rule</b> for compound indexes &mdash; Equality
-      fields, then Sort, then Range.</li>
-      <li><b>Return only needed fields</b> with projection (<code>.select()</code>) and use
-      <code>.lean()</code> for read-only queries.</li>
-      <li><b>Paginate</b> with cursors instead of large skips.</li>
-      <li><b>Put <code>$match</code> early</b> in aggregations.</li>
-      <li>Avoid regexes without a prefix and <code>$where</code>.</li>
-      <li>Enable the <b>profiler</b> or Atlas Performance Advisor to find slow queries.</li>
-      <li>Cache hot reads in Redis.</li>
-    </ul>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Measure first with <code>explain()</code>, add the right compound indexes, return only needed fields,
+      and avoid patterns that force full scans.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Most slow MongoDB queries are missing an index or using the wrong one. <code>explain</code> tells you
+      whether MongoDB scanned the whole collection and how many documents it looked at to return a few. Fix
+      that first, then trim what you send back and how you paginate.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li><code>explain("executionStats")</code>: COLLSCAN bad, IXSCAN good; compare docs examined vs returned.</li>
+        <li>ESR rule: Equality, Sort, Range in compound indexes.</li>
+        <li>Projection, <code>.lean()</code>, cursor pagination, <code>$match</code> early.</li>
+        <li>Avoid unanchored regex, <code>$where</code>, big <code>$nin</code>.</li>
+        <li>Find slow queries with the profiler or Atlas Query Insights / Performance Advisor.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>// query: my paid orders, newest first, above a minimum amount
+Order.find({ userId, status: "paid", amountPaise: { $gte: 50000 } }).sort({ createdAt: -1 });
+
+// ESR index: equality fields, then sort, then range
+orderSchema.index({ userId: 1, status: 1, createdAt: -1, amountPaise: 1 });</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>What if the working set does not fit in RAM?</b> Reads hit disk and slow down; add memory, trim
+        indexes, or shard.</li>
+        <li><b>When would you add a cache?</b> For hot, rarely changing reads, using Redis with a TTL and
+        invalidation on write.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"I start by measuring: I find the slow query in the profiler or Atlas, then run explain with
+      executionStats. If it is a COLLSCAN or examines far more documents than it returns, I add a compound
+      index following the equality, sort, range rule. Then I reduce work: projection, lean, cursor pagination
+      instead of big skips, and $match early in aggregations. Only after that do I add caching for hot
+      reads."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">Explain MongoDB sharding and replication.</p>
-    <p><b>Replication</b> keeps <b>copies</b> of the same data on multiple servers, called a <b>replica
-    set</b>. One <b>primary</b> takes writes; <b>secondaries</b> copy them. If the primary fails, a secondary
-    is automatically elected as the new primary. Purpose: <b>high availability</b> and data safety.</p>
-    <p><b>Sharding</b> <b>splits</b> data across multiple servers, called shards, based on a <b>shard key</b>.
-    Each shard holds part of the data, and a router (<code>mongos</code>) sends queries to the right shard.
-    Purpose: <b>horizontal scaling</b> when data or traffic is too big for one server.</p>
-    <p class="fu">In short: replication is for reliability, sharding is for scale. Production clusters use
-    both &mdash; each shard is itself a replica set. Choosing a good shard key is critical.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Replication keeps copies of the same data on several servers for availability; sharding splits the
+      data across servers for scale.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>A replica set has one primary that takes writes and secondaries that copy it. If the primary dies, the
+      others elect a new one in seconds. Sharding is different: each shard holds only part of the data, chosen
+      by a shard key, and a router called <code>mongos</code> sends each query to the right shard.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Replication: high availability and data safety. Sharding: horizontal scaling.</li>
+        <li>Replica set: usually 3 members, automatic failover by election.</li>
+        <li>In production each shard is itself a replica set.</li>
+        <li>A good shard key has high cardinality and spreads writes evenly; a monotonically increasing key (like a timestamp) creates a hot shard.</li>
+        <li>Since MongoDB 5.0 you can reshard a collection with a new key.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>// shard orders by user, hashed so writes spread evenly
+sh.shardCollection("shop.orders", { userId: "hashed" });</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Can you read from secondaries?</b> Yes, with a read preference, but the data may be slightly
+        stale because of replication lag.</li>
+        <li><b>What is write concern majority?</b> The write is acknowledged only after most members have it,
+        so it survives a failover. It is the default in modern MongoDB.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Replication is about reliability: a replica set keeps the same data on several nodes, one primary for
+      writes, and if it fails a secondary is elected automatically. Sharding is about scale: data is split
+      across shards by a shard key, and mongos routes queries. Real clusters use both, since every shard is a
+      replica set. The critical decision with sharding is the shard key, which must spread writes evenly and
+      match the main queries."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">What are the different storage engines in MongoDB?</p>
-    <p>The storage engine controls how data is stored on disk and in memory.</p>
-    <ul>
-      <li><b>WiredTiger</b> &mdash; the <b>default</b> since 3.2. Document-level locking (many writes at once),
-      compression, and a memory cache. This is what you use.</li>
-      <li><b>In-Memory</b> &mdash; keeps all data in RAM for very low latency; data isn't persisted to disk.
-      Enterprise only.</li>
-      <li><b>MMAPv1</b> &mdash; the old engine with collection-level locking; removed in MongoDB 4.2.</li>
-    </ul>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>WiredTiger is the default and the one everyone uses; there is also an In-Memory engine in
+      Enterprise, and the old MMAPv1 was removed in 4.2.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>The storage engine decides how data is written to disk and kept in memory. WiredTiger locks at the
+      document level, so many writes can happen at once, compresses data, and keeps a cache in RAM. In-Memory
+      keeps everything in RAM for very low latency but does not keep data on disk.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>WiredTiger: default since 3.2, document-level concurrency, compression (snappy by default), journal.</li>
+        <li>WiredTiger cache: by default about 50% of (RAM minus 1 GB).</li>
+        <li>In-Memory: Enterprise only, not persisted.</li>
+        <li>MMAPv1: collection-level locking, removed in 4.2.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>db.serverStatus().storageEngine        // { name: "wiredTiger", ... }
+db.serverStatus().wiredTiger.cache     // check cache usage</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Why does the engine matter to a developer?</b> The cache size decides whether your working set
+        and indexes fit in memory, which drives performance.</li>
+        <li><b>How is data kept safe on crash?</b> WiredTiger writes a journal and takes checkpoints, so it can
+        recover to a consistent state.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"The storage engine controls how MongoDB stores data on disk and in memory. WiredTiger has been the
+      default since 3.2: document-level concurrency, compression, a journal and an in-memory cache. MongoDB
+      Enterprise also has an In-Memory engine for very low latency without persistence. The old MMAPv1 engine
+      was removed in 4.2. In practice I just make sure the working set fits in the WiredTiger cache."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">How do you implement full-text search in MongoDB?</p>
-    <p><b>1. Text index</b> &mdash; built in, fine for basic search.</p>
-<pre><code>productSchema.index({ name: "text", description: "text" });
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Use a text index with <code>$text</code> for basic search, or MongoDB Search (Atlas Search) with the
+      <code>$search</code> stage for real product search with typo tolerance and autocomplete.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>A text index splits text into words, removes common words and handles word endings, then ranks
+      matches. It is simple but basic: no typo tolerance and only one text index per collection. MongoDB
+      Search runs on Apache Lucene and gives fuzzy matching, autocomplete, highlighting and better ranking.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Text index: <code>$text</code>, <code>$meta: "textScore"</code>, one per collection, stemming, no fuzzy.</li>
+        <li>MongoDB Search: <code>$search</code> aggregation stage, Lucene based, fuzzy, autocomplete, facets.</li>
+        <li>On Atlas it is built in; since 8.2 self-managed Community can run it too through the separate <code>mongot</code> process (check status for production use).</li>
+        <li>Alternatives: Elasticsearch, OpenSearch, Meilisearch, Typesense.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>// basic text index
+productSchema.index({ name: "text", description: "text" });
+Product.find({ $text: { $search: "wireless headphones" } }, { score: { $meta: "textScore" } })
+  .sort({ score: { $meta: "textScore" } });
 
-Product.find(
-  { $text: { $search: "wireless headphones" } },
-  { score: { $meta: "textScore" } }
-).sort({ score: { $meta: "textScore" } });</code></pre>
-    <p>It supports word stemming and relevance scores, but only one text index per collection and no typo
-    tolerance.</p>
-    <p><b>2. Atlas Search</b> &mdash; built on Lucene, with fuzzy matching, autocomplete, highlighting and
-    better ranking, using the <code>$search</code> aggregation stage. This is the better choice for real
-    product search. Elasticsearch is the other common option.</p>
+// MongoDB Search with typo tolerance
+Product.aggregate([
+  { $search: { text: { query: "wirless", path: "name", fuzzy: { maxEdits: 1 } } } },
+  { $limit: 10 },
+]);</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Why not just use <code>$regex</code>?</b> An unanchored regex like <code>/phone/i</code> cannot use
+        an index well and scans everything.</li>
+        <li><b>What about "search by meaning"?</b> That is vector search with <code>$vectorSearch</code> on
+        embeddings, often combined with keyword search (hybrid search).</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"For simple needs I create a text index and query with $text, sorting by textScore. It handles
+      stemming but has no typo tolerance and allows one text index per collection. For real product search I
+      use MongoDB Search, the Lucene-based $search stage on Atlas, which gives fuzzy matching, autocomplete and
+      better relevance without running a separate search cluster. I avoid unanchored regex for search because
+      it scans the whole collection."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">What are the security considerations for MongoDB in production?</p>
-    <ul>
-      <li><b>Enable authentication</b> and use <b>role-based access</b> &mdash; the app user gets only the
-      permissions it needs.</li>
-      <li><b>Never expose MongoDB to the internet</b> &mdash; IP allowlist, VPC or private endpoint.</li>
-      <li><b>Encryption</b> &mdash; TLS in transit, encryption at rest.</li>
-      <li><b>Prevent NoSQL injection</b> &mdash; validate input so nobody can send
-      <code>{ "$gt": "" }</code> as a password; use <code>express-mongo-sanitize</code>.</li>
-      <li><b>Keep credentials in secrets</b>, not in code.</li>
-      <li><b>Enable auditing</b>, backups and version updates.</li>
-    </ul>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Turn on authentication with least-privilege roles, keep the database off the public internet,
+      encrypt traffic and data, and block NoSQL injection in the app.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Many data leaks came from MongoDB servers left open on the internet with no password. So lock the
+      door (auth), hide the door (network rules), and make sure the app cannot be tricked into sending
+      dangerous queries, like a password field that is really <code>{ "$gt": "" }</code>.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Auth plus role-based access; the app user only gets readWrite on its own database.</li>
+        <li>IP allowlist, VPC peering or private endpoint; never <code>0.0.0.0/0</code>.</li>
+        <li>TLS in transit, encryption at rest; Queryable Encryption for very sensitive fields.</li>
+        <li>NoSQL injection: validate types (Zod), <code>mongoose.set("sanitizeFilter", true)</code>. Note <code>express-mongo-sanitize</code> breaks on Express 5 because <code>req.query</code> is read-only.</li>
+        <li>Secrets in env or a secret manager, auditing, backups, patch updates.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>// attack body: { "email": "a@b.com", "password": { "$gt": "" } }
+const body = z.object({ email: z.string().email(), password: z.string() }).parse(req.body);
+const user = await User.findOne({ email: body.email });   // password is now always a string</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Why separate database users?</b> If the app is hacked, the attacker cannot drop other databases
+        or read admin data.</li>
+        <li><b>Where do you keep the connection string?</b> In a secret manager or environment variable,
+        rotated if leaked, never in git.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"First, authentication with least-privilege roles, so the app user can only read and write its own
+      database. Second, network: the database is never public, only reachable through an IP allowlist or a
+      private endpoint. Third, TLS in transit and encryption at rest. In the app I prevent NoSQL injection by
+      validating input types with Zod and enabling Mongoose's sanitizeFilter. Credentials live in environment
+      variables or a secret manager, and backups and auditing are on."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">Explain GridFS and when to use it.</p>
-    <p>GridFS is a way to store <b>files larger than MongoDB's 16&nbsp;MB document limit</b>. It splits a
-    file into <b>chunks</b> (255&nbsp;KB by default) stored in <code>fs.chunks</code>, with file details in
-    <code>fs.files</code>, and lets you stream them back.</p>
-    <p>Use it when files must live in the database &mdash; for example, to keep them in the same backups and
-    replication, or to stream parts of a large file.</p>
-    <p class="fu">In most modern apps, though, files go in <b>object storage like S3 or Cloudflare R2</b> and
-    MongoDB stores only the URL. That's cheaper, faster, and works with a CDN.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>GridFS stores files larger than the 16 MB document limit by splitting them into chunks inside
+      MongoDB.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>A file is cut into pieces of 255 KB. The pieces go into <code>fs.chunks</code> and the file details
+      (name, size, type) go into <code>fs.files</code>. You can stream the file back or read just one part of
+      it. It is useful when the file must live in the database, but most apps today use object storage.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Default chunk size 255 KB; collections <code>fs.files</code> and <code>fs.chunks</code>.</li>
+        <li>Use it when files must share the database's backups and replication.</li>
+        <li>Driver API: <code>GridFSBucket</code> with upload and download streams.</li>
+        <li>Most apps: S3 or Cloudflare R2, with only the key or URL in MongoDB.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>const bucket = new mongodb.GridFSBucket(mongoose.connection.db);
+fs.createReadStream("report.pdf").pipe(bucket.openUploadStream("report.pdf"));
+bucket.openDownloadStreamByName("report.pdf").pipe(res);</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Why not GridFS for user uploads?</b> It makes the database bigger and slower to back up, and you
+        lose CDN caching. Object storage is cheaper and faster.</li>
+        <li><b>What did you use?</b> In Workzaa, files went to Cloudflare R2 with presigned uploads, and MongoDB
+        kept only the key.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"GridFS is MongoDB's way to store files over the 16 MB document limit. It splits a file into 255 KB
+      chunks in fs.chunks, with metadata in fs.files, and lets you stream it back, even part of it. I would use
+      it only when files really must live with the data, for example to share backups. For normal uploads I
+      use object storage: in Workzaa we uploaded to Cloudflare R2 with presigned URLs and stored just the key
+      in MongoDB."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">How do you handle database migrations in MongoDB?</p>
-    <p>MongoDB has a flexible schema, but data still needs to change over time &mdash; renaming fields,
-    adding defaults, changing formats. Handle it with <b>versioned migration scripts</b>.</p>
-    <ul>
-      <li>Use a tool like <b>migrate-mongo</b>, with <code>up</code> and <code>down</code> functions, kept
-      in git and run in CI/CD.</li>
-      <li>Make changes <b>backward compatible</b>: add the new field, update code to handle both, backfill old
-      documents in batches, then remove the old field later.</li>
-      <li>Alternatively, <b>migrate lazily</b>: add a <code>schemaVersion</code> field and upgrade documents
-      when they are read.</li>
-      <li>Always back up and test on a copy first.</li>
-    </ul>
-<pre><code>module.exports = {
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Write versioned migration scripts (for example with migrate-mongo), make changes backward
+      compatible, and backfill data in batches.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>MongoDB does not force a schema, but your data still changes shape over time: a renamed field, a new
+      default, a new index. A migration script makes that change once, the same way in every environment, and
+      is kept in git. Do it in steps so old and new code can both run during a deploy.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Tools: migrate-mongo (<code>up</code> and <code>down</code>), run in CI/CD.</li>
+        <li>Expand and contract: add new field, code reads both, backfill, then remove the old field.</li>
+        <li>Lazy migration: <code>schemaVersion</code> field, upgrade a document when it is read.</li>
+        <li>Backfill in batches; back up and test on a copy first.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>module.exports = {
   async up(db) {
     await db.collection("users").updateMany({}, { $rename: { fullname: "name" } });
   },
   async down(db) {
     await db.collection("users").updateMany({}, { $rename: { name: "fullname" } });
   },
-};</code></pre>
+};</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Why not rename in one step?</b> During a rolling deploy, old servers still read
+        <code>fullname</code> and would break.</li>
+        <li><b>How do you migrate millions of documents?</b> Process in batches by <code>_id</code> range,
+        use <code>bulkWrite</code>, and make the script safe to re-run.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Even with a flexible schema, the data's shape changes, so I use versioned migration scripts with
+      migrate-mongo, kept in git and run in the deploy pipeline. I make changes backward compatible: add the new
+      field, deploy code that handles both, backfill old documents in batches, and remove the old field later.
+      For some cases a schemaVersion field with lazy upgrade on read works well. I always back up and run the
+      migration on a copy first."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">What are the best practices for MongoDB backup and recovery?</p>
-    <ul>
-      <li><b>Automate backups</b> &mdash; Atlas Cloud Backup with snapshots, or <code>mongodump</code> on a
-      schedule.</li>
-      <li><b>Point-in-time recovery</b> using the oplog, so you can restore to just before a mistake.</li>
-      <li><b>Store copies off-site</b> or in another region.</li>
-      <li><b>Encrypt</b> backups and restrict access to them.</li>
-      <li><b>Set a retention policy</b> &mdash; daily, weekly, monthly.</li>
-      <li><b>Test restores regularly</b> &mdash; a backup you've never restored isn't a backup.</li>
-      <li>Define <b>RPO</b> (how much data you can lose) and <b>RTO</b> (how long recovery can take).</li>
-    </ul>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Automate backups with point-in-time recovery, keep encrypted copies off-site, and regularly test
+      that you can restore.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>A backup is only useful if you can restore it. Snapshots give you a copy every day; point-in-time
+      recovery uses the oplog to replay changes, so you can restore to one minute before someone ran a bad
+      delete. Decide how much data you can afford to lose and how long you can be down.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Atlas Cloud Backup (snapshots plus continuous backup); self-managed: <code>mongodump</code>, filesystem snapshots, or Ops Manager.</li>
+        <li>Point-in-time recovery from the oplog.</li>
+        <li>RPO: how much data you can lose. RTO: how long recovery can take.</li>
+        <li>Off-site or other-region copies, encrypted, with restricted access.</li>
+        <li>Test restores on a schedule.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>mongodump --uri="$MONGO_URI" --gzip --archive=backup-2026-11-15.gz
+mongorestore --uri="$RESTORE_URI" --gzip --archive=backup-2026-11-15.gz</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Is a replica set a backup?</b> No. A bad delete is copied to every member in seconds.</li>
+        <li><b>Is mongodump fine for big databases?</b> It is slow for large data; use snapshots or continuous
+        backup instead.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"I automate backups, on Atlas with cloud backup and point-in-time recovery, so we can restore to just
+      before a mistake. Copies are encrypted and kept in another region with restricted access, with a clear
+      retention policy. I agree the RPO and RTO with the business. Most importantly, we test restores
+      regularly, because a backup you have never restored is not a backup. And I remind people that a replica
+      set is not a backup, since deletes replicate too."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">Explain change streams and their use cases.</p>
-    <p>Change streams let an application <b>listen to database changes in real time</b> &mdash; inserts,
-    updates, deletes &mdash; without polling. They're built on the oplog and need a replica set.</p>
-<pre><code>const stream = Order.watch([{ $match: { operationType: "insert" } }]);
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Change streams let an app listen to inserts, updates and deletes in real time without polling, and
+      they need a replica set.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Instead of asking the database "anything new?" every few seconds, you open a stream with
+      <code>watch()</code> and MongoDB pushes each change to you. Every event has a resume token, so after a
+      crash you can continue from where you stopped without missing changes (as long as the oplog still has
+      them).</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Built on the oplog; replica set or sharded cluster required.</li>
+        <li>Watch a collection, a database or the whole deployment; filter with a pipeline.</li>
+        <li>Updates include only changes unless you set <code>fullDocument: "updateLookup"</code>.</li>
+        <li>Save the resume token and pass <code>resumeAfter</code> or <code>startAfter</code>.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>const stream = Order.watch([{ $match: { operationType: "insert" } }]);
 
 stream.on("change", (change) =&gt; {
   io.to("admins").emit("new-order", change.fullDocument);
-});</code></pre>
-    <p>Use cases: <b>real-time notifications</b> and dashboards, syncing data to Elasticsearch or a cache,
-    triggering events for other services, and audit logs. They can resume from a token after a
-    disconnect.</p>
+  saveToken(change._id);    // resume token
+});</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>What if two app servers watch the same stream?</b> Both get every event, so make the handler
+        idempotent or run the watcher in one worker.</li>
+        <li><b>Change stream or Socket.IO emit in the route?</b> Change streams also catch writes made by other
+        services or scripts, not just your API.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Change streams let an application subscribe to data changes in real time using watch, built on the
+      oplog, so they need a replica set. I can filter with an aggregation pipeline, ask for the full document
+      on updates, and store the resume token so a restart continues without gaps. Typical uses are live
+      dashboards and notifications, syncing to a search index or cache, and triggering events for other
+      services. With several app servers I make the handler idempotent because each one receives every
+      event."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">How do you monitor and analyse MongoDB performance?</p>
-    <ul>
-      <li><b>Atlas monitoring</b> &mdash; charts for CPU, memory, connections and operations, plus
-      <b>Performance Advisor</b>, which suggests indexes.</li>
-      <li><b><code>explain("executionStats")</code></b> on slow queries.</li>
-      <li><b>Database profiler</b> &mdash; <code>db.setProfilingLevel(1, { slowms: 100 })</code> logs slow
-      operations.</li>
-      <li><b><code>mongostat</code> and <code>mongotop</code></b> for live stats.</li>
-      <li><b><code>db.currentOp()</code></b> to find long-running operations.</li>
-      <li>Watch key metrics: query latency, index usage, cache hit ratio, replication lag and connection
-      count.</li>
-      <li>Set <b>alerts</b> in Atlas, Datadog or Grafana.</li>
-    </ul>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Watch cluster metrics and slow queries with Atlas monitoring or the profiler, then dig into each slow
+      query with <code>explain()</code>.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>There are two levels. The server level: CPU, memory, connections, cache use, replication lag. The query
+      level: which queries are slow and why. Atlas shows both and suggests indexes. On your own servers, the
+      profiler logs slow operations and tools like <code>mongostat</code> show live numbers.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Atlas: metrics charts, Query Profiler / Query Insights, Performance Advisor (index suggestions), alerts.</li>
+        <li>Profiler: <code>db.setProfilingLevel(1, { slowms: 100 })</code>, results in <code>system.profile</code>.</li>
+        <li><code>mongostat</code>, <code>mongotop</code>, <code>db.currentOp()</code>, <code>$indexStats</code>.</li>
+        <li>Key metrics: latency, docs examined vs returned, cache usage, replication lag, connections.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>db.setProfilingLevel(1, { slowms: 100 });
+db.system.profile.find().sort({ millis: -1 }).limit(5);
+db.orders.aggregate([{ $indexStats: {} }]);   // find unused indexes</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Is the profiler free?</b> Level 2 (log everything) adds overhead; use level 1 with a threshold in
+        production.</li>
+        <li><b>Connections suddenly spike, why?</b> Often the app creates a new client per request, or serverless
+        functions are not reusing connections.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"I monitor at two levels. At the cluster level I watch CPU, memory, cache usage, connections and
+      replication lag, with alerts in Atlas or Grafana. At the query level I use the Atlas query profiler and
+      Performance Advisor, or the database profiler with a slowms threshold on self-managed servers. For each
+      slow query I run explain with executionStats and fix the index or the query. I also check $indexStats to
+      remove indexes nobody uses."</p></div>
   </div>

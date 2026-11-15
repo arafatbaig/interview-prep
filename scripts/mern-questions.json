@@ -389,18 +389,18 @@
   ],
   "tips": {
     "Preparation strategy": [
-      "<b>Practice coding</b> — implement small projects that demonstrate each concept.",
-      "<b>Deep dive</b> — do not memorise answers, understand the underlying principles.",
-      "<b>Stay current</b> — keep up with the latest features and best practices.",
-      "<b>Real-world examples</b> — prepare specific examples from your own experience.",
-      "<b>System design</b> — practise designing scalable systems on a whiteboard."
+      "<b>Practice coding</b>: implement small projects that demonstrate each concept.",
+      "<b>Deep dive</b>: do not memorise answers, understand the underlying principles.",
+      "<b>Stay current</b>: keep up with the latest features and best practices.",
+      "<b>Real-world examples</b>: prepare specific examples from your own experience.",
+      "<b>System design</b>: practise designing scalable systems on a whiteboard."
     ],
     "Key areas to focus on": [
-      "<b>Fundamentals</b> — a strong JavaScript and Node.js foundation.",
-      "<b>Problem solving</b> — algorithms and data structures.",
-      "<b>Architecture</b> — design patterns and system design.",
-      "<b>Performance</b> — optimisation techniques and monitoring.",
-      "<b>Security</b> — common vulnerabilities and how to prevent them."
+      "<b>Fundamentals</b>: a strong JavaScript and Node.js foundation.",
+      "<b>Problem solving</b>: algorithms and data structures.",
+      "<b>Architecture</b>: design patterns and system design.",
+      "<b>Performance</b>: optimisation techniques and monitoring.",
+      "<b>Security</b>: common vulnerabilities and how to prevent them."
     ],
     "Mock interview topics": [
       "Live coding sessions",

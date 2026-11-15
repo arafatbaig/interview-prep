@@ -2,388 +2,973 @@
 
   <div class="qa">
     <p class="q">What are the different data types in JavaScript?</p>
-    <p>There are eight. Seven are <b>primitives</b>: <code>string</code>, <code>number</code>,
-    <code>bigint</code>, <code>boolean</code>, <code>undefined</code>, <code>null</code> and
-    <code>symbol</code>. The eighth is <b>object</b>, which covers arrays, functions and dates too.</p>
-    <p>The difference that matters in an interview is how they are copied.</p>
-    <p>A primitive is copied by value. If you assign it to another variable, you get a separate copy.</p>
-    <p>An object is copied by reference. Both variables point at the same thing, so changing it through one
-    changes it for the other.</p>
-<pre><code>typeof "hi"      <span class="c">// "string"</span>
-typeof 42        <span class="c">// "number"</span>
-typeof null      <span class="c">// "object" — a famous old bug. null is a primitive.</span>
-typeof []        <span class="c">// "object" — use Array.isArray() to check for arrays</span></code></pre>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>There are eight: seven primitives (string, number, bigint, boolean, undefined, null, symbol) and
+      object.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Primitives are simple single values. Everything else is an object: arrays, functions and dates are
+      all objects. The difference that matters is copying. A primitive is copied by value, so you get a
+      separate copy. An object is copied by reference, so two variables can point at the same thing.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>7 primitives + object = 8 types.</li>
+        <li><code>typeof null</code> is <code>"object"</code>: an old bug that can never be fixed.</li>
+        <li><code>typeof []</code> is <code>"object"</code>. Use <code>Array.isArray()</code> for arrays.</li>
+        <li>Primitives are copied by value, objects by reference.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Show the copy difference:</p>
+<pre><code>let a = 5;  let b = a;  b = 10;     <span class="c">// a is still 5</span>
+const x = { n: 1 };  const y = x;
+y.n = 2;                            <span class="c">// x.n is now 2 too</span>
+typeof null;                        <span class="c">// "object"</span></code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>When do you need bigint?</b> For whole numbers bigger than
+        <code>Number.MAX_SAFE_INTEGER</code> (about 9 quadrillion), like some database IDs.</li>
+        <li><b>How do you copy an object deeply?</b> <code>structuredClone(obj)</code>, which is built into
+        browsers and Node.</li>
+        <li><b>Are primitives objects?</b> No, but JavaScript wraps them for a moment when you call a
+        method, which is why <code>"hi".toUpperCase()</code> works.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"JavaScript has eight data types. Seven are primitives: string, number, bigint, boolean, undefined,
+      null and symbol. The eighth is object, which includes arrays, functions and dates. The practical
+      difference is that primitives are copied by value and objects by reference, so if I pass an object
+      into a function and change it, the caller sees the change. One trap I mention is that
+      <code>typeof null</code> returns object, so I check for null directly."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">Explain the difference between <code>var</code>, <code>let</code> and <code>const</code>.</p>
-    <p><code>var</code> is function-scoped. It exists everywhere inside the function it was declared in, even
-    outside the <code>if</code> or loop you wrote it in.</p>
-    <p><code>let</code> and <code>const</code> are block-scoped. They only exist inside the nearest
-    <code>{ }</code> braces.</p>
-    <p><code>let</code> can be given a new value. <code>const</code> cannot.</p>
-    <p>But <code>const</code> does not freeze an object. You can still change what is inside it. You just
-    cannot point the variable at something else.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b><code>var</code> is function-scoped; <code>let</code> and <code>const</code> are block-scoped, and
+      <code>const</code> cannot be reassigned.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>"Scope" means where a variable exists. A <code>var</code> leaks out of <code>if</code> blocks and
+      loops into the whole function. <code>let</code> and <code>const</code> stay inside the nearest
+      <code>{ }</code>. <code>const</code> only stops you pointing the name at something new. It does not
+      freeze the object inside.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li><code>var</code>: function scope, can be redeclared, hoisted as <code>undefined</code>.</li>
+        <li><code>let</code>: block scope, can be reassigned.</li>
+        <li><code>const</code>: block scope, cannot be reassigned, but objects inside can still change.</li>
+        <li>Rule: <code>const</code> by default, <code>let</code> when it must change, never <code>var</code>.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>The const trap:</p>
 <pre><code>const user = { name: "Ali" };
-user.name = "Sara";   <span class="c">// fine — the object changed</span>
-user = {};            <span class="c">// error — the variable cannot be reassigned</span></code></pre>
-    <p class="fu"><b>What to say you use:</b> <code>const</code> by default, <code>let</code> when the value
-    has to change, and never <code>var</code> in new code.</p>
+user.name = "Sara";   <span class="c">// fine: the object changed</span>
+user = {};            <span class="c">// TypeError: the variable cannot be reassigned</span></code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Why does a <code>var</code> loop with <code>setTimeout</code> print the same number?</b> There is
+        one shared <code>var</code>. <code>let</code> makes a new binding for each loop turn.</li>
+        <li><b>How do you make an object truly read-only?</b> <code>Object.freeze()</code>, which is shallow, so
+        nested objects stay changeable.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"The main difference is scope. <code>var</code> is function-scoped, so it leaks out of blocks, while
+      <code>let</code> and <code>const</code> only live inside their block. <code>const</code> also cannot be
+      reassigned, but it doesn't make an object immutable, I can still change its properties. In my code I
+      use <code>const</code> by default, <code>let</code> when a value really has to change, and I never use
+      <code>var</code>."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">What is hoisting in JavaScript?</p>
-    <p>Before JavaScript runs your code, it first goes through and registers all the declarations. So it
-    behaves as if they were moved to the top.</p>
-    <p>Function declarations are fully hoisted, so you can call one before the line that defines it.</p>
-    <p><code>var</code> is hoisted, but its value is not. Until the assignment runs, it is
-    <code>undefined</code>.</p>
-    <p><code>let</code> and <code>const</code> are hoisted too, but you cannot use them before their line.
-    Trying throws an error. That gap has a name: the <b>temporal dead zone</b>.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Hoisting means declarations are registered before the code runs, so they behave as if they were
+      moved to the top of their scope.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Before running, JavaScript reads the code and notes every declaration. Function declarations are
+      ready to use at once. A <code>var</code> exists but is <code>undefined</code> until its line runs.
+      <code>let</code> and <code>const</code> also exist early, but using them before their line throws an
+      error. That gap is called the temporal dead zone (TDZ).</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Function declarations: fully hoisted, callable before the line.</li>
+        <li><code>var</code>: hoisted, value is <code>undefined</code>.</li>
+        <li><code>let</code>/<code>const</code>/<code>class</code>: hoisted but in the TDZ, so ReferenceError.</li>
+        <li>Function expressions (<code>const f = () =&gt; {}</code>) follow the variable rules.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Predict each line:</p>
 <pre><code>sayHi();              <span class="c">// works</span>
 function sayHi() {}
 
 console.log(a);       <span class="c">// undefined</span>
 var a = 1;
 
-console.log(b);       <span class="c">// ReferenceError</span>
-let b = 2;</code></pre>
+console.log(b);       <span class="c">// ReferenceError (TDZ)</span>
+let b = 2;</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Is code physically moved?</b> No. It is a way to describe how the engine creates variables
+        before running the scope.</li>
+        <li><b>Why is the TDZ useful?</b> It turns a silent <code>undefined</code> bug into a clear error.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Hoisting is how JavaScript sets up declarations before it runs a scope. Function declarations are
+      fully hoisted, so I can call them before they appear. A <code>var</code> is hoisted but starts as
+      <code>undefined</code>. <code>let</code> and <code>const</code> are hoisted too, but they sit in the
+      temporal dead zone, so using them early throws a ReferenceError. That's one more reason I use
+      <code>let</code> and <code>const</code>: mistakes fail loudly."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">What are closures? Provide an example.</p>
-    <p>A closure is a function that remembers the variables around it, even after the outer function has
-    already finished.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>A closure is a function that remembers the variables around it, even after the outer function has
+      finished.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>When a function is created inside another function, it keeps a link to the outer variables. Think of
+      a backpack the inner function carries. That is how JavaScript gives you private data, and why callbacks
+      and event handlers can still see the variables they were created with.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Inner function + the outer variables it keeps = closure.</li>
+        <li>Used for private state, factories, debounce, and currying.</li>
+        <li>In React, every handler is a closure over that render's state: the cause of "stale state" bugs.</li>
+        <li>A closure can keep large data in memory longer than expected.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>A counter nobody outside can touch:</p>
 <pre><code>function makeCounter() {
-  let count = 0;            <span class="c">// nothing outside can touch this</span>
+  let count = 0;            <span class="c">// private</span>
   return () =&gt; ++count;
 }
-
 const next = makeCounter();
 next();  <span class="c">// 1</span>
-next();  <span class="c">// 2  ← it still remembers count</span></code></pre>
-    <p>Why it matters: it is how you get private data in JavaScript. It is also why event handlers and
-    callbacks can still see the variables they were created with.</p>
-    <p class="fu">In React, every function inside a component is a closure over that render's props and
-    state. That is the cause of the classic "stale value" bug.</p>
+next();  <span class="c">// 2: it still remembers count</span></code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>How do you fix a stale closure in a React <code>setInterval</code>?</b> Use the updater form
+        <code>setCount(c =&gt; c + 1)</code>, or keep the latest value in a ref.</li>
+        <li><b>Can closures leak memory?</b> Yes, if a long-lived callback holds a big object it no longer
+        needs.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"A closure is a function that keeps access to the variables of the scope where it was created, even
+      after that outer function has returned. A simple example is a counter factory: the returned function
+      keeps incrementing a private <code>count</code> that nothing else can touch. I use closures all the
+      time, in debounce helpers, middleware factories and React handlers. They also explain the stale
+      state bug in React, which I fix with the functional updater or a ref."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">Explain the difference between <code>==</code> and <code>===</code>.</p>
-    <p><code>===</code> compares the value and the type. No conversion happens.</p>
-    <p><code>==</code> converts the types first, then compares. That gives results people do not expect.</p>
-<pre><code>0 == "0"            <span class="c">// true  — the string became a number</span>
-0 === "0"           <span class="c">// false — different types</span>
-null == undefined   <span class="c">// true</span>
-null === undefined  <span class="c">// false</span></code></pre>
-    <p class="fu"><b>The rule:</b> always use <code>===</code>. The one useful exception is
-    <code>x == null</code>, which checks for <code>null</code> and <code>undefined</code> together.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b><code>===</code> compares value and type with no conversion; <code>==</code> converts types first,
+      which gives surprising results.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p><code>==</code> tries to be helpful and changes one side to match the other before comparing. That
+      "type coercion" is where the strange results come from. <code>===</code> is strict: different types
+      are simply not equal.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li><code>0 == "0"</code> is true, <code>0 === "0"</code> is false.</li>
+        <li><code>null == undefined</code> is true, <code>null === undefined</code> is false.</li>
+        <li><code>NaN</code> is not equal to anything, even itself. Use <code>Number.isNaN()</code>.</li>
+        <li>Rule: always <code>===</code>. Only exception: <code>x == null</code> to check null or undefined.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Say what each returns:</p>
+<pre><code>0 == "0"            <span class="c">// true: the string became a number</span>
+0 === "0"           <span class="c">// false: different types</span>
+"" == 0             <span class="c">// true</span>
+null == undefined   <span class="c">// true</span></code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>What does <code>Object.is</code> do differently?</b> Like <code>===</code>, but
+        <code>Object.is(NaN, NaN)</code> is true and <code>+0</code> and <code>-0</code> are different.</li>
+        <li><b>How are objects compared?</b> By reference, so two objects with the same content are not
+        equal.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Triple equals checks value and type without any conversion. Double equals converts the types first,
+      so things like zero equals the string zero come out true, which causes bugs. I always use triple
+      equals, and ESLint enforces it in my projects. The only place I accept double equals is
+      <code>x == null</code>, which checks for both null and undefined in one go."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">What is the <code>this</code> keyword and how does it work?</p>
-    <p><code>this</code> refers to whatever object called the function. It is decided when the function is
-    called, not where it was written.</p>
-    <ul>
-      <li><code>user.greet()</code> &rarr; <code>this</code> is <code>user</code>.</li>
-      <li><code>greet()</code> on its own &rarr; <code>undefined</code> in strict mode.</li>
-      <li>Called with <code>new</code> &rarr; the new object being created.</li>
-      <li>With <code>call</code>, <code>apply</code> or <code>bind</code> &rarr; whatever you pass in.</li>
-      <li>An arrow function has no <code>this</code> of its own. It uses the one from the code around it.</li>
-    </ul>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b><code>this</code> is decided by how a function is called, not where it is written, except in arrow
+      functions, which borrow it from the surrounding code.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Look at the left of the dot when the function is called. <code>user.greet()</code> means
+      <code>this</code> is <code>user</code>. If you pull the method out and call it alone, there is nothing
+      left of the dot, so <code>this</code> is <code>undefined</code> in strict mode. Arrow functions don't
+      have their own <code>this</code> at all.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Method call <code>obj.fn()</code>: <code>this</code> is <code>obj</code>.</li>
+        <li>Plain call <code>fn()</code>: <code>undefined</code> in strict mode (modules and classes are strict).</li>
+        <li><code>new Fn()</code>: the new object.</li>
+        <li><code>call</code>/<code>apply</code>/<code>bind</code>: whatever you pass in.</li>
+        <li>Arrow function: <code>this</code> from the outer code.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Losing <code>this</code>, then fixing it:</p>
 <pre><code>const user = { name: "Ali", greet() { return this.name; } };
 const fn = user.greet;
-fn();   <span class="c">// undefined — it lost its object when we pulled it out</span></code></pre>
+fn();                    <span class="c">// error or undefined: lost its object</span>
+const bound = user.greet.bind(user);
+bound();                 <span class="c">// "Ali"</span></code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Difference between call, apply and bind?</b> <code>call</code> and <code>apply</code> run now
+        (arguments as a list or an array). <code>bind</code> returns a new function for later.</li>
+        <li><b>Why did old React class code bind handlers?</b> Passing <code>this.handleClick</code> as a
+        callback lost <code>this</code>, so it was bound in the constructor or written as an arrow.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"<code>this</code> is set at call time. If I call <code>obj.method()</code>, <code>this</code> is
+      <code>obj</code>. With <code>new</code> it's the new object, and with <code>call</code>,
+      <code>apply</code> or <code>bind</code> it's whatever I pass. A plain function call gives
+      <code>undefined</code> in strict mode. Arrow functions are the exception: they take <code>this</code>
+      from the surrounding code, which is why I use them for callbacks inside methods."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">What are arrow functions and how do they differ from regular functions?</p>
-    <p>Arrow functions are a shorter way to write a function: <code>(a, b) =&gt; a + b</code>.</p>
-    <p>The real differences are not about length.</p>
-    <ul>
-      <li>They have no <code>this</code> of their own, so they take it from the surrounding code. That makes
-      them good for callbacks and wrong for object methods.</li>
-      <li>They have no <code>arguments</code> object. Use <code>(...args)</code> instead.</li>
-      <li>They cannot be used with <code>new</code>.</li>
-    </ul>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Arrow functions are a shorter syntax with no own <code>this</code>, no <code>arguments</code>, and
+      they cannot be used with <code>new</code>.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>The short syntax is the small part. The big part is <code>this</code>: an arrow function uses the
+      <code>this</code> of the code around it. That makes arrows perfect for callbacks and wrong for object
+      methods that need <code>this</code> to be the object.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>No own <code>this</code>: it is taken from the outer scope.</li>
+        <li>No <code>arguments</code> object: use <code>(...args)</code>.</li>
+        <li>Cannot be a constructor (<code>new</code> throws) and has no <code>prototype</code>.</li>
+        <li>One-line arrows return the value automatically. Wrap an object in brackets: <code>() =&gt; ({ a: 1 })</code>.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>An arrow keeps <code>this</code> inside a timer:</p>
 <pre><code>class Timer {
   seconds = 0;
   start() {
-    setInterval(() =&gt; this.seconds++, 1000);   <span class="c">// arrow keeps "this" as the Timer</span>
+    setInterval(() =&gt; this.seconds++, 1000);   <span class="c">// "this" is the Timer</span>
   }
-}</code></pre>
+}</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>When should you not use an arrow?</b> Object methods that use <code>this</code>, constructors,
+        and DOM handlers that need <code>this</code> to be the element.</li>
+        <li><b>Can you change an arrow's <code>this</code> with bind?</b> No, <code>bind</code>,
+        <code>call</code> and <code>apply</code> cannot change it.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Arrow functions are shorter, but the real difference is behaviour. They don't have their own
+      <code>this</code> or <code>arguments</code>, and they can't be called with <code>new</code>. Because
+      they take <code>this</code> from the surrounding code, they're ideal for callbacks like
+      <code>map</code> or <code>setTimeout</code> inside a method. For object methods that rely on
+      <code>this</code>, I use normal method syntax instead."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">Explain event bubbling and event capturing.</p>
-    <p>When you click something, the event travels in three stages.</p>
-    <p>First it goes <b>down</b> from the window to the element you clicked. That is capturing. Then it
-    reaches the target. Then it travels back <b>up</b> to the window. That is bubbling.</p>
-    <p>Listeners run on the way up by default. So clicking a button also triggers a click listener on the div
-    around it.</p>
-    <p><b>Event delegation</b> uses this on purpose: put one listener on the container and check what was
-    actually clicked. Fewer listeners, and it works for rows added later.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>A DOM event travels down from the window to the target (capturing), then back up to the window
+      (bubbling); listeners run on the way up by default.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Clicking a button is also a click on the div around it, and on the body. So the event visits every
+      parent. Event delegation uses this on purpose: one listener on a list instead of one per row, and it
+      also works for rows added later.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Three phases: capture, target, bubble.</li>
+        <li><code>addEventListener(type, fn, { capture: true })</code> listens in the capture phase.</li>
+        <li><code>stopPropagation()</code> stops the travel. <code>preventDefault()</code> stops the browser's
+        default action. Different things.</li>
+        <li><code>e.target</code> = what was clicked; <code>e.currentTarget</code> = where the listener is.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Event delegation on a list:</p>
 <pre><code>list.addEventListener("click", (e) =&gt; {
   const row = e.target.closest("li");
   if (row) select(row.dataset.id);
-});</code></pre>
-    <p class="fu"><code>stopPropagation()</code> stops the travelling. <code>preventDefault()</code> stops
-    the browser's default action, like following a link. Different things.</p>
+});</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Do all events bubble?</b> No. <code>focus</code> and <code>blur</code> don't; use
+        <code>focusin</code> and <code>focusout</code> instead.</li>
+        <li><b>How does React handle this?</b> React attaches its listeners at the root container and uses
+        delegation internally (since React 17).</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"When an event fires, it first travels down from the window to the target, which is capturing, and
+      then back up through the parents, which is bubbling. Listeners run in the bubbling phase unless I pass
+      <code>capture: true</code>. I use bubbling for event delegation: one listener on a container that
+      checks <code>e.target</code>, which is cheaper and handles dynamic items. And I keep
+      <code>stopPropagation</code> separate from <code>preventDefault</code>, they solve different
+      problems."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">What is the difference between <code>null</code> and <code>undefined</code>?</p>
-    <p><code>undefined</code> means nobody has set a value. You get it from a variable that was declared but
-    not assigned, a missing function argument, or a property that does not exist.</p>
-    <p><code>null</code> means someone set it to empty on purpose.</p>
-<pre><code>let a;           <span class="c">// undefined — nobody set it</span>
-let b = null;    <span class="c">// null — deliberately empty</span></code></pre>
-    <p class="fu">If asked why <code>typeof null</code> is <code>"object"</code>: it is a bug from the first
-    version of JavaScript that can never be fixed, because too much code depends on it.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b><code>undefined</code> means no value was ever set; <code>null</code> means someone set it to empty
+      on purpose.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>JavaScript gives you <code>undefined</code> by itself: a declared but unassigned variable, a missing
+      argument, a property that doesn't exist. <code>null</code> is something a developer writes to say
+      "there is deliberately nothing here", like an empty seat that is reserved.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li><code>typeof undefined</code> is <code>"undefined"</code>; <code>typeof null</code> is
+        <code>"object"</code> (old bug).</li>
+        <li><code>null == undefined</code> is true, <code>===</code> is false.</li>
+        <li><code>??</code> and <code>?.</code> treat both the same.</li>
+        <li><code>JSON.stringify</code> drops <code>undefined</code> properties but keeps <code>null</code>.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Defaults with <code>??</code>:</p>
+<pre><code>let a;                        <span class="c">// undefined: nobody set it</span>
+let b = null;                 <span class="c">// null: deliberately empty</span>
+const page = req.query.page ?? 1;   <span class="c">// 1 if null or undefined</span>
+user?.address?.city;          <span class="c">// undefined instead of a crash</span></code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Difference between <code>??</code> and <code>||</code>?</b> <code>||</code> also replaces
+        <code>0</code>, <code>""</code> and <code>false</code>; <code>??</code> only replaces null and
+        undefined.</li>
+        <li><b>Why does it matter in an API?</b> Sending <code>null</code> in a PATCH body can mean "clear this
+        field", while leaving it out means "don't touch it".</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"<code>undefined</code> is what JavaScript gives me when nothing was assigned: a missing argument or
+      property, or a variable without a value. <code>null</code> is an intentional empty value that a
+      developer sets. They're loosely equal but not strictly equal, and <code>typeof null</code> returns
+      object because of an old bug. In practice I use <code>??</code> and optional chaining, which handle
+      both cleanly."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">What are template literals and their advantages?</p>
-    <p>Strings written with backticks. They let you put variables straight inside with <code>${ }</code>, and
-    write across several lines without <code>\n</code>.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Template literals are strings in backticks that let you insert values with <code>${ }</code> and
+      write across several lines.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Instead of gluing strings together with <code>+</code>, you write the sentence once and drop the
+      values in. Any expression works inside <code>${ }</code>, and line breaks are kept as they are. The
+      result is much easier to read.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Backticks, <code>${expression}</code>, real line breaks.</li>
+        <li>Tagged templates: a function processes the template, e.g. <code>styled.div`...`</code>,
+        <code>gql`...`</code>.</li>
+        <li>Never build SQL or HTML from user input with them: that invites injection and XSS.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Compare with string joining:</p>
 <pre><code>const name = "Ali", items = 3;
-const msg = `Hi ${name}, you have ${items * 2} points.
-See you soon.`;</code></pre>
-    <p>The advantage is readability. Joining strings with <code>+</code> gets hard to read quickly, and this
-    does not.</p>
+"Hi " + name + ", you have " + items * 2 + " points.";   <span class="c">// old way</span>
+`Hi ${name}, you have ${items * 2} points.
+See you soon.`;                                          <span class="c">// template literal</span></code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>What is a tagged template?</b> A function placed before the backticks that receives the string
+        parts and values separately, so it can escape or transform them.</li>
+        <li><b>What is <code>String.raw</code>?</b> A built-in tag that keeps backslashes as they are, handy
+        for regex and file paths.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Template literals are backtick strings. I can put any expression inside <code>${ }</code> and write
+      multi-line text without escape characters, so they're far more readable than concatenation. There
+      are also tagged templates, which libraries like styled-components and GraphQL use. The one thing I'm
+      careful about is never building database queries or HTML from user input with them, to avoid
+      injection."</p></div>
   </div>
 
   <h4>Intermediate</h4>
 
   <div class="qa">
     <p class="q">Explain prototypal inheritance in JavaScript.</p>
-    <p>Every object has a hidden link to another object, called its <b>prototype</b>.</p>
-    <p>When you ask for a property the object does not have, JavaScript looks at the prototype. If it is not
-    there either, it looks at that object's prototype, and so on. That chain is how inheritance works here:
-    objects inherit from other objects.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Every object has a hidden link to another object, its prototype, and property lookups follow that
+      chain until they find the property or reach <code>null</code>.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>If you ask an object for something it doesn't have, it asks its prototype, then that prototype's
+      prototype, and so on. So objects inherit straight from other objects. That is why every array has
+      <code>map</code>: it lives once on <code>Array.prototype</code> and all arrays share it.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>The chain ends at <code>Object.prototype</code>, whose prototype is <code>null</code>.</li>
+        <li><code>Object.create(proto)</code> makes an object with a chosen prototype.</li>
+        <li><code>class</code> and <code>extends</code> are nicer syntax over the same system.</li>
+        <li>Read a prototype with <code>Object.getPrototypeOf(obj)</code>, not <code>__proto__</code>.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Lookup up the chain:</p>
 <pre><code>const animal = { eats: true };
 const dog = Object.create(animal);   <span class="c">// dog's prototype is animal</span>
 dog.barks = true;
-dog.eats;   <span class="c">// true — found further up the chain</span></code></pre>
-    <p>It is also why every array has <code>map</code> without storing its own copy: <code>map</code> lives
-    on <code>Array.prototype</code>, shared by all arrays.</p>
-    <p class="fu">The <code>class</code> keyword does not change any of this. It is nicer syntax over the same
-    prototype system.</p>
+dog.eats;                            <span class="c">// true: found on animal</span>
+Object.hasOwn(dog, "eats");          <span class="c">// false: not its own</span></code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>What is prototype pollution?</b> An attacker sets <code>__proto__</code> through merged user
+        input and adds properties to every object. Validate input and avoid unsafe deep merges.</li>
+        <li><b>How is this different from classical inheritance?</b> In Java, classes copy a blueprint. In
+        JavaScript, live objects delegate to other live objects.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"In JavaScript, objects inherit from other objects. Each object has an internal link to its
+      prototype, and when a property isn't found on the object, the engine walks up that chain. That's how
+      all arrays share methods from <code>Array.prototype</code>. The <code>class</code> keyword I use day to
+      day is just cleaner syntax over this same prototype chain. On the backend I also keep prototype
+      pollution in mind when merging user input into objects."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">What are Promises and how do they work?</p>
-    <p>A Promise is an object that stands for a value you do not have yet &mdash; usually the result of
-    something slow, like an API call.</p>
-    <p>It is in one of three states: <b>pending</b>, <b>fulfilled</b> (it worked) or <b>rejected</b> (it
-    failed). Once it settles, it never changes again.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>A Promise is an object that stands for a future result, and it is pending, fulfilled or rejected.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>It is like a restaurant token: you don't have your food yet, but you have something that will give
+      you the food or tell you it failed. You attach <code>.then</code> for success and <code>.catch</code>
+      for failure. Once a promise settles, it never changes again.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>States: pending, fulfilled, rejected. Settled once, forever.</li>
+        <li><code>Promise.all</code>: all must succeed, fails fast on the first error.</li>
+        <li><code>Promise.allSettled</code>: waits for all, never rejects.</li>
+        <li><code>Promise.race</code>: first to settle. <code>Promise.any</code>: first to succeed.</li>
+        <li>Promise callbacks run as microtasks.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>A chain with error handling:</p>
 <pre><code>fetch("/api/user")
-  .then(res =&gt; res.json())        <span class="c">// runs if it worked</span>
+  .then(res =&gt; res.json())
   .then(user =&gt; show(user))
   .catch(err =&gt; showError(err))   <span class="c">// catches any failure above</span>
-  .finally(() =&gt; hideSpinner());  <span class="c">// runs either way</span></code></pre>
-    <p>Useful helpers: <code>Promise.all</code> waits for all of them and fails if any one fails.
-    <code>Promise.allSettled</code> waits for all and never fails. <code>Promise.race</code> takes whichever
-    finishes first.</p>
+  .finally(() =&gt; hideSpinner());  <span class="c">// runs either way</span></code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>What happens to an unhandled rejection in Node?</b> Since Node 15 it crashes the process by
+        default, so every promise needs a catch.</li>
+        <li><b>Does <code>fetch</code> reject on a 404?</b> No. It only rejects on network failure, so check
+        <code>res.ok</code>.</li>
+        <li><b>What is <code>Promise.withResolvers()</code>?</b> A newer helper that returns the promise with its
+        resolve and reject functions, for wrapping event-based code.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"A Promise represents a value that will be available later, usually from I/O like an API call or a
+      database query. It starts pending and settles once, either fulfilled or rejected. I handle results
+      with <code>.then</code> and <code>.catch</code>, or more often with async/await. For parallel work I
+      use <code>Promise.all</code>, or <code>allSettled</code> when I want every result even if some fail."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">What is async/await and how does it relate to Promises?</p>
-    <p>It is a nicer way to use Promises, not a replacement for them.</p>
-    <p>An <code>async</code> function always returns a Promise. <code>await</code> just pauses inside that
-    function until a Promise settles, so the code reads top to bottom.</p>
-<pre><code>async function loadUser() {
-  try {
-    const res = await fetch("/api/user");
-    return await res.json();
-  } catch (err) {
-    console.error(err);      <span class="c">// ordinary try/catch now works</span>
-  }
-}</code></pre>
-    <p class="fu"><b>The common mistake:</b> awaiting things one after another when they do not depend on each
-    other. Use <code>await Promise.all([a(), b()])</code> so they run at the same time.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>async/await is cleaner syntax on top of Promises: an async function always returns a Promise, and
+      <code>await</code> pauses that function until a Promise settles.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>It does not replace Promises; it hides the <code>.then</code> chains so async code reads top to
+      bottom like normal code. <code>await</code> only pauses that one function. The rest of the program,
+      and other requests on a server, keep running. Errors are caught with ordinary <code>try/catch</code>.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li><code>async</code> function = always returns a Promise.</li>
+        <li><code>await</code> pauses the function, not the thread.</li>
+        <li>Independent calls: <code>await Promise.all([a(), b()])</code>, not one after another.</li>
+        <li>Top-level <code>await</code> works in ES modules.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Sequential vs parallel:</p>
+<pre><code><span class="c">// slow: 2 seconds if each takes 1</span>
+const user = await getUser(id);
+const posts = await getPosts(id);
+
+<span class="c">// fast: about 1 second, they run together</span>
+const [user2, posts2] = await Promise.all([getUser(id), getPosts(id)]);</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Does <code>await</code> work inside <code>forEach</code>?</b> No, <code>forEach</code> ignores the
+        promises. Use <code>for...of</code> for sequence or <code>Promise.all(arr.map(...))</code> for parallel.</li>
+        <li><b>What if you forget <code>await</code>?</b> You get a pending Promise instead of the value, and its
+        error is not caught by your <code>try/catch</code>.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"async/await is syntax built on Promises. An async function always returns a Promise, and
+      <code>await</code> pauses only that function until the Promise settles, so the event loop keeps
+      serving other work. It lets me write async code top to bottom and use normal try/catch. The common
+      mistake I watch for is awaiting independent calls one by one, so I run them together with
+      <code>Promise.all</code>."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">Explain callback hell and how to avoid it.</p>
-    <p>Callback hell is when each async step is a callback inside the previous one. The code keeps moving
-    right, and it becomes hard to read and hard to handle errors in.</p>
-<pre><code>getUser(id, (user) =&gt; {
-  getOrders(user, (orders) =&gt; {
-    getDetails(orders[0], (details) =&gt; { <span class="c">/* deeper and deeper */</span> });
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Callback hell is deeply nested callbacks for each async step; you avoid it with Promises and
+      async/await.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>When each step needs the result of the one before, old callback code put each step inside the last
+      one. The code keeps moving right, like a pyramid, and every level needs its own error check.
+      async/await flattens the same logic into straight lines with one <code>try/catch</code>.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Also called the "pyramid of doom".</li>
+        <li>Problems: hard to read, repeated error handling, easy to forget an error.</li>
+        <li>Fixes: Promises, async/await, small named functions.</li>
+        <li>Turn an old Node callback API into a Promise with <code>util.promisify</code>.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Before and after:</p>
+<pre><code>getUser(id, (err, user) =&gt; {
+  getOrders(user, (err, orders) =&gt; {
+    getDetails(orders[0], (err, details) =&gt; { <span class="c">/* deeper */</span> });
   });
-});</code></pre>
-    <p>You avoid it with async/await, which flattens the same logic into straight lines with one
-    <code>try/catch</code> for all of it.</p>
-<pre><code>const user = await getUser(id);
+});
+
+<span class="c">// after</span>
+const user = await getUser(id);
 const orders = await getOrders(user);
-const details = await getDetails(orders[0]);</code></pre>
+const details = await getDetails(orders[0]);</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Is nesting the only problem?</b> No, the bigger issue is losing control: a callback might be
+        called twice or never, and errors get swallowed.</li>
+        <li><b>Do modern Node APIs need callbacks?</b> Most have promise versions, like
+        <code>fs/promises</code> and <code>timers/promises</code>.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Callback hell is what happens when every async step is nested inside the previous callback. The code
+      drifts to the right, error handling is repeated at every level, and it's easy to miss a failure. I
+      avoid it with async/await, which turns the same steps into flat, readable lines with one try/catch.
+      If I meet an old callback API, I wrap it with <code>util.promisify</code>."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">What is the event loop in JavaScript?</p>
-    <p>JavaScript runs on one thread, so it can only do one thing at a time. The event loop is how it still
-    handles slow work without freezing.</p>
-    <p>Slow things like timers and network calls are handed to the browser or Node. When they finish, their
-    callbacks wait in a queue. The event loop checks whether JavaScript is busy, and if not, runs the next
-    one.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>The event loop lets single-threaded JavaScript handle slow work by running queued callbacks
+      whenever the call stack is empty.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>JavaScript does one thing at a time. Slow jobs like timers and network calls are handed to the
+      browser or Node. When they finish, their callbacks wait in a queue. The event loop keeps checking: is
+      JavaScript free? If yes, run the next callback. Promise callbacks (microtasks) always go before timers
+      (macrotasks).</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Order: synchronous code, then all microtasks, then the next macrotask.</li>
+        <li>Microtasks: promise callbacks, <code>queueMicrotask</code>.</li>
+        <li>Macrotasks: <code>setTimeout</code>, <code>setInterval</code>, I/O, UI events.</li>
+        <li>Long synchronous code blocks everything, including clicks or other requests.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>The classic output question:</p>
 <pre><code>console.log("1");
 setTimeout(() =&gt; console.log("2"), 0);
 Promise.resolve().then(() =&gt; console.log("3"));
 console.log("4");
-<span class="c">// prints 1, 4, 3, 2</span></code></pre>
-    <p>Normal code runs first. Then all the promise callbacks. Then the timer. That order is the answer they
-    are listening for.</p>
+<span class="c">// prints 1, 4, 3, 2</span></code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Is <code>setTimeout(fn, 0)</code> really zero?</b> No, it means "as soon as possible after at
+        least 0 ms", after the stack and microtasks clear. Browsers clamp nested timers to about 4 ms.</li>
+        <li><b>How is Node's loop different?</b> Node's loop (libuv) has phases: timers, poll for I/O, check
+        for <code>setImmediate</code>, and close callbacks.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"JavaScript runs on one thread, and the event loop is what lets it handle async work without
+      blocking. Slow operations are handed to the runtime, and when they finish their callbacks are queued.
+      Whenever the call stack is empty, the loop first drains all microtasks, like promise callbacks, then
+      takes the next macrotask, like a timer. That's why a resolved promise logs before a zero-delay
+      setTimeout, and why I keep heavy synchronous work off the main thread."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">What are higher-order functions? Provide examples.</p>
-    <p>A function that either takes a function as an argument, or returns one.</p>
-    <p>It works because functions in JavaScript are values, like numbers or strings.</p>
-<pre><code><span class="c">// takes a function</span>
-[1, 2, 3].map(n =&gt; n * 2);      <span class="c">// [2, 4, 6]</span>
-users.filter(u =&gt; u.active);
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>A higher-order function takes a function as an argument, returns a function, or both.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>In JavaScript, functions are values, like numbers. So you can pass them around. <code>map</code> takes
+      your function and runs it on each item. A function can also build and return a new function, which is
+      how middleware factories and React higher-order components work.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Takes a function: <code>map</code>, <code>filter</code>, <code>reduce</code>,
+        <code>setTimeout</code>, <code>addEventListener</code>.</li>
+        <li>Returns a function: <code>bind</code>, debounce, Express middleware factories.</li>
+        <li>Possible because functions are "first-class" values.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Both kinds:</p>
+<pre><code>[1, 2, 3].map(n =&gt; n * 2);            <span class="c">// takes a function: [2, 4, 6]</span>
 
-<span class="c">// returns a function</span>
-const multiply = (x) =&gt; (y) =&gt; x * y;
+const multiply = (x) =&gt; (y) =&gt; x * y;  <span class="c">// returns a function</span>
 const double = multiply(2);
-double(5);   <span class="c">// 10</span></code></pre>
-    <p>You use them constantly: <code>map</code>, <code>filter</code>, <code>reduce</code>,
-    <code>setTimeout</code>, Express middleware.</p>
+double(5);                              <span class="c">// 10</span></code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Write a simple debounce.</b> Return a function that clears the old timer and starts a new
+        <code>setTimeout</code> each call, so only the last call runs.</li>
+        <li><b>Where do you use them in Express?</b> <code>requireRole("admin")</code> returns a middleware,
+        and an <code>asyncHandler(fn)</code> wraps a route.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"A higher-order function either takes a function as an argument or returns one. It works because
+      functions are first-class values in JavaScript. I use the first kind every day with
+      <code>map</code>, <code>filter</code> and <code>reduce</code>. The second kind shows up in things like
+      a debounce helper or an Express middleware factory such as <code>requireRole("admin")</code>, which
+      returns a middleware configured for that role."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">Explain destructuring assignment.</p>
-    <p>It pulls values out of an object or array into variables in one line.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Destructuring pulls values out of an object or array into separate variables in one line.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Instead of writing <code>user.name</code>, <code>user.age</code> again and again, you unpack what you
+      need at once. Objects unpack by name, arrays by position. You can rename, set defaults, and do it right
+      in function parameters, which is everywhere in React props.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Objects by name, arrays by position.</li>
+        <li>Default: <code>{ age = 18 }</code> applies only when the value is <code>undefined</code>.</li>
+        <li>Rename: <code>{ name: userName }</code>.</li>
+        <li>Destructuring <code>null</code> or <code>undefined</code> throws a TypeError.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Common forms:</p>
 <pre><code>const { name, age = 18 } = user;      <span class="c">// with a default</span>
 const { name: userName } = user;      <span class="c">// renamed</span>
 const [first, second] = [10, 20];     <span class="c">// by position</span>
 [a, b] = [b, a];                      <span class="c">// swap two values</span>
-
-function Card({ title, onClick }) {}  <span class="c">// in parameters — used all over React</span></code></pre>
-    <p>It saves writing <code>user.</code> five times, and in function parameters it documents what the
-    function actually needs.</p>
+function Card({ title, onClick }) {}  <span class="c">// in parameters, used in React</span></code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Does a default apply for <code>null</code>?</b> No, only for <code>undefined</code>.</li>
+        <li><b>How do you remove a field from an object?</b> <code>const { password, ...safe } = user;</code>
+        gives a copy without the password.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Destructuring lets me unpack properties from an object, or items from an array, into variables in one
+      statement. I can rename, set defaults and combine it with rest syntax. I use it constantly: React
+      props in the parameter list, <code>const { id } = req.params</code> in Express, and
+      <code>const { password, ...safeUser } = user</code> to strip sensitive fields before sending a
+      response."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">What is the spread operator, and what are rest parameters?</p>
-    <p>Both are written <code>...</code> but they do opposite things.</p>
-    <p><b>Spread</b> takes something apart into individual items.</p>
-    <p><b>Rest</b> collects many items into one array or object.</p>
-<pre><code><span class="c">// spread — takes apart</span>
-const all = [...a, ...b];
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Both use <code>...</code>: spread takes things apart into items, and rest collects many items into
+      one array or object.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Where it appears tells you which one it is. On the right side or in a function call, it spreads:
+      <code>[...a, ...b]</code>. In a parameter list or on the left side, it collects:
+      <code>function f(...args)</code>. Spread is how React code copies state without changing the original.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Spread = expand. Rest = collect.</li>
+        <li>Spread makes a <b>shallow</b> copy: nested objects are still shared.</li>
+        <li>Rest must be the last parameter.</li>
+        <li>Later properties win: <code>{ ...user, name: "Sara" }</code> overrides name.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Both in a few lines:</p>
+<pre><code>const all = [...a, ...b];                    <span class="c">// spread</span>
 const updated = { ...user, name: "Sara" };   <span class="c">// copy with one change</span>
 
-<span class="c">// rest — collects</span>
-function sum(...nums) { return nums.reduce((t, n) =&gt; t + n, 0); }
-const { password, ...safeUser } = user;      <span class="c">// everything except password</span></code></pre>
-    <p class="fu">Worth adding: spread makes a <b>shallow</b> copy. Nested objects inside are still shared.</p>
+function sum(...nums) {                      <span class="c">// rest</span>
+  return nums.reduce((t, n) =&gt; t + n, 0);
+}</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Why does the shallow copy matter in React?</b> Changing a nested object after spreading still
+        mutates the old state; copy each level you change, or use <code>structuredClone</code> or Immer.</li>
+        <li><b>Rest vs <code>arguments</code>?</b> Rest is a real array and works in arrow functions;
+        <code>arguments</code> is array-like and doesn't.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Spread and rest share the same three dots but do opposite jobs. Spread expands an array or object,
+      so I use it to merge arrays or copy an object with one field changed. Rest collects remaining
+      arguments or properties into one variable, like <code>function sum(...nums)</code>. The key detail is
+      that spread only makes a shallow copy, which matters for nested state in React."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">What are generators and iterators?</p>
-    <p>An <b>iterator</b> is any object with a <code>next()</code> method that returns the next value and
-    whether it is done. That is what <code>for...of</code> uses behind the scenes.</p>
-    <p>A <b>generator</b> is a function that makes iterators easily. You write <code>function*</code>, and it
-    can pause at each <code>yield</code> and continue later.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>An iterator is an object with a <code>next()</code> method; a generator (<code>function*</code>) is
+      an easy way to build one that can pause at each <code>yield</code>.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>An iterator hands out values one at a time: each <code>next()</code> returns
+      <code>{ value, done }</code>. <code>for...of</code> and spread use this behind the scenes. A generator
+      pauses at <code>yield</code> and continues from the same spot next time, so you can make values only
+      when they are needed (lazily).</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li><code>next()</code> returns <code>{ value, done }</code>.</li>
+        <li>An object is iterable if it has <code>[Symbol.iterator]</code>.</li>
+        <li>Async generators (<code>async function*</code>) work with <code>for await...of</code>.</li>
+        <li>Node streams are async iterable, so <code>for await (const chunk of stream)</code> works.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>An endless ID maker:</p>
 <pre><code>function* ids() {
   let id = 1;
   while (true) yield id++;   <span class="c">// pauses here each time</span>
 }
-
 const gen = ids();
 gen.next().value;  <span class="c">// 1</span>
-gen.next().value;  <span class="c">// 2</span></code></pre>
-    <p>Used for sequences you do not want to build all at once, like paging through a large result set.</p>
+gen.next().value;  <span class="c">// 2</span></code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>A real backend use?</b> An async generator that pages through an API or a database cursor and
+        yields one record at a time, so memory stays low.</li>
+        <li><b>Does an infinite generator freeze the program?</b> No, it only runs when you call
+        <code>next()</code>.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"An iterator is any object with a <code>next()</code> method that returns a value and a done flag, and
+      that's the protocol <code>for...of</code> uses. A generator is a function with a star that builds an
+      iterator for me: it pauses at each <code>yield</code> and resumes later. They're useful for lazy
+      sequences. The version I'd actually use on a backend is an async generator, for example to page
+      through large results with <code>for await</code> without loading everything into memory."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">Explain currying in JavaScript.</p>
-    <p>Currying turns a function that takes several arguments into a chain of functions that each take one.</p>
-    <p>The point is that you can fix some arguments now and supply the rest later.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Currying turns a function with several arguments into a chain of functions that each take one
+      argument.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Instead of <code>f(a, b)</code> you write <code>f(a)(b)</code>. The benefit is that you can fix the
+      first argument now and reuse the result many times, like setting the tax rate once and then applying
+      it to many prices. It works because of closures.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li><code>f(a, b, c)</code> becomes <code>f(a)(b)(c)</code>.</li>
+        <li>Built on closures.</li>
+        <li>Related idea: partial application (fix some arguments, e.g. with <code>bind</code>).</li>
+        <li>Real use: middleware factories, preconfigured loggers and validators.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>A GST calculator:</p>
 <pre><code>const withTax = (rate) =&gt; (price) =&gt; price * (1 + rate);
-
-const withGST = withTax(0.18);   <span class="c">// the rate is now fixed</span>
+const withGST = withTax(0.18);   <span class="c">// rate fixed</span>
 withGST(100);                    <span class="c">// 118</span>
-withGST(250);                    <span class="c">// 295</span></code></pre>
-    <p>It is useful for building ready-made versions of a general function &mdash; a logger with the level
-    already set, or a validator with the rule already chosen.</p>
+withGST(250);                    <span class="c">// 295</span></code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Currying vs partial application?</b> Currying always makes one-argument steps; partial
+        application fixes any number of arguments at once.</li>
+        <li><b>Any downside?</b> Too much of it hurts readability and stack traces, so use it where it
+        clearly helps.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Currying transforms a function that takes several arguments into a sequence of functions that each
+      take one. It relies on closures to remember earlier arguments. The practical benefit is making
+      specialised versions of a general function, like <code>withTax(0.18)</code> giving me a GST
+      calculator. In Express I use the same pattern for middleware factories like
+      <code>requireRole("admin")</code>."</p></div>
   </div>
 
   <h4>Advanced</h4>
 
   <div class="qa">
     <p class="q">What is the difference between microtasks and macrotasks?</p>
-    <p>They are two queues the event loop takes work from, and one has priority.</p>
-    <p><b>Microtasks</b> are promise callbacks, <code>queueMicrotask</code>, and
-    <code>process.nextTick</code> in Node.</p>
-    <p><b>Macrotasks</b> are <code>setTimeout</code>, <code>setInterval</code>, I/O and UI events.</p>
-    <p>The rule: after each macrotask, the event loop empties the <b>entire</b> microtask queue before taking
-    the next macrotask. That is why a resolved promise always runs before a <code>setTimeout(fn, 0)</code>.</p>
-    <p class="fu">It also means an endless chain of promises can freeze the page, because the loop never gets
-    back to the other queue.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>They are two queues; after each macrotask, the event loop empties the whole microtask queue before
+      taking the next macrotask.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Think of microtasks as VIP customers. After every normal customer (macrotask), all waiting VIPs are
+      served first, including any new VIPs that arrive meanwhile. That is why a resolved promise always runs
+      before <code>setTimeout(fn, 0)</code>.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Microtasks: promise callbacks, <code>await</code> continuations, <code>queueMicrotask</code>,
+        <code>MutationObserver</code>.</li>
+        <li>Macrotasks: <code>setTimeout</code>, <code>setInterval</code>, I/O, UI events, <code>setImmediate</code>.</li>
+        <li>In Node, <code>process.nextTick</code> runs even before promise microtasks.</li>
+        <li>An endless microtask chain starves timers and rendering.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Predict the order:</p>
+<pre><code>setTimeout(() =&gt; console.log("macro"), 0);
+queueMicrotask(() =&gt; console.log("micro 1"));
+Promise.resolve().then(() =&gt; console.log("micro 2"));
+<span class="c">// micro 1, micro 2, macro</span></code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>When does the browser repaint?</b> Between macrotasks, after microtasks finish, so a long
+        microtask chain delays painting.</li>
+        <li><b>Is code after <code>await</code> a microtask?</b> Yes, it resumes as a microtask when the
+        awaited promise settles.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"The event loop has two kinds of queues. Macrotasks are things like timers, I/O and UI events.
+      Microtasks are promise callbacks, code after <code>await</code> and <code>queueMicrotask</code>. After
+      each macrotask, the loop drains the entire microtask queue before moving on, so promises always run
+      before a zero-delay timer. The flip side is that an endless chain of microtasks can starve timers
+      and even freeze the page."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">Explain <code>WeakMap</code> and <code>WeakSet</code> and their use cases.</p>
-    <p>They work like <code>Map</code> and <code>Set</code>, with two differences: the keys must be objects,
-    and they are held <b>weakly</b>.</p>
-    <p>Weakly means that if nothing else in the program uses that object any more, it can be cleaned up and
-    the entry disappears by itself.</p>
-    <p>Because of that you cannot loop over them or ask for their size.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>They are like Map and Set, but they hold their object keys weakly, so an entry disappears when
+      nothing else uses that object.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>A normal Map keeps its keys alive forever, even after the rest of the app has forgotten them: a memory
+      leak. A WeakMap doesn't stop the garbage collector. When the key object is gone, the entry goes with
+      it. Because entries can vanish at any time, you cannot loop over them or ask for the size.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Keys must be objects (or non-registered symbols), not strings or numbers.</li>
+        <li>No <code>size</code>, no iteration, no <code>clear()</code>.</li>
+        <li>Uses: caching per object, private data, marking objects as "seen".</li>
+        <li>Related: <code>WeakRef</code> and <code>FinalizationRegistry</code>.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>A cache that cleans itself:</p>
 <pre><code>const cache = new WeakMap();
-
 function getData(el) {
   if (!cache.has(el)) cache.set(el, expensive(el));
-  return cache.get(el);     <span class="c">// when el is removed from the page, this entry goes too</span>
-}</code></pre>
-    <p>Use them to attach data to an object without causing a memory leak &mdash; caching per DOM element, or
-    keeping private data for an object.</p>
+  return cache.get(el);   <span class="c">// entry goes when el is garbage collected</span>
+}</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Why can't you iterate a WeakMap?</b> The result would depend on when garbage collection ran,
+        which is unpredictable.</li>
+        <li><b>Would you use one for a request cache keyed by user ID?</b> No, IDs are strings. Use a Map with
+        a size limit (LRU) or Redis.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"WeakMap and WeakSet are like Map and Set, except their keys must be objects and are held weakly.
+      If nothing else references a key object, the garbage collector can remove it and the entry disappears.
+      That's why they can't be iterated and have no size. I'd use a WeakMap to attach cached or private data
+      to objects, like DOM elements, without creating a memory leak."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">What are Symbols and when would you use them?</p>
-    <p>A Symbol is a value that is guaranteed to be unique. Two symbols with the same description are still
-    different.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>A Symbol is a primitive value that is always unique, used for property keys that can never clash and
+      for built-in hooks like <code>Symbol.iterator</code>.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Two symbols are never equal, even with the same description. So if you add a symbol key to an
+      object, no other code can overwrite it by accident. Symbol keys are also hidden from normal loops and
+      <code>JSON.stringify</code>. Built-in "well-known" symbols let you change how the language treats your
+      object.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li><code>Symbol("id") !== Symbol("id")</code>.</li>
+        <li><code>Symbol.for("key")</code> gives a shared, global symbol.</li>
+        <li>Hidden from <code>Object.keys</code>, <code>for...in</code> and JSON.</li>
+        <li>Well-known: <code>Symbol.iterator</code>, <code>Symbol.asyncIterator</code>, <code>Symbol.toPrimitive</code>.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>A hidden key:</p>
 <pre><code>const id = Symbol("id");
 const user = { [id]: 123, name: "Ali" };
-
-Object.keys(user);   <span class="c">// ["name"] — symbol keys stay out of normal loops</span></code></pre>
-    <p>Two real uses. A property key that can never clash with someone else's code. And the built-in symbols
-    that change how the language treats your object &mdash; for example <code>Symbol.iterator</code> makes it
-    work with <code>for...of</code>.</p>
+Object.keys(user);     <span class="c">// ["name"]</span>
+JSON.stringify(user);  <span class="c">// '{"name":"Ali"}'</span></code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Are symbol properties private?</b> No. <code>Object.getOwnPropertySymbols</code> finds them. For
+        real privacy use <code>#private</code> class fields.</li>
+        <li><b>Where have you seen symbols in libraries?</b> React marks its elements with a symbol
+        (<code>$$typeof</code>) so plain JSON can't pretend to be an element.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"A Symbol is a unique primitive, two symbols are never equal even with the same description. I'd use
+      one as a property key that can't clash with other code, since symbol keys are skipped by
+      <code>Object.keys</code> and JSON. The bigger use is the well-known symbols, for example implementing
+      <code>Symbol.iterator</code> makes my object work with <code>for...of</code> and spread. They aren't
+      truly private though; for that I use <code>#</code> class fields."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">Explain the <code>Proxy</code> object and its practical applications.</p>
-    <p>A Proxy wraps an object and lets you intercept what happens to it &mdash; reading a property, setting
-    one, deleting one. The functions that intercept are called traps.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>A Proxy wraps an object and lets you intercept operations on it, such as reading, writing or
+      deleting a property, through functions called traps.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>It is like a security guard in front of the object. Every time code touches the object, the guard
+      runs first and can check, log, change or block the action. The <code>Reflect</code> object gives you
+      the normal default behaviour to fall back on.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li><code>new Proxy(target, handler)</code>; common traps: <code>get</code>, <code>set</code>,
+        <code>has</code>, <code>deleteProperty</code>.</li>
+        <li>Use <code>Reflect.get</code>/<code>Reflect.set</code> inside traps for default behaviour.</li>
+        <li>Uses: validation, logging, default values, reactivity (Vue 3), Immer drafts.</li>
+        <li>Adds overhead, so avoid it in very hot code paths.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Validation on write:</p>
 <pre><code>const user = new Proxy({}, {
   set(target, key, value) {
     if (key === "age" &amp;&amp; value &lt; 0) throw new Error("Invalid age");
-    target[key] = value;
-    return true;
+    return Reflect.set(target, key, value);
   },
 });
-
-user.age = -5;   <span class="c">// throws</span></code></pre>
-    <p>Practical uses: validation, logging, default values, and reactivity &mdash; Vue 3 uses Proxies to
-    notice when your data changes and update the screen.</p>
+user.age = -5;   <span class="c">// throws</span></code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>How does Immer use it?</b> It gives you a Proxy "draft" that records your changes, then builds a
+        new immutable object from them.</li>
+        <li><b>Can you detect a Proxy?</b> Not reliably; it is designed to look like the real object.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"A Proxy wraps an object and lets me intercept operations like get, set and delete through trap
+      functions, usually falling back to <code>Reflect</code> for the default behaviour. Practical uses are
+      validation, logging, default values and change tracking. Libraries rely on it heavily: Vue 3's
+      reactivity and Immer, which Redux Toolkit uses, are both built on Proxies. I'd keep it out of
+      performance-critical loops because each trap adds overhead."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">What is memory management in JavaScript and how does garbage collection work?</p>
-    <p>JavaScript manages memory for you. It gives memory when you create values, and frees it when those
-    values can no longer be reached.</p>
-    <p>"Reachable" is the key word. Starting from things like global variables and the current function calls,
-    the engine marks everything it can still get to. Anything it cannot reach is freed.</p>
-    <p>So memory leaks are things you accidentally keep reachable:</p>
-    <ul>
-      <li>Event listeners and <code>setInterval</code> you never removed.</li>
-      <li>A cache or global array that only ever grows.</li>
-      <li>A closure holding on to something large.</li>
-      <li>References to DOM elements that were removed from the page.</li>
-    </ul>
-    <p class="fu">In React this is exactly why an effect returns a cleanup function &mdash; to remove the
-    listener or timer it created.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>JavaScript allocates memory automatically and a garbage collector frees anything that can no longer
+      be reached from the roots.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>The engine starts from roots, like global variables and the functions currently running, and marks
+      everything it can reach. Whatever is not marked is freed. This is called mark-and-sweep. So a memory
+      leak is something you keep reachable by accident, even though you no longer need it.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Algorithm: mark-and-sweep based on reachability.</li>
+        <li>V8 uses generations: a young area cleaned often and an old area cleaned less often.</li>
+        <li>Common leaks: listeners and intervals not removed, caches that only grow, closures holding big
+        data, references to removed DOM nodes.</li>
+        <li>Find leaks with heap snapshots in Chrome DevTools.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>A React effect that cleans up after itself:</p>
+<pre><code>useEffect(() =&gt; {
+  const id = setInterval(poll, 5000);
+  window.addEventListener("resize", onResize);
+  return () =&gt; {                          <span class="c">// cleanup prevents leaks</span>
+    clearInterval(id);
+    window.removeEventListener("resize", onResize);
+  };
+}, []);</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Do circular references leak?</b> No. Mark-and-sweep frees a cycle if nothing reachable points
+        to it.</li>
+        <li><b>How do you find a leak?</b> Take heap snapshots before and after an action, compare them, and
+        look at what keeps growing and who holds it.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"JavaScript manages memory for me. It allocates when I create values, and the garbage collector frees
+      anything that isn't reachable from the roots, using mark-and-sweep. V8 also splits memory into a young
+      and an old generation, since most objects die young. So leaks come from things I accidentally keep
+      reachable: listeners or intervals I never removed, ever-growing caches or big data held in closures.
+      In React that's exactly why effects return a cleanup function, and to find a leak I compare heap
+      snapshots."</p></div>
   </div>
