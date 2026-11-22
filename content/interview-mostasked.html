@@ -1,0 +1,2447 @@
+  <p class="lede">The questions that come up again and again in real full-stack interviews: your project,
+  system design, architecture and backend, and React and JavaScript. Collected from interview write-ups
+  and question lists for MERN developers with 2 to 5 years of experience. If you only have time for one
+  section, use this one.</p>
+
+  <div class="warnbox">
+    <span class="lab">How to use this page</span>
+    <p><b>Every question has six parts:</b> one-line answer, simple explanation, remember, practice
+    example, senior follow-ups, professional answer.</p>
+    <p><b>Read only two of them first:</b> the <b>one-line answer</b> and the <b>professional answer</b>.
+    Say both out loud in your own words. Open the other four only when an answer doesn't make sense.</p>
+    <p><b>Order:</b> Part 1 (your project) first, because every interview starts there. Then Part 2
+    (system design), Part 3 (architecture and backend) and Part 4 (React and JavaScript). About 5 questions
+    a day is enough.</p>
+    <p><b>Interview tomorrow?</b> Read Part 1 and the one-line answers of Part 2.</p>
+  </div>
+
+  <h3>Part 1. Project questions (the most asked of all)</h3>
+
+  <p>Interviewers spend most of the time on your own project. They are testing one thing: did you really
+  build it, and do you understand why it works the way it does.</p>
+
+  <div class="qa">
+    <p class="q">Walk me through the architecture of your main project.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Workzaa is a React app, a Node and Express API and MongoDB, with files on Cloudflare R2, running in
+      Docker on one AWS EC2 server.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Don't just list boxes. Follow one action through the system, like a brand clicking Approve. That
+      shows you know how the parts talk to each other, not only their names.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>One React app with four areas: public marketplace, brand workspace, creator workspace, admin
+        console.</li>
+        <li>Backend layers: route, middleware, controller, service, model. Business rules live in the
+        service.</li>
+        <li>The same service rule runs for the Approve button and the 7-day auto-approve job.</li>
+        <li>Three Docker containers on one EC2 server, behind a Cloudflare Tunnel; GitHub Actions deploys
+        merges to main.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Draw four boxes on paper (React, API, MongoDB, R2). Then trace "brand clicks Approve" with your
+      finger: React sends the request with the token, the API checks token and ownership, the service checks
+      the order is "submitted", takes commission, pays the creator's wallet and writes a ledger line.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>What is the single point of failure?</b> The one EC2 server. More instances behind a load
+        balancer is on the production checklist.</li>
+        <li><b>Why keep the rule in the service?</b> So the button, the scheduled job and the admin console
+        all run the exact same rule.</li>
+        <li><b>What is a Cloudflare Tunnel?</b> The server connects out to Cloudflare, so no inbound ports are
+        open to the internet.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Workzaa has three main parts: a React and TypeScript app, a Node and Express API, and MongoDB, with
+      files on Cloudflare R2. Take a brand clicking Approve. React sends the request with the login token,
+      the API checks the token and that this brand owns the order, and then the rule runs in the service
+      layer: the order must be submitted, we take commission, and the rest goes to the creator's wallet with
+      a ledger line. Because the rule is in the service, the 7-day auto-approve job uses the same code. It
+      all runs as three Docker containers on one EC2 server behind a Cloudflare Tunnel, and GitHub Actions
+      deploys every merge to main."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">Why did you choose this tech stack?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Each piece fit the job: React with Vite for a logged-in app, Express because it is small and
+      familiar, and MongoDB because most data is shaped like documents.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Give a reason for each choice and also its cost. That is what makes it sound senior. The honest
+      cost here is that the money side would suit SQL better, and you should say so before they do.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Vite: fast dev server; Create React App is deprecated; Next.js adds little behind a login.</li>
+        <li>Express: small, you knew it well; structure added with layers.</li>
+        <li>MongoDB: a creator profile (packages, add-ons, portfolio, stats) is one read, not five or six
+        joins.</li>
+        <li>Trade-off: orders, ledger and wallet would fit PostgreSQL better.</li>
+        <li>TanStack Query for server data, so no Redux.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Practise the pattern "I chose X because Y, it costs Z" for three items: Vite, Express, MongoDB. One
+      breath each.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>How did you make MongoDB safe for money?</b> Conditional updates that check state in the same
+        operation, a ledger with balance before and after, and invariant tests.</li>
+        <li><b>When would you pick NestJS?</b> A bigger team or app, where enforced structure and dependency
+        injection help.</li>
+        <li><b>Where would Next.js help?</b> The public marketplace pages, for SEO and a faster first
+        load.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Almost the whole app sits behind a login, so I used React with Vite instead of Next.js; server
+      rendering mainly helps public pages, and Create React App is deprecated. Express because it's small and
+      I knew it well, and I added structure myself with layers. MongoDB because most data is shaped like a
+      document; a creator profile is one read instead of five or six joins. To be fair, the money side would
+      suit SQL better, so I made it safe with conditional updates and a ledger, and starting again I'd put
+      the money in PostgreSQL."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">What exactly did you build yourself, and what did the team build?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>I worked across the React and Node stack, and I owned the money side and the
+      deployment.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>This question checks if you are taking credit for other people's work. A clear, honest split is
+      more believable than "I built everything". Name what was yours, and say plainly what was not.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Yours: escrow and wallet logic, Razorpay webhooks, Docker, AWS and CI/CD setup.</li>
+        <li>Also yours: the Supabase to own-JWT login migration, and moving uploads to R2.</li>
+        <li>You also built features across the React app.</li>
+        <li>Give your real team size and who reviewed your code. Check this matches your real
+        experience.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Fill in the blanks on paper now: "We were [N] developers. My code was reviewed by [who]. I owned
+      [payments, deployment]. [Name] built [their parts]."</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Who made the architecture decisions?</b> Say honestly who decided, and what you suggested.</li>
+        <li><b>If I open the webhook code, could you explain every line?</b> Yes for the parts you owned: raw
+        body, signature check, event ID dedupe, state check, fast 200.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"I worked across the stack, React and Node, but the parts I owned end to end were the money side and
+      the deployment. That means the escrow and wallet logic, the Razorpay webhooks, and the Docker, AWS and
+      GitHub Actions setup. I also did the login migration from Supabase to our own JWT, and moved file
+      uploads to Cloudflare R2. We were [N] developers, and my code was reviewed by [who]."</p></div>
+    <p class="fu"><b>Fill in the brackets with your real numbers before the interview.</b> Never guess a team
+    size in the room.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What was the hardest problem or bug you solved in this project?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>The wallet race: two requests at the same moment could both spend the same balance, so I moved
+      the balance check into the database update.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>You and a friend share an account with &#8377;1,000 and both withdraw &#8377;1,000 at two ATMs in
+      the same second. Both see enough money, both get cash. That was the bug. The fix lets the database
+      decide, so only one withdrawal can win.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Bug: read balance, check, write, in three separate steps.</li>
+        <li>Fix: one conditional update, "subtract only if balance is at least the amount".</li>
+        <li>Zero records changed means "not enough balance".</li>
+        <li>Ledger line on every change; tests check balance never goes negative.</li>
+        <li>Backup story: the Supabase login migration without logging anyone out.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>const res = await Wallet.updateOne(
+  { userId, balance: { $gte: amount } },
+  { $inc: { balance: -amount } }
+)
+if (res.modifiedCount === 0) throw new Error('Not enough balance')</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Why not a transaction?</b> For one document a conditional update is simpler and faster. Use a
+        transaction when several documents must change together; in MongoDB that needs a replica set.</li>
+        <li><b>How did you test it?</b> Fire two withdrawals together with Promise.allSettled and check
+        exactly one succeeds.</li>
+        <li><b>Why not a lock in Node?</b> It only works inside one process; with two servers it fails. The
+        database is the shared place.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"The hardest one was a race condition in the wallet. The code read the balance, checked it, then
+      wrote the new balance, in three steps, so two requests at the same moment both passed the check and
+      both spent the money. I moved the check into the update itself: subtract only if the balance is at
+      least the amount. The database does that as one operation, so only one request can win, and if zero
+      records changed it means not enough balance. Every change also writes a ledger line, and a test fires
+      two withdrawals at once and checks exactly one succeeds. The lesson: when two requests can touch the
+      same data, let the database decide."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do payments work in your project, from the click to the money moving?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>The brand pays through Razorpay, we hold it in escrow, and on approval we take commission and move
+      the rest to the creator's wallet.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>The money does not go to the creator straight away. We record it as "held": money we owe, not money
+      we earned. The browser showing "success" is not proof; only Razorpay's signed webhook marks the order
+      paid. At every step the order status and a ledger line are saved together.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Server creates the Razorpay order with the price from the database, never from the browser.</li>
+        <li>Callback: shows the page. Webhook: the source of truth.</li>
+        <li>Flow: pay, held, submit, approve (or 7 days of silence), commission off, creator wallet.</li>
+        <li>Commission 10% from each side; rate is config and saved on the order. Money in integer
+        paise.</li>
+        <li>Rejection becomes a dispute: admin can refund, release or split. Bank payouts not built yet.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>&#8377;10,000 deal: brand pays &#8377;11,000 (10% on top), creator receives &#8377;9,000 (10%
+      taken), Workzaa earns &#8377;2,000. Check this matches your real fee rules, then practise the sum out
+      loud.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>What if the webhook never arrives?</b> The order stays pending, and a job asks Razorpay's API
+        for the status. Never mark it paid because the browser said so.</li>
+        <li><b>What if the amount doesn't match?</b> Nothing is credited; the payment is flagged for an admin
+        to review.</li>
+        <li><b>Is the held money revenue?</b> No, it's a liability until approval.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"When the brand clicks Pay, our server creates a Razorpay order using the price from the database.
+      The brand pays, and two things come back: the browser returns to our success page, and Razorpay calls
+      our webhook. We only trust the webhook, which is signed. The money is recorded as held, a liability, not
+      revenue. The creator submits the work, the brand approves it, or it auto-approves after seven days, and
+      then we take 10% from each side and move the rest to the creator's wallet. Every step writes the order
+      state and a ledger line together, so money never moves without a recorded reason. Payouts to the bank
+      are the next phase."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">How did you stop double payments or race conditions?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Let the database decide: a unique index on the webhook event ID, and updates that only work if the
+      record is still in the expected state.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Razorpay can send the same event more than once, and two requests can arrive at the same moment.
+      Checking in code first ("have I seen this?") is not enough, because both requests can pass the check.
+      A unique index or a conditional update means only one can win.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Webhook: verify signature, save the event ID with a unique index, a duplicate fails and does
+        nothing.</li>
+        <li>Order update: only if still "pending", checked inside the same update.</li>
+        <li>Wallet: subtract only if balance is at least the amount.</li>
+        <li>Auto-approve job: must run on one instance or take a lock when there are several servers.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Razorpay sends the same "payment.captured" event twice. The first insert of the event ID works; the
+      second hits the unique index and does nothing. The order is paid once.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Why not "check if seen" first?</b> Two copies arriving together can both pass the check; the
+        unique index lets only one insert win.</li>
+        <li><b>What about a user double-clicking Pay?</b> The order state check stops a second move; an
+        idempotency key per checkout is the general fix. Check this matches your real code.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"The rule I follow is: don't check in code and then write, let the database decide. For the webhook,
+      I verify the signature, then insert the event ID into a collection with a unique index, so if Razorpay
+      retries, the duplicate fails to insert and nothing happens. The order is only updated if it's still
+      pending, and that condition is part of the update itself. The wallet uses the same idea: subtract only
+      if the balance is enough. And I test it by firing two requests at once and checking exactly one
+      succeeds."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">How did you handle login, authentication and roles?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>bcrypt for passwords, a 30-minute access token in memory, a 30-day refresh token in an httpOnly
+      cookie, and middleware that checks token, role and ownership.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>The access token is like a day pass, shown on every request. The refresh token is the membership
+      card used to get a new pass, and it's stored on the server so we can cancel it. Roles say what kind of
+      user you are; the ownership check makes sure the record is really yours.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Access token 30 minutes, in memory. Refresh token 30 days, httpOnly cookie, stored on the
+        server.</li>
+        <li>Rotation: each refresh gives a new token; reuse of an old one revokes the whole family.</li>
+        <li>Roles: brand, creator, admin.</li>
+        <li>401 = not logged in, 403 = not allowed. Ownership check stops IDOR.</li>
+        <li>You migrated login from Supabase to your own JWT without logging anyone out.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>const order = await Order.findOne({ _id: id, brandId: req.user.id })
+if (!order) throw new NotFoundError()   // not yours looks the same as missing</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Why not localStorage?</b> Any script on the page can read it, so one XSS bug leaks the
+        token.</li>
+        <li><b>Five requests get 401 at once?</b> Only the first refreshes; the others wait on the same
+        promise, or rotation would log the user out.</li>
+        <li><b>Is hiding admin buttons enough?</b> No, that is cosmetic; the server enforces every
+        permission.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Passwords are hashed with bcrypt. On login the server gives two tokens: a 30-minute access token
+      kept in memory and sent on every request, and a 30-day refresh token in an httpOnly cookie, stored on
+      the server so we can revoke it. Refresh tokens rotate, and if an old one is reused we revoke the whole
+      family. On every protected route, middleware checks the token, then the role, brand, creator or admin,
+      then ownership, so one user can't open another user's order by changing an ID. I also moved login from
+      Supabase to our own JWT without logging anyone out."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">How did you handle file uploads?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>The browser uploads straight to Cloudflare R2 with a short-lived presigned URL, and we store only
+      the key.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Files used to be turned into base64 text and saved in MongoDB, which made them about a third bigger
+      and filled the database with bytes. Now the API hands out a one-time upload link, and the file goes
+      directly to storage without passing through our server.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Before: base64 in MongoDB, about 33% bigger.</li>
+        <li>Now: presigned URL, direct upload to R2.</li>
+        <li>Database stores only the key.</li>
+        <li>Server memory stays flat, whatever the file size.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>A creator uploads a 50 MB video: React asks <code>POST /uploads</code> for a presigned URL &rarr;
+      browser <code>PUT</code>s the file to R2 &rarr; browser tells the API "done, key = abc" &rarr; API saves
+      the key on the order.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>How do you stop huge or wrong files?</b> Set type and size limits when creating the presigned
+        URL, keep it short-lived, and check after upload.</li>
+        <li><b>Private files?</b> Serve them with short-lived signed download URLs.</li>
+        <li><b>Abandoned uploads?</b> A cleanup job deletes files that were never confirmed.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"At first files were base64-encoded into MongoDB, which made them about a third bigger and put bytes
+      in the database that had no reason to be there. I changed it so the browser asks the API for a
+      short-lived presigned URL, uploads directly to Cloudflare R2, then confirms the key, which is all we
+      store. The file never passes through Node, so memory stays flat whether it's 1 MB or 100 MB."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">How did you deploy it, and what does your CI/CD pipeline do?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Three Docker containers on one EC2 server behind a Cloudflare Tunnel; GitHub Actions tests, builds
+      and deploys every merge to main.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Docker Compose describes all the containers in one file. The server opens no inbound ports; the
+      tunnel connects out to Cloudflare and traffic comes back through it. Releasing means merging a pull
+      request, not someone typing commands on the server.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>3 containers, Docker Compose, one EC2 instance.</li>
+        <li>Cloudflare Tunnel: no inbound ports.</li>
+        <li>On push: typecheck, tests, build. On merge to main: deploy over SSH.</li>
+        <li>Secrets in the environment, checked with a Zod schema at startup.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>You merge a PR at 4 pm. GitHub Actions runs typecheck and tests, builds, and deploys over SSH. Nobody
+      logs into the server by hand.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>How do you roll back?</b> Redeploy the previous image tag or revert the commit. Say what your
+        setup really does.</li>
+        <li><b>Zero downtime?</b> Start the new container, health-check it, then switch traffic; with more
+        servers, a rolling deploy.</li>
+        <li><b>How do you stop builds overlapping?</b> A GitHub Actions <code>concurrency</code> group, or
+        build images in CI instead of on the server.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"It runs as three Docker containers on one EC2 server, described in Docker Compose, with no inbound
+      ports open; traffic comes in through a Cloudflare Tunnel that connects outward. GitHub Actions runs
+      typecheck, tests and the build on every push, and deploys from main over SSH, so releasing is just
+      merging a pull request. Environment variables are checked against a schema at startup, so a bad
+      deploy fails fast and clearly."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">How would you scale this project to 10 times more users?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Fix things in the order they break: listing reads, the single server, in-memory rate limits,
+      then polling.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Don't just say "scale horizontally". Give an ordered list for your own system. Anything kept in one
+      server's memory stops working once there are several servers, so it must move to a shared place like
+      Redis.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>1. Marketplace listing reads. Fix: indexes, return only needed fields, Redis cache, CDN.</li>
+        <li>2. One EC2 server. Fix: more instances behind a load balancer (the API is stateless).</li>
+        <li>3. Rate-limit counters in memory. Fix: Redis.</li>
+        <li>4. Polling. Fix: longer intervals or push updates (Socket.IO with the Redis adapter).</li>
+        <li>Auto-approve job: one instance only, or a lock.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>With two servers and an in-memory limit of five, a user can hit server A five times and server B
+      five times, so ten get through. Redis keeps one shared count.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>How would you find the real bottleneck?</b> Load test with k6 and watch slow query logs and
+        server metrics.</li>
+        <li><b>Read replicas?</b> Yes for listing reads, accepting slightly stale data.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"I'd go in the order things break. First the database reads on the marketplace listing pages, which
+      I'd fix with the right indexes, returning only needed fields, and caching in Redis. Then the single
+      server: the API is stateless, so more instances behind a load balancer. Once there are several
+      servers, the in-memory rate-limit counters move to Redis and the auto-approve job must run on one
+      instance or take a lock. Then polling. Before changing anything, I'd load test to confirm that
+      order."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">How did you test it and make sure nothing broke?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Money rules tested as invariants, integration tests on the main flows, CI on every push, and
+      frontend tests are the honest gap.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>An invariant is a rule that must always be true, whatever happens: money in equals money out, a
+      balance is never negative. Testing rules catches more than testing one example. Naming your gap
+      sounds more senior than claiming full coverage.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Invariants: money in = money out, balance never negative, commission + payout = total.</li>
+        <li>Integration tests on a test database: login, checkout, approve, refund.</li>
+        <li>Race test: two withdrawals at once, exactly one succeeds.</li>
+        <li>GitHub Actions runs typecheck and tests on every push.</li>
+        <li>Gap: few frontend tests; add end-to-end tests for login and checkout first.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>const results = await Promise.allSettled([withdraw(user, 1000), withdraw(user, 1000)])
+expect(results.filter(r =&gt; r.status === 'fulfilled')).toHaveLength(1)
+expect((await getWallet(user)).balance).toBeGreaterThanOrEqual(0)</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>How do you mock Razorpay?</b> A fake provider behind the payment interface, plus signed test
+        webhooks.</li>
+        <li><b>Why a real test database?</b> Mocks can't catch real query or unique index behaviour.</li>
+        <li><b>Which end-to-end tool?</b> Playwright.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"The money rules have the most tests, because that's where a bug costs real money, and they're
+      written as invariants: money in equals money out, a balance never goes negative, commission plus
+      payout equals the total. Integration tests send real requests to a test database for login, checkout,
+      approve and refund, and there's a test that fires two withdrawals at once. GitHub Actions runs all of
+      it on every push. The gap I'd name myself is the frontend; the first thing I'd add is end-to-end tests
+      for login and checkout."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">Tell me about a production issue you handled. What did you do?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>The server ran out of memory because two builds ran at once; I added swap and resized the
+      instance, then made the pipeline stop builds overlapping.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>A good incident answer has four beats: what broke, how you found it, the quick fix to get running
+      again, and the permanent fix so it can't happen again. Keep it short and calm.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Cause: two builds at once, out of memory, outage.</li>
+        <li>Found from the memory graph and the process list.</li>
+        <li>Quick fix: swap and a properly sized instance.</li>
+        <li>Permanent fix: builds can't overlap.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Tell it in four sentences, one per beat, in under 40 seconds. Time yourself once.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>How would you catch it sooner?</b> Memory alerts and uptime checks.</li>
+        <li><b>How exactly did you stop overlapping builds?</b> For example a GitHub Actions
+        <code>concurrency</code> group. Check this matches your real fix.</li>
+        <li><b>Better long-term?</b> Build images in CI, not on the server, so the server only runs
+        them.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"We had an outage when the server ran out of memory. I checked the memory graph and the process
+      list and saw two builds running at the same time. The quick fix was adding swap and moving to a
+      properly sized instance, which got us back up. The permanent fix was changing the pipeline so builds
+      can't overlap. Next I'd add memory alerts and uptime checks, so we hear about a problem before users
+      do."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">What would you do differently if you built it again today?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Money in SQL with a proper double-entry ledger, integer paise from day one, a queue for slow work,
+      and frontend tests early.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>This shows you learn from your own work. Double-entry means every movement is written twice, a debit
+      and a credit, so the books always balance. A queue lets slow jobs run in the background and retry.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Money (orders, ledger, wallet) in PostgreSQL; catalogue can stay in MongoDB.</li>
+        <li>Double-entry ledger instead of one ledger line per change.</li>
+        <li>Integer paise from day one (it started as decimals and you migrated it).</li>
+        <li>Queue for emails and webhook retries (for example BullMQ).</li>
+        <li>Generate API types from OpenAPI, so two repos don't drift.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Approving a &#8377;1,000 order in double-entry: debit "escrow held" 1,000, credit "creator wallet"
+      and "commission" for the same total.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Why not change it now?</b> It works and is tested; I'd change it when money volume grows.</li>
+        <li><b>Which queue?</b> BullMQ on Redis is the simple choice for Node.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Three things. I'd put the money side in PostgreSQL with a proper double-entry ledger, because a
+      balance, a ledger entry and an order status change together, and that's what SQL is built for. I'd
+      store money as integer paise from day one; it started as decimals and I had to migrate it. And I'd add
+      a queue for slow work like emails and webhook retries, plus end-to-end frontend tests from the
+      start."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">Tell me about your AI project. How does the AI part work?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>ClinicPulse is a WhatsApp AI agent for dermatology clinics; the AI only works out what the
+      patient wants, and code does the real work.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>The AI is a router. It reads each message and picks a label like "booking" or "FAQ". Then a normal
+      workflow collects the missing details, and the Node API saves the booking. AI models can make things
+      up, so the model never decides dates, doctors or saves anything.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>WhatsApp &rarr; Twilio &rarr; n8n webhook &rarr; intent router (Gemini 2.5 Flash via
+        OpenRouter).</li>
+        <li>Intents: booking, cancellation, reschedule, FAQ, brochure.</li>
+        <li>Sub-workflow asks and validates, then calls your Node API: MongoDB, Google Calendar, admin
+        email.</li>
+        <li>Multi-tenant (clinic ID on every query), English and Hindi, Chatwoot for staff takeover.</li>
+        <li>Built mostly by you, with support from one backend developer. Call it a project, not a job.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>A patient messages at 11 pm: "Can I book for tomorrow?" The router labels it "booking", the flow
+      asks for the time and doctor, the API saves it and creates a Calendar event, and the patient gets a
+      confirmation. Trace it in under 40 seconds.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>What if the AI picks the wrong intent?</b> Worst case is one extra message; the flow corrects
+        course, and a human can take over in Chatwoot.</li>
+        <li><b>Why Gemini Flash?</b> It runs on every message, so speed and cost matter, and it handles Hindi
+        well. OpenRouter makes switching models a config change.</li>
+        <li><b>Is there a voice version?</b> Yes, a separate Python service with Pipecat, Sarvam for speech,
+        Gemini for replies, calling the same API.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"ClinicPulse is a WhatsApp AI agent for dermatology clinics. It handles bookings, cancellations,
+      rescheduling, reminders and FAQs, 24/7, in English and Hindi. A message comes in through Twilio to an
+      n8n webhook, and the AI part is an intent router: Gemini 2.5 Flash through OpenRouter labels it as
+      booking, cancellation, reschedule, FAQ or brochure. The matching sub-workflow asks for missing details
+      and calls my Node API, which saves to MongoDB and creates a Google Calendar event. The key design
+      choice is that the AI only decides intent; dates are validated in code and only the API can save a
+      booking, so a model mistake can't create a bad booking."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you explain your project to a non-technical person in one minute?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Workzaa is a safe middle person: brands pay us first, creators do the work, and we release the
+      money only when the brand is happy.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>No technical words at all. Use a picture everyone knows, like buying a used phone from a stranger
+      through a trusted middle person. This question tests whether you can talk to clients and managers,
+      not only to developers.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Problem: brand fears paying for nothing, creator fears working for free.</li>
+        <li>Solution: we hold the money (escrow).</li>
+        <li>Brand silent for 7 days: creator is paid automatically.</li>
+        <li>Disagreement: an admin decides.</li>
+        <li>Say honestly it is not live with real users yet, if asked.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>A shoe brand wants three Instagram reels and pays &#8377;30,000. Workzaa holds it. The creator
+      uploads the reels, the brand clicks Approve, Workzaa keeps its fee and the rest goes to the creator.
+      Say this to a friend or family member and see if they understand.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>How does the platform make money?</b> A commission from each side when the work is
+        approved.</li>
+        <li><b>What did you do on it?</b> "I built the part that handles the money safely, and the setup
+        that puts the website online."</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Workzaa is a website where brands hire online creators to make content, like Instagram reels. The
+      problem is trust: the brand is scared of paying and getting nothing, and the creator is scared of
+      working and never getting paid. So we act as a safe middle person. The brand pays us first, we hold the
+      money, the creator does the work, and when the brand approves it, we pass the money to the creator and
+      keep a small fee. If the brand goes silent for a week, the creator is paid anyway. My part was building
+      the money handling and putting the site online."</p></div>
+  </div>
+
+  <h3>Part 2. System design</h3>
+
+  <p>Use the same 5 steps for every design question. <b>1. Requirements:</b> ask what it must do and what it must not do. <b>2. Numbers:</b> how many users, requests per second, how much data. <b>3. High-level boxes:</b> client, load balancer, API servers, database, cache, queue, storage. <b>4. Data model and APIs:</b> the main tables or collections and 3 or 4 endpoints. <b>5. Scaling and trade-offs:</b> what breaks first, how you fix it, and what you gave up.</p>
+
+  <div class="qa">
+    <p class="q">How do you approach a system design question?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>I clarify requirements, estimate the numbers, draw the main boxes, define the data model and APIs, then talk about scaling and trade-offs.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>The interviewer is not looking for one correct answer. They want to see how you think. If you jump straight to "I will use Kafka and microservices", it looks like you are guessing. If you first ask questions and then build the design step by step, it looks like you have built real systems.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Functional requirements: what the system does (send a message, book a slot).</li>
+        <li>Non-functional requirements: speed, availability, consistency, cost.</li>
+        <li>Rough maths: 1 day is about 86,400 seconds, so 1 million requests a day is about 12 per second on average.</li>
+        <li>Start simple (one server, one database), then scale only where the numbers say you must.</li>
+        <li>Always say the trade-off: "I chose X, the cost is Y."</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Say this skeleton out loud for any question:</p>
+      <pre><code>1. "Who uses it, and what are the 3 main actions?"
+2. "How many users per day? Read heavy or write heavy?"
+3. Client -&gt; Load balancer -&gt; API servers -&gt; DB
+                                         \-&gt; Cache, Queue, S3
+4. Collections + 3-4 endpoints
+5. "First bottleneck is the DB, so: index, cache, replicas."</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>What if the interviewer gives no numbers?</b> I state my own assumption, for example "10,000 daily users", and say the design would change if the real number is much bigger.</li>
+        <li><b>How do you manage time in a 45-minute round?</b> About 5 minutes on requirements, 10 on the high-level design, 15 on data model and one deep dive, the rest on scaling and questions.</li>
+        <li><b>What is the CAP theorem in one line?</b> When the network splits, a distributed system must choose between staying consistent and staying available.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"I start by asking questions: who the users are, the three or four main features, and what matters most, like speed or correctness. Then I make a quick estimate of users, requests per second and data size, because that tells me if one server is enough. Next I draw the high-level design: client, load balancer, stateless API servers, the database, and a cache or queue only if I need them. After that I define the main collections and the key APIs. Finally I talk about what breaks first under load, how I would scale it, and the trade-offs I made."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">Design a URL shortener.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Store a short code mapped to the long URL, generate unique codes with a counter encoded in base62, and serve redirects from a cache because reads are far more common than writes.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>A user gives a long link and gets back something like <code>sho.rt/aZ3k9Q</code>. When anyone opens the short link, the server looks up the code and sends a redirect to the long URL. Most traffic is people clicking links, not creating them, so the main job is making lookups very fast.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Base62 = a-z, A-Z, 0-9. 7 characters give 62^7, about 3.5 trillion codes.</li>
+        <li>Read heavy: maybe 100 reads for every 1 write, so put a Redis cache in front of the DB.</li>
+        <li>301 redirect is permanent (browser caches it, fewer hits, worse analytics). 302 is temporary (every click reaches you, good for click counts).</li>
+        <li>Unique index on <code>code</code> so two links can never get the same code.</li>
+        <li>Count clicks through a queue, not inside the redirect request.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>Client -&gt; Load balancer -&gt; Node API (x3) -&gt; MongoDB (urls)
+                              \-&gt; Redis cache (code -&gt; longUrl)
+                              \-&gt; Queue -&gt; click counter worker
+
+POST /api/urls        { longUrl }  -&gt; { code, shortUrl }
+GET  /:code           -&gt; 302 Location: longUrl
+
+urls: { _id, code (unique), longUrl, userId, createdAt, expiresAt, clicks }</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>How do you make codes unique across many servers?</b> Each server takes a block of counter numbers (for example 1,000 at a time from Redis <code>INCRBY</code>) and base62-encodes them. Random codes also work if you retry on a unique-index conflict.</li>
+        <li><b>How do you stop people guessing links?</b> Counter-based codes are guessable, so shuffle or add random characters, and rate limit creation.</li>
+        <li><b>How do you expire links?</b> Store <code>expiresAt</code> and use a MongoDB TTL index, and give the Redis key the same expiry.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"The core is a simple mapping from a short code to a long URL, stored in MongoDB with a unique index on the code. To generate codes I would use a counter and encode it in base62, so 7 characters give trillions of codes with no collisions. Since this system is very read heavy, the redirect endpoint checks Redis first and only goes to the database on a miss. I would return a 302 if the business wants click analytics, and send click events to a queue so the redirect stays fast. To scale, the API servers are stateless behind a load balancer, and the database can add read replicas."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">Design a real-time chat app.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Clients keep a WebSocket connection to Socket.IO servers, messages are saved to the database first and then pushed to the room, and a Redis adapter lets many servers share the same rooms.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Normal HTTP is "ask and get an answer". Chat needs the server to push new messages to you without you asking, so we keep a WebSocket connection open. When you have more than one server, user A may be connected to server 1 and user B to server 2. The Redis adapter passes the message between servers so B still gets it.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Socket.IO rooms: one room per conversation; <code>io.to(roomId).emit(...)</code>.</li>
+        <li>Multiple servers need an adapter (<code>@socket.io/redis-adapter</code> or the Redis Streams adapter) to forward events.</li>
+        <li>Sticky sessions are needed if HTTP long-polling is enabled; with WebSocket only, they are not required (Socket.IO v4 docs).</li>
+        <li>Save the message first, then emit, so nothing is lost if a server dies.</li>
+        <li>Offline users: they fetch missed messages over a REST API when they reconnect, plus a push notification.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>Client (Socket.IO) -&gt; Load balancer -&gt; Socket.IO + Node (x3) -&gt; MongoDB
+                                          \-&gt; Redis adapter (pub/sub between servers)
+
+GET  /api/conversations/:id/messages?before=&lt;msgId&gt;&amp;limit=30
+socket.emit("message:send", { conversationId, text, clientMsgId })
+socket.on("message:new", msg)
+
+messages: { _id, conversationId, senderId, text, createdAt, readBy[] }
+index: { conversationId: 1, createdAt: -1 }</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>How do you avoid duplicate messages on retry?</b> The client sends a <code>clientMsgId</code>, and a unique index on it means a retried send is ignored.</li>
+        <li><b>How do you show online status?</b> Store a Redis key per user with a short expiry and refresh it on a heartbeat. If the key expires, the user is offline.</li>
+        <li><b>How do you load old messages fast?</b> Cursor pagination ("give me 30 before this message id") on the <code>conversationId, createdAt</code> index, not skip and limit.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"I would use Socket.IO, which I have used before, so each client keeps a persistent connection and each conversation is a room. When a user sends a message, the server validates it, saves it to MongoDB, and then emits it to the room, so the database is the source of truth. To run several servers behind a load balancer I would add the Socket.IO Redis adapter, which forwards events between servers, and enable sticky sessions if long-polling is on. Users who are offline get a push notification and load missed messages through a paginated REST API when they come back. For duplicates I would use a client message id with a unique index."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">Design a notification system (email, SMS, push, in-app).</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Services call one notification API, which checks user preferences, puts a job on a queue per channel, and workers send through providers like an email service, an SMS gateway and FCM, with retries and a log.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Sending an email or SMS is slow and sometimes fails, so the main app should not wait for it. The app just says "notify user 42 about booking confirmed" and moves on. A queue holds the job, and background workers do the actual sending and try again if the provider is down.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>One queue per channel, so a slow SMS provider does not block emails.</li>
+        <li>Retries with exponential backoff, and a dead-letter queue for jobs that keep failing.</li>
+        <li>User preferences and opt-outs are checked before sending.</li>
+        <li>In-app notifications are just rows in the DB plus a Socket.IO push if the user is online.</li>
+        <li>Store an idempotency key per notification so a retry does not send the same SMS twice.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>App services -&gt; Notification API -&gt; Queue (email | sms | push)
+                                         -&gt; Workers -&gt; Email provider / SMS gateway / FCM
+                    \-&gt; MongoDB (notifications, preferences, templates)
+                    \-&gt; Socket.IO (in-app, live)
+
+POST /api/notifications  { userId, type: "booking_confirmed", data, channels }
+GET  /api/notifications?unread=true
+PATCH /api/notifications/:id/read
+
+notifications: { _id, userId, type, channel, status, attempts, dedupeKey (unique), createdAt }</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>How do you handle a provider outage?</b> Retries with backoff; for critical messages, fail over to a second provider after a few failures.</li>
+        <li><b>How do you avoid spamming users?</b> Rate limit per user and channel, respect quiet hours, and group many events into one digest.</li>
+        <li><b>How do you track delivery?</b> Save a status (queued, sent, delivered, failed) and update it from provider webhooks.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"I would make one notification service that the other services call with a user id, an event type and some data. It checks the user's preferences, renders the template, and pushes one job per channel onto a queue, so the calling service never waits for an email or SMS provider. Separate workers for email, SMS and push send through the providers, retry with backoff, and move jobs that keep failing to a dead-letter queue. In-app notifications are stored in the database and pushed live over Socket.IO if the user is online. Each notification has a dedupe key so a retry never sends the same message twice."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">Design a rate limiter for an API.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Count requests per user or IP in Redis using a fixed window, sliding window or token bucket, and return HTTP 429 when the limit is crossed.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>A rate limiter is like a bouncer who lets only 100 people in per minute. It protects the API from abuse, bots and one heavy user slowing everyone else. The counter must live in Redis, not in Node memory, because with 3 servers each one would otherwise keep its own separate count.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Fixed window: <code>INCR</code> a key like <code>rl:user42:12:05</code> and set an expiry. Simple, but allows a burst at the window edge.</li>
+        <li>Sliding window: smoother; can use a Redis sorted set of timestamps per user.</li>
+        <li>Token bucket: tokens refill at a steady rate, each request uses one. Allows short bursts, common in public APIs.</li>
+        <li>Return <code>429 Too Many Requests</code> with a <code>Retry-After</code> header.</li>
+        <li>Make the check atomic (a Lua script or <code>MULTI</code>) so two servers cannot both read "99" at once.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>Client -&gt; Load balancer -&gt; Node API (x3, rate-limit middleware) -&gt; Redis
+
+// fixed window, 100 requests per minute
+const key = `rl:${userId}:${Math.floor(Date.now() / 60000)}`;
+const count = await redis.incr(key);
+if (count === 1) await redis.expire(key, 60);
+if (count &gt; 100) return res.status(429).set("Retry-After", "60").end();</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>What if Redis is down?</b> Usually fail open (allow requests) so the whole API does not go down, but fail closed for sensitive routes like login or OTP.</li>
+        <li><b>Where should the limiter sit?</b> At the API gateway or load balancer for simple IP limits, and in the app for per-user or per-plan limits.</li>
+        <li><b>Why is fixed window not enough?</b> A user can send 100 at 12:00:59 and 100 at 12:01:00, so 200 in two seconds. Sliding window or token bucket fixes that.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"First I would decide what we limit by: IP for public routes and user id or API key for logged-in routes, with different limits per plan. I would keep the counters in Redis so all API servers share the same count. For most cases a fixed window with <code>INCR</code> and an expiry is enough, and if bursts at the window edge matter I would use a sliding window or token bucket, done in a Lua script so it is atomic. When the limit is crossed the API returns 429 with a Retry-After header. Strict routes like login and OTP get much lower limits."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">Design a payment and checkout system that never charges twice.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Use an idempotency key per checkout, create one gateway order per internal order, verify the payment signature, and process webhooks idempotently using the event id and a status check before updating the ledger.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Double charging happens when the same action runs twice: the user clicks Pay twice, the network retries, or the gateway sends the same webhook again. Idempotent means "doing it twice has the same effect as doing it once". So every step checks "have I already done this?" before doing it.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Create the order on our side first (status <code>pending</code>), then create the gateway order and store its id.</li>
+        <li>Never trust the browser alone. Verify the signature, and treat the webhook as the source of truth.</li>
+        <li>Webhooks can arrive more than once and out of order. Store the event id with a unique index and skip if seen.</li>
+        <li>Update status with a condition, for example only move <code>pending</code> to <code>paid</code>, inside a DB transaction with the ledger entry.</li>
+        <li>Ledger is append-only: never edit a balance directly, add credit and debit rows.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>Client -&gt; Node API -&gt; MongoDB (orders, payments, ledger, webhookEvents)
+              \-&gt; Razorpay (create order)
+Razorpay webhook -&gt; Node API (verify signature) -&gt; same DB
+
+POST /api/checkout          Idempotency-Key: &lt;uuid&gt;  -&gt; { orderId, gatewayOrderId }
+POST /api/payments/verify   { gatewayOrderId, paymentId, signature }
+POST /webhooks/razorpay     (raw body, signature header)
+
+// inside one transaction
+updateOne({ _id: orderId, status: "pending" }, { $set: { status: "paid" } })
+// if matchedCount === 0, it was already processed: do nothing
+insert ledger rows</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>The user paid but the webhook never came. What now?</b> A scheduled job checks pending orders older than a few minutes by calling the gateway's fetch-payment API, then marks them paid or failed.</li>
+        <li><b>Why verify the webhook signature on the raw body?</b> The HMAC is computed on the exact bytes sent. If Express parses and re-stringifies the JSON, the bytes can change and verification fails.</li>
+        <li><b>How do you handle refunds?</b> As new ledger rows (a reversal), never by deleting or editing the original payment rows.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"I worked on this directly when I built escrow payments with Razorpay webhooks and a wallet ledger. The key idea is idempotency at every step. Checkout takes an idempotency key so a double click returns the same order instead of creating a second one. When a webhook arrives I verify the signature on the raw body, save the event id with a unique index so duplicates are ignored, and move the order from pending to paid only with a conditional update inside a transaction that also writes the ledger rows. The ledger is append-only, so money is never changed by editing a balance. A reconciliation job catches any payment where the webhook was missed."</p></div>
+    <p class="fu">Only claim the parts your own code really does (event id table, transactions, reconciliation job). Check before the interview.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Design a file upload service for large files.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>The client uploads directly to S3 using presigned URLs, with multipart upload for big files, and the API only stores metadata and confirms when the upload is done.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>If a 2 GB video goes through your Node server, the server spends its memory and bandwidth just passing bytes along. Instead, the server gives the browser a short-lived signed link, and the browser sends the file straight to S3. Big files are split into parts, so if one part fails you retry only that part.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Presigned URL: a time-limited link to upload or download one object without AWS keys. Maximum validity is 7 days with Signature V4; use minutes in practice.</li>
+        <li>S3 multipart: up to 10,000 parts, each 5 MiB to 5 GiB (last part can be smaller).</li>
+        <li>Maximum S3 object size is now 48.8 TiB (it was 5 TB before), per the current AWS docs.</li>
+        <li>Validate type and size on the server before signing; scan files after upload if users share them.</li>
+        <li>Add a lifecycle rule to clean up incomplete multipart uploads.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>Client -&gt; Node API (sign URLs, save metadata) -&gt; MongoDB (files)
+Client -&gt; S3 directly (PUT parts with presigned URLs)
+S3 event -&gt; Queue -&gt; Worker (virus scan, thumbnails) -&gt; CDN for downloads
+
+POST /api/uploads              { fileName, size, type } -&gt; { uploadId, key, partUrls[] }
+POST /api/uploads/:id/complete { parts: [{ partNumber, eTag }] }
+GET  /api/files/:id/download   -&gt; short-lived presigned GET URL
+
+files: { _id, ownerId, key, size, type, status: "uploading" | "ready", createdAt }</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>How do you resume an upload after the network drops?</b> Keep the <code>uploadId</code>, list the parts already uploaded, and send only the missing ones.</li>
+        <li><b>How do you keep files private?</b> Block public access on the bucket and serve every download through a short-lived presigned GET URL after a permission check.</li>
+        <li><b>How do you speed up uploads?</b> Upload several parts in parallel from the browser, and serve downloads through a CDN like CloudFront.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"I would not send large files through the Node server. The client asks the API to start an upload, the API checks the file type, size and the user's permission, starts an S3 multipart upload, and returns presigned URLs for the parts. The browser uploads the parts directly to S3, in parallel, and retries only the parts that fail. When all parts are done the client calls a complete endpoint, and the API finishes the multipart upload and marks the file ready in MongoDB. Processing like thumbnails or virus scans runs in a background worker triggered by an S3 event, and downloads use short-lived presigned GET URLs."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">Design an appointment booking system that prevents double booking.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Let the database enforce it: a unique index on doctor plus slot time (or an exclusion constraint in PostgreSQL), so if two people book at once, only one insert succeeds.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Two patients click the same 10:00 slot at the same moment. If the code first checks "is it free?" and then saves, both checks can say "yes" before either save happens. That is a race condition. The fix is to let the database reject the second booking, because the database checks and saves in one step.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>"Check then insert" in app code is not safe under concurrency.</li>
+        <li>MongoDB: unique index on <code>{ doctorId, startTime }</code> for fixed-length slots; catch the duplicate key error (code 11000).</li>
+        <li>PostgreSQL: an <code>EXCLUDE USING gist</code> constraint stops overlapping time ranges for the same doctor (needs the <code>btree_gist</code> extension).</li>
+        <li>Optional short hold: a Redis key with <code>SET NX EX</code> to hold a slot for a few minutes during payment.</li>
+        <li>Cancelled bookings must free the slot (use a partial index, or delete or move them).</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>Client -&gt; Load balancer -&gt; Node API (x2) -&gt; MongoDB (doctors, slots, bookings)
+                              \-&gt; Redis (slot holds, availability cache)
+                              \-&gt; Queue -&gt; reminders (SMS / email)
+
+GET  /api/doctors/:id/slots?date=2026-11-25
+POST /api/bookings   { doctorId, startTime }  -&gt; 201, or 409 if taken
+
+bookings: { _id, doctorId, patientId, startTime, endTime, status }
+db.bookings.createIndex({ doctorId: 1, startTime: 1 }, { unique: true,
+  partialFilterExpression: { status: "booked" } })</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>What if slots have different lengths?</b> A unique index is not enough because ranges can overlap. Use a PostgreSQL exclusion constraint on a time range, or a transaction that locks the doctor's row before checking overlaps.</li>
+        <li><b>How do you handle time zones?</b> Store everything in UTC and convert to the clinic's time zone only for display.</li>
+        <li><b>How do you hold a slot while the patient pays?</b> Create the booking as <code>pending</code> with an expiry, and a job releases it if payment does not finish in time.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"This is close to my ClinicPulse project, which is a clinic appointment app. The main risk is a race condition where two patients book the same slot at the same moment, so I would not rely on checking first in code. I would put a unique index on doctor id and start time, limited to active bookings, so the database accepts only one insert and the second user gets a 409 with a message to pick another slot. If slots can have different lengths I would use PostgreSQL with an exclusion constraint on the time range. Reminders go through a queue, and all times are stored in UTC."</p></div>
+    <p class="fu">Check how ClinicPulse really prevents double booking before you mention it. Say "I would" for anything it does not do yet.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you scale a Node.js application?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Make the servers stateless, run many copies behind a load balancer, move slow work to queues, and fix the database with indexes, caching and replicas.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Node runs your JavaScript on one main thread, so one process uses about one CPU core. To handle more traffic you run more processes, on one machine and then on many machines. This only works if no server keeps important data in its own memory, like sessions, so any server can handle any request.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Vertical scaling = bigger machine. Horizontal scaling = more machines. Horizontal needs stateless servers.</li>
+        <li>Use all cores: Node <code>cluster</code> module, PM2 cluster mode, or several Docker containers.</li>
+        <li>Sessions and caches go to Redis, files go to S3, not to local disk or memory.</li>
+        <li>CPU-heavy work (image resize, PDF) goes to worker threads or a background worker so it does not block the event loop.</li>
+        <li>Measure first: find the real bottleneck (often the database) before adding servers.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>Client -&gt; CDN (static React build)
+Client -&gt; Load balancer (AWS ALB / Nginx) -&gt; Node API containers (x N, auto scaling)
+                                              \-&gt; Redis (sessions, cache)
+                                              \-&gt; MongoDB primary + read replicas
+                                              \-&gt; Queue -&gt; Worker containers</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>How do you know the event loop is blocked?</b> Response times jump for all routes at once. Measure event loop lag (for example with <code>perf_hooks.monitorEventLoopDelay</code>) and profile with <code>--inspect</code> or clinic.js.</li>
+        <li><b>What about WebSockets when scaling?</b> Add the Socket.IO Redis adapter so events reach users on other servers.</li>
+        <li><b>How do you deploy without downtime?</b> Rolling deploys: start new containers, pass health checks, then drain and stop old ones.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"First I measure to find the real bottleneck, because often it is a slow query, not Node. Then I make the API stateless by moving sessions and cached data to Redis and files to S3, so I can run many copies. I run those copies as Docker containers behind a load balancer and let auto scaling add more under load. Anything slow or CPU heavy, like sending emails or processing images, goes to a queue and a separate worker, so the event loop stays free. On the database side I add indexes, cache hot reads and use read replicas."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">Where and how do you use caching? How do you keep the cache correct?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>I cache data that is read often and changes rarely, usually with cache-aside in Redis, and keep it correct with a TTL plus deleting the key whenever the data is updated.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>A cache is a fast copy of data kept close by, like keeping the files you use every day on your desk instead of in the store room. The danger is that the copy becomes old after the original changes. So we give every copy an expiry time, and we also throw it away the moment we change the original.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Layers: browser cache, CDN, Redis in front of the DB, and the DB's own memory.</li>
+        <li>Cache-aside: read from cache, on a miss read the DB and fill the cache.</li>
+        <li>On update: write to the DB first, then delete the cache key (safer than updating it).</li>
+        <li>Always set a TTL, so even a missed delete fixes itself later.</li>
+        <li>Do not cache money balances or anything that must be exactly correct right now.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>async function getDoctor(id) {
+  const hit = await redis.get(`doctor:${id}`);
+  if (hit) return JSON.parse(hit);
+  const doc = await Doctor.findById(id).lean();
+  await redis.set(`doctor:${id}`, JSON.stringify(doc), { EX: 300 });
+  return doc;
+}
+
+async function updateDoctor(id, data) {
+  await Doctor.updateOne({ _id: id }, data);
+  await redis.del(`doctor:${id}`);   // next read loads fresh data
+}</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>What is a cache stampede?</b> A hot key expires and thousands of requests hit the DB at once. Fix it with a lock so only one request reloads, or by adding random jitter to TTLs.</li>
+        <li><b>Why delete instead of update the cache?</b> Two updates can race and leave the cache with the older value. Deleting means the next read always loads the latest from the DB.</li>
+        <li><b>What if Redis runs out of memory?</b> Set <code>maxmemory</code> and an eviction policy like <code>allkeys-lru</code> so old keys are removed.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"I cache things that are read a lot and change rarely, like product lists, doctor profiles or config, and static files go on a CDN. In the API I use the cache-aside pattern with Redis: check Redis, and on a miss read MongoDB and store the result with a TTL. When the data changes I update the database first and then delete the cache key, so the next read loads fresh data. The TTL is a safety net in case a delete is missed. I avoid caching data that must always be exact, like wallet balances."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">SQL or NoSQL: how do you choose?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>I choose SQL when the data is relational and needs strong transactions, like payments, and NoSQL like MongoDB when the data is document-shaped, changes often, and is read as a whole.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>SQL databases like PostgreSQL store data in tables with fixed columns and join them together. They are very good at keeping related data consistent. MongoDB stores JSON-like documents, so one blog post with its tags and comments can be one document. It is flexible and maps naturally to JavaScript objects.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>SQL: fixed schema, joins, foreign keys, mature ACID transactions. Good for money, inventory, reports.</li>
+        <li>MongoDB: flexible schema, embed related data, easy horizontal scaling with sharding.</li>
+        <li>MongoDB has supported multi-document ACID transactions since version 4.0 (replica sets) and 4.2 (sharded clusters).</li>
+        <li>PostgreSQL has a JSONB type, so it can also store flexible data.</li>
+        <li>The real question is your access patterns: how you read and write the data.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Say it as a real choice:</p>
+      <pre><code>Clinic app:
+  users, doctors, profiles, notes   -&gt; MongoDB (document shaped, flexible)
+  bookings with no overlap rule     -&gt; PostgreSQL exclusion constraint is a strong fit
+Payments ledger:
+  strict balances, joins for reports -&gt; PostgreSQL, or MongoDB with transactions</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Can MongoDB handle payments?</b> Yes, with multi-document transactions on a replica set and careful conditional updates, but SQL gives constraints and joins more naturally.</li>
+        <li><b>When is NoSQL a bad choice?</b> When you need many joins across entities or complex ad hoc reports.</li>
+        <li><b>Embed or reference in MongoDB?</b> Embed data that is always read together and bounded in size; reference data that grows without limit or is shared.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"I decide based on the shape of the data and how it is accessed. If the data is very relational, needs joins and reports, and must be strictly consistent, like orders and payments, I lean to PostgreSQL. If the data is naturally a document that we read and write as a whole, and the shape changes often, MongoDB fits well and works nicely with Node. Most of my work has been on MongoDB, and for the payment side I used transactions and an append-only ledger to keep it consistent. Today the line is not sharp, because MongoDB has transactions and PostgreSQL has JSONB."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">Monolith or microservices: which would you pick and why?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>For most new products and small teams I pick a well-structured modular monolith, and split out a service only when a part clearly needs separate scaling, deployment or ownership.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>A monolith is one app and one deployment. Microservices are many small apps that talk over the network. Microservices sound modern, but they add network failures, many deployments, distributed data and harder debugging. A small team usually moves faster with one app that is split into clean modules inside.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Monolith: simple deploy, easy local debugging, one DB transaction across features.</li>
+        <li>Microservices: independent deploy and scaling, team ownership, but network calls, retries and eventual consistency.</li>
+        <li>Modular monolith: one deployment, but clear modules (auth, payments, bookings) with their own folders and boundaries.</li>
+        <li>Good first candidates to split out: background workers, notifications, file processing.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>Start:  Client -&gt; Load balancer -&gt; Node monolith (x3) -&gt; MongoDB
+           modules: auth | bookings | payments | notifications
+
+Later:  Node monolith -&gt; Queue -&gt; Notification service (separate deploy)
+                           \-&gt; Media worker (CPU heavy, scales alone)</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>How do microservices share data?</b> Each service owns its own database, and others get data by API calls or events, never by reading another service's tables.</li>
+        <li><b>How do you do a transaction across services?</b> With the saga pattern: a chain of local steps, each with a compensating step to undo it if a later step fails.</li>
+        <li><b>What signs say it is time to split?</b> Teams blocking each other on deploys, one part needing very different scaling, or one part's failures taking everything down.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"For a new product or a team of a few developers I would choose a modular monolith: one Node app, one deployment, but clear modules with their own boundaries. It is faster to build, easy to debug, and lets me use a single database transaction, which matters for things like payments. I would move a part into its own service only when there is a real reason, like it needs to scale on its own or a separate team owns it. Background jobs like notifications or file processing are usually the first to split out, connected by a queue. Microservices bring real costs like network failures and distributed data, so I would not start there by default."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">When do you use a message queue?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>When work is slow, can fail, or can happen later, so the API saves a job to a queue, replies quickly, and a worker processes it with retries.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>A queue is like a token system at a bank. You drop your request, get a token, and leave. Workers pick up requests one by one. If there is a rush, requests just wait in line instead of crashing the counter.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Use cases: emails and SMS, image or video processing, reports, webhooks to other systems, smoothing traffic spikes.</li>
+        <li>Tools: BullMQ (on Redis) for Node apps, AWS SQS, RabbitMQ, Kafka for high-volume event streams.</li>
+        <li>Most queues deliver "at least once", so jobs can run twice: make workers idempotent.</li>
+        <li>Retries with backoff, and a dead-letter queue for jobs that keep failing.</li>
+        <li>Not for things the user must see right now in the same response.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>Client -&gt; Node API -&gt; MongoDB (save booking)
+              \-&gt; Queue (BullMQ on Redis): "send-confirmation"
+                     -&gt; Worker -&gt; Email / SMS provider
+
+await emailQueue.add("send-confirmation", { bookingId },
+  { attempts: 5, backoff: { type: "exponential", delay: 2000 } });</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Queue or Kafka?</b> A job queue is for tasks that one worker does once. Kafka is a log of events that many consumers can read and replay, used for high-volume event streaming.</li>
+        <li><b>What if the DB save succeeds but adding the job fails?</b> Use the outbox pattern: write the job to an outbox collection in the same transaction, and a poller sends it to the queue.</li>
+        <li><b>How do you keep order?</b> Use a single partition or group key per entity (for example per user), because parallel workers do not guarantee order.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"I use a queue when work is slow, depends on an outside service that can fail, or does not need to finish before we reply to the user. Sending emails and SMS, processing uploaded files and generating reports are typical examples. The API saves the main data, adds a job to the queue and replies right away, and a worker processes the job with retries and backoff. Since most queues deliver at least once, I make the workers idempotent so a repeated job does no harm. In a Node stack I would usually start with BullMQ on Redis, or SQS on AWS."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you scale a database: indexing, replication and sharding?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>First fix queries with the right indexes, then add read replicas to spread reads, and only shard when one primary can no longer handle the writes or the data size.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>An index is like the index at the back of a book: the database jumps to the right rows instead of reading all of them. Replication keeps copies of the data on other servers, so reads can go there and a copy can take over if the main one dies. Sharding splits the data itself across servers, for example users A to M on one and N to Z on another. It is powerful but complex, so it comes last.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Use <code>explain("executionStats")</code> in MongoDB or <code>EXPLAIN ANALYZE</code> in PostgreSQL to see if a query scans everything.</li>
+        <li>Compound index order matters: Equality fields first, then Sort, then Range (the ESR rule in MongoDB docs).</li>
+        <li>Indexes speed reads but slow writes and use memory, so do not index everything.</li>
+        <li>Replication: one primary takes writes, secondaries copy it. Reads from secondaries can be slightly stale.</li>
+        <li>Sharding: the shard key decides where data goes. A bad key (like a timestamp) sends all new writes to one shard.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>// slow: scans the whole collection
+db.bookings.find({ doctorId: X, status: "booked" }).sort({ startTime: 1 })
+
+// fix with an ESR index: equality, then sort
+db.bookings.createIndex({ doctorId: 1, status: 1, startTime: 1 })
+
+Node API -&gt; MongoDB primary (writes)
+         \-&gt; secondaries (readPreference: "secondaryPreferred" for reports)</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>How do you choose a shard key?</b> High cardinality, spreads writes evenly, and matches your common queries, for example <code>userId</code> or a hashed id.</li>
+        <li><b>What is replication lag and why does it matter?</b> Secondaries are a little behind, so a user may not see their own new write if you read from a replica. Read your own writes from the primary.</li>
+        <li><b>What else before sharding?</b> Archive old data, use connection pooling, cache hot reads, and scale the machine up.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"I go step by step. First I find slow queries with explain and add the right compound indexes, because that usually gives the biggest win for the least effort. Next I cache hot reads in Redis and use connection pooling. If reads are still too many, I add read replicas and send reports and heavy reads there, while user-facing reads after a write stay on the primary because of replication lag. Sharding is the last step, only when writes or data size outgrow one primary, and then the most important decision is a shard key that spreads writes evenly and matches the main queries."</p></div>
+  </div>
+
+  <h3>Part 3. Architecture and backend</h3>
+  <p>These are the backend questions a mid-level MERN interview almost always reaches: how you build the API,
+  how you keep data and money safe, and how the app runs in production. Each one uses the same six parts.</p>
+
+  <div class="qa">
+    <p class="q">How do you structure a Node.js and Express project?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>I split it into layers: routes, controllers, services and models, plus shared middleware and config, so each file has one job.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Think of a restaurant. The waiter (route and controller) takes the order, the chef (service) does the real
+      work, and the store room (model) holds the ingredients. The waiter never cooks. If business logic lives in
+      services and not in route handlers, you can test it and reuse it, for example from a webhook or a cron job.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Route: URL and middleware. Controller: read the request, send the response. Service: business rules. Model: database.</li>
+        <li>Group by feature (<code>modules/orders</code>, <code>modules/wallet</code>) once the app grows, not only by type.</li>
+        <li>Config is read and validated once at startup, in one file.</li>
+        <li>Keep <code>app.js</code> (builds the app) separate from <code>server.js</code> (calls <code>listen</code>), so tests can import the app.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>src/
+  app.ts            // express(), middleware, routes, error handler
+  server.ts         // connect DB, app.listen()
+  config/env.ts     // read + validate env vars
+  middleware/       // auth, validate, errorHandler
+  modules/
+    wallet/
+      wallet.routes.ts
+      wallet.controller.ts
+      wallet.service.ts
+      wallet.model.ts</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Why not put logic in the controller?</b> Then it is tied to HTTP. A webhook or a background job cannot reuse it, and tests need a fake request.</li>
+        <li><b>When would you split into microservices?</b> Only when teams or scaling needs force it. A well-structured modular monolith is the right start for most products.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"I use a layered structure, grouped by feature. Routes only wire URLs to middleware and controllers.
+      Controllers read the request and send the response, and all business rules live in services, which talk to
+      Mongoose models. For example, the wallet credit logic sits in one service, so both the API and the payment
+      webhook call the same code. Config is loaded and validated once at startup, and I keep the Express app
+      separate from the server start so I can test it with Supertest."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">What makes a good REST API? (status codes, naming, versioning, pagination)</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Nouns for URLs, HTTP methods for actions, correct status codes, a consistent error shape, versioning, and pagination on every list.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>A good API is predictable: if a developer has used one endpoint, they can guess the others. The URL says
+      <i>what</i> (a resource like <code>/orders</code>), the method says <i>what to do</i> (GET, POST, PATCH, DELETE),
+      and the status code says <i>how it went</i>. Lists are always paged so one request can never return a million rows.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>200 OK, 201 Created, 204 No Content, 400 bad input, 401 not logged in, 403 logged in but not allowed, 404, 409 conflict, 422 validation failed, 429 too many requests, 500 server error.</li>
+        <li>Plural nouns: <code>GET /orders/:id</code>, not <code>/getOrder</code>. Nested only one level: <code>/orders/:id/items</code>.</li>
+        <li>Versioning: <code>/api/v1/...</code> in the URL is the simplest and most common.</li>
+        <li>Pagination: offset (<code>?page=2&amp;limit=20</code>) is simple; cursor (<code>?after=&lt;lastId&gt;</code>) is faster and stable for big or changing lists.</li>
+        <li>GET, PUT and DELETE should be idempotent; POST is not.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>// cursor pagination
+const limit = Math.min(Number(req.query.limit) || 20, 100);
+const filter = req.query.after ? { _id: { $lt: req.query.after } } : {};
+const items = await Order.find(filter).sort({ _id: -1 }).limit(limit + 1);
+const hasMore = items.length &gt; limit;
+res.json({ data: items.slice(0, limit),
+  nextCursor: hasMore ? items[limit - 1]._id : null });</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Why is skip/limit slow on big collections?</b> MongoDB still walks past every skipped document. A cursor uses the index to jump straight to the next page.</li>
+        <li><b>PUT or PATCH?</b> PUT replaces the whole resource, PATCH changes only the fields sent. Most update APIs are really PATCH.</li>
+        <li><b>How do you make a breaking change?</b> Ship it as <code>v2</code>, keep <code>v1</code> running, and give clients a deprecation date.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"I design around resources, so URLs are plural nouns and the HTTP method is the action. I'm strict about
+      status codes, for example 401 versus 403, 409 for conflicts and 422 for validation errors, and every error
+      comes back in the same JSON shape. I version under <code>/api/v1</code> so breaking changes go to a new version.
+      Every list endpoint is paginated with a max limit, and for large or fast-changing lists I prefer cursor
+      pagination over skip and limit because it stays fast and doesn't repeat items."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">JWT or sessions? How do access and refresh tokens work?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Sessions keep state on the server and are easy to revoke; JWTs are self-contained, so I use a short-lived access token plus a long-lived, revocable refresh token.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>A session is like a cloakroom ticket: the server keeps the coat and the ticket is just a number. A JWT is like
+      a signed ID card: the server only checks the signature, no lookup needed. The problem is you can't take an ID
+      card back. So the access token expires fast (minutes), and a refresh token, which the server <i>does</i> store,
+      gets a new one. Logging out or banning a user means deleting the refresh token.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Access token: about 15 minutes, sent as <code>Authorization: Bearer</code>. Refresh token: days or weeks, in an <code>httpOnly</code>, <code>Secure</code>, <code>SameSite</code> cookie.</li>
+        <li>Store a hash of the refresh token in the DB so it can be revoked.</li>
+        <li>Rotation: every refresh issues a new refresh token and invalidates the old one. If an old one is used again, revoke the whole family (reuse detection).</li>
+        <li>A JWT is signed, not encrypted. Never put secrets in the payload.</li>
+        <li>Don't keep tokens in <code>localStorage</code>: any XSS can read it.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>User logs in, gets an access token (15 min) and a refresh cookie. After 15 minutes an API call returns 401.
+      The frontend calls <code>POST /auth/refresh</code>, the cookie goes along, the server checks the stored hash,
+      rotates it and returns a new access token. The frontend retries the failed call. Say this flow out loud.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>When are sessions better?</b> A single server-rendered app on one domain, or when you need instant revoke on every request. With Redis as the store they scale fine.</li>
+        <li><b>How do you stop two tabs refreshing at the same time?</b> On the client, share one in-flight refresh promise; on the server, allow a few seconds of grace for the just-rotated token.</li>
+        <li><b>HS256 or RS256?</b> HS256 uses one shared secret. RS256 signs with a private key and other services verify with the public key, which is better when many services check tokens.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Both work. Sessions are simple and easy to revoke, JWTs avoid a lookup on every request. In my projects I
+      used JWT access tokens that live about fifteen minutes, plus a refresh token in an httpOnly, secure cookie.
+      I store only a hash of the refresh token, and every refresh rotates it, so if an old token is ever reused I
+      treat it as theft and revoke that user's sessions. That gives me the speed of JWTs and still lets me log a
+      user out for real."</p></div>
+    <p class="fu">Check the token lifetimes and rotation details match your real code before you say them.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">What is idempotency, and how do you handle webhooks safely?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Idempotent means doing the same request twice has the same effect as doing it once; for webhooks I verify the signature, record the event ID, and skip duplicates.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Pressing a lift button five times still calls one lift. Payment providers send webhooks "at least once", so
+      the same "payment captured" event can arrive two or three times. If your handler is not idempotent, the user's
+      wallet gets credited twice. So you first prove the message is real (signature), then make sure each event is
+      applied only once.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Verify HMAC-SHA256 over the <b>raw</b> body, not the parsed JSON. Compare with <code>crypto.timingSafeEqual</code>.</li>
+        <li>Razorpay sends <code>X-Razorpay-Signature</code> and a unique <code>x-razorpay-event-id</code> per event.</li>
+        <li>Save the event ID in a collection with a <b>unique index</b>; a duplicate insert fails, so you skip it.</li>
+        <li>Reply 2xx fast. Razorpay treats no reply within 5 seconds as failed and retries (for up to 24 hours).</li>
+        <li>Move states only forward: a late <code>payment.failed</code> must not undo <code>order.paid</code>.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>app.post('/webhooks/razorpay', express.raw({ type: 'application/json' }), async (req, res) =&gt; {
+  const expected = crypto.createHmac('sha256', env.RZP_WEBHOOK_SECRET)
+    .update(req.body).digest('hex');
+  const got = req.get('X-Razorpay-Signature') ?? '';
+  if (got.length !== expected.length ||
+      !crypto.timingSafeEqual(Buffer.from(got), Buffer.from(expected)))
+    return res.sendStatus(400);
+
+  try {
+    await WebhookEvent.create({ _id: req.get('x-razorpay-event-id') }); // unique
+  } catch (e) {
+    if (e.code === 11000) return res.sendStatus(200); // duplicate, already done
+    throw e;
+  }
+  await walletService.applyEvent(JSON.parse(req.body.toString()));
+  res.sendStatus(200);
+});</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>What if you save the event ID and then crash before crediting?</b> Do the event insert and the wallet update in one MongoDB transaction, or store a status and let a retry finish "pending" events.</li>
+        <li><b>How do you make your own POST API idempotent?</b> The client sends an <code>Idempotency-Key</code> header; the server stores the key with the result and returns the saved result on a repeat.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Idempotency means a repeated request has no extra effect. It matters a lot for payments, because providers
+      like Razorpay deliver webhooks at least once. In my project the webhook route reads the raw body, and I verify
+      the HMAC-SHA256 signature against it with a timing-safe compare. Then I record the event ID under a unique
+      index, so a duplicate delivery is detected and acknowledged without crediting the wallet again. I also reply
+      quickly and only move payment states forward, so retries and out-of-order events are safe."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you handle errors in an Express app?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Throw typed errors anywhere, and let one central error middleware log them and send a clean JSON response; in Express 5, rejected promises in async handlers reach it automatically.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Instead of writing try/catch and <code>res.status(500)</code> in every route, you send all problems to one
+      place, like a single complaints desk. Express 5 helps: if an async handler throws or its promise rejects, Express
+      calls <code>next(err)</code> for you. In Express 4 you needed a wrapper or <code>express-async-errors</code> for that.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Error middleware has four arguments: <code>(err, req, res, next)</code>, and goes after all routes.</li>
+        <li>An <code>AppError</code> class with <code>statusCode</code> separates expected errors (404, 409) from bugs (500).</li>
+        <li>Never send stack traces to the client in production; log them instead.</li>
+        <li>Also listen for <code>unhandledRejection</code> and <code>uncaughtException</code>: log, then exit and let Docker or PM2 restart.</li>
+        <li>OWASP Top 10 2025 added A10 "Mishandling of Exceptional Conditions": failing open on errors is now a listed risk.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>class AppError extends Error {
+  constructor(public statusCode: number, message: string) { super(message); }
+}
+
+app.get('/orders/:id', async (req, res) =&gt; {
+  const order = await Order.findById(req.params.id);
+  if (!order) throw new AppError(404, 'Order not found'); // Express 5 forwards it
+  res.json(order);
+});
+
+app.use((err, req, res, next) =&gt; {
+  const status = err instanceof AppError ? err.statusCode : 500;
+  req.log.error({ err }, 'request failed');
+  res.status(status).json({ error: status === 500 ? 'Internal error' : err.message });
+});</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Why exit on <code>uncaughtException</code>?</b> The process may be in a broken state. Restarting cleanly is safer than continuing.</li>
+        <li><b>How do you handle errors in a payment flow?</b> Fail closed: if anything is unclear, don't credit, mark it for review, and alert.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"I keep error handling in one place. Services throw an <code>AppError</code> with a status code for expected
+      cases like not found or conflict, and a single error middleware at the end logs the error with the request ID
+      and returns a consistent JSON body. With Express 5 I don't need async wrappers anymore, because rejected promises
+      go to the error middleware automatically. Unknown errors become a generic 500 with no stack trace, and at
+      process level I log unhandled rejections and let the container restart the app."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">Explain the Node.js event loop.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Node runs your JavaScript on one thread, hands slow I/O to the OS or libuv's thread pool, and the event loop runs each callback when its result is ready.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Picture one waiter in a café. He takes an order, gives it to the kitchen, and serves the next table instead of
+      standing and waiting. When food is ready, he delivers it. That is why one Node process can handle thousands of
+      connections. But if the waiter stops to cook a big meal himself (heavy CPU work), every table waits.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Phases in order: timers, pending callbacks, poll (I/O), check (<code>setImmediate</code>), close callbacks.</li>
+        <li>Microtasks run before moving on: <code>process.nextTick</code> first, then promise callbacks.</li>
+        <li>libuv's thread pool (default 4 threads, <code>UV_THREADPOOL_SIZE</code>) runs file system, <code>crypto.pbkdf2</code>, <code>zlib</code> and DNS lookup work.</li>
+        <li>Network sockets don't use the pool; the OS notifies Node directly.</li>
+        <li>"Non-blocking" only holds if your own code is quick.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>console.log('1');
+setTimeout(() =&gt; console.log('timeout'), 0);
+setImmediate(() =&gt; console.log('immediate'));
+Promise.resolve().then(() =&gt; console.log('promise'));
+process.nextTick(() =&gt; console.log('nextTick'));
+console.log('2');
+// 1, 2, nextTick, promise, then timeout and immediate
+// (their order can vary in the main module)</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>How do you detect a blocked event loop?</b> Measure event loop lag with <code>perf_hooks.monitorEventLoopDelay()</code> and alert when it grows.</li>
+        <li><b>Can too many <code>nextTick</code> calls hurt?</b> Yes. They run before any I/O, so a recursive <code>nextTick</code> can starve the loop.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Node runs JavaScript on a single main thread. When code does I/O, like a database query or reading a file,
+      Node hands it off to the operating system or libuv's thread pool and keeps going. The event loop then picks up
+      callbacks in phases: timers, I/O polling, <code>setImmediate</code>, and close events, and between them it drains
+      microtasks like <code>process.nextTick</code> and resolved promises. The practical lesson is to never block that
+      main thread with heavy synchronous work, because every request waits behind it."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you handle CPU-heavy work in Node.js?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Move it off the main thread: worker threads for in-process work, or a job queue with separate worker processes for anything slow or retryable.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Image resizing, PDF generation or big report calculations can block the event loop for seconds, and during
+      that time no other user gets a response. The fix is to give that work to someone else: a worker thread (another
+      JS thread in the same process) or a background worker that pulls jobs from a queue.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li><code>worker_threads</code>: real parallel JS, good for CPU work. Use a pool like Piscina instead of a new worker per request.</li>
+        <li>Job queue (BullMQ on Redis, or AWS SQS): API adds a job, returns 202, a worker process does it, with retries.</li>
+        <li><code>cluster</code> or several containers use more CPU cores for <i>requests</i>, but one heavy request still blocks its own process.</li>
+        <li>Sometimes the answer is smaller: stream the data, paginate, or let MongoDB aggregate it.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>// API: don't build the report in the request
+app.post('/reports', async (req, res) =&gt; {
+  const job = await reportQueue.add('monthly', { userId: req.user.id });
+  res.status(202).json({ jobId: job.id }); // client polls or gets notified
+});
+
+// worker.ts runs in a separate container
+new Worker('reports', async job =&gt; buildReport(job.data.userId), { connection });</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Worker thread or queue?</b> Worker thread if the user waits for the result within a second or two. Queue if it is slow, must survive a restart, or needs retries.</li>
+        <li><b>What about Node itself, is it bad at CPU work?</b> V8 is fast; the issue is only that it shares one thread with all requests. For truly heavy number crunching, a separate service in another language can make sense.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"The rule is: never do heavy CPU work on the request thread, because it blocks every other user. If the
+      result is needed right away and the task is short, I use worker threads through a pool. If it's slow or must
+      be reliable, like generating reports or sending bulk emails, I push a job to a queue, return 202 to the client,
+      and let a separate worker process handle it with retries. I also check first whether the work can be avoided,
+      for example by streaming or doing the aggregation in MongoDB."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you design a MongoDB schema: embed or reference?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Embed data that is read together and bounded in size; reference data that grows without limit, is shared, or is updated on its own.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>In MongoDB you design for how the app <i>reads</i> data, not just for avoiding duplicates. If you always show
+      an order with its line items, put the items inside the order: one read. But a user's transactions keep growing
+      forever, so they go in their own collection with a <code>userId</code> pointing back.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Max document size is 16 MB. Unbounded arrays are the classic mistake.</li>
+        <li>Embed: one-to-few, read together (address in user, items in order).</li>
+        <li>Reference: one-to-many that grows, many-to-many, or data shared by many documents.</li>
+        <li>Writes to a single document are atomic, so embedding can remove the need for a transaction.</li>
+        <li>Small copies are fine (e.g. store the product name and price on the order item, as it was at purchase time).</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>// order embeds its items (bounded, read together)
+{ _id, userId, status: 'paid',
+  items: [{ productId, name: 'Reel package', price: 30000, qty: 1 }] }
+
+// ledger entries are their own collection (grows forever)
+{ _id, walletId, type: 'credit', amount: 27000, refType: 'order', refId }</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>How do you store a wallet balance?</b> Keep an append-only ledger collection as the source of truth, and a cached balance on the wallet updated in the same transaction.</li>
+        <li><b>What is the subset pattern?</b> Embed only the latest few items (say, 10 recent reviews) and keep the full list in another collection.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"I start from the access patterns. If data is always read together and has a natural limit, I embed it, like
+      line items inside an order, which also gives me atomic single-document updates. If it grows without limit or
+      is shared, I reference it. For example, wallet ledger entries live in their own collection pointing to the
+      wallet, because they grow forever and need their own indexes. I also copy small values like the price at
+      purchase time onto the order, because that history must not change."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do indexes work in MongoDB, and how do you find a slow query?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>An index is a sorted B-tree of field values that lets MongoDB jump to matching documents instead of scanning all of them; I find slow queries with the profiler or Atlas and check them with <code>explain("executionStats")</code>.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>An index is like the index at the back of a book: you look up the word and go straight to the page. Without
+      it MongoDB reads every document (a collection scan). Indexes make reads fast but every write must also update
+      them, so add the ones your queries really need.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li><code>explain</code>: look for <code>IXSCAN</code> (good) versus <code>COLLSCAN</code> (bad), and compare <code>totalDocsExamined</code> with <code>nReturned</code>.</li>
+        <li>Compound index field order follows the ESR rule: Equality, then Sort, then Range.</li>
+        <li>Database profiler logs operations slower than <code>slowms</code> (default 100 ms). Atlas has a Query Profiler and Performance Advisor.</li>
+        <li>Unique indexes also enforce rules (one email per user, one event ID per webhook).</li>
+        <li>Mongoose <code>autoIndex</code> is handy in dev; in production create indexes deliberately.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>// query: a user's paid orders, newest first, above an amount
+db.orders.find({ userId: u, status: 'paid', amount: { $gt: 1000 } })
+         .sort({ createdAt: -1 })
+
+// ESR index: equality fields, then sort, then range
+db.orders.createIndex({ userId: 1, status: 1, createdAt: -1, amount: 1 })
+
+db.orders.find({...}).sort({...}).explain('executionStats')</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>What is a covered query?</b> All filter and returned fields are in the index, so MongoDB never reads the documents. <code>totalDocsExamined</code> is 0.</li>
+        <li><b>Why not index every field?</b> Each index slows writes and uses RAM. Unused indexes should be dropped (check with <code>$indexStats</code>).</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"An index is a sorted structure, a B-tree, so MongoDB can find matching documents without scanning the whole
+      collection. To find slow queries I use the profiler or the Atlas Query Profiler, then run
+      <code>explain("executionStats")</code> on the query. If I see a COLLSCAN, or it examines far more documents than it
+      returns, I add a compound index following the Equality, Sort, Range rule. I also use unique indexes to enforce
+      rules, like one webhook event ID being processed only once."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">When do you need transactions in MongoDB?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>When one business action must change several documents or collections together, all or nothing, like debiting one wallet and crediting another.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>A single document update is already atomic in MongoDB. But moving money touches two wallets and the ledger. If
+      the server crashes halfway, money disappears or is created from nothing. A transaction makes the whole group
+      succeed together or roll back together.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Single-document writes are atomic without a transaction.</li>
+        <li>Transactions need a replica set or sharded cluster (Atlas always is; a local single <code>mongod</code> is not).</li>
+        <li>Default max transaction time is 60 seconds. Keep them short.</li>
+        <li>Pass the <code>session</code> to every query inside, or it runs outside the transaction.</li>
+        <li><code>withTransaction</code> retries on temporary errors, so the code inside must be safe to re-run.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>await mongoose.connection.transaction(async (session) =&gt; {
+  const from = await Wallet.findOneAndUpdate(
+    { _id: brandWallet, balance: { $gte: amount } },
+    { $inc: { balance: -amount } }, { session, new: true });
+  if (!from) throw new AppError(409, 'Insufficient balance');
+  await Wallet.updateOne({ _id: creatorWallet }, { $inc: { balance: amount } }, { session });
+  await Ledger.create([{ from: brandWallet, to: creatorWallet, amount }], { session });
+});</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Can you avoid a transaction?</b> Often yes: a conditional single update like <code>{ balance: { $gte: amount } }</code> with <code>$inc</code> is atomic and prevents overdraw on its own.</li>
+        <li><b>What is the cost?</b> More latency and possible write conflicts under load. Use them for money, not for everything.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Since single-document writes are atomic, I only reach for a transaction when one action spans several
+      documents. Money movement is the clearest case: debiting one wallet, crediting another and writing the ledger
+      entry must all happen or none. I run that inside a Mongoose transaction, pass the session to every operation,
+      and keep it short. I also use conditional updates, like only debiting when the balance is high enough, so the
+      rule is enforced by the database and not just by my code."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">What is the N+1 query problem and how do you fix it?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>It is running one query for a list and then one more query for each item; I fix it by fetching all related data in one batched query.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>You load 50 orders (1 query), then in a loop load each order's user (50 queries). That is 51 round trips
+      instead of 2. It looks fine with 5 rows in development and becomes very slow in production. The fix is to
+      collect all the IDs and ask for them at once.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Fix with <code>$in</code>: one query for all IDs, then match them up in memory with a Map.</li>
+        <li>Mongoose <code>populate()</code> already batches with <code>$in</code>, one extra query per path, not per document.</li>
+        <li>Or use an aggregation with <code>$lookup</code> to join in the database.</li>
+        <li>In GraphQL, DataLoader batches these calls per request.</li>
+        <li>Watch for <code>await</code> inside a loop: it is the usual sign.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>// N+1
+for (const o of orders) o.user = await User.findById(o.userId);
+
+// 2 queries
+const users = await User.find({ _id: { $in: orders.map(o =&gt; o.userId) } }).lean();
+const byId = new Map(users.map(u =&gt; [String(u._id), u]));
+orders.forEach(o =&gt; { o.user = byId.get(String(o.userId)); });</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>populate or $lookup?</b> populate is simpler; <code>$lookup</code> is better when you also need to filter or sort on the joined data.</li>
+        <li><b>How would you spot it in production?</b> Count DB queries per request in logs or tracing (OpenTelemetry spans make it obvious).</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"N+1 is when you load a list with one query and then make another query for every item, usually because of an
+      <code>await</code> inside a loop. It's invisible with test data and painful in production. I fix it by
+      collecting the IDs and fetching them in one <code>$in</code> query, or by using Mongoose populate, which batches
+      for me, or a <code>$lookup</code> when I need to filter on the joined data. Tracing that shows query counts per
+      request makes it easy to catch."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you secure an API? (injection, XSS, CSRF, rate limiting, headers)</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Layer by layer: validate all input, check authorization on every resource, set security headers, protect cookies against CSRF, rate-limit, and keep dependencies patched.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>There is no single fix; it's like a house with a lock, an alarm and a guard. Injection means sending code or
+      query operators where you expected data. XSS means getting a script to run in another user's browser. CSRF
+      means another site making the user's browser send a request with their cookies. Rate limiting stops brute force
+      and abuse.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>OWASP Top 10 2025: A01 Broken Access Control is still number 1 (always check "does this user own this record?"). A03 Software Supply Chain Failures is new.</li>
+        <li>NoSQL injection: reject objects where you expect strings (Zod), or <code>mongoose.set('sanitizeFilter', true)</code>. Old <code>express-mongo-sanitize</code> breaks on Express 5 because <code>req.query</code> is now read-only.</li>
+        <li>XSS: React escapes output by default; avoid <code>dangerouslySetInnerHTML</code>, add a Content Security Policy via <code>helmet</code>.</li>
+        <li>CSRF: cookies with <code>SameSite=Lax</code> or <code>Strict</code>, plus a CSRF token if you rely on cookies for auth. Bearer tokens in headers are not sent automatically.</li>
+        <li><code>express-rate-limit</code> (Redis store when you have several instances), stricter on login and OTP. Plus <code>npm audit</code> and Dependabot.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>app.use(helmet());
+app.use(cors({ origin: env.CLIENT_URL, credentials: true }));
+app.use('/auth', rateLimit({ windowMs: 15 * 60 * 1000, limit: 10 }));
+mongoose.set('sanitizeFilter', true);
+
+// access control: always scope by owner
+const order = await Order.findOne({ _id: req.params.id, userId: req.user.id });</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>What is IDOR?</b> Insecure Direct Object Reference: changing an ID in the URL shows someone else's data. Fix by filtering every query by the logged-in user or checking roles.</li>
+        <li><b>Is CORS a security feature for your API?</b> It only controls which browser sites can read responses. It does not stop curl or Postman, so it never replaces auth.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"I think of it in layers. Every input is validated with a schema, which also blocks NoSQL operator injection,
+      and every query is scoped to the logged-in user so one user can't read another's data, since broken access
+      control is still number one in the OWASP 2025 list. I use helmet for security headers and a CSP, keep the
+      refresh token in an httpOnly SameSite cookie against XSS and CSRF, and rate-limit login and OTP routes. On top
+      of that, secrets stay out of code and dependencies are scanned in CI."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you validate input?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>With a schema library like Zod in a middleware at the edge of the API, so only clean, typed data reaches the service layer.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Never trust anything that comes from the client: body, query, params or headers. A schema describes exactly
+      what is allowed. If the data doesn't match, you return 400 or 422 before any business code runs. With Zod you
+      also get the TypeScript type for free, so the schema and the type never drift apart.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Validate on the server always; frontend validation is only for user experience.</li>
+        <li>Zod 4: <code>z.strictObject</code> rejects unknown keys, <code>z.email()</code> is top level, <code>z.coerce.number()</code> for query strings.</li>
+        <li>Use <code>safeParse</code> and return field errors in a consistent shape.</li>
+        <li>Mongoose schema validation is the last line of defence, not the first.</li>
+        <li>Share schemas between React and Node in a monorepo if possible.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>const CreateOrder = z.strictObject({
+  packageId: z.string().regex(/^[a-f0-9]{24}$/),
+  qty: z.number().int().min(1).max(10),
+  note: z.string().max(500).optional(),
+});
+type CreateOrder = z.infer&lt;typeof CreateOrder&gt;;
+
+const validate = (schema) =&gt; (req, res, next) =&gt; {
+  const r = schema.safeParse(req.body);
+  if (!r.success) return res.status(422).json({ errors: z.flattenError(r.error).fieldErrors });
+  req.body = r.data; next();
+};</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Why replace <code>req.body</code> with the parsed data?</b> The parsed result drops unknown keys and applies coercion, so later code only sees safe values.</li>
+        <li><b>Validate output too?</b> Sometimes: a response schema stops you from leaking fields like <code>passwordHash</code>.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"I validate at the edge with Zod. Each route has a schema for its body, query or params, and a small middleware
+      runs <code>safeParse</code>. If it fails, the client gets a 422 with field errors, and if it passes I replace the
+      input with the parsed data, so unknown fields are dropped and types are correct. I infer the TypeScript types
+      from the same schemas, and Mongoose validation stays as a final safety net."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you do logging and monitoring in production?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Structured JSON logs with a request ID, shipped to a central place like CloudWatch, plus metrics, error tracking and alerts on the things that matter.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Logs tell you <i>what happened</i> to one request. Metrics tell you <i>how the system is doing</i> overall
+      (error rate, response time, CPU). Alerts wake someone up when a number goes wrong. A request ID in every log line
+      lets you follow one user's request through the whole system.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Use pino (fast, JSON) instead of <code>console.log</code>. Levels: error, warn, info, debug.</li>
+        <li>Add a request ID per request (<code>AsyncLocalStorage</code> or <code>pino-http</code>) and log it everywhere.</li>
+        <li>Never log passwords, tokens, full card or Aadhaar data. Use redaction.</li>
+        <li>Watch: error rate, p95 latency, event loop lag, memory, DB slow queries, failed webhooks.</li>
+        <li>Tools: CloudWatch logs and alarms, Sentry for errors, OpenTelemetry for tracing. OWASP 2025 A09 is "Security Logging and Alerting Failures".</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>const logger = pino({ redact: ['req.headers.authorization', '*.password'] });
+app.use(pinoHttp({ logger, genReqId: (req) =&gt; req.get('x-request-id') ?? crypto.randomUUID() }));
+
+req.log.info({ orderId, amount }, 'wallet credited');
+// {"level":30,"reqId":"9f1c...","orderId":"...","amount":27000,"msg":"wallet credited"}</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>What would you alert on?</b> Symptoms users feel: 5xx rate, p95 latency, failed payments or webhooks. Not every single error.</li>
+        <li><b>Logs or traces?</b> Logs for details, traces to see where time went across services and DB calls.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"I log in structured JSON with pino, and every request gets an ID that appears on every log line, so I can
+      follow one request end to end. Sensitive fields like tokens and passwords are redacted. Logs go to a central
+      place like CloudWatch, errors go to an error tracker with stack traces, and I alert on what users actually
+      feel, like the 5xx rate, slow p95 response times and failed payment webhooks. For money flows I also log every
+      state change, which helps a lot when reconciling."</p></div>
+    <p class="fu">Only name the tools you really used (CloudWatch, Sentry and so on).</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you manage config and secrets across environments?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Config comes from environment variables, validated at startup; secrets live in a secret manager or CI secrets, never in Git.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>The same Docker image should run in dev, staging and production; only the settings change. So the code reads
+      settings from the environment. Secrets like the database password and the Razorpay key are kept in a safe
+      (AWS Secrets Manager or SSM Parameter Store) and injected when the app starts. If a required value is missing,
+      the app should refuse to start, not fail later.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li><code>.env</code> only for local dev, in <code>.gitignore</code>; commit a <code>.env.example</code> with no real values.</li>
+        <li>Node has built-in <code>--env-file</code> and <code>process.loadEnvFile()</code>, so <code>dotenv</code> is optional now.</li>
+        <li>Validate env with Zod in one <code>config</code> file; the rest of the code imports from it.</li>
+        <li>Production: AWS Secrets Manager or SSM, GitHub Actions secrets for CI. Use OIDC instead of long-lived AWS keys.</li>
+        <li>Different keys per environment (Razorpay test keys in staging). Rotate if a secret leaks.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>// config/env.ts
+const Env = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']),
+  PORT: z.coerce.number().default(4000),
+  MONGO_URI: z.url(),
+  JWT_SECRET: z.string().min(32),
+  RZP_WEBHOOK_SECRET: z.string(),
+});
+export const env = Env.parse(process.env); // crash at startup if wrong
+
+// local: node --env-file=.env dist/server.js</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>A secret was pushed to GitHub. What now?</b> Rotate it immediately (deleting the commit is not enough), then check logs for misuse and add secret scanning.</li>
+        <li><b>Why not bake secrets into the Docker image?</b> Anyone with the image can read them, and you'd need a new image per environment.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"I follow the twelve-factor idea: one build, config from environment variables. All variables are validated
+      with Zod in one config module, so a missing or wrong value stops the app at startup instead of breaking later.
+      Locally I use a git-ignored <code>.env</code>; in CI the secrets live in GitHub Actions secrets, and in
+      production they come from the AWS side, never from the image or the repo. Each environment has its own keys,
+      like Razorpay test keys outside production."</p></div>
+    <p class="fu">Say exactly where your production secrets live today; don't claim Secrets Manager if you used a .env file on the server.</p>
+  </div>
+
+  <div class="qa">
+    <p class="q">Walk me through a Docker and CI/CD setup for a Node app.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>A multi-stage Dockerfile builds a small production image; on every push GitHub Actions runs lint and tests, builds and pushes the image, then deploys it to the server.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Docker packs the app with exactly the Node version and files it needs, so "it works on my machine" means it
+      works everywhere. The multi-stage build compiles TypeScript in one stage and copies only the output and
+      production packages into the final one, which keeps it small. CI/CD is the robot that checks every change and
+      ships it the same way every time.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Base image <code>node:24-alpine</code> or <code>-slim</code> (use an LTS version: Node 24 or 26). Pin the version.</li>
+        <li><code>npm ci</code>, <code>--omit=dev</code> in the final stage, a <code>.dockerignore</code>, run as <code>USER node</code>.</li>
+        <li>A <code>/health</code> endpoint for the container healthcheck or load balancer.</li>
+        <li>Pipeline: install, lint, type-check, test, build image, push to a registry (ECR or GHCR), deploy, smoke test.</li>
+        <li>Handle <code>SIGTERM</code> so the app finishes requests before the container stops.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>FROM node:24-alpine AS build
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+FROM node:24-alpine
+WORKDIR /app
+ENV NODE_ENV=production
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY --from=build /app/dist ./dist
+USER node
+EXPOSE 4000
+CMD ["node", "dist/server.js"]</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>How do you avoid downtime on deploy?</b> Start the new container, wait for its health check, then switch traffic and stop the old one (or use a load balancer with rolling updates).</li>
+        <li><b>How do you roll back?</b> Tag every image with the Git commit SHA, so rollback is just deploying the previous tag.</li>
+        <li><b>Why <code>CMD ["node", ...]</code> and not <code>npm start</code>?</b> npm can swallow <code>SIGTERM</code>, so the app never gets the signal to shut down cleanly.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"I use a multi-stage Dockerfile on a pinned Node LTS image: the first stage installs everything and compiles
+      TypeScript, the final stage has only production dependencies and the built code, and runs as a non-root user.
+      In GitHub Actions, every pull request runs lint, type checks and tests. On merge to main it builds the image,
+      tags it with the commit SHA, pushes it to a registry and deploys it to the EC2 server, then hits the health
+      endpoint. Because every image is tagged, rolling back is just redeploying the previous tag."</p></div>
+    <p class="fu">Match this to your real pipeline: which registry, how the server pulls the image, and whether you had staging.</p>
+  </div>
+
+  <h3>Part 4. React and JavaScript</h3>
+  <p>These are the JavaScript and React questions asked most often for a 3-year full-stack role. Many
+  interviewers show a small piece of code and ask "what does this print?", so try every snippet in the
+  browser console before you read the output.</p>
+
+  <div class="qa">
+    <p class="q">What is a closure? Give a real use.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>A closure is a function that remembers the variables from the place where it was created, even after that outer function has finished.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>When you create a function inside another function, the inner function carries a small "backpack"
+      of the outer variables. Later, when you call it, it can still read and change them. This lets you keep
+      private data that no other code can touch.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Every function in JavaScript forms a closure over its outer scope (lexical scope).</li>
+        <li>Real uses: private counters, debounce and throttle, memoize, event handlers, React hooks.</li>
+        <li>Classic trap: <code>var</code> in a loop with <code>setTimeout</code> shares one variable; <code>let</code> gives a new one each loop.</li>
+        <li>A "stale closure" in React is a callback that still sees old state from an earlier render.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>What does this print?</p>
+      <pre><code>function makeCounter() {
+  let count = 0;
+  return () =&gt; ++count;
+}
+const next = makeCounter();
+console.log(next()); // 1
+console.log(next()); // 2
+
+for (var i = 0; i &lt; 3; i++) setTimeout(() =&gt; console.log(i));
+// 3 3 3
+for (let j = 0; j &lt; 3; j++) setTimeout(() =&gt; console.log(j));
+// 0 1 2</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Can closures cause memory leaks?</b> Yes, if a long-lived closure (like an event listener you never remove) holds a big object, that object cannot be garbage collected.</li>
+        <li><b>What is a stale closure in React?</b> A <code>setInterval</code> or effect callback that captured old state. Fix it with the updater form <code>setCount(c =&gt; c + 1)</code>, correct dependencies, or a ref.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"A closure is when a function remembers the variables of the scope it was created in, even after that
+      outer function has returned. I use it every day without thinking: a debounce function keeps its timer
+      in a closure, and every React hook callback closes over the state of that render. A simple example is a
+      counter factory where <code>count</code> is private and only the returned function can change it. The
+      one thing I watch for is stale closures in React, where a callback sees old state, so I use the updater
+      form of setState or fix the dependency array."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">Explain the event loop in the browser: what prints first?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Synchronous code runs first, then all microtasks (promises), then one macrotask (like setTimeout), and the loop repeats.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>JavaScript has one main thread, so it does one thing at a time. Slow work like timers and network
+      calls is handed to the browser, and when it is done, a callback waits in a queue. Promise callbacks wait
+      in a "VIP" queue (microtasks) that is fully emptied before the next timer callback gets a turn.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Order: call stack, then microtask queue (all of it), then render if needed, then one macrotask.</li>
+        <li>Microtasks: <code>.then</code>, <code>await</code> continuation, <code>queueMicrotask</code>, <code>MutationObserver</code>.</li>
+        <li>Macrotasks: <code>setTimeout</code>, <code>setInterval</code>, events, <code>MessageChannel</code>.</li>
+        <li><code>setTimeout(fn, 0)</code> means "at least 0 ms", not "now".</li>
+        <li>Code before the first <code>await</code> in an async function runs synchronously.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>What does this print?</p>
+      <pre><code>console.log('A');
+setTimeout(() =&gt; console.log('B'), 0);
+Promise.resolve().then(() =&gt; console.log('C'));
+(async () =&gt; {
+  console.log('D');
+  await null;
+  console.log('E');
+})();
+console.log('F');
+// A D F C E B</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Can microtasks block the page?</b> Yes. If each microtask adds another one, the queue never empties, so timers and rendering never run.</li>
+        <li><b>How is the Node.js event loop different?</b> Node has phases (timers, poll, check) plus <code>process.nextTick</code>, which runs even before promise microtasks.</li>
+        <li><b>How do you keep a long task from freezing the UI?</b> Split it into chunks, move it to a Web Worker, or in React use <code>useTransition</code> to mark it as low priority.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"JavaScript runs on a single thread with a call stack. Async work like timers or fetch is handled by
+      the browser, and its callbacks go into queues. After the current synchronous code finishes, the event
+      loop empties the whole microtask queue, which holds promise callbacks, and only then picks one macrotask
+      like a setTimeout callback. So in a typical snippet, plain logs come first, then promise logs, then
+      timeout logs. This is also why a heavy loop on the main thread makes the page freeze, and why I move
+      heavy work to a worker or split it up."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">Promises vs async/await, and Promise.all vs Promise.allSettled.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>async/await is just cleaner syntax over promises; Promise.all fails as soon as one promise fails, while Promise.allSettled waits for all and tells you each result.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>A promise is a box that will hold a value later, or an error. With <code>.then()</code> you chain
+      steps; with <code>await</code> you write the same steps top to bottom like normal code and use
+      try/catch for errors. When you run many requests at once, <code>Promise.all</code> is "all or nothing"
+      and <code>Promise.allSettled</code> is "give me a report card for each one".</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li><code>Promise.all</code>: resolves to an array of values in the same order; rejects on the first error.</li>
+        <li><code>Promise.allSettled</code>: never rejects; gives <code>{status: 'fulfilled', value}</code> or <code>{status: 'rejected', reason}</code>.</li>
+        <li><code>Promise.race</code>: first to settle wins. <code>Promise.any</code>: first to succeed wins.</li>
+        <li>Two <code>await</code>s in a row run one after another. Start both, then await <code>Promise.all</code>, to run them in parallel.</li>
+        <li>Promise.all does not cancel the other requests when one fails; they keep running.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>What does this print?</p>
+      <pre><code>const ok = Promise.resolve(1);
+const bad = Promise.reject(new Error('boom'));
+
+Promise.all([ok, bad])
+  .then(v =&gt; console.log(v))
+  .catch(e =&gt; console.log('all:', e.message));
+// all: boom
+
+Promise.allSettled([ok, bad]).then(r =&gt; console.log(r));
+// [ { status: 'fulfilled', value: 1 },
+//   { status: 'rejected', reason: Error: boom } ]</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>When would you pick allSettled in a real app?</b> A dashboard that loads five widgets: if one API fails, the other four should still show, and the failed one shows an error.</li>
+        <li><b>How do you limit parallel requests to, say, 5 at a time?</b> Use a small pool or a library like <code>p-limit</code>, because firing 1,000 requests at once can overload the server.</li>
+        <li><b>What happens to an unhandled rejection?</b> The browser logs it; in Node.js, by default an unhandled rejection crashes the process, so always catch.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"async/await is built on promises, so there is no performance difference. I prefer await because the
+      code reads top to bottom and I can use try/catch. When requests do not depend on each other I start them
+      together with Promise.all, so the total time is the slowest request, not the sum. If I need every result
+      even when some fail, like loading independent widgets, I use Promise.allSettled and check each status.
+      One thing to remember is that Promise.all rejects fast but does not cancel the other requests, so I use
+      an AbortController if I really need to stop them."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">What is the difference between var, let and const, and what is hoisting?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b><code>var</code> is function-scoped and can be used before its line (as undefined), while <code>let</code> and <code>const</code> are block-scoped and throw an error if used before their line; <code>const</code> also cannot be reassigned.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Before running your code, JavaScript scans it and registers every declaration. That is hoisting.
+      <code>var</code> is registered and set to <code>undefined</code>, so early use quietly gives undefined.
+      <code>let</code> and <code>const</code> are registered but locked until their line runs; this locked
+      zone is called the Temporal Dead Zone (TDZ).</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li><code>var</code>: function scope, can be redeclared, hoisted as <code>undefined</code>.</li>
+        <li><code>let</code> / <code>const</code>: block scope <code>{ }</code>, TDZ, cannot be redeclared in the same scope.</li>
+        <li><code>const</code> stops reassignment, not mutation: you can still push into a const array.</li>
+        <li>Function declarations are fully hoisted (you can call them before the line); function expressions and arrow functions are not.</li>
+        <li>Default today: <code>const</code> first, <code>let</code> when it must change, never <code>var</code>.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>What does this print?</p>
+      <pre><code>console.log(a); // undefined
+var a = 1;
+
+console.log(b); // ReferenceError: Cannot access 'b' before initialization
+let b = 2;
+
+const list = [1];
+list.push(2);   // fine, list is [1, 2]
+list = [];      // TypeError: Assignment to constant variable
+
+sayHi();        // "hi" (function declaration is hoisted)
+function sayHi() { console.log('hi'); }</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>How do you make an object truly read-only?</b> <code>Object.freeze(obj)</code>, but it is shallow; nested objects can still change.</li>
+        <li><b>Does a top-level var create a global property?</b> In a classic script, yes (<code>window.a</code>). <code>let</code> and <code>const</code> do not, and in ES modules nothing leaks to window.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"var is function-scoped, while let and const are block-scoped. All three are hoisted, but var is
+      initialised to undefined, so reading it early gives undefined, while let and const sit in the Temporal
+      Dead Zone and throw a ReferenceError. const only prevents reassignment, so a const object or array can
+      still be mutated; for that I would use immutable updates or Object.freeze. In my code I use const by
+      default, let only when a value really changes, and I avoid var completely."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">How does <code>this</code> work, and how are arrow functions different?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>For a normal function, <code>this</code> depends on how the function is called; an arrow function has no own <code>this</code> and uses the <code>this</code> of the code around it.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Think of <code>this</code> as "who is calling me?". If you call <code>user.greet()</code>, the
+      caller is <code>user</code>. If you pull the function out and call it alone, there is no caller, so
+      <code>this</code> is undefined in strict mode. Arrow functions do not ask "who called me"; they just
+      borrow <code>this</code> from where they were written.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Four rules: <code>new</code> (new object), <code>call/apply/bind</code> (the one you pass), method call <code>obj.fn()</code> (obj), plain call (undefined in strict mode, window in sloppy mode).</li>
+        <li>Arrow functions: no own <code>this</code>, no <code>arguments</code>, cannot be used with <code>new</code>.</li>
+        <li>Arrow functions are great for callbacks inside methods (setTimeout, map).</li>
+        <li>Do not use an arrow function as an object method if you need <code>this</code> to be the object.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>What does this print? (ES module or strict mode)</p>
+      <pre><code>const user = {
+  name: 'Asha',
+  greet() { console.log(this.name); },
+  greetLater() { setTimeout(() =&gt; console.log(this.name), 0); },
+};
+
+user.greet();          // Asha
+user.greetLater();     // Asha (arrow borrows this from greetLater)
+
+const fn = user.greet;
+fn();                  // TypeError: Cannot read properties of undefined
+
+const bound = user.greet.bind(user);
+bound();               // Asha</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Why did old React class components need <code>this.handleClick = this.handleClick.bind(this)</code>?</b> Because passing the method as <code>onClick</code> loses the object, so <code>this</code> became undefined. Arrow class fields solved it; function components avoid <code>this</code> completely.</li>
+        <li><b>What is the difference between call, apply and bind?</b> call and apply run the function now (apply takes an array of arguments); bind returns a new function with <code>this</code> fixed for later.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"For a regular function, this is decided at call time: with new it is the new object, with call, apply
+      or bind it is what I pass, with obj.method() it is obj, and in a plain call it is undefined in strict
+      mode. Arrow functions don't have their own this; they take it from the surrounding scope when they are
+      created. That makes them perfect for callbacks inside a method, like a setTimeout, but wrong as an
+      object method. Since I mostly write function components in React, I rarely deal with this, but I know
+      it well for class-based code and Node libraries."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">Write a debounce function. When do you use debounce vs throttle?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Debounce waits until the user stops for a set time and then runs once; throttle runs at most once every set time while the action keeps going.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Debounce is like a lift door: every time someone walks in, the timer restarts, and the door closes
+      only when nobody has come for a few seconds. Throttle is like a tap that drips once per second no matter
+      how hard you turn it. Use debounce for search boxes, and throttle for scroll or resize events.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Debounce: search-as-you-type, auto-save, form validation, window resize end.</li>
+        <li>Throttle: scroll position, infinite scroll check, mouse move, drag, rate-limited button.</li>
+        <li>Both use a closure to keep the timer between calls.</li>
+        <li>Use <code>fn.apply(this, args)</code> so the original <code>this</code> and arguments are kept.</li>
+        <li>In React, create the debounced function once (<code>useMemo</code> or <code>useRef</code>) and cancel it on unmount.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>A working debounce and throttle:</p>
+      <pre><code>function debounce(fn, delay) {
+  let timer;
+  function debounced(...args) {
+    clearTimeout(timer);
+    timer = setTimeout(() =&gt; fn.apply(this, args), delay);
+  }
+  debounced.cancel = () =&gt; clearTimeout(timer);
+  return debounced;
+}
+
+function throttle(fn, wait) {
+  let last = 0;
+  return function (...args) {
+    const now = Date.now();
+    if (now - last &gt;= wait) {
+      last = now;
+      fn.apply(this, args);
+    }
+  };
+}
+
+const search = debounce(q =&gt; console.log('API call:', q), 300);
+search('r'); search('re'); search('rea'); search('react');
+// after 300 ms, only once: API call: react</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>What is leading vs trailing debounce?</b> Trailing (above) runs after the pause; leading runs on the first call and ignores the rest until the pause. Lodash supports both options.</li>
+        <li><b>Debounce stops extra API calls, but how do you stop old responses overwriting new ones?</b> Abort the previous request with <code>AbortController</code>, or ignore any response that is not for the latest query. React Query handles this for you.</li>
+        <li><b>Why does a debounce inside a component sometimes not work?</b> If it is recreated on every render, each render gets a new timer. Keep it stable with <code>useMemo</code> or <code>useRef</code>, or debounce the value with a <code>useDebouncedValue</code> hook.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Debounce delays a function until calls stop for a given time, so it runs once at the end. Throttle
+      lets it run at most once per interval, even if events keep firing. My debounce keeps a timer in a
+      closure, clears it on every call and sets a new setTimeout, and I add a cancel method for cleanup. I use
+      debounce on a search input so we call the API once after the user stops typing, and throttle on scroll
+      handlers like infinite scroll. In React I make sure the debounced function is created only once and
+      cancelled on unmount."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">Shallow copy vs deep copy.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>A shallow copy copies only the top level, so nested objects are still shared; a deep copy copies everything, so nothing is shared.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Objects are stored by reference, like a house address. A shallow copy makes a new outer box but puts
+      the same addresses inside, so changing a nested object changes both. A deep copy builds new houses for
+      every level. React state updates are usually shallow copies of only the part you change.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Shallow: spread <code>{...obj}</code>, <code>[...arr]</code>, <code>Object.assign</code>, <code>arr.slice()</code>.</li>
+        <li>Deep: <code>structuredClone(obj)</code> (built into browsers and Node 17+), handles Date, Map, Set and circular references.</li>
+        <li><code>structuredClone</code> cannot copy functions or DOM nodes, and class instances lose their class.</li>
+        <li><code>JSON.parse(JSON.stringify(x))</code> drops <code>undefined</code> and functions, and turns Dates into strings.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>What does this print?</p>
+      <pre><code>const a = { name: 'Ravi', address: { city: 'Pune' } };
+
+const b = { ...a };
+b.name = 'Amit';
+b.address.city = 'Delhi';
+console.log(a.name, a.address.city); // Ravi Delhi
+
+const c = structuredClone(a);
+c.address.city = 'Mumbai';
+console.log(a.address.city);         // Delhi
+
+const d = JSON.parse(JSON.stringify({ at: new Date(), x: undefined }));
+console.log(typeof d.at, 'x' in d);  // string false</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>How do you update nested state in React without deep copying everything?</b> Copy only the path you change: <code>{...user, address: {...user.address, city}}</code>, or use Immer (built into Redux Toolkit).</li>
+        <li><b>Why is deep copying on every update a bad idea?</b> It is slow for big objects and it breaks memoization, because every nested object gets a new reference even when it did not change.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"A shallow copy, like the spread operator, creates a new top-level object but nested objects are still
+      shared references, so editing a nested field changes the original too. A deep copy duplicates every
+      level. Today I use structuredClone for deep copies, and I avoid the JSON trick because it loses Dates,
+      undefined and functions. In React I usually don't deep copy at all; I copy only the path I'm changing,
+      or use Immer through Redux Toolkit, so unchanged parts keep their references and memoization still
+      works."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">How does React rendering work: virtual DOM, reconciliation and keys?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>When state changes, React calls your component again to get a new tree, compares it with the old one (reconciliation), and updates only the parts of the real DOM that changed, using keys to match list items.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Your component returns a description of the UI (the virtual DOM: plain JavaScript objects). On every
+      update React makes a new description and plays "spot the difference" with the old one. Then it touches
+      the real DOM only where needed, because the real DOM is slow to change. Keys are name tags that tell
+      React which list item is which.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Two phases: render (call components, compare) and commit (apply DOM changes, then run effects).</li>
+        <li>A state change re-renders that component and all its children by default.</li>
+        <li>Different element type at the same spot (div to span, or A to B) means React throws away the old subtree and its state.</li>
+        <li>Keys must be stable and unique among siblings. Use an ID from data, not the array index, if the list can reorder, insert or delete.</li>
+        <li>The engine behind this is called Fiber; it lets React pause and prioritise work (concurrent rendering).</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>The index-as-key bug: each row has an uncontrolled input. You type "hello" in the first row, then add
+      a new item at the top. With <code>key={index}</code>, "hello" now appears in the new first row, because
+      React matched rows by position.</p>
+      <pre><code>// Bad: state sticks to the position
+{todos.map((t, i) =&gt; &lt;TodoRow key={i} todo={t} /&gt;)}
+
+// Good: state sticks to the item
+{todos.map(t =&gt; &lt;TodoRow key={t.id} todo={t} /&gt;)}
+
+// Trick: changing the key resets a component's state
+&lt;ProfileForm key={userId} userId={userId} /&gt;</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Is the virtual DOM why React is fast?</b> Not exactly. It is a way to write UI as a function of state and still keep DOM updates small. A hand-written DOM update can be faster; React makes it predictable.</li>
+        <li><b>Does a re-render always update the DOM?</b> No. Rendering means calling the function; if the result is the same, the commit changes nothing in the DOM.</li>
+        <li><b>Why is defining a component inside another component a bug?</b> It is a new function type every render, so React unmounts and remounts it each time and its state is lost.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"When state or props change, React re-runs the component to get a new element tree, which is the
+      virtual DOM. It then reconciles: it compares the new tree with the previous one, and in the commit phase
+      it applies only the minimum changes to the real DOM. If the element type at a position changes, React
+      replaces that whole subtree. For lists, keys tell React which item is which, so I always use a stable ID
+      and never the index when the list can change order. I also use keys on purpose to reset a form when the
+      selected user changes."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">What are the common mistakes with useEffect?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>The big ones are using an effect when you don't need one, wrong dependencies, missing cleanup, and race conditions in data fetching.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>useEffect is for syncing your component with something outside React, like a websocket, a timer or
+      a browser API. Many people use it to calculate values or react to clicks, which causes extra renders and
+      bugs. The dependency array is not a "run when" setting; it must list every value from the component that
+      the effect uses.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Derived data (like <code>fullName</code> from first and last name) should be calculated during render, not set in an effect.</li>
+        <li>Logic for a click belongs in the event handler, not in an effect watching state.</li>
+        <li>Objects or functions created during render are new every time, so as dependencies they make the effect run every render.</li>
+        <li>Always clean up: clear timers, remove listeners, close sockets, abort fetches.</li>
+        <li>In development, Strict Mode runs effects twice on mount to expose missing cleanup. This does not happen in production.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Fetching with cleanup, so a slow old response never overwrites a newer one:</p>
+      <pre><code>useEffect(() =&gt; {
+  const controller = new AbortController();
+  fetch(`/api/users/${userId}`, { signal: controller.signal })
+    .then(r =&gt; r.json())
+    .then(setUser)
+    .catch(e =&gt; { if (e.name !== 'AbortError') setError(e); });
+  return () =&gt; controller.abort();
+}, [userId]);
+
+// Mistake: effect for derived state
+const [fullName, setFullName] = useState('');
+useEffect(() =&gt; setFullName(first + ' ' + last), [first, last]);
+// Fix: const fullName = first + ' ' + last;</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>How do you read the latest value in an effect without re-running it?</b> React 19.2 added <code>useEffectEvent</code> for this. Before that, people stored the value in a ref.</li>
+        <li><b>Should you fetch data in useEffect at all?</b> For real apps, prefer React Query or a framework loader / Server Component, which handle caching, races and loading states for you.</li>
+        <li><b>Is disabling the exhaustive-deps lint rule okay?</b> Almost never. It usually hides a stale closure bug; fix the code instead.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"The most common mistake is using useEffect when it isn't needed, like copying props into state or
+      computing derived values; those should just be calculated during render. The second is wrong
+      dependencies: missing ones cause stale data, and objects created during render cause infinite loops.
+      The third is forgetting cleanup, so timers and listeners leak, and fetches race each other. I return a
+      cleanup that aborts the request with AbortController. For server data I now prefer React Query or Server
+      Components instead of hand-written fetch effects."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">When do you use useMemo, useCallback and React.memo?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>useMemo caches a computed value, useCallback caches a function, and React.memo skips re-rendering a component when its props are the same; use them only when you measure a real cost, and with the React Compiler you often don't need them.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Every render creates new objects and new functions. Usually that is fine. But if a child is wrapped in
+      React.memo, a new function prop every time breaks it, because React sees "different props". useCallback
+      and useMemo keep the same reference between renders so React.memo can do its job, and useMemo can also
+      skip a slow calculation.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li><code>useMemo(() =&gt; calc(a), [a])</code>: value. <code>useCallback(fn, [a])</code>: function. <code>memo(Component)</code>: component.</li>
+        <li>React.memo compares props shallowly (by reference for objects and functions).</li>
+        <li>useCallback alone does nothing useful unless the child is memoized or the function is an effect dependency.</li>
+        <li>React Compiler 1.0 (stable since October 2025) adds memoization automatically at build time.</li>
+        <li>Memoization has a cost (memory and comparisons), so do not wrap everything.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>const Row = memo(function Row({ item, onSelect }) {
+  return &lt;li onClick={() =&gt; onSelect(item.id)}&gt;{item.name}&lt;/li&gt;;
+});
+
+function List({ items, query }) {
+  const [selected, setSelected] = useState(null);
+
+  const visible = useMemo(
+    () =&gt; items.filter(i =&gt; i.name.includes(query)),
+    [items, query]
+  );
+  const onSelect = useCallback(id =&gt; setSelected(id), []);
+
+  return &lt;ul&gt;{visible.map(i =&gt; &lt;Row key={i.id} item={i} onSelect={onSelect} /&gt;)}&lt;/ul&gt;;
+}
+// Without useCallback, every Row re-renders when selected changes.</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>If the React Compiler exists, should you delete all useMemo calls?</b> The compiler works alongside them, so existing code is fine. In new code you can skip manual memo, but keep it where you need an exact reference, for example an effect dependency.</li>
+        <li><b>Is there a better fix than memo?</b> Often yes: move state down into the component that uses it, or pass heavy children as <code>children</code> so they do not re-render.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"useMemo caches the result of a calculation, useCallback caches a function reference, and React.memo
+      skips re-rendering a component when its props are shallowly equal. They work as a team: memo on a child
+      is useless if I pass it a new function every render, so I pair it with useCallback. I don't add them by
+      default; I open the React Profiler, find the slow component, and then memoize. In newer projects the React
+      Compiler does most of this automatically, so I write less manual memoization."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you choose state management: useState, Context, Redux, Zustand or React Query?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>First split server state from client state: React Query for data from the API, useState for local UI, Context for rarely changing shared values, and Redux Toolkit or Zustand only for complex shared client state.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Most "global state" in a MERN app is actually a copy of server data, like the user list or orders.
+      React Query is built for that: caching, refetching, loading and error states. What is left is small UI
+      state like an open modal or a form, which lives in useState. Only when many distant components share
+      and change the same client data do you need a store.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>useState / useReducer: state used by one component or a small subtree.</li>
+        <li>Context: theme, logged-in user, language. Every consumer re-renders when the value changes, so avoid fast-changing data.</li>
+        <li>Zustand: tiny store, no provider, components subscribe to only the slice they need.</li>
+        <li>Redux Toolkit: big teams, strict patterns, DevTools time travel; RTK Query for server data.</li>
+        <li>TanStack Query (React Query): server state, caching, background refetch, mutations, optimistic updates.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>An e-commerce admin panel: product list and orders come from React Query; the logged-in user and theme
+      sit in Context; the cart, which many components read and change, sits in a small Zustand store; the
+      "is filter drawer open" flag is plain useState.</p>
+      <pre><code>const { data: orders, isPending } = useQuery({
+  queryKey: ['orders', page],
+  queryFn: () =&gt; fetchOrders(page),
+});
+
+const useCart = create(set =&gt; ({
+  items: [],
+  add: item =&gt; set(s =&gt; ({ items: [...s.items, item] })),
+}));
+const count = useCart(s =&gt; s.items.length); // re-renders only when count changes</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Why not keep API data in Redux?</b> You end up writing caching, loading flags and refetch logic by hand. React Query or RTK Query does it with less code and fewer bugs.</li>
+        <li><b>How do you stop Context from re-rendering everything?</b> Split it into smaller contexts, memoize the value object, or move fast-changing state to Zustand.</li>
+        <li><b>What about URL state?</b> Filters, page number and search term often belong in the URL so the page can be shared and refreshed.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"I start by separating server state from client state. Anything that comes from the API goes into
+      React Query, because it gives caching, refetching and loading states for free. Local UI state stays in
+      useState, and values that rarely change, like the current user or theme, go into Context. If several
+      far-apart components need to share and update the same client data, I add Zustand for a small app or
+      Redux Toolkit for a large team that wants strict patterns. This keeps the global store small and avoids
+      a lot of unnecessary re-renders."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you find and fix a slow React app?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Measure first with the React DevTools Profiler, the browser Performance tab and Lighthouse, find whether the problem is bundle size, network or re-renders, and then fix that specific cause.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>"Slow" can mean three different things: the page takes long to load, data takes long to arrive, or
+      the page feels laggy when you click or type. Each has a different fix. Guessing and adding useMemo
+      everywhere rarely helps; the profiler shows exactly which component took the time and why it
+      rendered.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Tools: React DevTools Profiler ("why did this render"), Chrome Performance panel, Lighthouse, bundle analyzer.</li>
+        <li>Core Web Vitals: LCP (loading), INP (responsiveness, replaced FID in March 2024), CLS (layout shift).</li>
+        <li>Load fixes: code splitting with <code>React.lazy</code> and <code>Suspense</code>, smaller libraries, compressed images, caching.</li>
+        <li>Render fixes: move state down, memo, virtualise long lists (TanStack Virtual, react-window), <code>useTransition</code> / <code>useDeferredValue</code>.</li>
+        <li>Network fixes: fewer waterfalls, parallel requests, pagination, React Query cache.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>A table with 5,000 rows lags on every keystroke in the search box. The Profiler shows the whole table
+      re-rendering on each key. Fix: virtualise the table so only about 30 rows are in the DOM, and defer the
+      filter so typing stays smooth.</p>
+      <pre><code>const [query, setQuery] = useState('');
+const deferredQuery = useDeferredValue(query);
+const rows = useMemo(() =&gt; filterRows(all, deferredQuery), [all, deferredQuery]);
+
+const Reports = lazy(() =&gt; import('./Reports')); // loaded only when needed</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>How do you prove your fix worked?</b> Record before and after numbers: profiler render time, Lighthouse score, bundle size, or INP from real users.</li>
+        <li><b>What is a request waterfall?</b> A child fetches only after its parent finished fetching, so requests run one after another. Fetch in parallel, or higher up, or on the server.</li>
+        <li><b>When is the problem not React at all?</b> Slow API or database queries. Check the Network tab timing; then look at indexes and query plans on the backend.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"I always measure before changing anything. First I check whether it's a loading problem, a network
+      problem or a rendering problem, using Lighthouse, the Network tab and the React Profiler. For loading,
+      I split code with React.lazy, remove heavy libraries and optimise images. For rendering, I find
+      components that re-render without need and fix it by moving state down, memoizing, or virtualising long
+      lists, and I use useDeferredValue to keep typing smooth. Then I measure again so I can show the actual
+      improvement."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">CSR, SSR, SSG and Server Components: what is the difference?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>CSR builds the page in the browser, SSR builds the HTML on the server for each request, SSG builds it once at build time, and Server Components run only on the server and send no JavaScript for themselves to the browser.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>With CSR (a normal Vite React app) the browser gets an empty page and a big JavaScript file, then
+      draws everything. SSR and SSG send ready HTML, so users and Google see content fast, and then React
+      "hydrates" it to make it clickable. Server Components go further: parts of the page that don't need
+      clicks stay on the server, can read the database directly, and add zero JavaScript to the bundle.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>CSR: good for dashboards behind login; weaker first load and SEO.</li>
+        <li>SSR: fresh data per request, good SEO, more server work. SSG: fastest, for pages that rarely change. ISR: SSG that refreshes after a time.</li>
+        <li>Next.js App Router: components are Server Components by default; add <code>'use client'</code> for state, effects or event handlers.</li>
+        <li>Server Components can be async and await data; they cannot use useState, useEffect or onClick.</li>
+        <li>Next.js 15 stopped caching fetch by default; Next.js 16 added Cache Components, where you opt in with <code>"use cache"</code>.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>// app/products/page.tsx  (Server Component, no 'use client')
+export default async function ProductsPage() {
+  const products = await db.product.find().lean(); // runs on server only
+  return (
+    &lt;ul&gt;
+      {products.map(p =&gt; (
+        &lt;li key={p._id}&gt;{p.name} &lt;AddToCartButton id={p._id} /&gt;&lt;/li&gt;
+      ))}
+    &lt;/ul&gt;
+  );
+}
+
+// AddToCartButton.tsx
+'use client';
+export function AddToCartButton({ id }) {
+  return &lt;button onClick={() =&gt; addToCart(id)}&gt;Add&lt;/button&gt;;
+}</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Is SSR the same as Server Components?</b> No. SSR turns components into HTML on the server, but they still ship JavaScript and hydrate. Server Components never run in the browser. Next.js uses both together.</li>
+        <li><b>What is a hydration error?</b> The HTML from the server does not match the first render in the browser, for example using <code>Date.now()</code> or <code>window</code> during render.</li>
+        <li><b>Can you pass a function from a Server Component to a Client Component?</b> Not a normal function, because props must be serialisable. You can pass a Server Function (marked <code>'use server'</code>).</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"CSR means the browser downloads JavaScript and renders the page itself, which is fine for logged-in
+      dashboards but slower on first load and weaker for SEO. SSR renders HTML on the server for each request,
+      and SSG renders it once at build time, and both then hydrate in the browser. Server Components are
+      different: they run only on the server, can fetch data directly, and send no JavaScript of their own,
+      so the bundle is smaller. In the Next.js App Router everything is a Server Component by default, and I
+      add 'use client' only to the small interactive pieces like buttons and forms."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">What is a custom hook? Show one you would write.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>A custom hook is a normal function whose name starts with <code>use</code> and which calls other hooks, so you can reuse stateful logic across components.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>If two components both need "debounce this value" or "track online status", you would copy the same
+      useState and useEffect code into both. A custom hook moves that code into one function. Each component
+      that calls it gets its own separate state; the logic is shared, not the data.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>The name must start with <code>use</code> so React and the lint rules treat it as a hook.</li>
+        <li>Rules of hooks apply: call hooks only at the top level, not inside if, loops or after an early return.</li>
+        <li>Each call has its own state; two components using the same hook do not share data.</li>
+        <li>Good examples: <code>useDebouncedValue</code>, <code>useLocalStorage</code>, <code>useMediaQuery</code>, <code>useAuth</code>.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>function useDebouncedValue(value, delay = 300) {
+  const [debounced, setDebounced] = useState(value);
+  useEffect(() =&gt; {
+    const t = setTimeout(() =&gt; setDebounced(value), delay);
+    return () =&gt; clearTimeout(t);
+  }, [value, delay]);
+  return debounced;
+}
+
+function SearchBox() {
+  const [text, setText] = useState('');
+  const query = useDebouncedValue(text, 400);
+  const { data } = useQuery({
+    queryKey: ['search', query],
+    queryFn: () =&gt; searchProducts(query),
+    enabled: query.length &gt; 1,
+  });
+  return &lt;input value={text} onChange={e =&gt; setText(e.target.value)} /&gt;;
+}</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>How do you test a custom hook?</b> With <code>renderHook</code> from React Testing Library, using fake timers for something like debounce.</li>
+        <li><b>Custom hook or utility function?</b> If it doesn't call any hook, it should be a plain function without the <code>use</code> prefix.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"A custom hook is just a function starting with use that combines built-in hooks, so I can reuse
+      logic, not UI. A common one I write is useDebouncedValue: it holds the value in state, sets a timeout in
+      an effect, and clears it in the cleanup, so the returned value only updates after the user pauses
+      typing. I then pass that value to React Query for search. Every component that uses the hook gets its
+      own state, and I follow the rules of hooks inside it like any component."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">What is new in React 19?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>React 19 added Actions for forms and async updates (with useActionState, useFormStatus and useOptimistic), the use() API, ref as a normal prop, and stable Server Components; 19.2 added Activity and useEffectEvent, and the React Compiler reached 1.0.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Before React 19, every form needed manual <code>isLoading</code>, error and reset code. Now you pass
+      an async function to a form's <code>action</code>, and React tracks pending state, errors and optimistic
+      updates for you. Many small annoyances were also removed, like needing <code>forwardRef</code> just to
+      pass a ref.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li><b>Actions:</b> <code>&lt;form action={fn}&gt;</code>; <code>useActionState</code> returns <code>[state, formAction, isPending]</code>; <code>useFormStatus</code> (from react-dom) reads the parent form's pending state; <code>useOptimistic</code> shows the result before the server replies.</li>
+        <li><b>use():</b> reads a promise (with Suspense) or a context, and unlike hooks it can be called inside if.</li>
+        <li><b>Smaller changes:</b> <code>ref</code> as a prop (forwardRef not needed), <code>&lt;Context&gt;</code> as provider, <code>&lt;title&gt;</code> and <code>&lt;meta&gt;</code> inside components, ref cleanup functions.</li>
+        <li><b>19.2 (Oct 2025):</b> <code>&lt;Activity&gt;</code> hides UI but keeps its state, <code>useEffectEvent</code>. <b>React Compiler 1.0</b> (Oct 2025) auto-memoizes.</li>
+        <li><b>Removed:</b> <code>ReactDOM.render</code> (use <code>createRoot</code>), string refs, propTypes checks, defaultProps on function components.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>function UpdateName() {
+  const [error, submitAction, isPending] = useActionState(
+    async (prevState, formData) =&gt; {
+      const err = await updateName(formData.get('name'));
+      if (err) return err;     // becomes the new state
+      return null;
+    },
+    null
+  );
+
+  return (
+    &lt;form action={submitAction}&gt;
+      &lt;input name="name" /&gt;
+      &lt;button disabled={isPending}&gt;Save&lt;/button&gt;
+      {error &amp;&amp; &lt;p&gt;{error}&lt;/p&gt;}
+    &lt;/form&gt;
+  );
+}
+
+function MyInput({ ref, ...props }) {   // ref is just a prop now
+  return &lt;input ref={ref} {...props} /&gt;;
+}</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>How does useOptimistic work?</b> You give it the real state and an update function; while an Action is running it shows the optimistic value, and when the Action ends it goes back to the real state (so a failure rolls back automatically).</li>
+        <li><b>Can use() replace useEffect for fetching?</b> Only with a promise that is cached or created outside render (for example passed from a Server Component). A new promise on every render would suspend forever.</li>
+        <li><b>How did you upgrade a project to 19?</b> Run the official codemods, replace ReactDOM.render with createRoot, remove propTypes and string refs, and check third-party libraries support 19.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"The biggest change in React 19 is Actions. I can pass an async function to a form's action, and with
+      useActionState I get the result, the error and an isPending flag without writing that state by hand.
+      useOptimistic lets me show a change instantly and roll it back if the server fails, and useFormStatus
+      lets a submit button know its form is pending. There is also the use() API for reading promises and
+      context, ref as a normal prop so forwardRef is no longer needed, and Server Components are stable. Since
+      then, 19.2 added Activity and useEffectEvent, and React Compiler 1.0 now handles most memoization
+      automatically."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">Controlled vs uncontrolled components, and how do you handle forms?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>A controlled input gets its value from React state on every keystroke; an uncontrolled input keeps its own value in the DOM and you read it when needed, through a ref or FormData.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Controlled is like a teacher who checks every letter you write: React always knows the value, so
+      live validation and formatting are easy, but every key re-renders. Uncontrolled is like collecting the
+      answer sheet at the end: less work while typing, and you read everything on submit. Big forms usually
+      use a library like React Hook Form, which is mostly uncontrolled for speed.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Controlled: <code>value</code> + <code>onChange</code>. Uncontrolled: <code>defaultValue</code> + <code>ref</code> or <code>name</code> with FormData.</li>
+        <li>Never switch an input between controlled and uncontrolled (for example <code>value={undefined}</code> then a string); React warns.</li>
+        <li>Common stack: React Hook Form + Zod schema for validation, and the same Zod schema on the Express server.</li>
+        <li>React 19 form Actions read FormData and reset uncontrolled fields automatically after a successful submit.</li>
+        <li>Always validate again on the server; client validation is only for user experience.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>// Controlled
+const [email, setEmail] = useState('');
+&lt;input value={email} onChange={e =&gt; setEmail(e.target.value)} /&gt;
+
+// Uncontrolled with FormData
+function handleSubmit(e) {
+  e.preventDefault();
+  const data = Object.fromEntries(new FormData(e.currentTarget));
+  console.log(data); // { email: 'a@b.com', password: '...' }
+}
+&lt;form onSubmit={handleSubmit}&gt;
+  &lt;input name="email" defaultValue="" /&gt;
+  &lt;input name="password" type="password" /&gt;
+&lt;/form&gt;
+
+// React Hook Form + Zod
+const schema = z.object({ email: z.string().email(), password: z.string().min(8) });
+const { register, handleSubmit, formState: { errors } } =
+  useForm({ resolver: zodResolver(schema) });
+&lt;input {...register('email')} /&gt;</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Why is a file input always uncontrolled?</b> For security, JavaScript cannot set its value; you can only read the selected files.</li>
+        <li><b>How do you stop a large controlled form from lagging?</b> Split it into smaller components so one field's state does not re-render the whole form, or switch to React Hook Form.</li>
+        <li><b>How do you show server errors next to fields?</b> Return field-wise errors from the API (for example Zod's flattened errors) and set them with <code>setError</code> or as useActionState state.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"A controlled component keeps the input value in React state with value and onChange, so React is
+      the single source of truth and live validation is easy. An uncontrolled component lets the DOM hold the
+      value, and I read it with a ref or FormData on submit, which is lighter. For small forms I use controlled
+      inputs or a React 19 form action; for larger forms I use React Hook Form with a Zod schema, because it
+      avoids re-rendering on every keystroke. I always validate again on the Express side with the same schema,
+      because the client can never be trusted."</p></div>
+  </div>
