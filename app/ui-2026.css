@@ -878,3 +878,46 @@ html, body { max-width: 100%; }
   overflow-wrap: inherit;
   word-break: inherit;
 }
+
+/* ---------------------------------------------------------------
+   SIX-PART ANSWERS: EASIER TO READ
+
+   Every question has six parts that used to look the same, with a
+   tiny grey label. Now each part is clearly separated, its label is
+   a readable chip, the one-line answer and the professional answer
+   stand out (they are the two to read first), and lines are kept to
+   a comfortable length.
+   --------------------------------------------------------------- */
+
+.book .qa { padding: 22px 24px; margin: 0 0 28px; border-radius: 10px; }
+.book .qa > .q {
+  font-size: calc(var(--read) * 1.15); line-height: 1.4;
+  padding-bottom: 14px; margin-bottom: 18px; border-bottom: 1px solid var(--rule);
+}
+.book .ans {
+  margin: 0 0 22px; padding-left: 16px; border-left-width: 3px; max-width: 70ch;
+}
+.book .ans p, .book .ans li { color: var(--ink); line-height: 1.75; }
+.book .ans li { margin-bottom: 8px; }
+.book .ans > .k {
+  display: inline-block; font-family: inherit; font-size: calc(var(--read) * .72);
+  font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+  color: var(--ink-soft); background: var(--card-2); border: 1px solid var(--rule);
+  padding: 2px 10px; border-radius: 999px; margin-bottom: 10px;
+}
+.book .ans.def > .k { color: var(--ink-soft); }
+
+/* The first part: the one-line answer */
+.book .qa > .ans:first-of-type {
+  background: var(--accent-bg); border-left-color: var(--accent);
+  padding: 14px 18px; border-radius: 0 8px 8px 0;
+}
+.book .qa > .ans:first-of-type > .k { color: var(--accent); border-color: var(--accent); background: transparent; }
+.book .qa > .ans:first-of-type p { font-size: calc(var(--read) * 1.05); }
+
+/* The last part: the professional answer */
+.book .ans.mine { padding: 14px 18px; border-radius: 0 8px 8px 0; }
+.book .ans.mine > .k { color: var(--accent); border-color: var(--accent); background: transparent; }
+
+/* Follow-ups: question on its own line, answer under it */
+.book .qa > .ans:nth-of-type(5) li > b:first-child { display: block; margin-bottom: 2px; }
