@@ -33,6 +33,14 @@ function IconNote() {
     </svg>
   );
 }
+function IconJobs() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="3" y="7" width="18" height="13" rx="2" />
+      <path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18" />
+    </svg>
+  );
+}
 function IconPrint() {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -194,6 +202,7 @@ export default function Shell({
           ))}
         </span>
 
+        <Link href="/jobs" className="iconbtn jobslink" aria-label="Job tracker"><IconJobs /><span className="label">Jobs</span></Link>
         <Link href="/notes" className="iconbtn" aria-label="Notes"><IconNote /><span className="label">Notes</span></Link>
         <Link href="/print" className="iconbtn" aria-label="Print or save as PDF"><IconPrint /><span className="label">Print</span></Link>
         <button className="iconbtn" onClick={() => setSearch(true)} aria-label="Search">
@@ -227,6 +236,10 @@ export default function Shell({
             {/* Notes and Print live here on a phone, where the top bar has no
                 room for them without overflowing the viewport. */}
             <div className="drawerfoot">
+              <Link href="/jobs" onClick={() => setDrawer(false)}>
+                <IconJobs />
+                Job tracker
+              </Link>
               <Link href="/notes" onClick={() => setDrawer(false)}>
                 <IconNote />
                 Notes

@@ -1,0 +1,150 @@
+/* Job Tracker. Uses the site's colour tokens; adds a green for "target hit". */
+:root { --jt-good:#2C7A4B; --jt-good-bg:#E2F1E7; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --jt-good:#6FCF97; --jt-good-bg:#173022; }
+}
+:root[data-theme="dark"] { --jt-good:#6FCF97; --jt-good-bg:#173022; }
+
+.jt { margin-top: 18px; font-family: "IBM Plex Sans", system-ui, sans-serif; color: var(--ink); }
+.jt h3 { font: 600 15px/1.3 "IBM Plex Sans", system-ui, sans-serif; margin: 0 0 12px; }
+.jt-muted { color: var(--muted); font-weight: 400; }
+
+.jt-card {
+  background: var(--card); border: 1px solid var(--rule); border-radius: 10px;
+  padding: 16px 18px; margin: 0 0 16px; box-shadow: var(--shadow);
+}
+
+/* connection line */
+.jt-conn { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); margin: 0 0 14px; flex-wrap: wrap; }
+.jt-conn .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--faint); }
+.jt-conn.ok .dot { background: var(--jt-good); }
+.jt-conn.error { color: var(--alert); }
+.jt-conn.error .dot { background: var(--alert); }
+
+/* stat cards */
+.jt-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+.jt-stats .jt-card { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.jt-lab { font: 600 10.5px/1 "IBM Plex Mono", ui-monospace, monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.jt-big { font: 600 30px/1.1 "IBM Plex Sans", system-ui, sans-serif; }
+.jt-big small { font-size: 15px; font-weight: 500; color: var(--muted); }
+.jt-sub { font-size: 12.5px; color: var(--ink-soft); }
+.jt-bar { height: 8px; border-radius: 99px; background: var(--card-2); overflow: hidden; border: 1px solid var(--rule-soft); }
+.jt-bar span { display: block; height: 100%; background: var(--accent); border-radius: 99px; transition: width .3s; }
+.jt-today { border-color: var(--accent); }
+.jt-today.hit { border-color: var(--jt-good); background: var(--jt-good-bg); }
+.jt-today.hit .jt-bar span { background: var(--jt-good); }
+.jt-today.hit .jt-big { color: var(--jt-good); }
+
+/* buttons */
+.jt-actions { display: flex; gap: 10px; flex-wrap: wrap; margin: 0 0 16px; }
+.jt-form .jt-actions { margin: 14px 0 0; }
+.jt-btn {
+  font: 600 14px/1 "IBM Plex Sans", system-ui, sans-serif; padding: 11px 16px; border-radius: 8px;
+  border: 1px solid var(--rule); background: var(--card); color: var(--ink); cursor: pointer; min-height: 42px;
+}
+.jt-btn:hover:not(:disabled) { border-color: var(--accent); }
+.jt-btn.primary { background: var(--accent); border-color: var(--accent); color: var(--paper); }
+.jt-btn.primary:hover:not(:disabled) { filter: brightness(1.08); }
+.jt-btn.ghost { background: transparent; border-color: transparent; color: var(--muted); }
+.jt-btn:disabled { opacity: .55; cursor: default; }
+.jt-link { background: none; border: 0; padding: 4px 6px; color: var(--accent); font: 600 13px/1 "IBM Plex Sans", system-ui, sans-serif; cursor: pointer; }
+.jt-link.danger { color: var(--alert); }
+.jt-link:hover { text-decoration: underline; }
+
+/* form */
+.jt-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; }
+.jt-grid label { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; font-weight: 600; color: var(--ink-soft); }
+.jt-grid label.wide { grid-column: 1 / -1; }
+.jt input, .jt select, .jt textarea {
+  font: 400 14.5px/1.3 "IBM Plex Sans", system-ui, sans-serif; color: var(--ink);
+  background: var(--paper); border: 1px solid var(--rule); border-radius: 7px; padding: 9px 10px; min-height: 40px;
+  width: 100%; box-sizing: border-box;
+}
+.jt textarea { resize: vertical; }
+.jt input:focus, .jt select:focus, .jt textarea:focus, .jt-btn:focus-visible, .jt-link:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 1px;
+}
+.jt-err { color: var(--alert); font-size: 13.5px; margin: 10px 0 0; }
+
+/* follow-ups */
+.jt-follow { border-color: var(--warn); background: var(--warn-bg); }
+.jt-follow ul { list-style: none; margin: 0; padding: 0; }
+.jt-follow li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid var(--rule-soft); font-size: 14px; }
+.jt-follow li:first-child { border-top: 0; }
+
+/* 14-day chart */
+.jt-chart { position: relative; display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 6px; height: 150px; margin: 26px 0 38px; }
+.jt-col { position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; }
+.jt-fill { width: 100%; max-width: 30px; background: var(--accent); opacity: .75; border-radius: 4px 4px 0 0; min-height: 0; }
+.jt-fill.hit { background: var(--jt-good); opacity: 1; }
+.jt-n { font: 600 11.5px/1 "IBM Plex Mono", ui-monospace, monospace; color: var(--ink-soft); margin-bottom: 4px; }
+.jt-day { position: absolute; bottom: -32px; font: 500 10.5px/1.25 "IBM Plex Mono", ui-monospace, monospace; color: var(--muted); text-align: center; }
+.jt-col.today .jt-day { color: var(--accent); font-weight: 700; }
+.jt-target { position: absolute; left: 0; right: 0; border-top: 1.5px dashed var(--jt-good); pointer-events: none; }
+.jt-target span { position: absolute; right: 0; top: -17px; font: 600 10.5px/1 "IBM Plex Mono", ui-monospace, monospace; color: var(--jt-good); background: var(--card); padding: 0 4px; }
+
+/* status badges (also used on the status dropdown in the table) */
+.jt-pipe { display: flex; flex-wrap: wrap; gap: 8px; }
+.jt-badge {
+  font: 600 12.5px/1 "IBM Plex Sans", system-ui, sans-serif; border-radius: 99px; padding: 7px 11px;
+  border: 1px solid transparent; background: var(--card-2); color: var(--ink-soft); cursor: pointer;
+}
+.jt-pipe .jt-badge b { margin-left: 4px; }
+.jt-pipe .jt-badge.on { outline: 2px solid var(--ink); outline-offset: 1px; }
+.jt .jt-s-viewed { background: var(--accent-bg); color: var(--accent); }
+.jt .jt-s-hr-call { background: var(--warn-bg); color: var(--warn); }
+.jt .jt-s-interview { background: var(--dsa-bg); color: var(--dsa); }
+.jt .jt-s-offer { background: var(--jt-good-bg); color: var(--jt-good); }
+.jt .jt-s-rejected { background: var(--alert-bg); color: var(--alert); }
+.jt .jt-s-no-response { background: var(--card-2); color: var(--faint); }
+.jt select.jt-badge { width: auto; min-height: 32px; padding: 5px 8px; border-radius: 7px; border: 1px solid var(--rule-soft); }
+
+/* "what works" tables */
+.jt-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+.jt-three .jt-card { margin: 0; }
+.jt-mini { width: 100%; border-collapse: collapse; font-size: 13px; }
+.jt-mini th { padding-left: 10px !important; text-align: right; font: 600 10.5px/1 "IBM Plex Mono", ui-monospace, monospace; color: var(--muted); padding: 0 0 6px; text-transform: uppercase; letter-spacing: .06em; }
+.jt-mini td { text-align: right; padding: 6px 0 6px 10px; border-top: 1px solid var(--rule-soft); font-variant-numeric: tabular-nums; }
+.jt-mini td:first-child { text-align: left; }
+
+/* applications table */
+.jt-filters { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 8px; margin: 0 0 12px; }
+.jt-tablewrap { overflow-x: auto; margin: 0 -18px; padding: 0 18px; }
+.jt-table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 820px; }
+.jt-table th { text-align: left; font: 600 10.5px/1 "IBM Plex Mono", ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 8px 8px 8px 0; border-bottom: 1.5px solid var(--rule); }
+.jt-table td { padding: 10px 8px 10px 0; border-bottom: 1px solid var(--rule-soft); vertical-align: top; }
+.jt-table tbody tr:hover { background: var(--card-2); }
+.jt-table a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+.jt-role { display: block; color: var(--ink-soft); margin-top: 2px; }
+.jt-note { display: block; color: var(--muted); font-size: 12.5px; margin-top: 3px; max-width: 34ch; }
+.jt-nowrap { white-space: nowrap; }
+.jt-empty { color: var(--muted); margin: 8px 0; }
+
+/* PIN dialog + toast */
+.jt-modal { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; z-index: 200; padding: 16px; }
+.jt-modal .jt-card { width: 100%; max-width: 360px; margin: 0; }
+.jt-modal p { font-size: 13.5px; margin: 0 0 12px; }
+.jt-modal input { font-size: 20px; letter-spacing: .3em; text-align: center; }
+.jt-toast {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 210;
+  background: var(--ink); color: var(--paper); padding: 11px 16px; border-radius: 8px; font-size: 14px; box-shadow: var(--shadow);
+}
+
+/* phones and tablets */
+@media (max-width: 900px) {
+  .jt-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .jt-three { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .jt-grid { grid-template-columns: 1fr; }
+  .jt-filters { grid-template-columns: 1fr 1fr; }
+  .jt-filters input { grid-column: 1 / -1; }
+  .jt-big { font-size: 26px; }
+  .jt-card { padding: 14px; }
+  .jt-tablewrap { margin: 0 -14px; padding: 0 14px; }
+  .jt-chart { gap: 3px; }
+  .jt-target span { display: none; }
+  .jt-n { font-size: 10px; }
+  .jt-day { font-size: 9.5px; }
+  .jt-btn { flex: 1 1 auto; }
+}
