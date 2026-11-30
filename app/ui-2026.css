@@ -923,4 +923,3 @@ html, body { max-width: 100%; }
 .book .qa > .ans:nth-of-type(5) li > b:first-child { display: block; margin-bottom: 2px; }
 
 /* Job tracker link: on phones it lives in the menu drawer, the top bar has no room. */
-@media (max-width: 600px) { .topbar .jobslink { display: none; } }
