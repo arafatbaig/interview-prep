@@ -1,0 +1,569 @@
+  <p class="lede">This is what you are working on right now, so expect it first: "what are you doing currently?"
+  Every question has the same six parts: a one-line answer, a simple explanation, facts to remember, a practice
+  example, senior follow-ups, and the full professional answer to say in the room.</p>
+
+  <div class="warnbox">
+    <span class="lab">How this sits on your resume</span>
+    <p>It is under <b>Work Experience</b> as <b>Freelance Full Stack Developer, Mar 2026 to Present</b>. Since
+    March you have been freelancing, and your main client now is a UK company that needs a Warehouse Management
+    System. Never say the client's name: "a UK client" is enough. The resume shows only this WMS work, so talk
+    about the WMS.</p>
+  </div>
+
+  <div class="say">
+    <span class="lab">Say this first: it frames everything else</span>
+    <p>"Stock never changes directly. Every movement goes through one stock ledger, and the database itself
+    keeps a log of every change that nobody can edit or delete."</p>
+  </div>
+
+  <p>That sentence shows you understand the two things a warehouse client cares about most: the stock number
+  must be right, and they must be able to see who changed what. Lead with it.</p>
+
+  <h3>The pitch</h3>
+
+  <div class="qa">
+    <p class="q">What are you working on currently?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>I'm freelancing, and right now I'm building a Warehouse Management System for a UK client with
+      React, NestJS and PostgreSQL. It's deployed on AWS, and I'm integrating it with the client's ERP and
+      other systems.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>A warehouse buys goods, receives them, puts them on shelves, picks them for orders and ships them. A
+      <b>WMS</b> (Warehouse Management System) is the app that tracks all of that, so the company always knows
+      what stock it has, where it is and what it is worth. You built it end to end and now it runs on AWS. The
+      client asked for it to talk to their other systems, like their ERP, so that is what you are doing
+      now.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Freelance since March 2026. Main client: a UK company.</li>
+        <li>React 19 + TypeScript + Tailwind on the front. NestJS + Prisma + PostgreSQL on the back.</li>
+        <li>Flow: purchase order, receiving with quality check, putaway, picking, delivery.</li>
+        <li>Also stock counts, labels, reports, and five user roles.</li>
+        <li>UK privacy built in: encryption, masked data, tamper-proof audit log, HMRC VAT check.</li>
+        <li>Deployed on AWS. Now integrating with the client's ERP and other systems.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>A truck arrives with 100 boxes. The store keeper receives 95 good and 5 damaged against the purchase
+      order, puts the 95 on shelves, and the stock and its value update straight away. Say this story in
+      under 30 seconds.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Did you build it alone?</b> Say the true answer. If you used AI tools like Cursor or Claude Code,
+        say so, and be ready to explain every part in your own words.</li>
+        <li><b>Is it live?</b> Yes, it's deployed on AWS. Don't claim user counts or numbers you can't back
+        up.</li>
+        <li><b>Why build it and not buy one?</b> The client wanted a standalone system with UK privacy and audit
+        features built their way, and connected to their own systems.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Since March I've been freelancing. My main project now is a Warehouse Management System for a UK
+      client. It covers the full cycle: purchase orders, receiving with quality checks, putaway, picking,
+      delivery, stock counts and reports, for five user roles. The frontend is React and TypeScript, and the
+      backend is NestJS with Prisma and PostgreSQL. Because it's a UK client, I built privacy and audit in from
+      the start: encrypted contact details, masked personal data, a tamper-proof change log, and an HMRC VAT
+      check. It's deployed on AWS, and right now I'm integrating it with the client's ERP and other systems,
+      as they asked."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">What have you been doing since March?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Freelancing. My main client now is a UK company, and I'm building their warehouse system. Now I
+      want a full time role in a team.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>They are checking that the gap was not empty. It wasn't: you've been doing paid client work. Say it
+      in two sentences, then stop. A long explanation sounds like an excuse.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>"Freelancing since March."</li>
+        <li>"Main client: a UK company, Warehouse Management System."</li>
+        <li>End with "Now I want a full time role in a team."</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Say it in under 15 seconds. Then stay quiet and let them ask the next question.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Why leave freelancing?</b> "I want steady work in a team, on a bigger product, with people to
+        learn from."</li>
+        <li><b>Will you keep freelancing if you join?</b> "No. I'll finish or hand over the current work before
+        I join." (Say what's true for you.)</li>
+        <li><b>Can you join immediately?</b> Yes.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Since March I've been freelancing. My main client now is a UK company, and I'm building their
+      Warehouse Management System with React, NestJS and PostgreSQL. It's deployed on AWS. Now I want a full
+      time role in a team, and I can join immediately."</p></div>
+  </div>
+
+  <h3>How it is built</h3>
+
+  <div class="qa">
+    <p class="q">Walk me through the architecture.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>A React app calls a NestJS REST API. A guard checks login and role, the controller checks input,
+      the service applies the rules, and all stock changes go through one ledger service into
+      PostgreSQL.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>The rule is simple: <b>the frontend only collects and shows data; the backend checks and decides
+      everything.</b> Each request passes through layers, and each layer has one job. The database is the
+      last line of defence, with keys, transactions and triggers.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>1. React page. 2. API client sends the session cookie and a CSRF header.</li>
+        <li>3. Auth guard: session, CSRF, role. 4. Controller: ID checks, 404.</li>
+        <li>5. Service: business rules, masking, all errors returned together.</li>
+        <li>6. Stock ledger: row locks, average cost, no negative stock.</li>
+        <li>7. Prisma extension encrypts and decrypts, and tags who made the change.</li>
+        <li>8. PostgreSQL: foreign keys, transactions, audit triggers.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Draw it as boxes in a line, then say it out loud:</p>
+      <pre><code>React -&gt; API client -&gt; Auth guard -&gt; Controller
+  -&gt; Service -&gt; Stock ledger -&gt; Prisma -&gt; PostgreSQL (triggers)</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Why is the frontend validation not enough?</b> Anyone can call the API directly, so the backend
+        must check everything again.</li>
+        <li><b>Why return all errors together?</b> The user fixes the whole form at once instead of one field at
+        a time.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"The React frontend only collects and shows data; the backend decides everything. A request goes
+      through a global auth guard that checks the session, the CSRF header and the role. Then the controller
+      checks the IDs, and the service applies the business rules. Any stock change goes through one stock
+      ledger service, which locks rows and keeps the average cost correct. A Prisma extension handles
+      encryption and records who made the change, and PostgreSQL enforces keys, transactions and the audit
+      triggers."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">Why NestJS and not Express?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>NestJS runs on Express but adds structure: modules, controllers, services and dependency injection,
+      which keeps a big app with many areas and five roles organised.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Express gives you a blank page, so every team organises it differently. NestJS gives a fixed
+      structure. One area, like purchase orders, is one module with its own controller and service. A
+      <b>global guard</b> checks every request, so no route is left unprotected by mistake.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>NestJS uses Express underneath.</li>
+        <li>Modules, controllers, services, dependency injection.</li>
+        <li>One global guard: login and roles checked on every route.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>On Workzaa you used Express. Compare: "On Workzaa, every router needed its own middleware. In NestJS,
+      one global guard protects everything, and a route has to opt out."</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>What is dependency injection?</b> The framework creates a service and passes it to whoever
+        needs it, so classes don't create their own dependencies. That makes them easy to swap and test.</li>
+        <li><b>Any downside?</b> More boilerplate and a learning curve compared with plain Express.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"NestJS runs on Express, so I keep everything I know, but it adds modules, controllers, services and
+      dependency injection. With many areas and five roles, that structure keeps the code organised. I also use
+      one global guard, so login and role checks run on every request and no route is left open by
+      mistake."</p></div>
+  </div>
+
+  <h3>The stock part</h3>
+
+  <div class="qa">
+    <p class="q">What is the stock ledger and why does it matter?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Stock is never updated directly. Every movement goes through one ledger service that writes an
+      add-only entry and updates the moving average cost.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Think of a bank statement. Your balance is not typed in by hand; it comes from the list of every
+      deposit and withdrawal. The ledger works the same way for stock. That gives full history, the correct
+      value, and no negative stock. Cancelling something adds <b>reversal entries</b> instead of deleting
+      anything.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>One service for every stock movement.</li>
+        <li>Moving average cost, valued in GBP without VAT.</li>
+        <li>No negative stock. No back-dated entries.</li>
+        <li>Cancel = reversal entries. A database trigger blocks edits and deletes on the ledger.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>You have 10 units at £5. You receive 10 more at £7. The new average cost is £6 for 20 units. If that
+      receipt is cancelled, the ledger adds a reversal of 10 units, and the history still shows both
+      lines.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Why block back-dating?</b> A back-dated entry would change past averages and values that reports
+        already used.</li>
+        <li><b>It's the same idea as Workzaa.</b> The wallet used an append-only ledger too. Say so: it shows a
+        pattern you understand.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Stock is never updated directly. Every movement goes through one ledger service: it locks the rows,
+      checks the date, writes an add-only entry and updates the moving average cost. That gives full history,
+      correct valuation, and no negative stock. Cancelling writes reversal entries instead of deleting
+      anything, and a database trigger refuses any edit or delete on the ledger table. It's the same idea I
+      used for the wallet ledger on Workzaa."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you stop two users posting the same thing at once?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Inside a transaction I lock the document first, then the stock rows, and read again after the lock,
+      so it can only be posted once.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>If two people press "Post" on the same goods receipt at the same moment, both could read "not posted
+      yet" and both add stock. A <b>row lock</b> makes the second one wait. When it gets its turn, it reads
+      again, sees "already posted", and stops.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Transaction, then lock the document, then lock item and warehouse rows.</li>
+        <li>Read again after the lock.</li>
+        <li>Same lock order every time, so there are no deadlocks.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>A store keeper double-clicks "Post". Two requests arrive. The first locks and posts; the second waits,
+      reads "posted", and returns an error. Stock goes up once.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>What is a deadlock?</b> Two transactions each wait for a lock the other holds. Locking in the same
+        order every time prevents it.</li>
+        <li><b>How did Workzaa solve it?</b> With one atomic conditional update in MongoDB. Here it's row locks in
+        PostgreSQL.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"In a transaction I lock the document first, then the item and warehouse rows, always in the same
+      order, and I read again after taking the lock. So a double-click or two users at once can only post once,
+      and the fixed lock order avoids deadlocks."</p></div>
+  </div>
+
+  <h3>Privacy and audit (the UK part)</h3>
+
+  <div class="qa">
+    <p class="q">How did you build the audit log?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>With PostgreSQL triggers on 28 tables that record who changed what, with old and new values, and
+      other triggers that refuse any edit or delete on the log.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>A <b>trigger</b> is code inside the database that runs on every insert, update or delete. Because it
+      lives in the database, it catches every change, even one made directly in the database and not through
+      the app. The app tells the database who the user is in each transaction, so the log knows the user and
+      IP address.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Triggers on 28 tables. Only changed fields are stored, old and new.</li>
+        <li>set_config in each transaction passes the user and IP.</li>
+        <li>Direct database edits are logged too, marked "Database".</li>
+        <li>The change log, activity log and stock ledger refuse UPDATE, DELETE and TRUNCATE.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>A manager changes a supplier's phone number. The History button on that supplier shows: who, when, the
+      old number and the new number. Nobody can delete that line, not even an admin.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Why not log in the app code?</b> App logging misses direct database changes, and a developer can
+        forget to add it to a new route.</li>
+        <li><b>Can a DBA still drop the trigger?</b> Yes, a superuser can. Next steps are a restricted database
+        login for the app and a copy of the logs outside the database.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"With PostgreSQL triggers on 28 tables. For every insert, update or delete, the trigger compares old and
+      new values and writes only what changed. The app passes the user and IP to the database with set_config
+      in each transaction, so the log knows who did it, and direct database edits are logged too. Other
+      triggers refuse any update or delete on the log tables, so nobody can cover their tracks."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you hide personal data, even from the database admin?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Two levels: the API masks personal data before it leaves the server, and the database stores
+      contact details encrypted with AES-256-GCM.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Level one: emails, phones and addresses come back as dots, even in the browser's network tab. A
+      separate "show details" request returns the real value, and that request is logged. Level two: one
+      Prisma extension encrypts the fields on the way in and decrypts them on the way out, so no service has
+      to think about it. The key is kept outside the database, so a DBA or a stolen backup sees only
+      gibberish (ciphertext).</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Masking in every API response; reveals are logged.</li>
+        <li>Pickers never receive prices or contacts.</li>
+        <li>AES-256-GCM in one Prisma extension; key in an environment variable.</li>
+        <li>Old plain-text data is encrypted automatically at start-up.</li>
+        <li>Personal data export for UK GDPR "right of access".</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Open the network tab as a store keeper and you see "j•••@•••.com". Click "show details" and the real
+      email appears, and the activity log now says you looked at it.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Why a deterministic IV?</b> With a random IV, saving the same value gives different ciphertext
+        every time, so the audit trigger logs a fake "change" on every save. The IV comes from an HMAC of the
+        field name and value. The trade-off: equal values look equal, which is fine for contact fields.</li>
+        <li><b>Where should the key live in production?</b> In a key vault, not in the code or the
+        database.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Two levels. In the API, emails, phones, names and addresses are masked before they leave the server,
+      so even the network tab shows dots, and a separate 'show details' request returns the real values and is
+      logged. In the database, those fields are encrypted with AES-256-GCM in one Prisma extension, which
+      encrypts on the way in and decrypts on the way out. The key lives outside the database, so a DBA or a
+      stolen backup only sees ciphertext."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">How did you handle login and security?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Server-side sessions with HttpOnly cookies, scrypt password hashing, lock-out, a CSRF check, a
+      global role guard and security headers.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>The session lives on the server, and only a hash of the token is stored. So a stolen database copy
+      can't log anyone in, and signing out ends the session instantly. That's the main reason to pick
+      sessions over JWT here: you can switch someone off at once.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>scrypt passwords; UK NCSC rules (10+ characters, common passwords refused).</li>
+        <li>Lock-out after 5 wrong passwords, and 20 from one network.</li>
+        <li>Cookie: HttpOnly, SameSite=Lax, Secure, 8 hours.</li>
+        <li>CSRF header check, global guard, five roles.</li>
+        <li>Unknown emails get the same answer, so accounts can't be discovered.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>An admin deactivates a picker who just left the company. The picker's open session ends on the next
+      request, with no waiting for a token to expire.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Sessions or JWT, which is better?</b> Neither always. JWT suits stateless APIs (you used it on
+        Workzaa). Sessions suit apps where instant sign-out matters.</li>
+        <li><b>What would you add next?</b> Two-step sign-in for admins.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Passwords are hashed with scrypt and follow the UK NCSC rules, with lock-out per account and per
+      network. Sessions are server-side and only a hash of the token is stored, in an HttpOnly, SameSite,
+      Secure cookie, so sign-out or deactivation works instantly. On top of that there's a CSRF header check, a
+      global role guard for the five roles, and security headers. On Workzaa I used JWT; here sessions made
+      more sense because instant sign-out mattered."</p></div>
+  </div>
+
+  <h3>Deployment and integrations</h3>
+
+  <div class="qa">
+    <p class="q">How is it deployed?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>It's deployed on AWS: the NestJS API, the React build and PostgreSQL, with the secrets and the
+      encryption key kept outside the code.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>The frontend and backend are separate projects. In development, the React app proxies /api to the
+      backend. In production on AWS, the same split runs on servers, with HTTPS and secrets in environment
+      settings, not in the code.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Deployed on AWS.</li>
+        <li>Frontend and backend are separate projects; the API is under /api.</li>
+        <li>Secrets and the encryption key are not in the code.</li>
+        <li><b>Before the interview, write down exactly which AWS services you used</b> (for example EC2, RDS,
+        S3). Say only those.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Say it as a path: "The user opens the site over HTTPS, the React build loads, it calls /api on the
+      NestJS server, and that talks to PostgreSQL."</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Which AWS services?</b> Answer with the exact ones you used. If you don't know one, say "the
+        client's team handled that part."</li>
+        <li><b>How do you deploy a new version?</b> Describe your real steps. You did Docker, GitHub Actions and
+        EC2 on Workzaa, so you can compare.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"It's deployed on AWS. The frontend and backend are separate: the React build is served to the browser,
+      and it calls the NestJS API, which talks to PostgreSQL. Secrets and the encryption key are kept in the
+      environment, not in the code, and everything runs over HTTPS. I'd already deployed Workzaa on AWS EC2
+      with Docker and CI/CD, so this part was familiar."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">How are you integrating it with the client's ERP and other systems?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>The client asked for the WMS to share data with their ERP and other systems, so I'm connecting them
+      through REST APIs, the same way I connected the HMRC API.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>An <b>ERP</b> is the company's main business system: accounts, sales, buying. The WMS knows the
+      warehouse; the ERP knows the money. Integrating them means data like items, orders and stock levels move
+      between the two automatically, so nobody types the same thing twice.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>It's a client requirement, and it's in progress now.</li>
+        <li>Data that moves: items, orders, stock levels.</li>
+        <li>Rules for any integration: the keys stay on the server, the same message is never processed twice,
+        failures are retried and logged.</li>
+        <li>The HMRC VAT check is your finished example of an outside API.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>A sales order is created in the ERP. It reaches the WMS, the picker picks it, and when it's delivered
+      the WMS sends the update back, so the ERP can invoice the customer.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Which ERP?</b> Name it only if the client is fine with that. Otherwise: "the client's ERP".</li>
+        <li><b>What if the ERP is down?</b> Retry later and log it, so no update is lost.</li>
+        <li><b>How do you stop duplicates?</b> Each message has a unique ID, and one that was already seen is
+        skipped. It's the same idea as the once-only webhooks on Workzaa.</li>
+        <li><b>Be honest about what's done and what's still in progress.</b></li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"The client wanted the WMS connected to their ERP and other systems, so items, orders and stock levels
+      stay in sync without anyone typing them twice. I'm doing that through REST APIs, and it's in progress
+      now. I follow the same rules I used for the HMRC API and for payments on Workzaa: the keys stay on the
+      server, the same message is never processed twice, and failures are retried and logged."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">How does the HMRC integration work?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>OAuth 2.0 client credentials: the server gets an access token from HMRC, caches it, and calls
+      "Check a UK VAT number".</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>HMRC is the UK tax office. When you add a customer or supplier with a VAT number, the app asks HMRC if
+      the number is real and which business it belongs to. If HMRC's registered name differs from the one
+      typed in, the app warns the user.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Client ID and secret, then an access token, cached until it expires.</li>
+        <li>Only the VAT number is sent. The keys stay on the server.</li>
+        <li>Errors become plain English: wrong format, not registered, HMRC down.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>A user types a supplier's VAT number and the name "ABC Ltd". HMRC says the number belongs to "ABC
+      Trading Ltd", so the app shows a warning before saving.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Why cache the token?</b> To avoid asking HMRC for a new token on every check.</li>
+        <li><b>Client credentials vs other OAuth flows?</b> Client credentials is server to server, with no user
+        logging in to HMRC.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"It uses OAuth 2.0 client credentials. The server sends its client ID and secret to HMRC, gets an
+      access token and caches it until it expires. Then it calls 'Check a UK VAT number', which returns the
+      registered name and address. Only the VAT number is sent, the keys never leave the server, and HMRC's
+      errors become plain-English messages."</p></div>
+  </div>
+
+  <h3>The questions that test whether you really built it</h3>
+
+  <div class="qa">
+    <p class="q">Tell me about a bug you fixed.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Saved times were five and a half hours early, because the database driver sent times without a
+      time zone. I forced the connection to UTC and fixed the old rows.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>The driver sent timestamps with no zone, and the database read them in its own zone (India time, 5½
+      hours ahead of UTC). The fix had three steps: force UTC on the connection, correct the existing rows once,
+      and add tests so it can't come back.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Symptom: times 5½ hours early.</li>
+        <li>Cause: no time zone on the connection.</li>
+        <li>Fix: force UTC, one-off correction script (triggers paused, the fix itself logged), tests comparing
+        app time with the database clock.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>A goods receipt posted at 3:00 pm showed 9:30 am. Tell it as: what you saw, how you found the cause,
+      the fix, and how you stopped it coming back.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Why pause triggers during the fix?</b> So the audit log didn't fill with thousands of fake
+        "changes". The fix itself was recorded in the activity log.</li>
+        <li><b>General rule?</b> Store times in UTC; convert only when showing them.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Times saved by the app were five and a half hours early. The database driver sent timestamps without a
+      time zone and the server read them in its own zone. I forced the connection to UTC, wrote a one-off script
+      to correct the existing rows with the triggers paused and the fix logged, and added tests that compare
+      app times with the database clock."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">How did you test it?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>19 API test suites with over 800 checks. Each one resets the database and runs real scenarios,
+      including security checks.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>The tests call the real API like a user would, so they check the whole path, not just one function.
+      They also check the things that must never happen: a wrong role getting in, a log being deleted, plain
+      text in an encrypted column.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>19 suites, 800+ checks, written in PowerShell. Database reset per suite.</li>
+        <li>Security cases: wrong role gets 403, logs refuse deletes, encrypted columns have no plain text,
+        forged files are refused.</li>
+        <li>Playwright screenshots to check screens in light, dark and colour themes.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>One test signs in as a picker and asks for a supplier's phone number. It passes only if the answer has
+      no phone number in it.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Why PowerShell and not Jest?</b> Be honest: they're end-to-end API tests, and the tool was quick
+        for that. Unit tests in Jest or Vitest would be the next step (you used Vitest on Workzaa).</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"I wrote 19 API test suites with over 800 checks. Each suite resets the database, starts the backend
+      and runs real scenarios end to end, including security ones: wrong roles get a 403, the logs refuse
+      deletes, and encrypted columns contain no plain text. I also used Playwright screenshots to check the
+      screens in every theme."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">What was the hardest part, and what would you improve?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Keeping stock correct with many users and cancellations, and adding encryption to a working app
+      without breaking the audit log, search and saving.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Stock is hard because of timing: lock order, date checks and reversal entries all have to be right
+      together. Encryption was hard because it touched everything: the audit log, search and plain saves.
+      That's why the IV is deterministic.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Hard: concurrency in the stock ledger. Encryption in an existing app.</li>
+        <li>Next: two-step sign-in for admins, a restricted database login, the key in a key vault, a log copy
+        outside the database, email password reset links.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Pick one hard part and tell it as a story: the problem, what you tried, what worked.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>What would you do differently?</b> Plan encryption from day one instead of adding it later.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"The hardest part was keeping stock correct with several users and cancellations: lock order, date
+      checks and reversal entries. The second was adding encryption to a working app without breaking the
+      audit log, search and saving. Next I'd add two-step sign-in for admins, a restricted database login, the
+      key in a key vault, and a copy of the logs outside the database."</p></div>
+  </div>
+
+  <h3>Words you should not fumble</h3>
+
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Word</th><th>What it means here</th></tr></thead>
+    <tbody>
+      <tr><td><b>WMS</b></td><td>Warehouse Management System: tracks stock, where it is and what it's worth</td></tr>
+      <tr><td><b>ERP</b></td><td>The company's main business system (accounts, sales, buying) that the WMS is being connected to</td></tr>
+      <tr><td><b>GRN</b></td><td>Goods receipt note: receiving goods against a purchase order</td></tr>
+      <tr><td><b>Putaway</b></td><td>Moving received goods from the receiving bin to a storage bin</td></tr>
+      <tr><td><b>Pick list</b></td><td>The list a picker follows to collect an order, in shortest bin order</td></tr>
+      <tr><td><b>Stock ledger</b></td><td>The add-only list of every stock movement</td></tr>
+      <tr><td><b>Moving average cost</b></td><td>Stock value recalculated on every receipt</td></tr>
+      <tr><td><b>Trigger</b></td><td>Code inside PostgreSQL that runs on every insert, update or delete</td></tr>
+      <tr><td><b>AES-256-GCM</b></td><td>The encryption used for contact details in the database</td></tr>
+      <tr><td><b>OAuth 2.0 client credentials</b></td><td>Server-to-server login used for the HMRC API</td></tr>
+      <tr><td><b>UK GDPR</b></td><td>UK privacy law: masking, logged reveals, personal data export</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="hi">
+    <span class="lab">Hinglish</span>
+    <p>Sabse important line: stock kabhi directly change nahi hota. Har movement ek stock ledger se jaata hai,
+    aur database khud har change ka log rakhta hai jo koi edit ya delete nahi kar sakta.</p>
+    <p>"Since March I've been freelancing" bolo, phir: UK client ka warehouse system, AWS pe deployed, abhi
+    ERP integration chal raha hai. Client ka naam kabhi mat bolo.</p>
+  </div>
