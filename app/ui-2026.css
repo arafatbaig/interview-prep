@@ -923,3 +923,88 @@ html, body { max-width: 100%; }
 .book .qa > .ans:nth-of-type(5) li > b:first-child { display: block; margin-bottom: 2px; }
 
 /* Job tracker link: on phones it lives in the menu drawer, the top bar has no room. */
+
+/* ---------------------------------------------------------------
+   Start here: two answers first, the rest folded under "More"
+   --------------------------------------------------------------- */
+.book .qa > details.more {
+  margin: 4px 0 0; padding: 0; background: transparent;
+  border: 1px solid var(--rule); border-radius: 10px;
+}
+.book .qa > details.more > summary {
+  padding: 11px 16px; font-size: calc(var(--read) * .86); font-weight: 600;
+  color: var(--ink-soft); align-items: center; border-radius: 10px;
+}
+.book .qa > details.more > summary:hover { color: var(--accent); background: var(--accent-bg); }
+.book .qa > details.more[open] > summary {
+  border-bottom: 1px solid var(--rule); border-radius: 10px 10px 0 0; color: var(--accent);
+}
+.book .qa > details.more > .ans { margin: 18px 18px 18px 18px; }
+.book .qa > details.more > .ans:last-of-type li > b:first-child { display: block; margin-bottom: 2px; }
+.book .qa > .ans.mine { margin-bottom: 14px; }
+
+/* Resume at a glance */
+.book .glance, .book .howto {
+  background: var(--card); border: 1px solid var(--rule); border-radius: 12px;
+  padding: 20px 22px; margin: 22px 0;
+}
+.book .glance > .lab, .book .howto > .lab {
+  display: block; font-size: 11px; font-weight: 700; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--accent); margin-bottom: 14px;
+}
+.book .glancegrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.book .gcard {
+  border: 1px solid var(--rule); border-radius: 10px; padding: 14px 15px; margin: 0;
+  background: var(--paper);
+}
+.book .gcard.now { border-color: var(--accent); background: var(--accent-bg); }
+.book .gcard p { margin: 0; }
+.book .gcard .gk {
+  font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 6px;
+}
+.book .gcard.now .gk { color: var(--accent); }
+.book .gcard .gt { font-weight: 700; color: var(--ink); line-height: 1.35; margin-bottom: 6px; font-size: calc(var(--read) * .98); }
+.book .gcard .gd { color: var(--ink-soft); font-size: calc(var(--read) * .86); line-height: 1.6; }
+.book .facts { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 6px; }
+.book .facts > span {
+  font-size: calc(var(--read) * .84); color: var(--ink-soft);
+  border: 1px solid var(--rule); border-radius: 999px; padding: 4px 12px;
+}
+.book .facts b { color: var(--ink); }
+.book .skillset { margin-top: 14px; border-top: 1px solid var(--rule); padding-top: 12px; }
+.book .skillrow { display: flex; gap: 12px; align-items: baseline; padding: 6px 0; }
+.book .skilllab {
+  flex: 0 0 82px; font-size: 11px; font-weight: 700; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--muted);
+}
+.book .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.book .chip {
+  font-size: calc(var(--read) * .8); line-height: 1.4; color: var(--ink);
+  background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: 2px 9px;
+}
+.book .howto p { margin: 0 0 12px; color: var(--ink); line-height: 1.7; }
+.book .howto p:last-child { margin: 0; }
+.book .howto ol.plan {
+  list-style: none; margin: 4px 0 16px; padding: 0;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px;
+}
+.book .howto ol.plan li {
+  display: flex; gap: 10px; align-items: baseline; margin: 0; padding: 7px 10px;
+  border-radius: 8px; background: var(--paper); border: 1px solid var(--rule-soft);
+  color: var(--ink-soft); font-size: calc(var(--read) * .88);
+}
+.book .howto ol.plan li b { flex: 0 0 auto; color: var(--accent); min-width: 52px; }
+
+@media (max-width: 760px) {
+  .book .glancegrid { grid-template-columns: 1fr; }
+  .book .howto ol.plan { grid-template-columns: 1fr; }
+  .book .glance, .book .howto { padding: 16px; }
+  .book .skillrow { flex-direction: column; gap: 6px; }
+  .book .skilllab { flex: none; }
+}
+
+@media print {
+  .book details.more::details-content { content-visibility: visible; display: block; }
+  .book details.more > summary { display: none; }
+}
