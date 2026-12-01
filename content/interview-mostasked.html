@@ -191,7 +191,7 @@ if (res.modifiedCount === 0) throw new Error('Not enough balance')</code></pre><
         <li>Flow: pay, held, submit, approve (or 7 days of silence), commission off, creator wallet.</li>
         <li>Commission 10% from each side; rate is config and saved on the order. Money in integer
         paise.</li>
-        <li>Rejection becomes a dispute: admin can refund, release or split. Bank payouts not built yet.</li>
+        <li>Rejection becomes a dispute: admin can refund, release or split. Bank payouts through RazorpayX are the last phase, not switched on yet.</li>
       </ul></div>
     <div class="ans"><span class="k">Practice example</span>
       <p>&#8377;10,000 deal: brand pays &#8377;11,000 (10% on top), creator receives &#8377;9,000 (10%
@@ -212,7 +212,7 @@ if (res.modifiedCount === 0) throw new Error('Not enough balance')</code></pre><
       revenue. The creator submits the work, the brand approves it, or it auto-approves after seven days, and
       then we take 10% from each side and move the rest to the creator's wallet. Every step writes the order
       state and a ledger line together, so money never moves without a recorded reason. Payouts to the bank
-      are the next phase."</p></div>
+      through RazorpayX are the last phase, not switched on yet."</p></div>
   </div>
 
   <div class="qa">
@@ -355,8 +355,8 @@ if (!order) throw new NotFoundError()   // not yours looks the same as missing</
     <div class="ans mine"><span class="k">Professional interview answer</span>
       <p>"It runs as three Docker containers on one EC2 server, described in Docker Compose, with no inbound
       ports open; traffic comes in through a Cloudflare Tunnel that connects outward. GitHub Actions runs
-      typecheck, tests and the build on every push, and deploys from main over SSH, so releasing is just
-      merging a pull request. Environment variables are checked against a schema at startup, so a bad
+      typecheck, tests and the build on every push. Dev deploys over SSH; production ships a versioned image
+      through the GitHub container registry and AWS SSM, and rollback is re-running an older release. Environment variables are checked against a schema at startup, so a bad
       deploy fails fast and clearly."</p></div>
   </div>
 
@@ -554,7 +554,7 @@ expect((await getWallet(user)).balance).toBeGreaterThanOrEqual(0)</code></pre></
         <li>Solution: we hold the money (escrow).</li>
         <li>Brand silent for 7 days: creator is paid automatically.</li>
         <li>Disagreement: an admin decides.</li>
-        <li>Say honestly it is not live with real users yet, if asked.</li>
+        <li>It's live at workzaa.com; say honestly that creator payouts aren't switched on yet.</li>
       </ul></div>
     <div class="ans"><span class="k">Practice example</span>
       <p>A shoe brand wants three Instagram reels and pays &#8377;30,000. Workzaa holds it. The creator

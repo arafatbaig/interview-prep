@@ -1101,8 +1101,8 @@
         <li><b>What did you own?</b> The escrow and wallet logic, the payment webhooks, and the Docker, AWS and
         CI/CD setup. I also built across the React app.</li>
         <li><b>How big was the team?</b> Give your real number of developers and who reviewed your code.</li>
-        <li><b>What would you build next?</b> Payouts to the creator's bank account, which is the next
-        phase.</li>
+        <li><b>What would you build next?</b> Switching on payouts to the creator's bank account through
+        RazorpayX, which is the last payments phase.</li>
       </ul></div>
     </details>
   </div>
@@ -1144,34 +1144,40 @@
   <div class="qa">
     <p class="q">What is the current status?</p>
     <div class="ans"><span class="k">One-line answer</span>
-      <p><b>It runs on a development server with a real Razorpay integration, but it isn't in production
-      yet.</b></p></div>
+      <p><b>It's live at workzaa.com, with separate dev and production environments and real, gateway-verified
+      Razorpay payments. Creator payouts are the last big piece before a full launch.</b></p></div>
     <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"It runs on a development server, not in production yet, so there are no real users. What is real is
-      the payment integration: a live Razorpay integration working end to end, including signature-verified
-      webhooks. Payouts to creators' bank accounts are the next phase, and email verification is still
-      mocked. I keep a production checklist: S3 and CloudFront for files, a load balancer, a bigger database
-      plan, secrets in a managed store, and proper monitoring."</p></div>
+      <p>"It's live at workzaa.com, with separate dev and production environments. Payments are real: escrow
+      is funded by gateway-verified Razorpay payments, with signature-checked webhooks. The last big piece
+      before a full launch is creator payouts through RazorpayX, which aren't switched on yet, plus creating the
+      production indexes and finishing the OTP and password-reset screens. I'd rather be clear about that than
+      oversell it."</p></div>
     <details class="more"><summary>More: explanation, remember, example, follow-ups</summary>
     <div class="ans why"><span class="k">Simple explanation</span>
-      <p>Be honest. It works, but real customers aren't using it yet. Saying this first makes everything else
-      you say more believable. If they find out later, everything you said before looks exaggerated.</p></div>
+      <p>Be honest and exact. Production is deployed and answering, and payments work end to end. But the bank
+      payouts to creators aren't switched on yet, and a few screens are unfinished. Saying that yourself makes
+      everything else you say more believable.</p></div>
     <div class="ans def"><span class="k">Remember</span>
       <ul>
-        <li>Real: Razorpay payments and verified webhooks, working end to end.</li>
-        <li>Not built yet: payouts to the bank, real email verification and password reset (mocked).</li>
-        <li>Production checklist: S3 and CloudFront, load balancer, bigger database plan, secrets manager,
-        monitoring.</li>
+        <li>Live: workzaa.com and api.workzaa.com (production), dev.workzaa.com (dev).</li>
+        <li>Real: Razorpay payments and HMAC-verified webhooks, working end to end. Live email in production.</li>
+        <li>Not running yet: creator payouts through RazorpayX (the account isn't set up), so wallets fill up
+        but can't be withdrawn.</li>
+        <li>Also unfinished: production database indexes not created yet, and the OTP-verify and
+        forgot-password screens aren't wired end to end.</li>
+        <li>Don't claim user numbers you can't back up.</li>
       </ul></div>
     <div class="ans"><span class="k">Practice example</span>
-      <p>Practise saying "it's not live yet" without apologising. Say it in a flat, normal voice, then move
-      straight on to what is real.</p></div>
+      <p>Practise saying "payouts aren't switched on yet" in a flat, normal voice, then move straight on to what
+      is real: "the payments and webhooks are live and verified."</p></div>
     <div class="ans def"><span class="k">Senior follow-ups</span>
       <ul>
-        <li><b>What has to happen before launch?</b> The checklist above, plus end-to-end tests for login and
-        checkout.</li>
-        <li><b>How would you monitor it?</b> Structured logs, error tracking like Sentry, uptime checks and
-        alerts on failed payments.</li>
+        <li><b>How many users?</b> Only say a number you know is true. Otherwise: "I can't share numbers, but
+        production is live and payments run end to end."</li>
+        <li><b>What has to happen before a full launch?</b> Turn on payouts, create the production indexes,
+        finish the OTP and password-reset screens, and add frontend tests.</li>
+        <li><b>How do you monitor it?</b> Structured logs with Pino today; next would be error tracking like
+        Sentry, uptime checks and alerts on failed payments.</li>
       </ul></div>
     </details>
   </div>
@@ -2588,9 +2594,11 @@ expect((await getWallet(user)).balance).toBeGreaterThanOrEqual(0)</code></pre></
       <p><b>Three Docker containers on one EC2 server behind a Cloudflare Tunnel; GitHub Actions tests,
       builds and deploys every merge to main.</b></p></div>
     <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"Three Docker containers on one EC2 server, described in Docker Compose, with no inbound ports open;
-      traffic comes through a Cloudflare Tunnel that connects outward. GitHub Actions runs typecheck, tests
-      and build on every push, and deploys from main over SSH, so releasing is merging a pull request. We once
+      <p>"Docker containers on one EC2 server with no inbound web ports open; all traffic comes through a
+      Cloudflare Tunnel that connects outward. GitHub Actions runs typecheck, tests and the build on every
+      push. Pushing to dev deploys over SSH with Docker Compose. Pushing to prod builds a versioned production
+      image, pushes it to the GitHub container registry, and deploys it with AWS SSM. The pipeline even refuses
+      to build production if the API URL points at dev, and rollback is re-running an older release. We once
       had an outage when two builds overlapped and the server ran out of memory. I found it from the memory
       graph, added swap and resized the instance, then changed the pipeline so builds can't overlap."</p></div>
     <details class="more"><summary>More: explanation, remember, example, follow-ups</summary>
@@ -2602,7 +2610,7 @@ expect((await getWallet(user)).balance).toBeGreaterThanOrEqual(0)</code></pre></
       <ul>
         <li>3 containers, Docker Compose, one EC2 instance.</li>
         <li>Cloudflare Tunnel, no inbound ports.</li>
-        <li>Pipeline: typecheck, tests, build, deploy over SSH from main.</li>
+        <li>Pipeline: typecheck, tests, build. Dev deploys over SSH with Docker Compose; prod ships a versioned image through the GitHub container registry and AWS SSM.</li>
         <li>Incident: out of memory from overlapping builds; fixed with swap, a right-sized instance, and
         builds that can't overlap.</li>
       </ul></div>
@@ -2664,10 +2672,11 @@ expect((await getWallet(user)).balance).toBeGreaterThanOrEqual(0)</code></pre></
     <span class="lab">Four rules for the room</span>
     <p><b>1. Give the trade-off, not just the choice.</b> "I chose X, it costs Y, and Z is how I'd improve
     it."</p>
-    <p><b>2. Say what isn't built before they find it:</b> payouts, email verification, frontend tests.</p>
+    <p><b>2. Say what isn't finished before they find it:</b> payouts, the OTP and password-reset screens,
+    frontend tests.</p>
     <p><b>3. Steer hard questions to the escrow story.</b> It's your strongest material.</p>
-    <p><b>4. Don't oversell.</b> It's a pre-launch deployment. Saying so, then showing you know exactly what
-    would break first, is more impressive than implying scale you don't have.</p>
+    <p><b>4. Don't oversell.</b> It's live, but payouts aren't switched on yet. Saying so, then showing you know
+    exactly what would break first, is more impressive than implying scale you don't have.</p>
   </div>
   <h3>Part 6. ClinicPulse: your AI project</h3><div class="warnbox">
     <span class="lab">How this sits on your resume</span>
@@ -7349,7 +7358,7 @@ if (res.modifiedCount === 0) throw new Error('Not enough balance')</code></pre><
       revenue. The creator submits the work, the brand approves it, or it auto-approves after seven days, and
       then we take 10% from each side and move the rest to the creator's wallet. Every step writes the order
       state and a ledger line together, so money never moves without a recorded reason. Payouts to the bank
-      are the next phase."</p></div>
+      through RazorpayX are the last phase, not switched on yet."</p></div>
     <details class="more"><summary>More: explanation, remember, example, follow-ups</summary>
     <div class="ans why"><span class="k">Simple explanation</span>
       <p>The money does not go to the creator straight away. We record it as "held": money we owe, not money
@@ -7362,7 +7371,7 @@ if (res.modifiedCount === 0) throw new Error('Not enough balance')</code></pre><
         <li>Flow: pay, held, submit, approve (or 7 days of silence), commission off, creator wallet.</li>
         <li>Commission 10% from each side; rate is config and saved on the order. Money in integer
         paise.</li>
-        <li>Rejection becomes a dispute: admin can refund, release or split. Bank payouts not built yet.</li>
+        <li>Rejection becomes a dispute: admin can refund, release or split. Bank payouts through RazorpayX are the last phase, not switched on yet.</li>
       </ul></div>
     <div class="ans"><span class="k">Practice example</span>
       <p>&#8377;10,000 deal: brand pays &#8377;11,000 (10% on top), creator receives &#8377;9,000 (10%
@@ -7502,8 +7511,8 @@ if (!order) throw new NotFoundError()   // not yours looks the same as missing</
     <div class="ans mine"><span class="k">Professional interview answer</span>
       <p>"It runs as three Docker containers on one EC2 server, described in Docker Compose, with no inbound
       ports open; traffic comes in through a Cloudflare Tunnel that connects outward. GitHub Actions runs
-      typecheck, tests and the build on every push, and deploys from main over SSH, so releasing is just
-      merging a pull request. Environment variables are checked against a schema at startup, so a bad
+      typecheck, tests and the build on every push. Dev deploys over SSH; production ships a versioned image
+      through the GitHub container registry and AWS SSM, and rollback is re-running an older release. Environment variables are checked against a schema at startup, so a bad
       deploy fails fast and clearly."</p></div>
     <details class="more"><summary>More: explanation, remember, example, follow-ups</summary>
     <div class="ans why"><span class="k">Simple explanation</span>
@@ -7744,7 +7753,7 @@ expect((await getWallet(user)).balance).toBeGreaterThanOrEqual(0)</code></pre></
         <li>Solution: we hold the money (escrow).</li>
         <li>Brand silent for 7 days: creator is paid automatically.</li>
         <li>Disagreement: an admin decides.</li>
-        <li>Say honestly it is not live with real users yet, if asked.</li>
+        <li>It's live at workzaa.com; say honestly that creator payouts aren't switched on yet.</li>
       </ul></div>
     <div class="ans"><span class="k">Practice example</span>
       <p>A shoe brand wants three Instagram reels and pays &#8377;30,000. Workzaa holds it. The creator
