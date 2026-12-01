@@ -89,7 +89,28 @@ export default function TopicNav() {
       { rootMargin: '-60px 0px -75% 0px' }
     );
     heads.forEach((h) => spy.observe(h));
-    return () => spy.disconnect();
+
+    // In-page links (the skill tags on Start here) open a collapsed topic before jumping.
+    const onLink = (e: MouseEvent) => {
+      const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#"]');
+      if (!a) return;
+      const target = document.getElementById(decodeURIComponent(a.hash.slice(1)));
+      if (!target) return;
+      e.preventDefault();
+      const body = target.closest<HTMLElement>('.topicbody');
+      if (body?.hidden) {
+        body.hidden = false;
+        document.querySelector(`[aria-controls="${body.id}"]`)?.setAttribute('aria-expanded', 'true');
+      }
+      history.replaceState(null, '', a.hash);
+      requestAnimationFrame(() => target.scrollIntoView({ block: 'start', behavior: 'smooth' }));
+    };
+    book.addEventListener('click', onLink);
+
+    return () => {
+      spy.disconnect();
+      book.removeEventListener('click', onLink);
+    };
   }, []);
 
   /* Escape closes the sheet, the way it already closes search, and the
