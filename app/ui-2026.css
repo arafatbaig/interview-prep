@@ -1027,3 +1027,35 @@ html, body { max-width: 100%; }
   font-weight: 700; font-size: calc(var(--read) * 1.08); color: var(--ink);
 }
 .book .skillhead span { font-weight: 400; font-size: calc(var(--read) * .84); color: var(--ink-soft); }
+
+/* ---------------------------------------------------------------
+   19. THE TOPIC YOU ARE READING STAYS IN VIEW
+
+   Topic headings were sticky, but at the same height as the section
+   toolbar, which sits above them, so they were always hidden. They
+   now stick just under the toolbar (its height is measured into
+   --tools-h), on phones too, so you can close the open topic from
+   anywhere. Each heading covers the one before it as you scroll.
+   --------------------------------------------------------------- */
+
+.book h3.topichead {
+  position: sticky;
+  top: calc(var(--nav-h) + var(--tools-h, 0px) - 2px);
+  z-index: 7;
+  background: var(--paper);
+  scroll-margin-top: calc(var(--nav-h) + var(--tools-h, 0px));
+}
+.book .qa { scroll-margin-top: calc(var(--nav-h) + var(--tools-h, 0px) + 70px); }
+
+@media (max-width: 700px) {
+  .book h3.topichead {
+    position: sticky;
+    padding-top: 10px;
+    padding-bottom: 9px;
+    font-size: calc(var(--read) * 1.08);
+  }
+}
+
+@media print {
+  .book h3.topichead { position: static; }
+}

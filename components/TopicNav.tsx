@@ -80,6 +80,14 @@ export default function TopicNav() {
     setTopics(found);
     setCurrent(found[0]?.id ?? '');
 
+    // Open topic headings stick just under the section toolbar, so the CSS needs its height.
+    const tools = document.querySelector<HTMLElement>('.sectiontools');
+    const root = document.documentElement;
+    const sizer = new ResizeObserver(() => {
+      root.style.setProperty('--tools-h', `${tools?.offsetHeight ?? 0}px`);
+    });
+    if (tools) sizer.observe(tools);
+
     // Keep the picker label in step with what is on screen.
     const spy = new IntersectionObserver(
       (entries) => {
@@ -109,6 +117,8 @@ export default function TopicNav() {
 
     return () => {
       spy.disconnect();
+      sizer.disconnect();
+      root.style.removeProperty('--tools-h');
       book.removeEventListener('click', onLink);
     };
   }, []);
