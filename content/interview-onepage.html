@@ -2872,18 +2872,17 @@ Message: "kal 5 baje appointment chahiye"
       a config change.</b></p></div>
     <div class="ans mine"><span class="k">Professional interview answer</span>
       <p>"The model's job is small and runs on every message, so speed and cost matter more than raw
-      intelligence. Flash is fast and cheap, and it handles Hindi and English well. OpenRouter gives one API
+      intelligence. Flash is fast and cheap. OpenRouter gives one API
       for many models, so switching to another model is a config change, not a rewrite. That matters because
       models change every few months."</p></div>
     <details class="more"><summary>More: explanation, remember, example, follow-ups</summary>
     <div class="ans why"><span class="k">Simple explanation</span>
       <p>The model runs on every single message, so speed and cost matter more than raw intelligence. Flash
-      is Google's fast, low-cost model and it handles Hindi and English well. OpenRouter is one API in front
+      is Google's fast, low-cost model. OpenRouter is one API in front
       of many models from different companies, so changing model is changing a name, not rewriting code.</p></div>
     <div class="ans def"><span class="k">Remember</span>
       <ul>
         <li>Small task, high volume: pick speed and cost.</li>
-        <li>Flash handles both Hindi and English.</li>
         <li>OpenRouter: one API, many models, OpenAI-style request format.</li>
         <li>Models change every few months, so easy swapping matters.</li>
       </ul></div>
@@ -2896,41 +2895,6 @@ Message: "kal 5 baje appointment chahiye"
         of the model price. For an early project, the flexibility is worth it.</li>
         <li><b>Did you compare models?</b> Only say yes if you really tested others. Otherwise say you chose
         on speed, cost and language support.</li>
-      </ul></div>
-    </details>
-  </div>
-
-  <div class="qa">
-    <p class="q">How does Hindi and English work?</p>
-    <div class="ans"><span class="k">One-line answer</span>
-      <p><b>Each clinic has a default language; fixed messages are templates per language, and the AI is told
-      to reply in that language.</b></p></div>
-    <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"Each clinic picks a default language. The standard messages are templates stored per language in
-      MongoDB and cached in Redis, and the AI is told to respond in the clinic's language. Using templates for
-      the important messages means a confirmation always says exactly the same thing. The AI isn't writing it
-      fresh each time."</p></div>
-    <details class="more"><summary>More: explanation, remember, example, follow-ups</summary>
-    <div class="ans why"><span class="k">Simple explanation</span>
-      <p>Each clinic sets a default language. The fixed messages, like confirmations and reminders, are templates stored
-      per language in MongoDB and cached in Redis. Templates mean the important messages always say exactly
-      the same thing; the AI isn't writing them fresh each time.</p></div>
-    <div class="ans def"><span class="k">Remember</span>
-      <ul>
-        <li>Default language per clinic.</li>
-        <li>Templates per language in MongoDB, cached in Redis.</li>
-        <li>The AI is told to respond in the clinic's language.</li>
-        <li>Important messages use templates, not free AI text.</li>
-      </ul></div>
-    <div class="ans"><span class="k">Practice example</span>
-      <p>A clinic in Lucknow sets Hindi as its default. A booking confirmation comes from the Hindi template,
-      with the patient's name, date and doctor filled in. The wording is the same for every patient.</p></div>
-    <div class="ans def"><span class="k">Senior follow-ups</span>
-      <ul>
-        <li><b>What if a patient writes in the other language?</b> Say what your code does. Don't claim
-        automatic language detection unless you built it.</li>
-        <li><b>What about Hinglish?</b> The LLM understands mixed Hindi and English well for classifying, and
-        the fixed replies still come from templates.</li>
       </ul></div>
     </details>
   </div>
@@ -6483,15 +6447,15 @@ jobs:
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>In ClinicPulse, Gemini 2.5 Flash classifies every WhatsApp message into an intent like booking or cancellation.</b></p></div>
     <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"In ClinicPulse I use Gemini 2.5 Flash through OpenRouter as the intent router. Every WhatsApp message goes to it, and it returns one label like booking, cancellation or FAQ. I picked Flash because it's fast and cheap, which matters when it runs on every message, and it handles Hindi and English well. The heavy logic stays in code, so a small fast model is enough."</p></div>
+      <p>"In ClinicPulse I use Gemini 2.5 Flash through OpenRouter as the intent router. Every WhatsApp message goes to it, and it returns one label like booking, cancellation or FAQ. I picked Flash because it's fast and cheap, which matters when it runs on every message. The heavy logic stays in code, so a small fast model is enough."</p></div>
     <details class="more"><summary>More: explanation, remember, example, follow-ups</summary>
     <div class="ans why"><span class="k">Simple explanation</span>
-      <p>The model runs on every message, so speed and cost matter more than raw intelligence. Flash is Google's fast and cheap model, and it handles Hindi and English well, which the clinics need.</p></div>
+      <p>The model runs on every message, so speed and cost matter more than raw intelligence. Flash is Google's fast and cheap model.</p></div>
     <div class="ans def"><span class="k">Remember</span>
       <ul>
         <li>Gemini 2.5 Flash, called through OpenRouter.</li>
         <li>Job: intent router with five labels (booking, cancellation, reschedule, FAQ, brochure).</li>
-        <li>Chosen for speed, low cost and Hindi plus English.</li>
+        <li>Chosen for speed and low cost.</li>
       </ul></div>
     <div class="ans"><span class="k">Practice example</span>
       <p>A patient writes "kal 5 baje appointment chahiye". Gemini returns "booking", and n8n sends the message to the booking sub-workflow.</p></div>
@@ -6507,7 +6471,7 @@ jobs:
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>Because I call it through OpenRouter, switching is mostly changing the model name, then re-testing the prompts.</b></p></div>
     <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"Since the calls go through OpenRouter, the code isn't tied to Gemini. Switching is mostly a config change to the model name. The real work is testing: I'd run the same set of real sample messages in Hindi and English against the new model and compare the labels, speed and cost before switching for real."</p></div>
+      <p>"Since the calls go through OpenRouter, the code isn't tied to Gemini. Switching is mostly a config change to the model name. The real work is testing: I'd run the same set of real sample messages against the new model and compare the labels, speed and cost before switching for real."</p></div>
     <details class="more"><summary>More: explanation, remember, example, follow-ups</summary>
     <div class="ans why"><span class="k">Simple explanation</span>
       <p>OpenRouter puts many models behind one API. The code doesn't care which company made the model. But each model behaves a little differently, so after switching you run your test messages again to make sure the labels are still right.</p></div>
@@ -6518,7 +6482,7 @@ jobs:
         <li>Compare speed, cost and accuracy before deciding.</li>
       </ul></div>
     <div class="ans"><span class="k">Practice example</span>
-      <p>If a new model is cheaper, change the name, run the sample Hindi and English messages, and compare the labels with the old model before going live.</p></div>
+      <p>If a new model is cheaper, change the name, run the sample messages, and compare the labels with the old model before going live.</p></div>
     <div class="ans def"><span class="k">Senior follow-ups</span>
       <ul>
         <li><b>Any downside of OpenRouter?</b> One more service in the path, so one more thing that can fail or add delay. Have a timeout and a fallback.</li>
@@ -6535,7 +6499,7 @@ jobs:
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>I wrote the prompts for the ClinicPulse intent router: a short, strict prompt that returns exactly one label from a fixed list.</b></p></div>
     <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"In ClinicPulse I wrote the intent router prompt. It gives the model a fixed list of five labels and tells it to reply with the label only, so the output is easy to check in code. I tested it with real patient messages in Hindi and English, and when a message got the wrong label, I added a clearer rule or an example. The main lesson was to keep the model's job small."</p></div>
+      <p>"In ClinicPulse I wrote the intent router prompt. It gives the model a fixed list of five labels and tells it to reply with the label only, so the output is easy to check in code. I tested it with real patient messages, and when a message got the wrong label, I added a clearer rule or an example. The main lesson was to keep the model's job small."</p></div>
     <details class="more"><summary>More: explanation, remember, example, follow-ups</summary>
     <div class="ans why"><span class="k">Simple explanation</span>
       <p>Prompt engineering is just writing clear instructions for the model. The trick is to keep the job small and the output fixed, so the result is predictable and easy to check in code.</p></div>
@@ -6544,7 +6508,7 @@ jobs:
         <li>Clear role and rules in the system prompt.</li>
         <li>Fixed list of allowed outputs.</li>
         <li>"Reply with the label only."</li>
-        <li>Tested with real Hindi and English messages.</li>
+        <li>Tested with real patient messages.</li>
       </ul></div>
     <div class="ans"><span class="k">Practice example</span>
       <pre><code>Classify the patient's message into exactly one of:
@@ -6638,9 +6602,9 @@ Message: "kal 5 baje appointment chahiye"
   <div class="qa">
     <p class="q">Tell me about your experience building AI agents.</p>
     <div class="ans"><span class="k">One-line answer</span>
-      <p><b>I built ClinicPulse, a WhatsApp AI agent that books, cancels and reschedules clinic appointments and answers FAQs in English and Hindi.</b></p></div>
+      <p><b>I built ClinicPulse, a WhatsApp AI agent that books, cancels and reschedules clinic appointments and answers FAQs.</b></p></div>
     <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"I built ClinicPulse, a WhatsApp AI agent for clinics. Messages come in through Twilio to n8n, an LLM intent router decides what the patient wants, and a sub-workflow collects the missing details and calls my Node API to save the booking. It handles bookings, cancellations, rescheduling and FAQs in English and Hindi. The key design choice is that the AI only understands the message, and plain code handles anything that must be correct."</p></div>
+      <p>"I built ClinicPulse, a WhatsApp AI agent for clinics. Messages come in through Twilio to n8n, an LLM intent router decides what the patient wants, and a sub-workflow collects the missing details and calls my Node API to save the booking. It handles bookings, cancellations, rescheduling and FAQs. The key design choice is that the AI only understands the message, and plain code handles anything that must be correct."</p></div>
     <details class="more"><summary>More: explanation, remember, example, follow-ups</summary>
     <div class="ans why"><span class="k">Simple explanation</span>
       <p>An AI agent is an app where an LLM decides the next step and uses tools to do real work. In ClinicPulse the LLM decides what the patient wants, and the tools are the sub-workflows and the Node API that check details and save bookings.</p></div>
@@ -7694,7 +7658,7 @@ expect((await getWallet(user)).balance).toBeGreaterThanOrEqual(0)</code></pre></
       patient wants, and code does the real work.</b></p></div>
     <div class="ans mine"><span class="k">Professional interview answer</span>
       <p>"ClinicPulse is a WhatsApp AI agent for dermatology clinics. It handles bookings, cancellations,
-      rescheduling, reminders and FAQs, 24/7, in English and Hindi. A message comes in through Twilio to an
+      rescheduling, reminders and FAQs, 24/7. A message comes in through Twilio to an
       n8n webhook, and the AI part is an intent router: Gemini 2.5 Flash through OpenRouter labels it as
       booking, cancellation, reschedule, FAQ or brochure. The matching sub-workflow asks for missing details
       and calls my Node API, which saves to MongoDB and creates a Google Calendar event. The key design
@@ -7712,7 +7676,7 @@ expect((await getWallet(user)).balance).toBeGreaterThanOrEqual(0)</code></pre></
         <li>Intents: booking, cancellation, reschedule, FAQ, brochure.</li>
         <li>Sub-workflow asks and validates, then calls your Node API: MongoDB, Google Calendar, admin
         email.</li>
-        <li>Multi-tenant (clinic ID on every query), English and Hindi, Chatwoot for staff takeover.</li>
+        <li>Multi-tenant (clinic ID on every query), Chatwoot for staff takeover.</li>
         <li>Built mostly by you, with support from one backend developer. Call it a project, not a job.</li>
       </ul></div>
     <div class="ans"><span class="k">Practice example</span>
@@ -7723,8 +7687,7 @@ expect((await getWallet(user)).balance).toBeGreaterThanOrEqual(0)</code></pre></
       <ul>
         <li><b>What if the AI picks the wrong intent?</b> Worst case is one extra message; the flow corrects
         course, and a human can take over in Chatwoot.</li>
-        <li><b>Why Gemini Flash?</b> It runs on every message, so speed and cost matter, and it handles Hindi
-        well. OpenRouter makes switching models a config change.</li>
+        <li><b>Why Gemini Flash?</b> It runs on every message, so speed and cost matter. OpenRouter makes switching models a config change.</li>
         <li><b>Is there a voice version?</b> Yes, a separate Python service with Pipecat, Sarvam for speech,
         Gemini for replies, calling the same API.</li>
       </ul></div>
@@ -22329,12 +22292,12 @@ FOR EACH ROW EXECUTE FUNCTION log_change();</code></pre></div>
 <div class="qa">
     <p class="q">Was the WMS paid work? Who was it for, and what was your role?</p>
     <div class="ans"><span class="k">One-line answer</span>
-      <p><b>Answer truthfully. If it was for a client: "Yes, freelance work, I keep the client confidential." If it was your own project: "My own project, built like a real product."</b></p></div>
+      <p><b>Yes, it is paid freelance work for a client. I keep the client's name confidential, but I can explain everything I built.</b></p></div>
     <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"[Say the true version: freelance work for a client I keep confidential, or my own project.] I built it end to end: React and TypeScript on the front end, NestJS with Prisma and PostgreSQL on the back end. The parts I'm proudest of are the stock ledger, with transactions and row locks, and the audit log written with PostgreSQL triggers. I'm happy to walk you through any of it."</p></div>
+      <p>"Yes, it's paid freelance work for a client. I keep their name confidential, but I built it end to end: React and TypeScript on the front end, NestJS with Prisma and PostgreSQL on the back end. The parts I'm proudest of are the stock ledger, with transactions and row locks, and the audit log written with PostgreSQL triggers. I'm happy to walk you through any of it."</p></div>
     <details class="more"><summary>More: explanation, remember, example, follow-ups</summary>
     <div class="ans why"><span class="k">Simple explanation</span>
-      <p>This is the most likely cross question because the project sits in the gap after March. Never invent a company or a contract. Whatever is true, say it calmly and move on to what you built.</p></div>
+      <p>This is the most likely cross question, because the project sits in the gap after March. Say the one line calmly, then move straight to what you built. If a background check asks for proof, a letter from the client dated today and your bank statements showing the payments are enough. Never make up a contract or backdate a document.</p></div>
     <div class="ans def"><span class="k">Remember</span>
       <ul>
         <li>Never name a client.</li>
@@ -22343,9 +22306,10 @@ FOR EACH ROW EXECUTE FUNCTION log_change();</code></pre></div>
         <li>Stack: React, TypeScript, NestJS, Prisma, PostgreSQL.</li>
       </ul></div>
     <div class="ans"><span class="k">Practice example</span>
-      <p>Practise one sentence for your real case, then follow with "I can walk you through any part of it."</p></div>
+      <p>Say the one-line answer, then: "I can walk you through any part of it." Stop and let them pick.</p></div>
     <div class="ans def"><span class="k">Senior follow-ups</span>
       <ul>
+        <li><b>Is there a contract?</b> "It was agreed directly with the client. I can share a letter from them and the payment records if needed."</li>
         <li><b>Can we see the code?</b> "It's private, but I can walk you through the design and write any part of it here."</li>
         <li><b>Did you use AI tools?</b> Be honest: "Yes, for speed, but I understand and can explain every part."</li>
       </ul></div>

@@ -26,7 +26,7 @@
     <p class="q">Tell me about this project.</p>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>ClinicPulse is a WhatsApp AI agent for dermatology clinics that books, cancels and reschedules
-      appointments and answers questions, in English or Hindi.</b></p></div>
+      appointments and answers questions.</b></p></div>
     <div class="ans why"><span class="k">Simple explanation</span>
       <p>Clinics get most appointment requests on WhatsApp, and a receptionist answers them by hand.
       ClinicPulse puts an AI agent on the clinic's WhatsApp number instead, so patients get an answer at any
@@ -37,7 +37,7 @@
         <li>Five intents: booking, cancellation, reschedule, FAQ, brochure.</li>
         <li>Twilio for WhatsApp, n8n for the conversation, Gemini 2.5 Flash through OpenRouter for the AI.</li>
         <li>Node, Express and TypeScript API on MongoDB, with Redis for caching.</li>
-        <li>English and Hindi. Hard cases go to a human admin (through Chatwoot).</li>
+        <li>Hard cases go to a human admin (through Chatwoot).</li>
         <li>It is a project, not a job. Built mostly solo, with one backend developer helping.</li>
       </ul></div>
     <div class="ans"><span class="k">Practice example</span>
@@ -55,8 +55,7 @@
       </ul></div>
     <div class="ans mine"><span class="k">Professional interview answer</span>
       <p>"ClinicPulse is a WhatsApp AI agent for dermatology clinics. Patients message the clinic's WhatsApp
-      number and the agent handles bookings, cancellations, rescheduling, reminders and FAQs, 24/7, in English
-      and Hindi. It is multi-tenant, so one backend serves several clinics with their data kept separate. When
+      number and the agent handles bookings, cancellations, rescheduling, reminders and FAQs, 24/7. It is multi-tenant, so one backend serves several clinics with their data kept separate. When
       the agent can't handle something, the conversation goes to a human admin. The stack is Twilio for
       WhatsApp, n8n for the conversation workflows, Gemini 2.5 Flash through OpenRouter for the AI, and a
       Node, Express and TypeScript API on MongoDB with Redis."</p></div>
@@ -290,12 +289,11 @@ Message: "kal 5 baje appointment chahiye"
       a config change.</b></p></div>
     <div class="ans why"><span class="k">Simple explanation</span>
       <p>The model runs on every single message, so speed and cost matter more than raw intelligence. Flash
-      is Google's fast, low-cost model and it handles Hindi and English well. OpenRouter is one API in front
+      is Google's fast, low-cost model. OpenRouter is one API in front
       of many models from different companies, so changing model is changing a name, not rewriting code.</p></div>
     <div class="ans def"><span class="k">Remember</span>
       <ul>
         <li>Small task, high volume: pick speed and cost.</li>
-        <li>Flash handles both Hindi and English.</li>
         <li>OpenRouter: one API, many models, OpenAI-style request format.</li>
         <li>Models change every few months, so easy swapping matters.</li>
       </ul></div>
@@ -311,42 +309,9 @@ Message: "kal 5 baje appointment chahiye"
       </ul></div>
     <div class="ans mine"><span class="k">Professional interview answer</span>
       <p>"The model's job is small and runs on every message, so speed and cost matter more than raw
-      intelligence. Flash is fast and cheap, and it handles Hindi and English well. OpenRouter gives one API
+      intelligence. Flash is fast and cheap. OpenRouter gives one API
       for many models, so switching to another model is a config change, not a rewrite. That matters because
       models change every few months."</p></div>
-  </div>
-
-  <div class="qa">
-    <p class="q">How does Hindi and English work?</p>
-    <div class="ans"><span class="k">One-line answer</span>
-      <p><b>Each clinic has a default language; fixed messages are templates per language, and the AI is told
-      to reply in that language.</b></p></div>
-    <div class="ans why"><span class="k">Simple explanation</span>
-      <p>Each clinic sets a default language. The fixed messages, like confirmations and reminders, are templates stored
-      per language in MongoDB and cached in Redis. Templates mean the important messages always say exactly
-      the same thing; the AI isn't writing them fresh each time.</p></div>
-    <div class="ans def"><span class="k">Remember</span>
-      <ul>
-        <li>Default language per clinic.</li>
-        <li>Templates per language in MongoDB, cached in Redis.</li>
-        <li>The AI is told to respond in the clinic's language.</li>
-        <li>Important messages use templates, not free AI text.</li>
-      </ul></div>
-    <div class="ans"><span class="k">Practice example</span>
-      <p>A clinic in Lucknow sets Hindi as its default. A booking confirmation comes from the Hindi template,
-      with the patient's name, date and doctor filled in. The wording is the same for every patient.</p></div>
-    <div class="ans def"><span class="k">Senior follow-ups</span>
-      <ul>
-        <li><b>What if a patient writes in the other language?</b> Say what your code does. Don't claim
-        automatic language detection unless you built it.</li>
-        <li><b>What about Hinglish?</b> The LLM understands mixed Hindi and English well for classifying, and
-        the fixed replies still come from templates.</li>
-      </ul></div>
-    <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"Each clinic picks a default language. The standard messages are templates stored per language in
-      MongoDB and cached in Redis, and the AI is told to respond in the clinic's language. Using templates for
-      the important messages means a confirmation always says exactly the same thing. The AI isn't writing it
-      fresh each time."</p></div>
   </div>
 
   <h3>The backend</h3>

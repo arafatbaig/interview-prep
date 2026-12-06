@@ -513,7 +513,7 @@ expect((await getWallet(user)).balance).toBeGreaterThanOrEqual(0)</code></pre></
         <li>Intents: booking, cancellation, reschedule, FAQ, brochure.</li>
         <li>Sub-workflow asks and validates, then calls your Node API: MongoDB, Google Calendar, admin
         email.</li>
-        <li>Multi-tenant (clinic ID on every query), English and Hindi, Chatwoot for staff takeover.</li>
+        <li>Multi-tenant (clinic ID on every query), Chatwoot for staff takeover.</li>
         <li>Built mostly by you, with support from one backend developer. Call it a project, not a job.</li>
       </ul></div>
     <div class="ans"><span class="k">Practice example</span>
@@ -524,14 +524,13 @@ expect((await getWallet(user)).balance).toBeGreaterThanOrEqual(0)</code></pre></
       <ul>
         <li><b>What if the AI picks the wrong intent?</b> Worst case is one extra message; the flow corrects
         course, and a human can take over in Chatwoot.</li>
-        <li><b>Why Gemini Flash?</b> It runs on every message, so speed and cost matter, and it handles Hindi
-        well. OpenRouter makes switching models a config change.</li>
+        <li><b>Why Gemini Flash?</b> It runs on every message, so speed and cost matter. OpenRouter makes switching models a config change.</li>
         <li><b>Is there a voice version?</b> Yes, a separate Python service with Pipecat, Sarvam for speech,
         Gemini for replies, calling the same API.</li>
       </ul></div>
     <div class="ans mine"><span class="k">Professional interview answer</span>
       <p>"ClinicPulse is a WhatsApp AI agent for dermatology clinics. It handles bookings, cancellations,
-      rescheduling, reminders and FAQs, 24/7, in English and Hindi. A message comes in through Twilio to an
+      rescheduling, reminders and FAQs, 24/7. A message comes in through Twilio to an
       n8n webhook, and the AI part is an intent router: Gemini 2.5 Flash through OpenRouter labels it as
       booking, cancellation, reschedule, FAQ or brochure. The matching sub-workflow asks for missing details
       and calls my Node API, which saves to MongoDB and creates a Google Calendar event. The key design
