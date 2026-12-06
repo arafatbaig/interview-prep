@@ -30,7 +30,6 @@ export default function TopicNav() {
     const heads = [...book.querySelectorAll<HTMLElement>(':scope > h3')];
     if (heads.length < 2) return;
 
-    const isPhone = window.matchMedia('(max-width: 700px)').matches;
     const found: Topic[] = [];
 
     heads.forEach((head, i) => {
@@ -58,7 +57,8 @@ export default function TopicNav() {
       body.id = `${id}-body`;
       head.setAttribute('aria-controls', body.id);
 
-      const expanded = !isPhone || i === 0;
+      // Every topic starts closed; tap a heading to open it.
+      const expanded = false;
       head.setAttribute('aria-expanded', String(expanded));
       body.hidden = !expanded;
 
