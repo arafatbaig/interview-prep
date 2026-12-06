@@ -21,7 +21,7 @@
     <ol class="plan">
       <li><b>SQL problems to solve live</b>: they will make you write queries.</li>
       <li><b>JSON data manipulation</b>: reshaping data with map, filter and reduce.</li>
-      <li><b>The role</b> and <b>Your resume, told for this role</b>.</li>
+      <li><b>The role</b>, <b>Your resume, told for this role</b> and <b>Project cross questions</b>.</li>
       <li><b>HR questions</b> the night before.</li>
     </ol>
   </div>
@@ -1789,7 +1789,7 @@ Ride: { driver: (ride) =&gt; driverLoader.load(ride.driverId) }</code></pre></di
     <p class="q">Tell me about ClinicPulse.</p>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>A WhatsApp AI agent for clinics that handles bookings, cancellations, rescheduling, reminders and
-      FAQs in English and Hindi. An LLM decides what the patient wants, and n8n workflows do the work.</b></p></div>
+      FAQs. An LLM decides what the patient wants, and n8n workflows do the work.</b></p></div>
     <div class="ans why"><span class="k">Simple explanation</span>
       <p>For this job, talk about it as automation. A message comes in, an <b>intent router</b> (the LLM)
       decides "booking" or "cancel", and sends it to the right n8n sub-workflow. Each workflow validates the
@@ -1812,7 +1812,7 @@ Ride: { driver: (ride) =&gt; driverLoader.load(ride.driverId) }</code></pre></di
       </ul></div>
     <div class="ans mine"><span class="k">Professional interview answer</span>
       <p>"ClinicPulse is my own project: a WhatsApp agent that books, cancels and reschedules clinic appointments
-      and answers FAQs in English and Hindi. An LLM works as an intent router, and each intent goes to an n8n
+      and answers FAQs. An LLM works as an intent router, and each intent goes to an n8n
       sub-workflow that validates the input and calls my Node.js API. It's a good example of automating a whole
       business process, with the rules kept in the workflows and the API, not left to the AI."</p></div>
   </div>
@@ -1844,6 +1844,614 @@ Ride: { driver: (ride) =&gt; driverLoader.load(ride.driverId) }</code></pre></di
       <p>"Since March I've been freelancing. I've been building a warehouse management system with NestJS and
       PostgreSQL: purchasing, receiving, stock rules and an audit log written with SQL triggers. It's listed
       under Projects on my resume. Now I'm looking for a full-time role in a team again."</p></div>
+  </div>
+
+  <h3>Project cross questions: Workzaa, WMS, ClinicPulse</h3>
+  <p>The interviewer will pick lines from your resume and keep asking "why?" and "what if?". These are
+  the cross questions behind each project. If you only have time for some, do the bold one-line answers.</p>
+
+  <p class="subhead">Workzaa (Alchemy Innovators): the product and the money</p>
+
+  <div class="qa">
+    <p class="q">Walk me through Workzaa from start to finish.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Workzaa is a marketplace where brands hire creators. The brand pays, we hold the money in escrow, the creator delivers, and on approval the money goes to the creator's wallet, from where they withdraw to their bank.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>They ask this first to see if you understand the whole product, not only your own tickets. Say it as a flow: find, hire, pay, hold, deliver, approve, release, withdraw. Three roles: creator, brand, admin.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Three roles: creator, brand, admin.</li>
+        <li>Two ways to hire: the brand posts a project and creators apply, or the creator lists a fixed-price gig and the brand books it.</li>
+        <li>Platform earns 10% from the brand (added at checkout) and 10% from the creator (taken at release).</li>
+        <li>Payments with Razorpay, back end Node.js, Express, TypeScript, MongoDB.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>A ₹10,000 job: the brand pays ₹11,000 (₹1,000 brand fee). ₹10,000 is held. On release the creator gets ₹9,000 (₹1,000 creator fee). The platform earns ₹2,000.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>How does the platform make money?</b> 10% commission from each side, so about 20% of the job value.</li>
+        <li><b>What were the two hiring paths?</b> Project (brand posts, creators apply, brand hires one) and gig (creator lists a package, brand books it directly).</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Workzaa is a marketplace where brands hire content creators. A brand either posts a project and picks from the creators who apply, or books a creator's fixed-price gig directly. When they hire, they pay through Razorpay and we hold the money in escrow. The creator delivers, the brand approves or asks for a revision, and on approval the money goes to the creator's wallet, minus our commission. Then the creator can withdraw to their bank. I worked mostly on the money side and the rules around it."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">Why hold money per job in escrow? Why not give brands a wallet they top up?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Escrow per job is how big freelance marketplaces work, and holding customers' prepaid money (a top-up wallet) adds more compliance and risk.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>This is a "why did you design it this way" cross question. The answer shows you think about business and risk, not only code. Per-job escrow means money is held only for a real job.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Model: same idea as Upwork or Fiverr, money held per job.</li>
+        <li>A brand wallet means holding customer money in advance: more regulation and risk.</li>
+        <li>No brand wallet, only a creator wallet for earned money.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Say it as two sentences: "The brand pays for a job, not into a balance. So we only hold money that is tied to real work."</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Did you decide this alone?</b> Be honest: it was a team and business decision; you built it.</li>
+        <li><b>What does the creator wallet hold?</b> Only money already released to them, waiting to be withdrawn.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"We looked at a brand wallet where brands top up a balance, but chose per-job escrow. That's how the big freelance marketplaces do it, and holding customers' money in advance brings more compliance work and more risk. With escrow, money is only held for a real job, and released when that job is approved."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">How did you store money amounts? Why not use decimals like 99.99?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>As whole numbers in the smallest unit, paise, never as floating point numbers. Floats can't store 0.1 exactly, and small errors add up in a ledger.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>In JavaScript, <code>0.1 + 0.2</code> gives <code>0.30000000000000004</code>. For money that is a real bug. Storing ₹99.99 as <code>9999</code> paise keeps the maths exact. Every currency also has its own number of decimal places.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>₹99.99 is stored as 9999 (paise) plus the currency code "INR".</li>
+        <li>All rounding goes through one shared helper, so every path rounds the same way.</li>
+        <li>In SQL the same idea is an integer column, or the NUMERIC type, never FLOAT.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Type <code>0.1 + 0.2</code> in the browser console tonight and look at the result. That is your answer.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>How do you show it to users?</b> Divide by 100 only when displaying, for example with <code>Intl.NumberFormat</code>.</li>
+        <li><b>What type would you use in PostgreSQL?</b> <code>BIGINT</code> for minor units, or <code>NUMERIC(12,2)</code>. Never <code>REAL</code> or <code>FLOAT</code>.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Every amount is stored as a whole number in the smallest unit, so paise for rupees, together with the currency code. Floating point can't represent 0.1 exactly, and in a ledger those tiny errors add up and you can't tell them from real mistakes. We also send all rounding through one helper, so every part of the code rounds the same way. In PostgreSQL I'd use an integer or NUMERIC column, never FLOAT."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">What if the brand changes the commission rate while a job is already running?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>The rate is saved on the job at the moment of hiring, so a later change only affects new jobs.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>This is a classic policy question, perfect for this role. A rule change should never change a deal that was already agreed. So when a brand hires, the commission rates are copied ("frozen") onto that job.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Default 10% each side; admins can set special rates by category, brand or creator.</li>
+        <li>The resolved rate is copied onto the job at hire time.</li>
+        <li>Same idea anywhere: store the price or policy that applied at that moment.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Think of an online order: if the price goes up tomorrow, your order from today keeps today's price. Same thing.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Where else does this idea apply?</b> Refund rules, prices, tax rates: always store the version that applied when the action happened.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"When a brand hires, we work out the commission rates that apply, by default 10% from each side, with admin overrides, and save them on the job itself. So if an admin changes the rates later, jobs already running keep the rates they were agreed at. Only new jobs get the new rate. A policy change should never change a deal that's already been made."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">What happens if the brand is unhappy, or the creator never delivers?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>If the creator doesn't deliver, the brand gets a refund through Razorpay. If there is a dispute, the money stays held and an admin decides: release, refund or split.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Interviewers like "unhappy paths". The key point: while there is a disagreement, the money stays in escrow. Nobody can move it until an admin decides.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>No delivery: refund to the brand.</li>
+        <li>Dispute: money stays held, admin decides release, refund or split.</li>
+        <li>Brand silent: released to the creator after 7 days.</li>
+        <li>A refund never touches the creator's wallet, because that money was never released.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Brand says "the video is not what we asked". They ask for a revision, or raise a dispute. Money stays held. The admin reads both sides and decides.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Does the brand get its 10% fee back on refund?</b> Say honestly that this was a business decision still being discussed; don't make one up.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"If the brand isn't happy, they can ask for a revision, or raise a dispute. During a dispute the money stays held in escrow, and an admin decides whether to release it to the creator, refund the brand or split it. If the creator never delivers, the brand gets a refund through Razorpay. And a refund never touches the creator's wallet, because that money was never released to them."</p></div>
+  </div>
+
+  <p class="subhead">Workzaa: the rules module, the contact gate and the race condition</p>
+
+  <div class="qa">
+    <p class="q">Give me one real example of a bug the escrow rules module fixed.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>A creator could mark work as "delivered" on a job that was never paid. That started the 7-day timer, and after 7 days the system "released" money that was never paid in.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>They will ask for a concrete example, so have one ready. Each route had its own list of statuses to block, and "awaiting payment" was not on the delivery list. So an unpaid job could reach the auto-release. The fix: every action is allowed only in a fixed list of statuses, and only if the escrow is paid and held.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Before: 5 routes, 5 separate blocklists, and they disagreed.</li>
+        <li>Bug: deliver on an unpaid job, the 7-day timer releases money that never came in.</li>
+        <li>Another one: revision requests had no status check at all.</li>
+        <li>Fix: one module, whitelist per action, plus "paid and held" on every action.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Learn the story in 3 lines: what was wrong (blocklists), what could happen (unpaid money released), what you did (one whitelist module).</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Why is a whitelist safer?</b> A new status is blocked by default until someone allows it. With a blocklist, it is allowed by default.</li>
+        <li><b>Did it ever release real money wrongly?</b> Answer what you really know. If you are unsure, say "we found it in a review of the code and fixed it".</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Each route had its own list of statuses to block, and they didn't match. For example, the delivery route didn't block 'awaiting payment', so a creator could deliver on a job the brand had never paid for. Delivering starts the 7-day auto-approval, so after 7 days the system would release money that never came in. I replaced all those lists with one module: for each action, an exact list of statuses where it is allowed, plus one rule on top, the escrow must be paid and held. Anything new is blocked until someone explicitly allows it."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">How does the 7-day auto-release actually run?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>A scheduled job runs regularly, finds jobs whose review time has passed with no reply from the brand, and releases their escrow. The 7 days is a setting admins can change.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>A <b>scheduled job</b> (cron) is code that runs on a timer, for example every hour. It is automation: no person has to click anything. The important lesson: anything that starts the timer is effectively scheduling a payment, so it must be checked as strictly as the payment itself.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Default 7 days, admin can change it.</li>
+        <li>Runs on a schedule, releases jobs past their review deadline.</li>
+        <li>It goes through the same rules module, so an unpaid job can't be released.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Brand gets the delivery on Monday and never replies. Next Monday the job runs, sees the deadline has passed, and credits the creator's wallet.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>What if the job runs twice at the same time?</b> The release uses the same "paid and held" check and an atomic update, so the second run finds nothing to release.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"When the creator delivers, we set an auto-approve date, 7 days by default, which admins can change. A scheduled job runs regularly and releases escrow for jobs where that date has passed and the brand never replied. It goes through the same rules module as a manual approval, so it can only release money that is paid and held. That's also why the delivery bug mattered: setting that date is basically scheduling a payment."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">How does the contact gate detect phone numbers and emails? Why not use AI for it?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>With regular expressions (pattern matching), including tricks like "name at gmail dot com". It is fast, cheap and gives the same answer every time; an LLM call would be slower and cost money on every message.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>A <b>regex</b> is a text pattern, for example 10 digits in a row is probably a phone number. Each finding gets a level: red means block, amber means "a human should look". Outside chat there is no review queue, so the gate blocks red only.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Catches emails (also "at" and "dot" written as words), phone numbers, WhatsApp or Telegram mentions, links, social handles.</li>
+        <li>Red: refused with an error. Amber: not blocked by the gate.</li>
+        <li>Runs on the server, on every route that takes user text (bios, cover letters, reviews, delivery notes).</li>
+        <li>Why it matters: deals taken off the platform mean the platform earns nothing.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Write a simple regex for an Indian mobile number: <code>/[6-9]\d{9}/</code>. Then say how a user could beat it ("nine eight..."), and that human review catches what regex misses.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>What about false positives, like a price "9876543210"?</b> That is why rules are tuned with real examples, and amber items go to a person instead of being blocked.</li>
+        <li><b>Why on the server?</b> The browser can be skipped with a tool like Postman. Only the server can be trusted.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"It uses regular expressions, not an LLM. It catches emails, including written-out forms like 'name at gmail dot com', phone numbers, WhatsApp and Telegram mentions, links and social handles. Each finding is red or amber, and the gate refuses red ones. Regex runs in under a millisecond, costs nothing and gives the same answer every time, which is what you want for a rule. It won't catch everything, so subtle cases still go to human review. Before this, the check only ran in chat, so people could put their number in a bio or a review. I made it one gate used by every route that accepts text."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">How did you find the wallet race condition, and how did you prove your fix works?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Reviewing the withdrawal code: it read the balance, checked it, then saved, in separate steps. I proved the fix with a script that sends many withdrawals at the same moment and checks that only the allowed ones succeed.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>A race condition never shows up when you test by hand, because you click one at a time. You have to send requests at the same time on purpose. After the fix, the balance check and the subtraction are one database operation.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Found by reading the code: "read, check, write" is a known risky pattern.</li>
+        <li>Fix: one atomic conditional update ("subtract only if balance is enough").</li>
+        <li>Proof: a script firing withdrawals at the same time.</li>
+        <li>A drift check compares the balance with the sum of the ledger.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Balance 100, five requests of 50 at the same time. Correct result: exactly 2 succeed, 3 fail, balance 0.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>How would you test this in SQL?</b> Open two database sessions, run the same <code>UPDATE ... WHERE balance &gt;= 50</code> in both, and check only one changes a row.</li>
+        <li><b>Why keep a balance field and a ledger?</b> The field is fast to read. The ledger is the full history, used to check the field is right.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"I found it reading the withdrawal code. It read the balance, checked it was enough, then created the withdrawal, in separate steps, so two requests at the same moment could both pass. I changed it to one atomic conditional update in MongoDB: subtract only if the balance is still enough. To prove it, there's a script that fires many withdrawals at the same time and checks only the allowed ones succeed. We also keep an append-only ledger, and a check that compares the balance with the ledger total, so any drift would show up."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">What if Razorpay's webhook is late or never arrives?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>The job stays "awaiting payment" and no work starts. Razorpay retries failed webhooks, and because processing is once-only, a late or repeated event is safe.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>This tests if you understand that payments are confirmed by the server, not the browser. The browser saying "paid" is never trusted. Only a verified webhook (or checking the payment with Razorpay's API) moves the job to "held".</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>The browser's "payment success" is not trusted on its own.</li>
+        <li>Escrow becomes "held" only after a verified webhook.</li>
+        <li>Razorpay retries; event IDs are saved so duplicates are skipped.</li>
+        <li>If needed, the server can ask Razorpay for the payment status directly.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>User pays, closes the tab, and our server is restarting. Razorpay retries the webhook a few minutes later, the server verifies it, and the job becomes "held".</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Why not trust the success page?</b> Anyone can fake a request from the browser. The signature on the webhook proves it came from Razorpay.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"We never trust the browser saying 'paid'. The job only moves to held when a webhook arrives with a valid signature. If our server is down or slow, Razorpay retries, and because each event ID is processed only once, a late or repeated event can't pay twice. Until then the job just waits in 'awaiting payment' and no work can start, because the rules module needs paid and held."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">How did you stop a creator from calling a brand-only or admin-only API?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Every request carries a JWT. Middleware checks the token, and a role check on each route refuses anyone without the right role with 403.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Hiding a button in React is not security, because anyone can call the API directly. The server must check on every request: who are you (authentication, 401), and are you allowed (authorization, 403).</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>JWT says who you are; the role (creator, brand, admin) decides what you may do.</li>
+        <li>Admin routes have their own extra middleware.</li>
+        <li>Also check ownership: a brand can only see its own jobs.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>A creator copies an admin URL into Postman with their token. The server checks the role, sees "creator", and returns 403.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Role check vs ownership check?</b> Role: "are you a brand?". Ownership: "is this your job?". You need both.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Every request carries a JWT, and middleware checks it before any route runs. Each route also says which roles may call it, so a creator calling a brand or admin route gets a 403, and admin routes have their own extra check. On top of roles we check ownership, so a brand can only see and act on its own jobs. Hiding a button in React is just for the user; the real check is always on the server."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">What happens when someone sends bad data to your API?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Zod checks the request body before it reaches the logic. If it fails, the central error handler returns a 400 with a clear message listing what is wrong.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p><b>Zod</b> is a library where you describe the shape of valid data (this is a string, this is a positive number). It is the same as validating JSON in this job: never trust incoming data.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Validate at the edge, before business logic.</li>
+        <li>400 for bad input, 422 when the input is valid but breaks a rule (like the contact gate).</li>
+        <li>One error format for the whole API.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Body <code>{ "amount": "-50" }</code>: Zod says amount must be a positive number, the API returns 400, and nothing is saved.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Do you trust front-end validation?</b> No. It is for user experience. The server always validates again.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Every route validates its input with Zod before any logic runs. If the data has the wrong type, a missing field or a bad value, the request stops there and our central error handler returns a 400 with a clear message. Rule violations, like the contact gate, return 422. All errors use one JSON shape, so the front end can show them the same way."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">In your CI/CD, what stops someone deploying the wrong thing to production?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Tests and the type check must pass first. And the production build fails on purpose if its API address points to the dev server or localhost.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>The React build bakes the API address into the files. If a production build pointed at the dev API, the live site would write into the dev database. So the pipeline checks the address and refuses to build. That is a policy coded into the pipeline.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Push to dev: type check, tests, then deploy to the dev server.</li>
+        <li>Production: a versioned Docker image, tagged "prod-", deployed to AWS EC2.</li>
+        <li>Guard: build fails if the production API address contains "dev-api" or "localhost".</li>
+        <li>Rollback: deploy the previous image again.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Someone copies the dev settings by mistake. The release job sees "dev-api" in the address and stops with an error. Nothing ships.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Why no open ports on the server?</b> Traffic comes through Cloudflare Tunnel, which connects out from the server, so nobody can reach it directly by IP.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Every push runs the type check and tests, and nothing deploys if they fail. Production uses a versioned Docker image, so rolling back is just deploying the previous image. One check I like: the front end bakes its API address into the build, so the release pipeline refuses to build if the production address points to the dev API or localhost. That stops the worst mistake, a live site writing into the dev database."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">What would you do differently on Workzaa if you started again?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Store money in paise from day one, and put all the escrow rules in one whitelist module from day one. Both were fixed later, which cost extra work.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>This checks if you learn from your work. Give real lessons, not "nothing". Both of these really happened: money was moved to paise with a migration after launch, and the rules were scattered before you centralised them.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Money: paise from day one, not a migration after launch.</li>
+        <li>Rules: one default-closed module from the start.</li>
+        <li>Shows you understand cost of fixing late.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Say it as "two things I'd do on day one".</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Why didn't the team do it first time?</b> "Early on the focus was shipping features. These were the lessons from running it with real money."</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Two things on day one. First, store every amount in paise from the start. We moved to it later with a migration script, which was extra work and risk. Second, put all the escrow rules in one whitelist module from the start, instead of checks scattered across routes. Both were fixed, but fixing them early is much cheaper than fixing them with real money in the system."</p></div>
+  </div>
+
+  <p class="subhead">Warehouse Management System: the SQL cross questions</p>
+
+  <div class="qa">
+    <p class="q">Write the SQL for posting a goods receipt, step by step.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Begin a transaction, lock the stock row with SELECT ... FOR UPDATE, add the quantity, insert a ledger row, commit. If anything fails, roll back.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>They may ask you to write it. The idea: all steps happen together or not at all (transaction), and nobody else can change the same stock row while you work (row lock).</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>BEGIN, SELECT ... FOR UPDATE, UPDATE, INSERT into the ledger, COMMIT.</li>
+        <li>ROLLBACK on any error.</li>
+        <li>Stock never goes negative; no back-dated entries.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>BEGIN;
+SELECT qty FROM stock
+  WHERE item_id = 7 AND bin_id = 3
+  FOR UPDATE;
+UPDATE stock SET qty = qty + 20
+  WHERE item_id = 7 AND bin_id = 3;
+INSERT INTO stock_ledger (item_id, bin_id, qty_change, reason)
+  VALUES (7, 3, 20, 'GRN-101');
+COMMIT;</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>What does FOR UPDATE do?</b> Locks those rows until the transaction ends. Another transaction that wants them waits.</li>
+        <li><b>What if two people post the same receipt?</b> The receipt document is locked first and its status re-read, so the second one sees it is already posted.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"I start a transaction, lock the stock row with SELECT FOR UPDATE, add the quantity, insert a row in the stock ledger, and commit. If any step fails, everything rolls back, so stock and ledger always agree. The lock means a second user posting at the same time waits, then sees the updated stock. In the WMS the app also locks the document first and re-checks its status, so the same receipt can't be posted twice."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">Show me roughly what your audit trigger looks like.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>A PL/pgSQL function that runs after insert, update or delete, and inserts into a change_log table: table name, record ID, who, when, old values and new values as JSON.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>In a trigger, <code>OLD</code> is the row before the change and <code>NEW</code> is the row after. <code>TG_OP</code> tells you if it was INSERT, UPDATE or DELETE. <code>to_jsonb</code> turns a row into JSON. You don't need to write it perfectly, just the shape.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Trigger function written in PL/pgSQL.</li>
+        <li>OLD, NEW, TG_OP, TG_TABLE_NAME.</li>
+        <li>Who: read with <code>current_setting('app.user_id', true)</code>, set by the app.</li>
+        <li>Only changed fields are written.</li>
+        <li>Attached to 28 tables.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <pre><code>CREATE FUNCTION log_change() RETURNS trigger AS $
+BEGIN
+  INSERT INTO change_log(table_name, action, changed_by, old_data, new_data)
+  VALUES (TG_TABLE_NAME, TG_OP,
+          current_setting('app.user_id', true),
+          to_jsonb(OLD), to_jsonb(NEW));
+  RETURN NULL;
+END $ LANGUAGE plpgsql;
+
+CREATE TRIGGER items_audit
+AFTER INSERT OR UPDATE OR DELETE ON items
+FOR EACH ROW EXECUTE FUNCTION log_change();</code></pre></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>How do you stop people deleting the log?</b> Another trigger on change_log that raises an error on UPDATE, DELETE or TRUNCATE.</li>
+        <li><b>Doesn't a trigger slow writes down?</b> A little, one extra insert per change. For an audit log that is worth it.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"It's one PL/pgSQL function attached to 28 tables as an AFTER INSERT, UPDATE or DELETE trigger. It uses OLD and NEW to see what changed, writes only the changed fields as JSON into a change log, with the table, the action, the time and the user. The app sets the user ID inside each transaction with set_config, and the trigger reads it with current_setting. If someone edits the database directly, there's no user set, so it's logged as a database change. And the log table has its own trigger that refuses updates and deletes."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">You used Prisma. Why write raw SQL triggers instead of doing the logging in code?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Code only logs changes that go through the app. A trigger logs every change, even someone editing the database directly, so the audit trail can't be skipped.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Prisma is the ORM for normal queries. Triggers are added in SQL migration files, because Prisma itself doesn't create triggers. The trade-off: triggers are harder to see in the code, so you document them.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Prisma: normal reads and writes, parameterised (safe from SQL injection).</li>
+        <li>Triggers live in SQL migrations.</li>
+        <li>Trigger wins for audit: catches direct DB edits.</li>
+        <li>Down side: logic hidden in the database, so document it.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>An admin runs <code>UPDATE items SET price = 0</code> in a database tool. App logging misses it. The trigger records it as a "Database" change.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>When would you NOT use a trigger?</b> For business logic that changes often, like pricing rules. That is clearer in application code.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Prisma handles the normal queries, but for the audit log I wanted something that can't be skipped. If logging is in app code, a direct database edit or a forgotten code path isn't logged. A trigger runs on every change, whoever makes it. I added the triggers as SQL in the migrations. For normal business rules I'd still keep logic in the app, where it's easier to read and test."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">Why does cancelling create reversal entries instead of deleting rows?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>The stock ledger is add-only, so history is never lost. Cancelling adds opposite entries, so you can always see what happened and when.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Like a bank statement: a refund shows as a new line, the old payment is not erased. A trigger on the ledger table refuses UPDATE and DELETE, so even by mistake nobody can rewrite history.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Ledger rows are never edited or deleted.</li>
+        <li>Cancel = new rows with the opposite quantity.</li>
+        <li>Stock at any date = sum of the ledger up to that date.</li>
+        <li>Costing: moving average.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Receipt of +20 is cancelled. The ledger now shows +20 then -20. Stock is back to where it was, and both events are visible.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>How do you get current stock from the ledger?</b> <code>SELECT item_id, SUM(qty_change) FROM stock_ledger GROUP BY item_id;</code></li>
+        <li><b>What is moving average cost?</b> After each receipt, the cost per unit becomes total value divided by total quantity.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"The stock ledger is add-only: a trigger refuses updates and deletes. So cancelling a document writes reversal entries with the opposite quantity instead of removing anything. Stock ends up correct, and you can still see that the receipt happened and was cancelled. It works like a bank statement. And stock at any date is just the sum of ledger entries up to that date."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">Tell me about a bug you fixed in the WMS.</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Times were being saved hours early. The database driver sent times without a time zone, so I forced the connection to UTC and fixed the existing rows with a one-off script.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>A good, specific story. The database read times in its own time zone, so everything was off. Fix the cause (UTC on the connection), fix the old data, then add a test so it can't come back.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Cause: timestamps sent without a time zone.</li>
+        <li>Fix: force UTC on the connection.</li>
+        <li>Repair: one-off script for existing rows (triggers paused, the fix recorded in the activity log).</li>
+        <li>Test: compare app times with the database clock.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Use the 4 steps: noticed, found the cause, fixed it plus the old data, added a test.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>How do you store times in PostgreSQL?</b> <code>timestamptz</code>, stored in UTC, shown in the user's local time.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Times saved by the app were hours early. The database driver sent timestamps without a time zone, and the database read them in its own zone. I forced the connection to UTC, wrote a one-off script to correct the existing rows, with the triggers paused and the fix recorded in the activity log so the audit trail stays honest, and added tests that compare app times with the database clock."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">Was the WMS paid work? Who was it for, and what was your role?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Answer truthfully. If it was for a client: "Yes, freelance work, I keep the client confidential." If it was your own project: "My own project, built like a real product."</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>This is the most likely cross question because the project sits in the gap after March. Never invent a company or a contract. Whatever is true, say it calmly and move on to what you built.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Never name a client.</li>
+        <li>Don't say "a UK client" on this resume; it isn't written there.</li>
+        <li>Say what you built yourself: stock ledger, triggers, roles, security.</li>
+        <li>Stack: React, TypeScript, NestJS, Prisma, PostgreSQL.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Practise one sentence for your real case, then follow with "I can walk you through any part of it."</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Can we see the code?</b> "It's private, but I can walk you through the design and write any part of it here."</li>
+        <li><b>Did you use AI tools?</b> Be honest: "Yes, for speed, but I understand and can explain every part."</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"[Say the true version: freelance work for a client I keep confidential, or my own project.] I built it end to end: React and TypeScript on the front end, NestJS with Prisma and PostgreSQL on the back end. The parts I'm proudest of are the stock ledger, with transactions and row locks, and the audit log written with PostgreSQL triggers. I'm happy to walk you through any of it."</p></div>
+  </div>
+
+  <p class="subhead">ClinicPulse: the automation cross questions</p>
+
+  <div class="qa">
+    <p class="q">What stops the AI from booking a wrong date or making something up?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>The AI only decides what the patient wants. Dates, doctors and slots are checked by normal code and the API, so a bad booking can't be saved.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>This is the question every interviewer asks about AI projects. The answer is the same as policy work: rules live in code, not in the AI.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>LLM job: pick one of five intents (booking, cancel, reschedule, FAQ, brochure).</li>
+        <li>Code checks dates (no past dates), doctors (real list) and slots.</li>
+        <li>The API has its own validation; nothing is saved unless it passes.</li>
+        <li>Unclear message: ask again, or hand to a human.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Patient says "book me for 31 February". The AI says "booking", but the date check fails, and the agent asks for a valid date.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>What if the AI picks the wrong intent?</b> The sub-workflow still validates. Worst case it asks a question, it never saves bad data.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"The AI only does one job: work out what the patient wants, from a fixed list of five intents. Everything that has to be correct is plain code. Dates are checked, doctors come from the clinic's real list, and nothing is booked until my API accepts it with its own validation. If something is unclear, the agent asks again or hands the chat to a person. So the rules stay in code, not in the AI."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you stop two patients booking the same slot?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>A unique index on clinic, doctor and time slot. The database lets only one booking in; the second fails and the agent offers the next free slot.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Same race condition idea as the wallet: "check it's free, then save" can let two in. Letting the database enforce uniqueness is the safe fix. In SQL it is a UNIQUE constraint.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Unique index: clinic + doctor + slot.</li>
+        <li>Second insert fails with a duplicate error.</li>
+        <li>Agent offers the next free slot.</li>
+        <li>SQL: <code>UNIQUE (clinic_id, doctor_id, slot_start)</code>.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Two patients ask for 5 pm at the same second. One insert succeeds, the other gets a duplicate error, and that patient is offered 5:30.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Why not just check first?</b> Between the check and the save, another request can get in. The database constraint closes that gap.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Checking if a slot is free and then saving it has a race: two requests can both see it free. So I let the database decide, with a unique index on clinic, doctor and slot time. The second insert fails, and the agent offers that patient the next free slot. In PostgreSQL it would be a UNIQUE constraint on the same three columns."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">How do you keep each clinic's data separate?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Every record has a clinic ID. Each request works out the clinic first, from the WhatsApp number the message came to, and every query filters by it.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p><b>Multi-tenant</b> means one system serving many customers. The danger is one clinic seeing another's patients. Filtering every query by clinic ID, in one shared place, prevents that.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Clinic ID on every document.</li>
+        <li>Clinic found from the WhatsApp number the patient messaged.</li>
+        <li>Every query filtered by clinic ID.</li>
+        <li>Phone numbers masked in logs.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Clinic A's admin asks for "today's appointments". The query is "appointments where clinic = A and date = today", never just "date = today".</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>How would you test it?</b> Create two clinics, log in as one, and try to read the other's data. It must fail.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"One backend serves every clinic, and every record has a clinic ID. Each request works out its clinic first, from the WhatsApp number the patient messaged, and every query is filtered by it. So clinics share one database but can never see each other's appointments. Patient phone numbers are also masked in logs."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">What happens if the API or an outside service is down when a message comes in?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>The workflow catches the error and the patient gets a polite "please try again shortly" message, or the chat goes to a human. Nothing half-saved is left behind.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Automations must handle failure, not only the happy path. In n8n each step can have an error branch. The rule: never leave the patient with no reply, and never save half a booking.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Error branch in the workflow.</li>
+        <li>Polite fallback reply, or hand-off to a human admin.</li>
+        <li>API saves a booking in one step, so there is no half-saved booking.</li>
+        <li>Logs show what failed.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Google Calendar is slow. The booking call fails, the patient gets "we're having a short delay, please try again in a minute", and the error is logged.</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Would you retry automatically?</b> Yes for safe reads. For bookings, only if the call is idempotent, so a retry can't book twice.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"Each workflow has an error path. If the API or an outside service fails, the patient gets a polite message to try again shortly, or the chat goes to a human admin, and the error is logged. The booking itself is saved by the API in one step, so a failure never leaves a half-made booking. I'd only add automatic retries where a retry can't book twice."</p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">Is ClinicPulse live? How many clinics or users does it have?</p>
+    <div class="ans"><span class="k">One-line answer</span>
+      <p><b>Give the honest status in one sentence. Never claim clinics, users or numbers you can't prove.</b></p></div>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Interviewers check claims. "I built it as a working product and tested it with real scenarios" is a strong, honest answer. A made-up number can end the interview.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>It is a project, not a job.</li>
+        <li>Say what is true about it running and who used it.</li>
+        <li>No invented numbers.</li>
+      </ul></div>
+    <div class="ans"><span class="k">Practice example</span>
+      <p>Practise one true sentence, then pivot: "What I learned from it that fits this role is..."</p></div>
+    <div class="ans def"><span class="k">Senior follow-ups</span>
+      <ul>
+        <li><b>Why did you build it?</b> To learn AI agents and automation by building something a real business could use.</li>
+      </ul></div>
+    <div class="ans mine"><span class="k">Professional interview answer</span>
+      <p>"[Say the true status in one line.] I built it as a complete working product: the workflows, the API, the database and the WhatsApp integration. What I took from it for this kind of role is how to automate a real business process and keep the rules in code, so the system behaves correctly even when the input is messy."</p></div>
   </div>
 
   <h3>Tools: Git, Jira, Lucidchart</h3>
