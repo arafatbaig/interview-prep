@@ -14,6 +14,7 @@ import ChecklistHydrator from '@/components/ChecklistHydrator';
 import Enhance from '@/components/Enhance';
 import TopicNav from '@/components/TopicNav';
 import Practice from '@/components/Practice';
+import QaNotesHydrator from '@/components/QaNotes';
 
 const BOOK = 'dsa' as const;
 
@@ -73,6 +74,7 @@ export default async function SectionPage({
 
       <div className="book" dangerouslySetInnerHTML={{ __html: html }} />
       <ChecklistHydrator sectionId={`${BOOK}/${slug}`} />
+      <QaNotesHydrator page={`dsa/${slug}`} />
 
       <DoneToggle id={`${BOOK}/${slug}`} />
 

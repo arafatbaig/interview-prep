@@ -1059,3 +1059,56 @@ html, body { max-width: 100%; }
 @media print {
   .book h3.topichead { position: static; }
 }
+
+/* ---------------------------------------------------------------
+   20. MY NOTE UNDER EVERY QUESTION
+
+   Where you learned it (a GFG link, a video) or the answer in your
+   own words. Saved in this browser.
+   --------------------------------------------------------------- */
+
+.book .qa > .qanote { margin: 10px 0 2px; }
+.qanote-open {
+  font: inherit; font-size: calc(var(--read) * .74);
+  color: var(--muted); background: transparent;
+  border: 1px dashed var(--rule); border-radius: 8px;
+  padding: 5px 11px; cursor: pointer;
+}
+.qanote-open:hover { color: var(--accent); border-color: var(--accent); }
+.qanote-view {
+  margin: 0 0 8px; padding: 10px 14px;
+  border-left: 3px solid #d9a441; border-radius: 6px;
+  background: rgba(217, 164, 65, .08);
+}
+.qanote-label {
+  display: block; font-size: calc(var(--read) * .68); font-weight: 700;
+  letter-spacing: .08em; text-transform: uppercase; color: #d9a441; margin-bottom: 4px;
+}
+.qanote-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.qanote-text a { color: var(--accent); }
+.qanote-editor textarea {
+  width: 100%; box-sizing: border-box; font: inherit; font-size: calc(var(--read) * .86);
+  color: var(--ink); background: var(--card); border: 1px solid var(--rule);
+  border-radius: 8px; padding: 9px 11px; resize: vertical;
+}
+.qanote-editor textarea:focus { outline: none; border-color: var(--accent); }
+.qanote-row { display: flex; gap: 8px; margin: 6px 0 4px; }
+.qanote-row button, .qanotelist .qanote-del {
+  font: inherit; font-size: calc(var(--read) * .74); cursor: pointer;
+  padding: 5px 12px; border-radius: 8px;
+  color: var(--ink); background: var(--card); border: 1px solid var(--rule);
+}
+.qanote-row .qanote-save { background: var(--accent); border-color: var(--accent); color: var(--paper); font-weight: 600; }
+.qanote-row .qanote-del, .qanotelist .qanote-del { margin-left: auto; color: #e07a6a; }
+
+.qanotelist { margin: 8px 0 32px; }
+.qanotelist ul { list-style: none; padding: 0; margin: 0; }
+.qanotelist li {
+  display: grid; gap: 6px; padding: 12px 14px; margin: 0 0 10px;
+  background: var(--card); border: 1px solid var(--rule); border-radius: 10px;
+}
+.qanotelist .qanote-q { font-weight: 600; color: var(--ink); }
+.qanotelist .qanote-del { justify-self: start; margin-left: 0; }
+.qanote-empty { color: var(--muted); }
+
+@media print { .qanote-open, .qanote-editor { display: none !important; } }

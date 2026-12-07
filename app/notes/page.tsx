@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Notes from '@/components/Notes';
+import QaNotesList from '@/components/QaNotesList';
 import BackLink from '@/components/BackLink';
 import { BOOKS, getSections } from '@/lib/content';
 
@@ -31,6 +32,8 @@ export default function NotesPage() {
           <span>Export to move between devices</span>
         </p>
       </div>
+
+      <QaNotesList />
 
       <Notes sections={sections} />
     </>
