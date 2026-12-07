@@ -52,6 +52,7 @@
       <li><b>Deep tech</b>Parts 12 to 20: all the MERN questions</li>
       <li><b>Finish</b>Parts 21 to 24: behavioural, revision, coding, in the room</li>
       <li><b>Automation Analyst job</b>Part 25: JavaScript, SQL and JSON for that interview</li>
+      <li><b>Coding questions</b>Part 26: JavaScript, SQL, MongoDB, Node.js and React code to practise</li>
     </ol>
     <p><b>No energy today?</b> Do one question. Read the one-line answer and say it out loud once. That counts.</p>
     <p><b>Interview tomorrow?</b> Parts 1 and 2, the first four questions of Part 3, then Part 24.</p>
@@ -22904,6 +22905,1527 @@ FOR EACH ROW EXECUTE FUNCTION log_change();</code></pre></div>
         <li><b>Can you come to the office for interviews?</b> "Yes. If possible, I'd like the first rounds online,
         and I can travel for the final round."</li>
         <li><b>Do you need relocation support?</b> Ask politely: "Is there relocation support for this role?"</li>
+      </ul></div>
+    </details>
+  </div>
+
+  <h3>Part 26. Most asked coding questions: JavaScript, SQL, MongoDB, Node.js, React</h3>
+  <p>The coding questions interviewers ask most, with working code. Type each one yourself at least once:
+  reading code is not the same as writing it. In the room, say the approach first, then code while talking.</p>
+
+  <p class="subhead">JavaScript</p>
+
+  <div class="qa">
+    <p class="q">Reverse a string.</p>
+    <div class="ans"><span class="k">Approach</span>
+      <p><b>Split into characters, reverse the array, join it back. Or loop from the end.</b></p></div>
+    <div class="ans mine"><span class="k">Code</span>
+<pre><code>function reverse(str) {
+  return str.split('').reverse().join('');
+}
+
+// without built-ins
+function reverseLoop(str) {
+  let out = '';
+  for (let i = str.length - 1; i &gt;= 0; i--) out += str[i];
+  return out;
+}
+
+reverse('hello'); // 'olleh'</code></pre></div>
+    <details class="more"><summary>More: explanation, remember, follow-ups</summary>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Strings in JavaScript can't be changed in place, so you build a new one. Interviewers often ask for the loop version to see you can do it without built-ins.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>split, reverse, join.</li>
+        <li>Loop from the last index down to 0.</li>
+        <li>Time O(n).</li>
+      </ul></div>
+    <div class="ans def"><span class="k">Follow-ups</span>
+      <ul>
+        <li><b>Reverse each word but keep word order?</b> <code>str.split(' ').map(w => w.split('').reverse().join('')).join(' ')</code></li>
+      </ul></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">Check if a string is a palindrome.</p>
+    <div class="ans"><span class="k">Approach</span>
+      <p><b>Clean the string (lowercase, keep only letters and digits), then compare it with its reverse, or use two pointers from both ends.</b></p></div>
+    <div class="ans mine"><span class="k">Code</span>
+<pre><code>function isPalindrome(str) {
+  const s = str.toLowerCase().replace(/[^a-z0-9]/g, '');
+  let i = 0, j = s.length - 1;
+  while (i &lt; j) {
+    if (s[i] !== s[j]) return false;
+    i++; j--;
+  }
+  return true;
+}
+
+isPalindrome('Madam');           // true
+isPalindrome('A man, a plan, a canal: Panama'); // true</code></pre></div>
+    <details class="more"><summary>More: explanation, remember, follow-ups</summary>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>A palindrome reads the same forwards and backwards. Two pointers start at both ends and walk inwards; if any pair differs, it is not a palindrome.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Lowercase and remove spaces and symbols first.</li>
+        <li>Two pointers: i from start, j from end.</li>
+        <li>Time O(n), extra space O(1) apart from the cleaned string.</li>
+      </ul></div>
+    <div class="ans def"><span class="k">Follow-ups</span>
+      <ul>
+        <li><b>Simpler version?</b> <code>s === s.split('').reverse().join('')</code>, fine to say first.</li>
+      </ul></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">Count how many times each character (or word) appears.</p>
+    <div class="ans"><span class="k">Approach</span>
+      <p><b>Loop once and keep counts in an object or a Map.</b></p></div>
+    <div class="ans mine"><span class="k">Code</span>
+<pre><code>function countChars(str) {
+  const count = {};
+  for (const ch of str) {
+    count[ch] = (count[ch] || 0) + 1;
+  }
+  return count;
+}
+
+countChars('banana'); // { b: 1, a: 3, n: 2 }</code></pre></div>
+    <details class="more"><summary>More: explanation, remember, follow-ups</summary>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>This "count with an object" pattern solves many questions: duplicates, anagrams, most frequent item, first unique character. Learn it well.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li><code>count[x] = (count[x] || 0) + 1</code></li>
+        <li>One loop, O(n).</li>
+        <li>Same pattern for words: <code>str.split(' ')</code>.</li>
+      </ul></div>
+    <div class="ans def"><span class="k">Follow-ups</span>
+      <ul>
+        <li><b>Most frequent character?</b> Build the count, then loop over it and keep the key with the highest value.</li>
+      </ul></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">Find the first non-repeating character.</p>
+    <div class="ans"><span class="k">Approach</span>
+      <p><b>Count every character first, then loop the string again and return the first one with count 1.</b></p></div>
+    <div class="ans mine"><span class="k">Code</span>
+<pre><code>function firstUnique(str) {
+  const count = {};
+  for (const ch of str) count[ch] = (count[ch] || 0) + 1;
+  for (const ch of str) {
+    if (count[ch] === 1) return ch;
+  }
+  return null;
+}
+
+firstUnique('aabbcdd'); // 'c'</code></pre></div>
+    <details class="more"><summary>More: explanation, remember, follow-ups</summary>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Two passes: the first counts, the second finds the first character whose count is 1, in the original order.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Two loops, still O(n).</li>
+        <li>Return null if none.</li>
+      </ul></div>
+    <div class="ans def"><span class="k">Follow-ups</span>
+      <ul>
+        <li><b>Why not one loop?</b> You only know a character is unique after seeing the whole string.</li>
+      </ul></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">Remove duplicates from an array.</p>
+    <div class="ans"><span class="k">Approach</span>
+      <p><b>Use a Set, which only keeps unique values. For objects, keep a Set of seen IDs.</b></p></div>
+    <div class="ans mine"><span class="k">Code</span>
+<pre><code>const nums = [1, 2, 2, 3, 3, 3];
+const unique = [...new Set(nums)]; // [1, 2, 3]
+
+// without Set
+const unique2 = nums.filter((n, i) =&gt; nums.indexOf(n) === i);
+
+// array of objects, unique by id
+function uniqueBy(arr, key) {
+  const seen = new Set();
+  return arr.filter((item) =&gt; {
+    if (seen.has(item[key])) return false;
+    seen.add(item[key]);
+    return true;
+  });
+}</code></pre></div>
+    <details class="more"><summary>More: explanation, remember, follow-ups</summary>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>A Set stores each value once. The filter + indexOf version works but is O(n²); the Set version is O(n).</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li><code>[...new Set(arr)]</code></li>
+        <li>Objects: track seen keys in a Set.</li>
+      </ul></div>
+    <div class="ans def"><span class="k">Follow-ups</span>
+      <ul>
+        <li><b>Why doesn't Set work on objects directly?</b> Two objects with the same content are still different references.</li>
+      </ul></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">Find the second largest number in an array.</p>
+    <div class="ans"><span class="k">Approach</span>
+      <p><b>One loop keeping two variables: the largest and the second largest.</b></p></div>
+    <div class="ans mine"><span class="k">Code</span>
+<pre><code>function secondLargest(arr) {
+  let first = -Infinity, second = -Infinity;
+  for (const n of arr) {
+    if (n &gt; first) {
+      second = first;
+      first = n;
+    } else if (n &gt; second &amp;&amp; n !== first) {
+      second = n;
+    }
+  }
+  return second === -Infinity ? null : second;
+}
+
+secondLargest([10, 5, 20, 20, 8]); // 10</code></pre></div>
+    <details class="more"><summary>More: explanation, remember, follow-ups</summary>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Sorting works but is O(n log n). Keeping two variables in one loop is O(n) and handles duplicates of the largest.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>When you find a new largest, the old largest becomes second.</li>
+        <li>Skip values equal to the largest.</li>
+      </ul></div>
+    <div class="ans def"><span class="k">Follow-ups</span>
+      <ul>
+        <li><b>Quick version?</b> <code>[...new Set(arr)].sort((a, b) => b - a)[1]</code></li>
+      </ul></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">Two Sum: find two numbers that add up to a target.</p>
+    <div class="ans"><span class="k">Approach</span>
+      <p><b>Loop once with a Map of numbers already seen. For each number, check if target minus it is in the Map.</b></p></div>
+    <div class="ans mine"><span class="k">Code</span>
+<pre><code>function twoSum(nums, target) {
+  const seen = new Map(); // value -&gt; index
+  for (let i = 0; i &lt; nums.length; i++) {
+    const need = target - nums[i];
+    if (seen.has(need)) return [seen.get(need), i];
+    seen.set(nums[i], i);
+  }
+  return [];
+}
+
+twoSum([2, 7, 11, 15], 9); // [0, 1]</code></pre></div>
+    <details class="more"><summary>More: explanation, remember, follow-ups</summary>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>The simple way checks every pair, O(n²). The Map remembers what you have seen, so each lookup is instant and the whole thing is O(n).</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>need = target - current.</li>
+        <li>Check the Map before adding the current number.</li>
+        <li>Time O(n), space O(n).</li>
+      </ul></div>
+    <div class="ans def"><span class="k">Follow-ups</span>
+      <ul>
+        <li><b>Brute force first?</b> Yes, say it first: two nested loops, O(n²). Then improve.</li>
+      </ul></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">Check if two strings are anagrams.</p>
+    <div class="ans"><span class="k">Approach</span>
+      <p><b>Same letters, same counts. Sort both and compare, or count letters.</b></p></div>
+    <div class="ans mine"><span class="k">Code</span>
+<pre><code>function isAnagram(a, b) {
+  if (a.length !== b.length) return false;
+  const count = {};
+  for (const ch of a) count[ch] = (count[ch] || 0) + 1;
+  for (const ch of b) {
+    if (!count[ch]) return false;
+    count[ch]--;
+  }
+  return true;
+}
+
+isAnagram('listen', 'silent'); // true</code></pre></div>
+    <details class="more"><summary>More: explanation, remember, follow-ups</summary>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Count letters of the first word, then subtract with the second. If anything goes missing, they are not anagrams.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Different lengths: false straight away.</li>
+        <li>Sort version: <code>[...a].sort().join('') === [...b].sort().join('')</code></li>
+      </ul></div>
+    <div class="ans def"><span class="k">Follow-ups</span>
+      <ul>
+        <li><b>Which is faster?</b> Counting is O(n); sorting is O(n log n).</li>
+      </ul></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">Flatten a nested array.</p>
+    <div class="ans"><span class="k">Approach</span>
+      <p><b>Use flat(Infinity), or write it with recursion.</b></p></div>
+    <div class="ans mine"><span class="k">Code</span>
+<pre><code>const arr = [1, [2, [3, [4]]]];
+arr.flat(Infinity); // [1, 2, 3, 4]
+
+function flatten(arr) {
+  const out = [];
+  for (const item of arr) {
+    if (Array.isArray(item)) out.push(...flatten(item));
+    else out.push(item);
+  }
+  return out;
+}</code></pre></div>
+    <details class="more"><summary>More: explanation, remember, follow-ups</summary>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Recursion: if an item is an array, flatten it too and add its items; otherwise add the item.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li><code>Array.isArray</code> to check.</li>
+        <li>Recursion calls itself on inner arrays.</li>
+      </ul></div>
+    <div class="ans def"><span class="k">Follow-ups</span>
+      <ul>
+        <li><b>Flatten only one level?</b> <code>arr.flat()</code> or <code>[].concat(...arr)</code></li>
+      </ul></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">Group an array of objects by a key (JSON reshaping).</p>
+    <div class="ans"><span class="k">Approach</span>
+      <p><b>Use reduce: for each item, add it to the list under its key.</b></p></div>
+    <div class="ans mine"><span class="k">Code</span>
+<pre><code>const trips = [
+  { id: 1, city: 'Pune', fare: 200 },
+  { id: 2, city: 'Delhi', fare: 300 },
+  { id: 3, city: 'Pune', fare: 150 },
+];
+
+const byCity = trips.reduce((acc, trip) =&gt; {
+  (acc[trip.city] ||= []).push(trip);
+  return acc;
+}, {});
+// { Pune: [trip1, trip3], Delhi: [trip2] }
+
+// total fare per city
+const totals = trips.reduce((acc, t) =&gt; {
+  acc[t.city] = (acc[t.city] || 0) + t.fare;
+  return acc;
+}, {});
+// { Pune: 350, Delhi: 300 }</code></pre></div>
+    <details class="more"><summary>More: explanation, remember, follow-ups</summary>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>reduce walks the array and builds one result object. This is the JavaScript version of SQL GROUP BY, and very common in data or JSON rounds.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>reduce(callback, startValue).</li>
+        <li>Always return the accumulator.</li>
+        <li><code>||=</code> creates the list the first time.</li>
+      </ul></div>
+    <div class="ans def"><span class="k">Follow-ups</span>
+      <ul>
+        <li><b>Without reduce?</b> A for...of loop that fills an object works the same.</li>
+      </ul></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">Write a closure: a counter with a private value.</p>
+    <div class="ans"><span class="k">Approach</span>
+      <p><b>An outer function holds the variable and returns an inner function that uses it. The variable stays private.</b></p></div>
+    <div class="ans mine"><span class="k">Code</span>
+<pre><code>function createCounter() {
+  let count = 0;
+  return {
+    increment: () =&gt; ++count,
+    decrement: () =&gt; --count,
+    value: () =&gt; count,
+  };
+}
+
+const c = createCounter();
+c.increment(); // 1
+c.increment(); // 2
+c.value();     // 2
+c.count;       // undefined (private)</code></pre></div>
+    <details class="more"><summary>More: explanation, remember, follow-ups</summary>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>The inner functions remember <code>count</code> even after createCounter has finished. Nothing outside can change it directly.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Closure = function + the variables it remembers.</li>
+        <li>Used for private data, debounce, once.</li>
+      </ul></div>
+    <div class="ans def"><span class="k">Follow-ups</span>
+      <ul>
+        <li><b>var vs let in a loop with setTimeout?</b> var prints 3 3 3 (one shared i); let prints 0 1 2 (new i each loop).</li>
+      </ul></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">Write debounce.</p>
+    <div class="ans"><span class="k">Approach</span>
+      <p><b>Every call clears the previous timer and starts a new one, so the function only runs after the calls stop for a set time.</b></p></div>
+    <div class="ans mine"><span class="k">Code</span>
+<pre><code>function debounce(fn, delay) {
+  let timer;
+  return function (...args) {
+    clearTimeout(timer);
+    timer = setTimeout(() =&gt; fn.apply(this, args), delay);
+  };
+}
+
+const search = debounce((text) =&gt; console.log('API call:', text), 300);
+search('r'); search('re'); search('rea');
+// only one API call: 'rea'</code></pre></div>
+    <details class="more"><summary>More: explanation, remember, follow-ups</summary>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Used for search boxes: don't call the API on every key press, only when the user stops typing. It is a closure, because <code>timer</code> is remembered between calls.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>clearTimeout, then setTimeout.</li>
+        <li>Keep <code>this</code> and args with apply.</li>
+      </ul></div>
+    <div class="ans def"><span class="k">Follow-ups</span>
+      <ul>
+        <li><b>Debounce vs throttle?</b> Debounce: run after calls stop. Throttle: run at most once every X ms while calls keep coming (scroll).</li>
+      </ul></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">Write your own Promise.all.</p>
+    <div class="ans"><span class="k">Approach</span>
+      <p><b>Return a new Promise; resolve when every promise has resolved (keeping order), reject as soon as one rejects.</b></p></div>
+    <div class="ans mine"><span class="k">Code</span>
+<pre><code>function promiseAll(promises) {
+  return new Promise((resolve, reject) =&gt; {
+    const results = [];
+    let done = 0;
+    if (promises.length === 0) return resolve([]);
+    promises.forEach((p, i) =&gt; {
+      Promise.resolve(p)
+        .then((value) =&gt; {
+          results[i] = value;      // keep the original order
+          done++;
+          if (done === promises.length) resolve(results);
+        })
+        .catch(reject);            // first failure rejects all
+    });
+  });
+}</code></pre></div>
+    <details class="more"><summary>More: explanation, remember, follow-ups</summary>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Results go in by index so order is kept even if later promises finish first. A counter tells you when all are done.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>results[i], not push.</li>
+        <li>Count finished ones.</li>
+        <li>Empty list resolves to [].</li>
+      </ul></div>
+    <div class="ans def"><span class="k">Follow-ups</span>
+      <ul>
+        <li><b>Promise.all vs allSettled?</b> all fails on the first error; allSettled waits for all and gives each result or error.</li>
+      </ul></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">Deep clone an object.</p>
+    <div class="ans"><span class="k">Approach</span>
+      <p><b>Use structuredClone today. Know the recursive version and why JSON.parse(JSON.stringify()) is risky.</b></p></div>
+    <div class="ans mine"><span class="k">Code</span>
+<pre><code>const copy = structuredClone(original);
+
+function deepClone(value) {
+  if (value === null || typeof value !== 'object') return value;
+  if (Array.isArray(value)) return value.map(deepClone);
+  const out = {};
+  for (const key in value) {
+    if (Object.hasOwn(value, key)) out[key] = deepClone(value[key]);
+  }
+  return out;
+}</code></pre></div>
+    <details class="more"><summary>More: explanation, remember, follow-ups</summary>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>A shallow copy (<code>{...obj}</code>) still shares nested objects. A deep clone copies every level. JSON.stringify loses dates, undefined and functions.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Shallow: spread or Object.assign.</li>
+        <li>Deep: structuredClone or recursion.</li>
+        <li>JSON trick breaks Dates and drops undefined.</li>
+      </ul></div>
+    <div class="ans def"><span class="k">Follow-ups</span>
+      <ul>
+        <li><b>What about circular references?</b> structuredClone handles them; the simple recursive version would loop forever.</li>
+      </ul></div>
+    </details>
+  </div>
+
+  <p class="subhead">SQL</p>
+
+  <div class="qa">
+    <p class="q">Find the second highest salary.</p>
+    <div class="ans"><span class="k">Approach</span>
+      <p><b>Take the highest salary that is less than the maximum. Or sort distinct salaries and skip one.</b></p></div>
+    <div class="ans mine"><span class="k">Code</span>
+<pre><code>-- way 1: subquery
+SELECT MAX(salary) AS second_highest
+FROM employees
+WHERE salary &lt; (SELECT MAX(salary) FROM employees);
+
+-- way 2: sort and skip
+SELECT DISTINCT salary
+FROM employees
+ORDER BY salary DESC
+LIMIT 1 OFFSET 1;</code></pre></div>
+    <details class="more"><summary>More: explanation, remember, follow-ups</summary>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Way 1 finds the top salary, then the biggest one below it. Way 2 sorts from high to low, skips one row and takes the next. DISTINCT matters when two people share the top salary.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Subquery inside WHERE.</li>
+        <li>LIMIT 1 OFFSET 1 = second row.</li>
+        <li>DISTINCT for ties.</li>
+      </ul></div>
+    <div class="ans def"><span class="k">Follow-ups</span>
+      <ul>
+        <li><b>Nth highest?</b> <code>LIMIT 1 OFFSET N-1</code>, or DENSE_RANK (next question).</li>
+      </ul></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">Find the Nth highest salary (or top 3 per department).</p>
+    <div class="ans"><span class="k">Approach</span>
+      <p><b>Use DENSE_RANK() to number salaries from high to low, then filter the rank.</b></p></div>
+    <div class="ans mine"><span class="k">Code</span>
+<pre><code>-- 3rd highest salary
+SELECT DISTINCT salary
+FROM (
+  SELECT salary, DENSE_RANK() OVER (ORDER BY salary DESC) AS rnk
+  FROM employees
+) t
+WHERE rnk = 3;
+
+-- top 3 salaries in each department
+SELECT department_id, name, salary
+FROM (
+  SELECT department_id, name, salary,
+         DENSE_RANK() OVER (PARTITION BY department_id ORDER BY salary DESC) AS rnk
+  FROM employees
+) t
+WHERE rnk &lt;= 3;</code></pre></div>
+    <details class="more"><summary>More: explanation, remember, follow-ups</summary>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>A window function gives each row a rank without grouping rows away. PARTITION BY restarts the ranking for each department.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>ROW_NUMBER: 1,2,3,4 (no ties).</li>
+        <li>RANK: 1,1,3 (gap after tie).</li>
+        <li>DENSE_RANK: 1,1,2 (no gap).</li>
+        <li>You can't use the rank in WHERE directly, so wrap it in a subquery.</li>
+      </ul></div>
+    <div class="ans def"><span class="k">Follow-ups</span>
+      <ul>
+        <li><b>Why a subquery?</b> Window functions are calculated after WHERE, so you filter in an outer query.</li>
+      </ul></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">Find duplicate emails (or any duplicate values).</p>
+    <div class="ans"><span class="k">Approach</span>
+      <p><b>GROUP BY the column and keep groups with COUNT more than 1.</b></p></div>
+    <div class="ans mine"><span class="k">Code</span>
+<pre><code>SELECT email, COUNT(*) AS times
+FROM users
+GROUP BY email
+HAVING COUNT(*) &gt; 1;</code></pre></div>
+    <details class="more"><summary>More: explanation, remember, follow-ups</summary>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>GROUP BY puts equal emails together; HAVING filters the groups. WHERE can't use COUNT, because WHERE runs before grouping.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>WHERE filters rows, HAVING filters groups.</li>
+        <li>COUNT(*) > 1 = duplicates.</li>
+      </ul></div>
+    <div class="ans def"><span class="k">Follow-ups</span>
+      <ul>
+        <li><b>Show the full duplicate rows?</b> <code>SELECT * FROM users WHERE email IN (SELECT email FROM users GROUP BY email HAVING COUNT(*) &gt; 1);</code></li>
+      </ul></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">Delete duplicate rows, keeping the one with the smallest id.</p>
+    <div class="ans"><span class="k">Approach</span>
+      <p><b>Delete every row where another row has the same value and a smaller id.</b></p></div>
+    <div class="ans mine"><span class="k">Code</span>
+<pre><code>-- PostgreSQL
+DELETE FROM users a
+USING users b
+WHERE a.email = b.email
+  AND a.id &gt; b.id;
+
+-- works in most databases
+DELETE FROM users
+WHERE id NOT IN (
+  SELECT MIN(id) FROM users GROUP BY email
+);</code></pre></div>
+    <details class="more"><summary>More: explanation, remember, follow-ups</summary>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>For each email, the smallest id is the one we keep; every other copy is deleted.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Keep MIN(id) per group.</li>
+        <li>Run a SELECT with the same condition first to check.</li>
+      </ul></div>
+    <div class="ans def"><span class="k">Follow-ups</span>
+      <ul>
+        <li><b>How do you stop duplicates coming back?</b> Add a UNIQUE constraint on email.</li>
+      </ul></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">Show each employee with their department name (JOIN).</p>
+    <div class="ans"><span class="k">Approach</span>
+      <p><b>INNER JOIN on the matching key. Use LEFT JOIN if you also want employees with no department.</b></p></div>
+    <div class="ans mine"><span class="k">Code</span>
+<pre><code>SELECT e.name, d.name AS department
+FROM employees e
+INNER JOIN departments d ON e.department_id = d.id;
+
+-- include employees without a department
+SELECT e.name, d.name AS department
+FROM employees e
+LEFT JOIN departments d ON e.department_id = d.id;</code></pre></div>
+    <details class="more"><summary>More: explanation, remember, follow-ups</summary>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>INNER JOIN keeps only rows that match on both sides. LEFT JOIN keeps every row from the left table, with NULL where there is no match.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>INNER = only matches.</li>
+        <li>LEFT = all left rows + matches.</li>
+        <li>Short table names (e, d) keep it readable.</li>
+      </ul></div>
+    <div class="ans def"><span class="k">Follow-ups</span>
+      <ul>
+        <li><b>What is a self join?</b> Joining a table to itself, like employees to their manager (next questions).</li>
+      </ul></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">Find customers who never placed an order.</p>
+    <div class="ans"><span class="k">Approach</span>
+      <p><b>LEFT JOIN orders and keep rows where the order side is NULL.</b></p></div>
+    <div class="ans mine"><span class="k">Code</span>
+<pre><code>SELECT c.id, c.name
+FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.id
+WHERE o.id IS NULL;
+
+-- same with NOT EXISTS
+SELECT c.id, c.name
+FROM customers c
+WHERE NOT EXISTS (
+  SELECT 1 FROM orders o WHERE o.customer_id = c.id
+);</code></pre></div>
+    <details class="more"><summary>More: explanation, remember, follow-ups</summary>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>LEFT JOIN keeps all customers; the ones with no orders get NULL in the order columns, so you filter on IS NULL.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Use IS NULL, never = NULL.</li>
+        <li>NOT EXISTS is often faster on big tables.</li>
+      </ul></div>
+    <div class="ans def"><span class="k">Follow-ups</span>
+      <ul>
+        <li><b>Why not NOT IN?</b> If the subquery returns any NULL, NOT IN returns nothing. NOT EXISTS is safer.</li>
+      </ul></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">Find employees who earn more than their manager.</p>
+    <div class="ans"><span class="k">Approach</span>
+      <p><b>Self join: join employees to employees on manager_id = id, then compare salaries.</b></p></div>
+    <div class="ans mine"><span class="k">Code</span>
+<pre><code>SELECT e.name AS employee
+FROM employees e
+JOIN employees m ON e.manager_id = m.id
+WHERE e.salary &gt; m.salary;</code></pre></div>
+    <details class="more"><summary>More: explanation, remember, follow-ups</summary>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>The same table plays two roles: e is the employee, m is the manager. The join links each employee to their manager's row.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Self join = same table, two aliases.</li>
+        <li>manager_id points to another row's id.</li>
+      </ul></div>
+    <div class="ans def"><span class="k">Follow-ups</span>
+      <ul>
+        <li><b>Employees with no manager?</b> Use LEFT JOIN and <code>WHERE m.id IS NULL</code>.</li>
+      </ul></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">Count employees and average salary per department, only departments with more than 5 people.</p>
+    <div class="ans"><span class="k">Approach</span>
+      <p><b>GROUP BY department, use COUNT and AVG, filter with HAVING.</b></p></div>
+    <div class="ans mine"><span class="k">Code</span>
+<pre><code>SELECT department_id,
+       COUNT(*)              AS employees,
+       ROUND(AVG(salary), 2) AS avg_salary
+FROM employees
+GROUP BY department_id
+HAVING COUNT(*) &gt; 5
+ORDER BY employees DESC;</code></pre></div>
+    <details class="more"><summary>More: explanation, remember, follow-ups</summary>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Order of SQL: FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT. HAVING filters after grouping.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Every non-aggregated column in SELECT must be in GROUP BY.</li>
+        <li>COUNT, SUM, AVG, MIN, MAX.</li>
+      </ul></div>
+    <div class="ans def"><span class="k">Follow-ups</span>
+      <ul>
+        <li><b>Highest salary per department with the name?</b> Use DENSE_RANK with PARTITION BY and keep rank 1.</li>
+      </ul></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">Swap values with one UPDATE (male and female saved the wrong way round).</p>
+    <div class="ans"><span class="k">Approach</span>
+      <p><b>Use CASE inside UPDATE, so both changes happen in one step.</b></p></div>
+    <div class="ans mine"><span class="k">Code</span>
+<pre><code>UPDATE employees
+SET gender = CASE
+  WHEN gender = 'M' THEN 'F'
+  WHEN gender = 'F' THEN 'M'
+  ELSE gender
+END;</code></pre></div>
+    <details class="more"><summary>More: explanation, remember, follow-ups</summary>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Two separate UPDATEs would turn everyone into one value. CASE decides each row's new value in a single pass.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>CASE = if/else in SQL.</li>
+        <li>Works in SELECT too: labels like "High" and "Low".</li>
+      </ul></div>
+    <div class="ans def"><span class="k">Follow-ups</span>
+      <ul>
+        <li><b>CASE in SELECT example?</b> <code>SELECT name, CASE WHEN salary &gt; 50000 THEN 'High' ELSE 'Low' END AS band FROM employees;</code></li>
+      </ul></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">Show a running total of sales per day.</p>
+    <div class="ans"><span class="k">Approach</span>
+      <p><b>Use SUM() as a window function ordered by date.</b></p></div>
+    <div class="ans mine"><span class="k">Code</span>
+<pre><code>SELECT sale_date,
+       amount,
+       SUM(amount) OVER (ORDER BY sale_date) AS running_total
+FROM sales;
+
+-- daily total first, then running total
+SELECT day,
+       daily,
+       SUM(daily) OVER (ORDER BY day) AS running_total
+FROM (
+  SELECT DATE(created_at) AS day, SUM(amount) AS daily
+  FROM sales
+  GROUP BY DATE(created_at)
+) t;</code></pre></div>
+    <details class="more"><summary>More: explanation, remember, follow-ups</summary>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>SUM with OVER adds up every row up to the current one, without collapsing rows like GROUP BY.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>OVER (ORDER BY ...) = running.</li>
+        <li>Add PARTITION BY to restart per group.</li>
+      </ul></div>
+    <div class="ans def"><span class="k">Follow-ups</span>
+      <ul>
+        <li><b>Running total per customer?</b> <code>SUM(amount) OVER (PARTITION BY customer_id ORDER BY sale_date)</code></li>
+      </ul></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">Select rows with a filter, sorted, limited (for example successful payments of 15000).</p>
+    <div class="ans"><span class="k">Approach</span>
+      <p><b>WHERE with AND for the filters, ORDER BY to sort, LIMIT for how many.</b></p></div>
+    <div class="ans mine"><span class="k">Code</span>
+<pre><code>SELECT *
+FROM payments
+WHERE amount = 15000
+  AND status = 'success'
+ORDER BY created_at DESC
+LIMIT 10;
+
+-- other common filters
+WHERE amount BETWEEN 1000 AND 5000
+WHERE status IN ('success', 'refunded')
+WHERE name LIKE 'A%'          -- starts with A
+WHERE created_at &gt;= '2026-01-01'</code></pre></div>
+    <details class="more"><summary>More: explanation, remember, follow-ups</summary>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>These basics come up in every SQL round. Text values go in single quotes; numbers don't.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>AND = both true, OR = either.</li>
+        <li>IN for a list, BETWEEN for a range, LIKE for patterns.</li>
+        <li>ORDER BY ... DESC = newest or highest first.</li>
+      </ul></div>
+    <div class="ans def"><span class="k">Follow-ups</span>
+      <ul>
+        <li><b>Count instead of list?</b> <code>SELECT COUNT(*) FROM payments WHERE status = 'success';</code></li>
+      </ul></div>
+    </details>
+  </div>
+
+  <p class="subhead">MongoDB</p>
+
+  <div class="qa">
+    <p class="q">Find documents with filters, pick fields, sort and limit.</p>
+    <div class="ans"><span class="k">Approach</span>
+      <p><b>find(filter, projection), then sort and limit.</b></p></div>
+    <div class="ans mine"><span class="k">Code</span>
+<pre><code>db.users.find(
+  { age: { $gte: 18 }, city: 'Pune' },   // filter
+  { name: 1, email: 1, _id: 0 }          // only these fields
+)
+  .sort({ createdAt: -1 })               // newest first
+  .limit(10);
+
+// OR and IN
+db.users.find({ $or: [{ city: 'Pune' }, { city: 'Delhi' }] });
+db.users.find({ city: { $in: ['Pune', 'Delhi'] } });</code></pre></div>
+    <details class="more"><summary>More: explanation, remember, follow-ups</summary>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>The first object filters, the second chooses fields (1 = show, 0 = hide). sort -1 is descending.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>$gt, $gte, $lt, $lte, $ne, $in.</li>
+        <li>Projection: 1 show, 0 hide.</li>
+        <li>sort: 1 ascending, -1 descending.</li>
+      </ul></div>
+    <div class="ans def"><span class="k">Follow-ups</span>
+      <ul>
+        <li><b>SQL equivalent?</b> <code>SELECT name, email FROM users WHERE age &gt;= 18 AND city = 'Pune' ORDER BY created_at DESC LIMIT 10;</code></li>
+      </ul></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">Update documents: change a field, add to a number, add to an array.</p>
+    <div class="ans"><span class="k">Approach</span>
+      <p><b>updateOne or updateMany with operators: $set, $inc, $push, $addToSet, $unset.</b></p></div>
+    <div class="ans mine"><span class="k">Code</span>
+<pre><code>// change fields
+db.users.updateOne({ _id: id }, { $set: { status: 'active' } });
+
+// add to a number (atomic)
+db.wallets.updateOne({ userId: id }, { $inc: { balance: 500 } });
+
+// add to an array (no duplicates)
+db.users.updateOne({ _id: id }, { $addToSet: { tags: 'premium' } });
+
+// update many
+db.orders.updateMany({ status: 'pending' }, { $set: { status: 'cancelled' } });
+
+// insert if not found
+db.users.updateOne({ email: 'a@b.com' }, { $set: { name: 'A' } }, { upsert: true });</code></pre></div>
+    <details class="more"><summary>More: explanation, remember, follow-ups</summary>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Without $set, the update would replace the whole document. $inc changes a number safely even with many requests at once.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Always use $set for normal changes.</li>
+        <li>$inc is atomic: used for wallets and counters.</li>
+        <li>upsert: create if not found.</li>
+      </ul></div>
+    <div class="ans def"><span class="k">Follow-ups</span>
+      <ul>
+        <li><b>How did you stop a double withdrawal?</b> <code>updateOne({ _id, balance: { $gte: amt } }, { $inc: { balance: -amt } })</code>: the condition and the change happen together.</li>
+      </ul></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">Group and count with aggregate (like SQL GROUP BY).</p>
+    <div class="ans"><span class="k">Approach</span>
+      <p><b>aggregate with $match to filter, $group to group and count, $sort to order.</b></p></div>
+    <div class="ans mine"><span class="k">Code</span>
+<pre><code>db.orders.aggregate([
+  { $match: { status: 'completed' } },          // WHERE
+  { $group: {                                   // GROUP BY city
+      _id: '$city',
+      orders: { $sum: 1 },                      // COUNT(*)
+      revenue: { $sum: '$amount' },             // SUM(amount)
+      avgOrder: { $avg: '$amount' },
+  } },
+  { $match: { orders: { $gt: 10 } } },          // HAVING
+  { $sort: { revenue: -1 } },                   // ORDER BY
+  { $limit: 5 },
+]);</code></pre></div>
+    <details class="more"><summary>More: explanation, remember, follow-ups</summary>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>An aggregation pipeline is a list of steps; each step's output goes into the next. It maps almost one to one onto SQL.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>$match = WHERE (put it first, it uses indexes).</li>
+        <li>$group _id = the group key.</li>
+        <li>$sum: 1 = count.</li>
+      </ul></div>
+    <div class="ans def"><span class="k">Follow-ups</span>
+      <ul>
+        <li><b>Find duplicate emails?</b> <code>$group: { _id: '$email', n: { $sum: 1 } }</code>, then <code>$match: { n: { $gt: 1 } }</code>.</li>
+      </ul></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">Join two collections with $lookup.</p>
+    <div class="ans"><span class="k">Approach</span>
+      <p><b>$lookup pulls matching documents from another collection into an array field.</b></p></div>
+    <div class="ans mine"><span class="k">Code</span>
+<pre><code>db.orders.aggregate([
+  { $lookup: {
+      from: 'users',          // other collection
+      localField: 'userId',   // field in orders
+      foreignField: '_id',    // field in users
+      as: 'user',             // result array
+  } },
+  { $unwind: '$user' },       // array -&gt; single object
+  { $project: { amount: 1, 'user.name': 1, 'user.email': 1 } },
+]);</code></pre></div>
+    <details class="more"><summary>More: explanation, remember, follow-ups</summary>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>$lookup is MongoDB's LEFT JOIN. The result is always an array, so $unwind turns it into one object per order.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>from, localField, foreignField, as.</li>
+        <li>$unwind to flatten the array.</li>
+      </ul></div>
+    <div class="ans def"><span class="k">Follow-ups</span>
+      <ul>
+        <li><b>In Mongoose?</b> <code>Order.find().populate('userId', 'name email')</code> does the same job in code.</li>
+      </ul></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">Paginate results.</p>
+    <div class="ans"><span class="k">Approach</span>
+      <p><b>skip and limit for simple pages; for big data, use the last seen _id (cursor pagination).</b></p></div>
+    <div class="ans mine"><span class="k">Code</span>
+<pre><code>const page = 3, size = 20;
+
+// simple
+db.products.find().sort({ _id: 1 }).skip((page - 1) * size).limit(size);
+
+// faster on big collections: cursor based
+db.products.find({ _id: { $gt: lastSeenId } }).sort({ _id: 1 }).limit(size);
+
+// total for page count
+db.products.countDocuments();</code></pre></div>
+    <details class="more"><summary>More: explanation, remember, follow-ups</summary>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>skip has to walk past every skipped document, so page 5000 is slow. Starting from the last seen _id uses the index and stays fast.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>skip = (page - 1) * size.</li>
+        <li>Always sort, or pages can repeat.</li>
+        <li>Cursor pagination for infinite scroll.</li>
+      </ul></div>
+    <div class="ans def"><span class="k">Follow-ups</span>
+      <ul>
+        <li><b>How would the API look?</b> <code>GET /products?page=3&amp;limit=20</code>, returning items, total and page.</li>
+      </ul></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">Create an index and check if a query uses it.</p>
+    <div class="ans"><span class="k">Approach</span>
+      <p><b>createIndex on the fields you filter and sort by, then use explain to check for IXSCAN instead of COLLSCAN.</b></p></div>
+    <div class="ans mine"><span class="k">Code</span>
+<pre><code>db.users.createIndex({ email: 1 }, { unique: true });
+db.orders.createIndex({ userId: 1, createdAt: -1 });   // compound
+
+db.orders.find({ userId: id }).sort({ createdAt: -1 })
+  .explain('executionStats');
+// look for IXSCAN (good) vs COLLSCAN (reads every document)</code></pre></div>
+    <details class="more"><summary>More: explanation, remember, follow-ups</summary>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Without an index MongoDB reads every document. A compound index follows the order of filter then sort.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>unique index also blocks duplicates.</li>
+        <li>Compound order: equality fields, then sort fields.</li>
+        <li>Too many indexes slow down writes.</li>
+      </ul></div>
+    <div class="ans def"><span class="k">Follow-ups</span>
+      <ul>
+        <li><b>How do you find slow queries?</b> explain(), the profiler, or Atlas performance advisor.</li>
+      </ul></div>
+    </details>
+  </div>
+
+  <p class="subhead">Node.js and Express</p>
+
+  <div class="qa">
+    <p class="q">Build a CRUD REST API with Express.</p>
+    <div class="ans"><span class="k">Approach</span>
+      <p><b>One route per action: GET list, GET one, POST create, PUT/PATCH update, DELETE remove, with the right status codes.</b></p></div>
+    <div class="ans mine"><span class="k">Code</span>
+<pre><code>const express = require('express');
+const app = express();
+app.use(express.json());
+
+let todos = [];
+let nextId = 1;
+
+app.get('/todos', (req, res) =&gt; res.json(todos));
+
+app.get('/todos/:id', (req, res) =&gt; {
+  const todo = todos.find((t) =&gt; t.id === Number(req.params.id));
+  if (!todo) return res.status(404).json({ error: 'Not found' });
+  res.json(todo);
+});
+
+app.post('/todos', (req, res) =&gt; {
+  if (!req.body.title) return res.status(400).json({ error: 'title is required' });
+  const todo = { id: nextId++, title: req.body.title, done: false };
+  todos.push(todo);
+  res.status(201).json(todo);
+});
+
+app.patch('/todos/:id', (req, res) =&gt; {
+  const todo = todos.find((t) =&gt; t.id === Number(req.params.id));
+  if (!todo) return res.status(404).json({ error: 'Not found' });
+  Object.assign(todo, req.body);
+  res.json(todo);
+});
+
+app.delete('/todos/:id', (req, res) =&gt; {
+  todos = todos.filter((t) =&gt; t.id !== Number(req.params.id));
+  res.status(204).end();
+});
+
+app.listen(3000);</code></pre></div>
+    <details class="more"><summary>More: explanation, remember, follow-ups</summary>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>The most common Node task. Show validation (400), not found (404), created (201) and no content (204).</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>express.json() to read the body.</li>
+        <li>req.params for :id, req.query for ?page=, req.body for JSON.</li>
+        <li>200, 201, 204, 400, 404.</li>
+      </ul></div>
+    <div class="ans def"><span class="k">Follow-ups</span>
+      <ul>
+        <li><b>Where would MongoDB go?</b> Replace the array with a Mongoose model: <code>await Todo.find()</code>, <code>Todo.create(req.body)</code>.</li>
+      </ul></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">Write a middleware (logger) and an error-handling middleware.</p>
+    <div class="ans"><span class="k">Approach</span>
+      <p><b>A middleware gets (req, res, next) and calls next(). The error handler has four arguments (err, req, res, next) and goes last.</b></p></div>
+    <div class="ans mine"><span class="k">Code</span>
+<pre><code>// logger
+app.use((req, res, next) =&gt; {
+  const start = Date.now();
+  res.on('finish', () =&gt; {
+    console.log(req.method, req.url, res.statusCode, Date.now() - start + 'ms');
+  });
+  next();
+});
+
+// catch errors from async routes
+const asyncHandler = (fn) =&gt; (req, res, next) =&gt;
+  Promise.resolve(fn(req, res, next)).catch(next);
+
+app.get('/users/:id', asyncHandler(async (req, res) =&gt; {
+  const user = await User.findById(req.params.id);
+  if (!user) throw Object.assign(new Error('User not found'), { status: 404 });
+  res.json(user);
+}));
+
+// error handler: four arguments, after all routes
+app.use((err, req, res, next) =&gt; {
+  console.error(err);
+  res.status(err.status || 500).json({ error: err.message || 'Server error' });
+});</code></pre></div>
+    <details class="more"><summary>More: explanation, remember, follow-ups</summary>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Middleware runs in order for every request. Calling next(err) or throwing in an async route (with the wrapper) sends the error to the one central handler.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>(req, res, next), always call next().</li>
+        <li>Error handler = 4 arguments, registered last.</li>
+        <li>Async errors need a wrapper (or Express 5).</li>
+      </ul></div>
+    <div class="ans def"><span class="k">Follow-ups</span>
+      <ul>
+        <li><b>Why one error handler?</b> Every error gets the same JSON shape and logging, in one place.</li>
+      </ul></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">Write JWT auth middleware and a role check.</p>
+    <div class="ans"><span class="k">Approach</span>
+      <p><b>Read the Bearer token, verify it with the secret, attach the user to req; a second middleware checks the role.</b></p></div>
+    <div class="ans mine"><span class="k">Code</span>
+<pre><code>const jwt = require('jsonwebtoken');
+
+function auth(req, res, next) {
+  const header = req.headers.authorization || '';
+  const token = header.startsWith('Bearer ') ? header.slice(7) : null;
+  if (!token) return res.status(401).json({ error: 'Login required' });
+  try {
+    req.user = jwt.verify(token, process.env.JWT_SECRET);
+    next();
+  } catch {
+    res.status(401).json({ error: 'Invalid or expired token' });
+  }
+}
+
+const allow = (...roles) =&gt; (req, res, next) =&gt;
+  roles.includes(req.user.role) ? next() : res.status(403).json({ error: 'Not allowed' });
+
+app.get('/admin/users', auth, allow('admin'), listUsers);</code></pre></div>
+    <details class="more"><summary>More: explanation, remember, follow-ups</summary>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>401 means "who are you?" (no or bad token). 403 means "I know you, but you can't do this".</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Token in the Authorization header: Bearer xxx.</li>
+        <li>jwt.verify checks signature and expiry.</li>
+        <li>401 vs 403.</li>
+      </ul></div>
+    <div class="ans def"><span class="k">Follow-ups</span>
+      <ul>
+        <li><b>Where do you keep the secret?</b> In an environment variable, never in code.</li>
+      </ul></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">Read a file asynchronously, and handle a big file with streams.</p>
+    <div class="ans"><span class="k">Approach</span>
+      <p><b>fs/promises with await for normal files; streams for big files so you don't load it all into memory.</b></p></div>
+    <div class="ans mine"><span class="k">Code</span>
+<pre><code>const fs = require('fs');
+const fsp = require('fs/promises');
+
+async function readConfig() {
+  try {
+    const text = await fsp.readFile('config.json', 'utf8');
+    return JSON.parse(text);
+  } catch (err) {
+    console.error('Could not read config:', err.message);
+    return {};
+  }
+}
+
+// big file: stream it to the client
+app.get('/download', (req, res) =&gt; {
+  const stream = fs.createReadStream('big-report.csv');
+  stream.on('error', () =&gt; res.status(500).end());
+  stream.pipe(res);
+});</code></pre></div>
+    <details class="more"><summary>More: explanation, remember, follow-ups</summary>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>readFileSync blocks the whole server. await keeps it non-blocking. A stream sends the file in small chunks, so memory stays low.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Never use *Sync functions inside a request.</li>
+        <li>Streams: readable, writable, pipe.</li>
+      </ul></div>
+    <div class="ans def"><span class="k">Follow-ups</span>
+      <ul>
+        <li><b>Why is blocking bad in Node?</b> Node runs JavaScript on one thread, so one blocking call makes every user wait.</li>
+      </ul></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">Write a simple rate limiter middleware.</p>
+    <div class="ans"><span class="k">Approach</span>
+      <p><b>Count requests per IP in a time window; if the count is over the limit, return 429.</b></p></div>
+    <div class="ans mine"><span class="k">Code</span>
+<pre><code>function rateLimit({ windowMs, max }) {
+  const hits = new Map(); // ip -&gt; { count, start }
+  return (req, res, next) =&gt; {
+    const now = Date.now();
+    const entry = hits.get(req.ip);
+    if (!entry || now - entry.start &gt; windowMs) {
+      hits.set(req.ip, { count: 1, start: now });
+      return next();
+    }
+    if (++entry.count &gt; max) {
+      return res.status(429).json({ error: 'Too many requests' });
+    }
+    next();
+  };
+}
+
+app.use('/api/login', rateLimit({ windowMs: 60_000, max: 5 }));</code></pre></div>
+    <details class="more"><summary>More: explanation, remember, follow-ups</summary>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Stops brute-force login attempts and abuse. In production with several servers, keep the counts in Redis so all servers share them.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>429 Too Many Requests.</li>
+        <li>Fixed window: count resets after windowMs.</li>
+        <li>Redis for many servers.</li>
+      </ul></div>
+    <div class="ans def"><span class="k">Follow-ups</span>
+      <ul>
+        <li><b>Library?</b> express-rate-limit, with a Redis store in production.</li>
+      </ul></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">Explain the output: event loop order.</p>
+    <div class="ans"><span class="k">Approach</span>
+      <p><b>Synchronous code first, then microtasks (promises, process.nextTick), then macrotasks (setTimeout).</b></p></div>
+    <div class="ans mine"><span class="k">Code</span>
+<pre><code>console.log('1');
+setTimeout(() =&gt; console.log('2'), 0);
+Promise.resolve().then(() =&gt; console.log('3'));
+process.nextTick(() =&gt; console.log('4'));
+console.log('5');
+
+// Output: 1 5 4 3 2</code></pre></div>
+    <details class="more"><summary>More: explanation, remember, follow-ups</summary>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>The call stack runs 1 and 5. Then Node empties the nextTick queue (4), then the promise queue (3), then moves to timers (2).</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Sync, nextTick, promises, timers.</li>
+        <li>setTimeout 0 is never immediate.</li>
+      </ul></div>
+    <div class="ans def"><span class="k">Follow-ups</span>
+      <ul>
+        <li><b>setImmediate vs setTimeout 0?</b> Inside an I/O callback, setImmediate runs first; at the top level the order can vary.</li>
+      </ul></div>
+    </details>
+  </div>
+
+  <p class="subhead">React</p>
+
+  <div class="qa">
+    <p class="q">Build a counter and a todo list with useState.</p>
+    <div class="ans"><span class="k">Approach</span>
+      <p><b>useState for the list and the input; add with a new array (never push), remove with filter, toggle with map.</b></p></div>
+    <div class="ans mine"><span class="k">Code</span>
+<pre><code>import { useState } from 'react';
+
+export default function Todos() {
+  const [todos, setTodos] = useState([]);
+  const [text, setText] = useState('');
+
+  const add = (e) =&gt; {
+    e.preventDefault();
+    if (!text.trim()) return;
+    setTodos((prev) =&gt; [...prev, { id: Date.now(), text, done: false }]);
+    setText('');
+  };
+  const toggle = (id) =&gt;
+    setTodos((prev) =&gt; prev.map((t) =&gt; (t.id === id ? { ...t, done: !t.done } : t)));
+  const remove = (id) =&gt; setTodos((prev) =&gt; prev.filter((t) =&gt; t.id !== id));
+
+  return (
+    &lt;form onSubmit={add}&gt;
+      &lt;input value={text} onChange={(e) =&gt; setText(e.target.value)} /&gt;
+      &lt;button&gt;Add&lt;/button&gt;
+      &lt;ul&gt;
+        {todos.map((t) =&gt; (
+          &lt;li key={t.id}&gt;
+            &lt;span onClick={() =&gt; toggle(t.id)}
+                  style={{ textDecoration: t.done ? 'line-through' : 'none' }}&gt;
+              {t.text}
+            &lt;/span&gt;
+            &lt;button type="button" onClick={() =&gt; remove(t.id)}&gt;x&lt;/button&gt;
+          &lt;/li&gt;
+        ))}
+      &lt;/ul&gt;
+    &lt;/form&gt;
+  );
+}</code></pre></div>
+    <details class="more"><summary>More: explanation, remember, follow-ups</summary>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>State must be replaced, not changed in place, so React sees a new value and re-renders. The <code>prev =&gt;</code> form always uses the latest state.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Add: [...prev, item]. Remove: filter. Update: map.</li>
+        <li>key must be a stable id, not the index.</li>
+        <li>Controlled input: value + onChange.</li>
+      </ul></div>
+    <div class="ans def"><span class="k">Follow-ups</span>
+      <ul>
+        <li><b>Why not todos.push()?</b> It mutates the same array, so React may not re-render.</li>
+      </ul></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">Fetch data in useEffect with loading and error states.</p>
+    <div class="ans"><span class="k">Approach</span>
+      <p><b>Fetch inside useEffect, keep data, loading and error in state, and cancel with AbortController on cleanup.</b></p></div>
+    <div class="ans mine"><span class="k">Code</span>
+<pre><code>import { useEffect, useState } from 'react';
+
+export default function Users() {
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() =&gt; {
+    const controller = new AbortController();
+    fetch('/api/users', { signal: controller.signal })
+      .then((res) =&gt; {
+        if (!res.ok) throw new Error('Request failed: ' + res.status);
+        return res.json();
+      })
+      .then(setUsers)
+      .catch((err) =&gt; { if (err.name !== 'AbortError') setError(err.message); })
+      .finally(() =&gt; setLoading(false));
+    return () =&gt; controller.abort();   // cleanup
+  }, []);
+
+  if (loading) return &lt;p&gt;Loading...&lt;/p&gt;;
+  if (error) return &lt;p&gt;Error: {error}&lt;/p&gt;;
+  return &lt;ul&gt;{users.map((u) =&gt; &lt;li key={u.id}&gt;{u.name}&lt;/li&gt;)}&lt;/ul&gt;;
+}</code></pre></div>
+    <details class="more"><summary>More: explanation, remember, follow-ups</summary>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Three states cover every case. The cleanup cancels the request if the component unmounts, so you never set state on a gone component. The empty array means run once.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>[] = run once on mount.</li>
+        <li>fetch doesn't throw on 404, so check res.ok.</li>
+        <li>Cleanup with AbortController.</li>
+      </ul></div>
+    <div class="ans def"><span class="k">Follow-ups</span>
+      <ul>
+        <li><b>How did you do it at Workzaa?</b> With TanStack Query: <code>useQuery({ queryKey: ['users'], queryFn })</code> handles loading, errors and caching.</li>
+      </ul></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">Search with debounce (custom hook useDebounce).</p>
+    <div class="ans"><span class="k">Approach</span>
+      <p><b>A custom hook that returns the value only after the user stops typing for a delay; fetch when the debounced value changes.</b></p></div>
+    <div class="ans mine"><span class="k">Code</span>
+<pre><code>import { useEffect, useState } from 'react';
+
+function useDebounce(value, delay = 400) {
+  const [debounced, setDebounced] = useState(value);
+  useEffect(() =&gt; {
+    const id = setTimeout(() =&gt; setDebounced(value), delay);
+    return () =&gt; clearTimeout(id);   // reset on every key press
+  }, [value, delay]);
+  return debounced;
+}
+
+export default function Search() {
+  const [query, setQuery] = useState('');
+  const [results, setResults] = useState([]);
+  const q = useDebounce(query);
+
+  useEffect(() =&gt; {
+    if (!q) return setResults([]);
+    fetch('/api/search?q=' + encodeURIComponent(q))
+      .then((r) =&gt; r.json())
+      .then(setResults);
+  }, [q]);
+
+  return (
+    &lt;&gt;
+      &lt;input value={query} onChange={(e) =&gt; setQuery(e.target.value)} placeholder="Search" /&gt;
+      &lt;ul&gt;{results.map((r) =&gt; &lt;li key={r.id}&gt;{r.name}&lt;/li&gt;)}&lt;/ul&gt;
+    &lt;/&gt;
+  );
+}</code></pre></div>
+    <details class="more"><summary>More: explanation, remember, follow-ups</summary>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Every key press restarts the timer (cleanup clears it), so the API is only called once typing pauses. A custom hook is just a function starting with "use" that uses other hooks.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>Custom hook = function named useX.</li>
+        <li>Cleanup clears the old timer.</li>
+        <li>encodeURIComponent for the query.</li>
+      </ul></div>
+    <div class="ans def"><span class="k">Follow-ups</span>
+      <ul>
+        <li><b>Stop old results overwriting new ones?</b> Cancel with AbortController in the cleanup, or ignore responses for old queries.</li>
+      </ul></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">Build a form with validation.</p>
+    <div class="ans"><span class="k">Approach</span>
+      <p><b>Controlled inputs in one state object, a validate function, show errors, and block submit until valid.</b></p></div>
+    <div class="ans mine"><span class="k">Code</span>
+<pre><code>import { useState } from 'react';
+
+export default function Signup() {
+  const [form, setForm] = useState({ email: '', password: '' });
+  const [errors, setErrors] = useState({});
+
+  const onChange = (e) =&gt; setForm({ ...form, [e.target.name]: e.target.value });
+
+  const validate = () =&gt; {
+    const err = {};
+    if (!/^\S+@\S+\.\S+$/.test(form.email)) err.email = 'Enter a valid email';
+    if (form.password.length &lt; 8) err.password = 'At least 8 characters';
+    return err;
+  };
+
+  const onSubmit = (e) =&gt; {
+    e.preventDefault();
+    const err = validate();
+    setErrors(err);
+    if (Object.keys(err).length === 0) console.log('submit', form);
+  };
+
+  return (
+    &lt;form onSubmit={onSubmit} noValidate&gt;
+      &lt;input name="email" value={form.email} onChange={onChange} /&gt;
+      {errors.email &amp;&amp; &lt;p&gt;{errors.email}&lt;/p&gt;}
+      &lt;input name="password" type="password" value={form.password} onChange={onChange} /&gt;
+      {errors.password &amp;&amp; &lt;p&gt;{errors.password}&lt;/p&gt;}
+      &lt;button&gt;Sign up&lt;/button&gt;
+    &lt;/form&gt;
+  );
+}</code></pre></div>
+    <details class="more"><summary>More: explanation, remember, follow-ups</summary>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>One onChange handles every field using the input's name. Validation returns an errors object; an empty object means valid. The server must validate again.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>[e.target.name]: value updates the right field.</li>
+        <li>preventDefault stops the page reload.</li>
+        <li>Libraries: React Hook Form + Zod.</li>
+      </ul></div>
+    <div class="ans def"><span class="k">Follow-ups</span>
+      <ul>
+        <li><b>Controlled vs uncontrolled?</b> Controlled: React state holds the value. Uncontrolled: the DOM holds it, read with useRef.</li>
+      </ul></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">Build pagination for a list.</p>
+    <div class="ans"><span class="k">Approach</span>
+      <p><b>Keep the current page in state, slice the list (or ask the API for that page), and show Prev / Next buttons.</b></p></div>
+    <div class="ans mine"><span class="k">Code</span>
+<pre><code>import { useState } from 'react';
+
+export default function Paged({ items, pageSize = 10 }) {
+  const [page, setPage] = useState(1);
+  const totalPages = Math.ceil(items.length / pageSize);
+  const visible = items.slice((page - 1) * pageSize, page * pageSize);
+
+  return (
+    &lt;&gt;
+      &lt;ul&gt;{visible.map((it) =&gt; &lt;li key={it.id}&gt;{it.name}&lt;/li&gt;)}&lt;/ul&gt;
+      &lt;button disabled={page === 1} onClick={() =&gt; setPage(page - 1)}&gt;Prev&lt;/button&gt;
+      &lt;span&gt; Page {page} of {totalPages} &lt;/span&gt;
+      &lt;button disabled={page === totalPages} onClick={() =&gt; setPage(page + 1)}&gt;Next&lt;/button&gt;
+    &lt;/&gt;
+  );
+}</code></pre></div>
+    <details class="more"><summary>More: explanation, remember, follow-ups</summary>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>slice(start, end) picks the items for the current page. For big data, send ?page=&amp;limit= to the API instead of loading everything.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>start = (page - 1) * size.</li>
+        <li>Disable the buttons at the edges.</li>
+        <li>Server-side paging for big lists.</li>
+      </ul></div>
+    <div class="ans def"><span class="k">Follow-ups</span>
+      <ul>
+        <li><b>Infinite scroll instead?</b> IntersectionObserver on the last item, load the next page when it becomes visible.</li>
+      </ul></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">useMemo, useCallback and React.memo: show when to use them.</p>
+    <div class="ans"><span class="k">Approach</span>
+      <p><b>useMemo caches a calculated value, useCallback caches a function, React.memo skips re-rendering a child when its props didn't change.</b></p></div>
+    <div class="ans mine"><span class="k">Code</span>
+<pre><code>import { memo, useCallback, useMemo, useState } from 'react';
+
+const Row = memo(function Row({ item, onSelect }) {
+  return &lt;li onClick={() =&gt; onSelect(item.id)}&gt;{item.name}&lt;/li&gt;;
+});
+
+export default function List({ items }) {
+  const [filter, setFilter] = useState('');
+  const [selected, setSelected] = useState(null);
+
+  const visible = useMemo(
+    () =&gt; items.filter((i) =&gt; i.name.toLowerCase().includes(filter.toLowerCase())),
+    [items, filter]
+  );
+  const onSelect = useCallback((id) =&gt; setSelected(id), []);
+
+  return (
+    &lt;&gt;
+      &lt;input value={filter} onChange={(e) =&gt; setFilter(e.target.value)} /&gt;
+      &lt;ul&gt;{visible.map((i) =&gt; &lt;Row key={i.id} item={i} onSelect={onSelect} /&gt;)}&lt;/ul&gt;
+    &lt;/&gt;
+  );
+}</code></pre></div>
+    <details class="more"><summary>More: explanation, remember, follow-ups</summary>
+    <div class="ans why"><span class="k">Simple explanation</span>
+      <p>Without useCallback, onSelect is a new function on every render, so memo(Row) would re-render every row anyway. useMemo avoids re-filtering a big list when nothing relevant changed.</p></div>
+    <div class="ans def"><span class="k">Remember</span>
+      <ul>
+        <li>useMemo = value, useCallback = function.</li>
+        <li>Only use them when there is a real cost.</li>
+        <li>Dependency arrays must list what is used.</li>
+      </ul></div>
+    <div class="ans def"><span class="k">Follow-ups</span>
+      <ul>
+        <li><b>Can overusing them hurt?</b> Yes, they add memory and complexity. Measure first with React DevTools Profiler.</li>
       </ul></div>
     </details>
   </div>
