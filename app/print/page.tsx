@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { BOOKS, getSectionHtml, getSections } from '@/lib/content';
+import { SHOWN_BOOKS, getSectionHtml, getSections } from '@/lib/content';
 import PrintPicker, { type PrintItem } from '@/components/PrintPicker';
 
 export const metadata: Metadata = {
@@ -17,7 +17,7 @@ function pageCount(words: number, figures: number) {
 }
 
 export default function PrintPage() {
-  const books = BOOKS.map((b) => ({
+  const books = SHOWN_BOOKS.map((b) => ({
     ...b,
     sections: getSections(b.key).map((s) => ({ ...s, html: getSectionHtml(s) })),
   }));

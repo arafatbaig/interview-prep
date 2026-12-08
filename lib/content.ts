@@ -40,6 +40,7 @@ export const BOOKS: {
   short: string;
   tagline: string;
   accent: string;
+  hidden?: boolean;
 }[] = [
   {
     key: 'interview',
@@ -56,8 +57,13 @@ export const BOOKS: {
     tagline:
       '52 LeetCode problems grouped by pattern, plus the live-compiler coding round split into JavaScript, React and Node. Questions only -- solve them yourself.',
     accent: '#7A4E9B',
+    // Moved into MERN Stack Prep (steps 2, 4, 7, 9, 16). Pages still build so old links work.
+    hidden: true,
   },
 ];
+
+/** Books shown in the menu, home page, print and stats. */
+export const SHOWN_BOOKS = BOOKS.filter((b) => !b.hidden);
 
 export function getSections(book: BookKey): Section[] {
   return manifest()[book];
@@ -148,7 +154,7 @@ export type SiteStats = {
 export function getSiteStats(): SiteStats {
   if (statsCache) return statsCache;
 
-  const all = BOOKS.flatMap((b) => getSections(b.key));
+  const all = SHOWN_BOOKS.flatMap((b) => getSections(b.key));
   const seen: Set<string>[] = [];
   let answered = 0;
   let listed = 0;

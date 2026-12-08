@@ -4,7 +4,7 @@ import './book.css';
 import './drawer-fix.css';
 import './ui-2026.css';
 import Shell from '@/components/Shell';
-import { BOOKS, getSections } from '@/lib/content';
+import { SHOWN_BOOKS, getSections } from '@/lib/content';
 
 export const metadata: Metadata = {
   title: {
@@ -28,7 +28,7 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const nav = BOOKS.map((b) => ({
+  const nav = SHOWN_BOOKS.map((b) => ({
     key: b.key,
     short: b.short,
     accent: b.accent,

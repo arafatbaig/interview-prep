@@ -11,6 +11,10 @@
  *   node scripts/build-mern.mjs
  */
 import fs from 'node:fs';
+
+// interview-mern.html was restructured by hand into study steps (Dec 2026).
+// Running this would overwrite that, so it is disabled.
+throw new Error('build-mern.mjs is disabled: interview-mern.html is now edited directly');
 import path from 'node:path';
 
 const root = process.cwd();

@@ -1,9 +1,9 @@
 import Link from 'next/link';
-import { BOOKS, getBookMeta, getSections, getSiteStats } from '@/lib/content';
+import { SHOWN_BOOKS, getBookMeta, getSections, getSiteStats } from '@/lib/content';
 import SectionList from '@/components/SectionList';
 
 export default function Home() {
-  const metas = BOOKS.map((b) => getBookMeta(b.key));
+  const metas = SHOWN_BOOKS.map((b) => getBookMeta(b.key));
   const stats = getSiteStats();
 
   return (
@@ -68,7 +68,7 @@ export default function Home() {
         })}
       </div>
 
-      {BOOKS.map((b) => {
+      {SHOWN_BOOKS.map((b) => {
         const meta = getBookMeta(b.key);
         return (
           <section key={b.key} style={{ marginTop: 44 }}>
