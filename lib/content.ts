@@ -57,8 +57,8 @@ export const BOOKS: {
     tagline:
       '52 LeetCode problems grouped by pattern, plus the live-compiler coding round split into JavaScript, React and Node. Questions only -- solve them yourself.',
     accent: '#7A4E9B',
-    // Moved into MERN Stack Prep (steps 2, 4, 7, 9, 16). Pages still build so old links work.
-    hidden: true,
+    // Shown again as its own book (Dec 2026).
+    hidden: false,
   },
 ];
 

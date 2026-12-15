@@ -9,7 +9,7 @@ export type NavBook = {
   key: string;
   short: string;
   accent: string;
-  sections: { slug: string; title: string; order: number }[];
+  sections: { slug: string; title: string; order: number; group?: string; blurb?: string }[];
 };
 
 const SIZES = [
@@ -69,17 +69,22 @@ function NavList({ nav, onNavigate }: { nav: NavBook[]; onNavigate?: () => void 
             {book.short}
           </p>
           <ol>
-            {book.sections.map((s) => {
+            {book.sections.map((s, i) => {
               const href = `/${book.key}/${s.slug}`;
+              const newGroup = s.group && s.group !== book.sections[i - 1]?.group;
               return (
                 <li key={s.slug}>
+                  {newGroup ? <p className="navsub">{s.group}</p> : null}
                   <Link
                     href={href}
                     className={pathname === href ? 'on' : undefined}
                     onClick={onNavigate}
                   >
                     <span className="n">{String(s.order).padStart(2, '0')}</span>
-                    <span>{s.title}</span>
+                    <span className="nt">
+                      <span className="tt">{s.title}</span>
+                      {s.blurb ? <span className="bl">{s.blurb}</span> : null}
+                    </span>
                   </Link>
                 </li>
               );

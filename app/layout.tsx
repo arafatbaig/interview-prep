@@ -3,8 +3,10 @@ import './globals.css';
 import './book.css';
 import './drawer-fix.css';
 import './ui-2026.css';
+import './sidebar-2026.css';
 import Shell from '@/components/Shell';
 import { SHOWN_BOOKS, getSections } from '@/lib/content';
+import { NAV_META } from '@/lib/nav-meta';
 
 export const metadata: Metadata = {
   title: {
@@ -36,6 +38,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       slug: s.slug,
       title: s.title,
       order: s.order,
+      group: NAV_META[s.slug]?.group,
+      blurb: NAV_META[s.slug]?.blurb,
     })),
   }));
 
