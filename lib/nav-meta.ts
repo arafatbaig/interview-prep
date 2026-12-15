@@ -5,7 +5,7 @@
 export const NAV_META: Record<string, { group?: string; blurb: string }> = {
   // Interview book
   start: { group: 'Start', blurb: 'Quick revision, all on one page' },
-  'study-focus': { group: 'Start', blurb: 'Focus tips and a daily routine' },
+  'study-focus': { group: 'How to study', blurb: 'Focus tips and a daily routine' },
   mern: { group: 'Learn', blurb: 'MERN questions in 15 steps, with SQL' },
   mostasked: { group: 'Learn', blurb: 'Top questions, short answers' },
   'practice-sites': { group: 'Learn', blurb: 'Free sites to practise coding' },
