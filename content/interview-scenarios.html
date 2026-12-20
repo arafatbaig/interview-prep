@@ -1,7 +1,6 @@
   <p class="lede">Scenario questions ask "what would you do if...". You can't memorise them, but almost all of them
   are about the same few problems: slow app, bug in production, payment issue, data going wrong, unclear work, or a
-  team problem. Every answer below uses the same 4 steps, with an example from your own work. Learn the pattern,
-  not the words.</p>
+  team problem. The answers below are short and written the way you'd say them. Learn the idea, not the words. The detailed steps are under "More".</p>
 
   <div class="warnbox">
     <span class="lab">The C-A-S-E pattern: use it for every scenario</span>
@@ -29,6 +28,17 @@
 
   <div class="qa">
     <p class="q">An API that was fast is suddenly slow in production. What do you do?</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"First I'd ask: is it one API or everything, and when did it start? If it started right after a release, I'd roll that back so users are fine, then look into it calmly."</p>
+      <p>"After that I'd check the logs to see where the time goes. It's usually the database, so maybe a missing index, or we're sending back too much data. On Workzaa we were storing files inside MongoDB, which made things heavy, so I moved them out to Cloudflare R2."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>One API or all?</li>
+        <li>Roll back first</li>
+        <li>Logs, then database</li>
+        <li>R2 example</li>
+      </ul></div>
+    <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>Find where the time goes before changing anything: one endpoint or all, since when, then database, external call or code.</b></p></div>
     <div class="ans def"><span class="k">Steps</span>
@@ -39,17 +49,22 @@
         <li><b>Fix:</b> add an index, select fewer fields, paginate, cache, or move heavy work to a background job. If a deploy caused it, roll back first.</li>
         <li><b>Prevent:</b> add monitoring and an alert on slow responses.</li>
       </ul></div>
-    <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"First I'd check if it's one endpoint or all of them, and whether it started after a deploy. If it did, I'd
-      roll back first so users are fine, then investigate. I'd look at the logs and timings to see if the time is in
-      the database, an external API or our code. For a slow query I'd check the explain plan, add the right index and
-      return only the fields and rows needed, with pagination. Then I'd add an alert on response time so we hear
-      about it before users do. At SWA we had a similar case with large payloads: files were stored as base64 in
-      MongoDB, so I moved them to presigned uploads on Cloudflare R2 and payloads got about a third smaller."</p></div>
+    </details>
   </div>
 
   <div class="qa">
     <p class="q">Production is returning 500 errors for many users. Walk me through it.</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"I'd stop the damage first. If something just went live, I roll it back and tell the team. Then I read the error logs, because they usually point you to the place."</p>
+      <p>"Once it's fixed I'd ask how we can catch it earlier next time. On Workzaa our server once ran out of memory because two builds ran together. I added memory and changed the pipeline so builds can't overlap."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>Roll back, tell the team</li>
+        <li>Read the logs</li>
+        <li>Stop it happening again</li>
+        <li>Two builds example</li>
+      </ul></div>
+    <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>Stop the damage first (roll back or switch off the feature), then find the cause in the logs, fix it, and write down what happened.</b></p></div>
     <div class="ans def"><span class="k">Steps</span>
@@ -60,17 +75,21 @@
         <li><b>Fix and test,</b> then deploy carefully.</li>
         <li><b>After:</b> short post-mortem: what happened, why, how we stop it next time (test, alert, check).</li>
       </ul></div>
-    <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"My first goal is to stop the damage, not to find the perfect fix. If something was just deployed, I'd roll
-      it back and tell the team. Then I'd read the error logs to find the cause: a code bug, a missing environment
-      variable, the database or an external service. I'd fix it, test it, and deploy it carefully. Afterwards I'd
-      write a short note on what happened and add a test or alert so it can't happen silently again. At SWA we had an
-      outage where overlapping builds ran the EC2 server out of memory; I fixed it in the pipeline so builds can't
-      overlap."</p></div>
+    </details>
   </div>
 
   <div class="qa">
     <p class="q">A customer says they were charged twice. What do you do?</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"I'd look up the order and check it with the payment gateway. If they really were charged twice, refund them first. The customer shouldn't wait while I debug."</p>
+      <p>"Then I'd find out why. It's often a double click, or the gateway sending the same message twice. On Workzaa I saved each Razorpay event ID, so if the same one came again we just ignored it."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>Check the order</li>
+        <li>Refund first</li>
+        <li>Same event, ignore it</li>
+      </ul></div>
+    <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>Confirm it in the payment logs, refund the customer, then fix the cause with idempotency so one order can only be paid once.</b></p></div>
     <div class="ans def"><span class="k">Steps</span>
@@ -81,17 +100,22 @@
         <li><b>Fix:</b> idempotency key per order; unique constraint on the payment or event ID; disable the button after the first click; verify webhook signatures.</li>
         <li><b>Check:</b> search for other affected orders.</li>
       </ul></div>
-    <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"First I'd confirm it with the order ID in both the gateway and our database, and refund the duplicate so the
-      customer is sorted. Then I'd find the cause. Usually it's a double click, a retry, or a webhook that the gateway
-      sent twice and we processed twice. The fix is idempotency: one payment per order, a unique constraint on the
-      gateway's event ID so a repeated webhook is ignored, and disabling the pay button after the first click. Then
-      I'd check if other orders were affected. I built exactly this at SWA: Razorpay webhooks are signature-verified
-      and processed idempotently, so a retry can never pay twice."</p></div>
+    </details>
   </div>
 
   <div class="qa">
     <p class="q">Traffic suddenly goes up 10 times (a sale or a campaign). How do you handle it?</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"If we know it's coming, I'd load test first so we're not guessing. Most people are only reading, so I'd cache the popular data. Then run more copies of the server behind a load balancer."</p>
+      <p>"The database usually struggles first, so I'd check the indexes there. And slow things like emails can go in a queue and wait a bit."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>Load test</li>
+        <li>Cache</li>
+        <li>More servers</li>
+        <li>Queue slow work</li>
+      </ul></div>
+    <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>Cache what's read often, scale the servers horizontally behind a load balancer, protect the database, and move slow work to queues.</b></p></div>
     <div class="ans def"><span class="k">Steps</span>
@@ -103,16 +127,22 @@
         <li><b>Writes and slow work:</b> queue them (emails, reports) and process in the background. Add rate limiting.</li>
         <li><b>Before the event:</b> load test.</li>
       </ul></div>
-    <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"If it's planned, I'd load test before the event. Most traffic is reads, so I'd cache common data in Redis
-      and serve static files from a CDN. The API should be stateless so we can run more instances behind a load
-      balancer. The database is usually the bottleneck, so I'd check indexes, use connection pooling and avoid heavy
-      queries on busy pages. Anything slow like emails or reports goes to a queue and runs in the background, and
-      rate limiting protects us from abuse. I'd watch the dashboards during the event."</p></div>
+    </details>
   </div>
 
   <div class="qa">
     <p class="q">A third-party API you depend on (payment, SMS, maps) is slow or down. What do you do?</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"I'd make sure their problem doesn't become our problem. So we don't wait forever, we set a timeout. I'd retry a few times, but only if repeating is safe."</p>
+      <p>"If it's still down, show the last saved data or put the request in a queue. And tell the user honestly, something like, this is taking longer than usual."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>Timeout</li>
+        <li>Retry if safe</li>
+        <li>Queue or saved data</li>
+        <li>Clear message</li>
+      </ul></div>
+    <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>Never let it take your app down: timeouts, retries with backoff, a fallback or queue, and a clear message to the user.</b></p></div>
     <div class="ans def"><span class="k">Steps</span>
@@ -123,16 +153,22 @@
         <li><b>User:</b> a clear message ("Payment is taking longer, we'll confirm shortly"), not a crash.</li>
         <li><b>Alert</b> the team; check the provider's status page.</li>
       </ul></div>
-    <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"I treat every external service as something that will fail sometimes. Every call has a timeout so our
-      requests don't hang, and temporary errors are retried with backoff, but only when the call is safe to repeat.
-      If it's still down, we fall back: show cached data, or put the job in a queue and retry later. The user sees a
-      clear message instead of an error page, and we get an alert. For payments specifically, I'd rely on the
-      verified webhook as the source of truth, which is how the Razorpay flow at SWA worked."</p></div>
+    </details>
   </div>
 
   <div class="qa">
     <p class="q">A feature needs a long task, like generating a big report or sending 10,000 emails. How do you build it?</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"I wouldn't make the user sit and wait for it. The API takes the request, puts the job in a queue and replies straight away. A separate worker does it in the background."</p>
+      <p>"If some emails fail, we retry only those. And when it's finished, the user gets a message or a download link."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>Reply straight away</li>
+        <li>Queue and worker</li>
+        <li>Retry only failures</li>
+        <li>Tell the user</li>
+      </ul></div>
+    <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>Don't do it inside the request: put it in a background job queue, return quickly, and tell the user when it's done.</b></p></div>
     <div class="ans def"><span class="k">Steps</span>
@@ -142,15 +178,21 @@
         <li>Process in batches; retry failed items; log progress.</li>
         <li>Notify the user (email, notification, or the UI polls the job status) and give a download link.</li>
       </ul></div>
-    <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"I'd never run that inside the HTTP request, because it would time out and block the server. The API creates
-      a job, puts it on a queue like BullMQ with Redis, and returns a job ID straight away. A worker processes it in
-      batches with retries, and the UI shows the status or we send a notification with a download link when it's
-      ready. For the emails I'd also respect the provider's rate limits."</p></div>
+    </details>
   </div>
 
   <div class="qa">
     <p class="q">Someone is hitting your login or API thousands of times a minute. What do you do?</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"That looks like someone guessing passwords. I'd limit how many times you can try, both per IP and per account, and slow them down after a few wrong attempts."</p>
+      <p>"If it's a big flood, better to block it at Cloudflare before it reaches us. Then I'd check if any of those logins actually worked, because that's the real worry."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>Limit by IP and account</li>
+        <li>Block at Cloudflare</li>
+        <li>Did any login work?</li>
+      </ul></div>
+    <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>Rate limit by IP and by user, lock or slow down after failed logins, and block the source at the edge (Cloudflare or a firewall).</b></p></div>
     <div class="ans def"><span class="k">Steps</span>
@@ -160,17 +202,24 @@
         <li>Block at the edge: Cloudflare or WAF rules.</li>
         <li>Log and alert; check if any account was actually broken into.</li>
       </ul></div>
-    <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"I'd add rate limiting by IP and by account, so a login can only be tried a few times a minute, with a
-      CAPTCHA or temporary lock after repeated failures. Big floods are better blocked before they reach the server,
-      with Cloudflare or firewall rules. Then I'd check the logs for any successful logins from that source. At SWA
-      the API had rate limiting and the app sat behind Cloudflare Tunnel with no inbound ports open."</p></div>
+    </details>
   </div>
 
 <h3>Database</h3>
 
   <div class="qa">
     <p class="q">A query that used to be fast is now very slow as the data grew. How do you fix it?</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"I'd run EXPLAIN and see what the database is really doing. If it's reading the whole table, we probably need an index on the columns we filter by."</p>
+      <p>"I'd also check we aren't fetching more than we show, or running one query per row in a loop. Then I'd measure again, so I know it helped."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>EXPLAIN</li>
+        <li>Index</li>
+        <li>Fetch less</li>
+        <li>Measure again</li>
+      </ul></div>
+    <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>Run EXPLAIN to see what it's doing, add the right index, fetch only what's needed, and paginate.</b></p></div>
     <div class="ans def"><span class="k">Steps</span>
@@ -181,15 +230,21 @@
         <li><b>N+1:</b> replace a query inside a loop with one JOIN or one <code>$in</code> query.</li>
         <li><b>Still slow:</b> cache the result, or pre-calculate summaries.</li>
       </ul></div>
-    <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"I'd run EXPLAIN ANALYZE to see if it's doing a full table scan. Usually the fix is an index on the columns
-      used in the WHERE, JOIN and ORDER BY. I'd also make sure we select only the needed columns and paginate instead
-      of loading everything, and check for N+1 queries, where code runs one query per row in a loop. If it's a heavy
-      report, I'd cache it or keep a summary table. Then I'd measure again to prove it's faster."</p></div>
+    </details>
   </div>
 
   <div class="qa">
     <p class="q">Two users update the same record at the same time and data goes wrong (for example stock or balance). How do you prevent it?</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"I've had this exact bug. On Workzaa, two withdrawals could come in at the same moment. Both saw the same balance, both passed the check, and both went through."</p>
+      <p>"The problem was checking first and updating after. So I made it one step: take the money only if the balance is still enough. In the warehouse system, on PostgreSQL, I locked the row instead."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>Wallet bug</li>
+        <li>Check and update in one step</li>
+        <li>Row lock in PostgreSQL</li>
+      </ul></div>
+    <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>Don't read, check, then write in separate steps; make the check and update one atomic operation, or lock the row inside a transaction.</b></p></div>
     <div class="ans def"><span class="k">Steps</span>
@@ -200,16 +255,22 @@
         <li><b>Optimistic locking:</b> a version number; the update fails if someone changed it first.</li>
         <li>Keep a ledger of every change so you can audit.</li>
       </ul></div>
-    <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"This is a race condition, and I've fixed one in production. At SWA two withdrawal requests could both read
-      the same wallet balance, both pass the check, and both succeed. I replaced the read, check, write steps with one
-      atomic conditional update in MongoDB, so the balance check and the deduction happen together, and every change
-      is written to a ledger. In PostgreSQL I'd use a transaction with a row lock, SELECT FOR UPDATE, which is what I
-      did for stock movements in the warehouse system."</p></div>
+    </details>
   </div>
 
   <div class="qa">
     <p class="q">You need to change the database schema (add or rename a column) on a live app without downtime.</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"I'd never rename it in one go, because the old code is still running while we deploy. I'd add the new column first, write to both for a while, and copy the old data across."</p>
+      <p>"Then switch the reading to the new one. Only when everything's fine would I remove the old column. And I'd take a backup before I start."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>Add new</li>
+        <li>Write to both</li>
+        <li>Copy, then switch</li>
+        <li>Remove old last</li>
+      </ul></div>
+    <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>Do it in small backward-compatible steps: add the new column, write to both, backfill, switch reads, then remove the old one.</b></p></div>
     <div class="ans def"><span class="k">Steps</span>
@@ -219,15 +280,22 @@
         <li>4. Switch reads to the new column. 5. Later, drop the old column.</li>
         <li>Use migration files (Prisma migrate), test on a copy of production data, and have a backup.</li>
       </ul></div>
-    <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"I'd split it into backward-compatible steps so old and new code both work during the deploy. Add the new
-      column first, deploy code that writes to both, backfill existing rows in batches, switch reads to the new
-      column, and only then drop the old one. Every step is a migration file, tested on a copy of production data,
-      with a backup before we start. In the warehouse system I used Prisma migrations for schema changes."</p></div>
+    </details>
   </div>
 
   <div class="qa">
     <p class="q">Someone accidentally deleted important data in production. What do you do?</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"First, stop whatever's deleting it. Then restore from the backup, and work out what changed since that backup was taken."</p>
+      <p>"In the warehouse system I had an audit log with the old and new values, which helps a lot here, because you can see exactly what went. Later I'd limit who can delete, and mark things as deleted instead of really removing them."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>Stop it</li>
+        <li>Restore</li>
+        <li>Audit log</li>
+        <li>Soft delete</li>
+      </ul></div>
+    <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>Stop further damage, restore from backup or the audit log, then prevent it with permissions, soft delete and backups you've tested.</b></p></div>
     <div class="ans def"><span class="k">Steps</span>
@@ -237,16 +305,21 @@
         <li>Check what was lost between backup and now.</li>
         <li>Prevent: least-privilege access, soft delete (a <code>deletedAt</code> flag), confirmation for bulk actions, regular restore tests.</li>
       </ul></div>
-    <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"First stop whatever caused it, so nothing more is lost. Then restore from the latest backup, ideally a
-      point-in-time restore, or rebuild from an audit log. That's one reason I like audit trails: in the warehouse
-      system PostgreSQL triggers recorded every change with old and new values, so we could see exactly what
-      changed and restore it. To prevent it, I'd use soft deletes, limit who can run destructive actions, and test
-      that backups actually restore."</p></div>
+    </details>
   </div>
 
   <div class="qa">
     <p class="q">For a new feature, how do you decide between SQL (PostgreSQL) and MongoDB?</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"I look at the data. If it's money, stock or orders, where everything is connected and must be right, I'd go with PostgreSQL. If each record is more like one big document and the shape keeps changing, MongoDB is easier."</p>
+      <p>"Workzaa was on MongoDB and it suited creator profiles well. But honestly, if I started again I'd keep the money part in PostgreSQL."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>Connected data: SQL</li>
+        <li>Documents: MongoDB</li>
+        <li>Money in PostgreSQL</li>
+      </ul></div>
+    <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>SQL when data is related and must stay consistent (money, stock, orders); MongoDB when the shape changes often or data is read as whole documents.</b></p></div>
     <div class="ans def"><span class="k">Steps</span>
@@ -255,16 +328,22 @@
         <li>Flexible or nested data, fast changing schema, documents read as one unit: MongoDB.</li>
         <li>Both can do transactions now; the team's skills and existing stack matter too.</li>
       </ul></div>
-    <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"I decide by the data. If it's highly related and must be consistent, like stock, orders and payments, I
-      choose PostgreSQL, which is why the warehouse system and the Saint-Gobain payment work were on SQL. If the data
-      is document-shaped and changes often, like profiles and content on a marketplace, MongoDB fits well, which is
-      what Workzaa used. I'd also consider what the team already runs, because one well-understood database is better
-      than two half-understood ones."</p></div>
+    </details>
   </div>
 
   <div class="qa">
     <p class="q">The database has grown huge and everything is getting slower. What are your options?</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"I'd start with the cheap fixes. Slow queries and missing indexes first, because that often solves it. Then move very old data out of the main table."</p>
+      <p>"After that, caching, and a separate copy of the database for reports. Splitting the database into pieces is the last thing I'd do, because it makes everything harder."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>Cheap fixes first</li>
+        <li>Move old data</li>
+        <li>Cache and read copy</li>
+        <li>Splitting last</li>
+      </ul></div>
+    <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>First indexes and query fixes, then archive old data, then caching and read replicas, and only then partitioning or sharding.</b></p></div>
     <div class="ans def"><span class="k">Steps</span>
@@ -274,16 +353,23 @@
         <li>Cache hot data; read replicas for reports.</li>
         <li>Partition big tables by date; shard only at very large scale.</li>
       </ul></div>
-    <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"I'd go from cheapest to most complex. First fix the slow queries and indexes. Then archive old data that's
-      rarely read. Then cache hot data and move reports to a read replica so they don't slow the main database.
-      Partitioning big tables by date comes next, and sharding only if we're truly at a very large scale."</p></div>
+    </details>
   </div>
 
 <h3>Frontend (React)</h3>
 
   <div class="qa">
     <p class="q">A React page is slow to load. How do you improve it?</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"I'd measure before I touch anything. Lighthouse and the Network tab tell you if it's the JavaScript, the images or the API."</p>
+      <p>"If it's the JavaScript, I'd load each page only when someone opens it. We did that on Workzaa, because someone browsing the marketplace doesn't need the admin screens. If it's the API, I'd send less data and cache it."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>Measure first</li>
+        <li>JavaScript, images or API?</li>
+        <li>Load pages on demand</li>
+      </ul></div>
+    <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>Measure first with Lighthouse and the Network tab, then make the bundle smaller, load less data, and show content early.</b></p></div>
     <div class="ans def"><span class="k">Steps</span>
@@ -294,16 +380,21 @@
         <li><b>Data:</b> fewer and smaller API calls, pagination, caching with TanStack Query.</li>
         <li><b>Feel:</b> skeleton loaders so the page shows something immediately.</li>
       </ul></div>
-    <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"I'd measure first with Lighthouse and the Network tab to see if it's the JavaScript bundle, images or API
-      calls. For the bundle, I'd split code by route with React.lazy so users only download the page they open. For
-      data, I'd paginate and cache with TanStack Query so we don't refetch the same thing. Images get compressed and
-      lazy loaded, and skeletons show content structure immediately. At SWA the app had 87 pages across four areas,
-      so route-level code splitting made a big difference."</p></div>
+    </details>
   </div>
 
   <div class="qa">
     <p class="q">You need to show a table with 50,000 rows. How do you do it without freezing the browser?</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"I wouldn't send it all at once if I can avoid it. The server sends one page, and it does the search and sorting too."</p>
+      <p>"The table also draws only the rows you can see. AG Grid does that for you. I've built a dashboard with 50,000 rows in it, and I made the search wait a moment so it doesn't run on every key press."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>One page at a time</li>
+        <li>Draw only visible rows</li>
+        <li>Delay the search</li>
+      </ul></div>
+    <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>Don't load or render all of it: server-side pagination, filtering and sorting, and virtualised rows.</b></p></div>
     <div class="ans def"><span class="k">Steps</span>
@@ -313,15 +404,21 @@
         <li>Debounce the search box.</li>
         <li>Export to CSV on the server, not in the browser.</li>
       </ul></div>
-    <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"The browser should never get 50,000 rows at once. I'd paginate, filter and sort on the server, so the
-      database does the heavy work and the page gets one screen at a time. The grid renders only the visible rows,
-      which AG Grid does with its virtualisation, and the search box is debounced so we don't call the API on every
-      keystroke. If users need all the data, the export is generated on the server."</p></div>
+    </details>
   </div>
 
   <div class="qa">
     <p class="q">Users see old (stale) data after someone else updates it. How do you fix it?</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"Usually something's cached and nobody cleared it. I use TanStack Query, so after an update I tell it that data is old, and it fetches it again."</p>
+      <p>"If someone else made the change, the page has to check now and then. On Workzaa we just polled every few seconds, which was enough. If it has to be instant, I'd use websockets."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>Old cache</li>
+        <li>Refetch after update</li>
+        <li>Polling or websockets</li>
+      </ul></div>
+    <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>Invalidate or refetch the cached data after changes, and for live updates use polling or WebSockets.</b></p></div>
     <div class="ans def"><span class="k">Steps</span>
@@ -331,15 +428,22 @@
         <li>Truly live data: polling, or WebSockets / server-sent events.</li>
         <li>Check server-side caches too (Redis, CDN, Next.js cache) and clear them on update.</li>
       </ul></div>
-    <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"Stale data is usually a cache that isn't cleared. On the frontend, after any change I invalidate the
-      related queries in TanStack Query so they refetch, and refetching on window focus helps too. If the data must
-      be live, like a payment status, I'd use polling or WebSockets. I'd also check the server side: if we cache in
-      Redis or a CDN, the update must clear that cache as well."</p></div>
+    </details>
   </div>
 
   <div class="qa">
     <p class="q">A bug only happens in production (or only for some users), and you can't reproduce it locally.</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"I'd get the details first: which browser, which account, what did they click, and when. A screen recording helps a lot."</p>
+      <p>"Then I'd find that moment in the logs. Usually it's something different about production, like the data, a setting or the user's role. Once I can make it happen myself, fixing it is the easy part."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>Get the details</li>
+        <li>Find it in the logs</li>
+        <li>Make it happen</li>
+        <li>Add a test</li>
+      </ul></div>
+    <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>Collect facts from the user and logs (browser, device, steps, data), reproduce with the same conditions, then fix and add a test.</b></p></div>
     <div class="ans def"><span class="k">Steps</span>
@@ -349,15 +453,22 @@
         <li>Compare environments: env variables, data, build (minified), feature flags.</li>
         <li>Reproduce with the same data or role; fix; add a test so it can't come back.</li>
       </ul></div>
-    <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"I'd collect facts first: browser, device, account, the exact steps and time, ideally a screen recording.
-      Then I'd check the logs or error tracking for that user and time. Production-only bugs usually come from
-      different data, a missing environment variable, a user role, or a specific browser. Once I can reproduce it
-      with the same conditions, the fix is usually quick, and I add a test so it doesn't come back."</p></div>
+    </details>
   </div>
 
   <div class="qa">
     <p class="q">How would you build a big form, like a contractor payment or onboarding form with many steps and rules?</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"I'd break it into steps, so it doesn't scare people. Each step checks itself before you move on, and the error shows next to the field."</p>
+      <p>"I'd save a draft, because losing a long form is really annoying. And the server checks everything again, since anyone can get around the browser. I'd use React Hook Form with Zod for this."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>Small steps</li>
+        <li>Error near the field</li>
+        <li>Save a draft</li>
+        <li>Check on the server</li>
+      </ul></div>
+    <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>A form library (React Hook Form) with a schema (Zod) shared with the backend, split into steps, with clear errors and saved progress.</b></p></div>
     <div class="ans def"><span class="k">Steps</span>
@@ -367,16 +478,21 @@
         <li>Clear error messages next to the field; disable submit while saving.</li>
         <li>Save drafts so users don't lose work; always validate again on the server.</li>
       </ul></div>
-    <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"I'd use React Hook Form with a Zod schema, and share the same rules with the backend so validation is
-      consistent. A long form is split into steps, each validated before the next, with clear messages next to the
-      field. The submit button is disabled while saving to prevent double submits, and drafts are saved so nothing
-      is lost. The server always validates again, because the frontend can be bypassed. I built payment and billing
-      screens like this at Saint-Gobain."</p></div>
+    </details>
   </div>
 
   <div class="qa">
     <p class="q">When would you use Redux or Zustand, and when is React state or TanStack Query enough?</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"I split it into two. If the data comes from the server, TanStack Query handles it. If it's something small like a popup being open, useState is enough."</p>
+      <p>"On Workzaa, after doing that, there was almost nothing left for Redux. I'd bring in Zustand or Redux when many screens share the same thing, like a cart."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>Server data: TanStack Query</li>
+        <li>Small: useState</li>
+        <li>Shared: Zustand or Redux</li>
+      </ul></div>
+    <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>Server data goes in TanStack Query; local UI state in useState; only shared client state across many pages needs Redux or Zustand.</b></p></div>
     <div class="ans def"><span class="k">Steps</span>
@@ -385,17 +501,24 @@
         <li>State used in one component: <code>useState</code>; shared by a few nearby: lift it up or Context.</li>
         <li>Client state used everywhere (cart, theme, filters, logged-in user): Zustand (simple) or Redux Toolkit (large teams, strict patterns).</li>
       </ul></div>
-    <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"I split it by type of state. Server data belongs in TanStack Query, which handles caching and loading for
-      free. Local state stays in useState. Only client state that many parts of the app share, like a cart, filters
-      or the user session, goes into a store: Zustand when I want something small and simple, Redux Toolkit on bigger
-      teams that want strict patterns and dev tools. Most apps need far less global state than people think."</p></div>
+    </details>
   </div>
 
 <h3>Security and auth</h3>
 
   <div class="qa">
     <p class="q">A user can see another user's data by changing the ID in the URL. How do you fix it?</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"That's serious, so I'd fix it straight away. The API is trusting the ID in the link without asking, does this belong to you?"</p>
+      <p>"So the query needs both the record ID and the logged-in user's ID. Then I'd look for the same mistake in other APIs, and check the logs to see if anyone used it."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>Check the owner</li>
+        <li>On the server</li>
+        <li>Look in other APIs</li>
+        <li>It is called IDOR</li>
+      </ul></div>
+    <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>That's broken authorisation (IDOR): every API must check the record belongs to the logged-in user, on the server.</b></p></div>
     <div class="ans def"><span class="k">Steps</span>
@@ -405,16 +528,21 @@
         <li>Check other endpoints for the same mistake; add tests that try another user's ID.</li>
         <li>Check the logs for whether anyone used it.</li>
       </ul></div>
-    <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"That's an authorisation bug, called IDOR. Hiding the button on the frontend isn't enough; the API must check
-      ownership. I'd fix the query so it always filters by the logged-in user or their organisation, add role checks
-      in middleware, then check every similar endpoint and add tests that request another user's ID. I'd also check
-      logs for misuse. In ClinicPulse every query is scoped by clinic, so one clinic can never see another's
-      patients."</p></div>
+    </details>
   </div>
 
   <div class="qa">
     <p class="q">A user's JWT token gets stolen. What happens, and how do you limit the damage?</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"They can use it until it expires, so I keep that time short. On Workzaa it was 30 minutes. The longer token sits in a cookie that JavaScript can't read."</p>
+      <p>"We also change that longer token every time it's used. If an old one comes back, we know there are two copies, so we log that session out."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>Short life</li>
+        <li>httpOnly cookie</li>
+        <li>Old token back: log out</li>
+      </ul></div>
+    <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>Short-lived access tokens, refresh tokens in httpOnly cookies with rotation and reuse detection, and a way to revoke all sessions.</b></p></div>
     <div class="ans def"><span class="k">Steps</span>
@@ -424,15 +552,22 @@
         <li>Rotation: every refresh gives a new refresh token; if an old one is used again, revoke the whole session.</li>
         <li>"Log out of all devices" and revoke on password change.</li>
       </ul></div>
-    <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"A stolen JWT works until it expires, so access tokens should be short-lived. The refresh token sits in an
-      httpOnly cookie, and I rotate it on every use. If an old refresh token is ever used again, that means it was
-      stolen, so the whole session is revoked. I built exactly this at SWA when we moved from Supabase to our own
-      JWT auth, and we did the migration without logging existing users out."</p></div>
+    </details>
   </div>
 
   <div class="qa">
     <p class="q">You notice an API key or password was committed to GitHub. What do you do?</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"I'd cancel that key right away and make a new one. Deleting the commit isn't enough, because someone may already have it."</p>
+      <p>"Then I'd check if it was used, and move the new one into environment variables. I'd also turn on secret scanning, so it gets caught next time."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>New key first</li>
+        <li>Was it used?</li>
+        <li>Environment variables</li>
+        <li>Scanning</li>
+      </ul></div>
+    <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>Rotate the key immediately (deleting the commit isn't enough), check for misuse, then move secrets to environment variables and add secret scanning.</b></p></div>
     <div class="ans def"><span class="k">Steps</span>
@@ -442,15 +577,21 @@
         <li>Remove it from the code and history; use env variables or a secrets manager.</li>
         <li>Add <code>.env</code> to <code>.gitignore</code>, and secret scanning in CI.</li>
       </ul></div>
-    <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"First I'd rotate the key, because once it's pushed you have to assume someone copied it; deleting the
-      commit doesn't help. Then check the provider's logs for misuse. After that, move it to environment variables
-      or a secrets manager, make sure .env files are ignored, and add secret scanning in CI so it can't happen
-      again."</p></div>
+    </details>
   </div>
 
   <div class="qa">
     <p class="q">How do you let users upload files safely?</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"The file doesn't go through our server. The user asks us, we check them, and give them a link that works for a short time. The browser uploads straight to storage, and we save only the file's name."</p>
+      <p>"I'd also limit the size and type. I changed Workzaa to work this way, because earlier the files were sitting in the database."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>Short-lived link</li>
+        <li>Straight to storage</li>
+        <li>Limit size and type</li>
+      </ul></div>
+    <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>Upload directly to storage with presigned URLs, check type and size, store only the file key in the database, and never trust the file name.</b></p></div>
     <div class="ans def"><span class="k">Steps</span>
@@ -459,18 +600,24 @@
         <li>Limit file type and size; rename files; private bucket with signed URLs to view.</li>
         <li>Database stores the key and metadata, not the file.</li>
       </ul></div>
-    <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"The file shouldn't go through our API or into the database. The server checks the user and gives a
-      short-lived presigned URL, and the browser uploads straight to storage. We limit type and size, rename the
-      file, and keep the bucket private, serving files with signed URLs. The database only stores the key. At SWA I
-      moved files out of MongoDB, where they were stored as base64, to presigned uploads on Cloudflare R2, which cut
-      payload size by about a third."</p></div>
+    </details>
   </div>
 
 <h3>System design scenarios</h3>
 
   <div class="qa">
     <p class="q">Design a payment flow where money is held until the work is approved (escrow).</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"I built this on Workzaa. The brand pays, and we hold the money. The creator does the work. When the brand approves, the creator gets paid. If the brand goes quiet, it's released after seven days."</p>
+      <p>"The important part is that an order can only move in allowed steps, so nobody's paid for an unpaid order. We trust Razorpay's signed message, not the browser. And every rupee that moves gets a line in a ledger."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>Pay, hold, approve, release</li>
+        <li>Allowed steps only</li>
+        <li>Signed webhook</li>
+        <li>Ledger</li>
+      </ul></div>
+    <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>A state machine (created, paid, held, released, refunded), payment confirmed only by verified webhooks, every money move in a ledger, and atomic updates.</b></p></div>
     <div class="ans def"><span class="k">Steps</span>
@@ -481,16 +628,21 @@
         <li><b>Money:</b> wallet updated with atomic conditional updates; append-only ledger for every change.</li>
         <li><b>Extras:</b> commission, refunds and disputes, admin audit view.</li>
       </ul></div>
-    <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"I built this at SWA for Workzaa. The order is a state machine: created, paid and held, released or refunded,
-      and only whitelisted transitions are allowed, which is how I fixed a bug where unpaid escrow could be released.
-      Payment is confirmed only by the signature-verified Razorpay webhook, processed idempotently. When the brand
-      approves, or after 7 days automatically, the money moves to the creator's wallet with an atomic update, and
-      every movement is written to an append-only ledger so the numbers can always be audited."</p></div>
+    </details>
   </div>
 
   <div class="qa">
     <p class="q">Design an appointment booking system that never double-books a slot.</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"The tricky part is two people picking the same slot at the same second. If I check first and then save, both can get it. So I'd let the database stop it, with a rule that one doctor can have only one booking for that time. The second person gets the next free slot."</p>
+      <p>"I've built ClinicPulse, which books clinic appointments on WhatsApp. That database rule is something I'd add there too."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>Same slot, same second</li>
+        <li>Unique rule in database</li>
+        <li>Offer the next slot</li>
+      </ul></div>
+    <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>Make the slot unique in the database so two bookings can't both succeed, hold the slot briefly during checkout, and send reminders from a job queue.</b></p></div>
     <div class="ans def"><span class="k">Steps</span>
@@ -501,16 +653,22 @@
         <li>Reminders and cancellations through scheduled jobs; calendar sync.</li>
         <li>Multi-tenant: every query scoped by clinic.</li>
       </ul></div>
-    <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"The key is letting the database guarantee uniqueness: a unique index on doctor and slot time, or an atomic
-      'book only if free' update, so even two requests at the same moment can't both win. While a user confirms, the
-      slot is held with an expiry. Reminders run from scheduled jobs. This is close to ClinicPulse, a WhatsApp agent I
-      built that books, cancels and reschedules appointments, with every query scoped to its clinic and Google
-      Calendar sync."</p></div>
+    </details>
   </div>
 
   <div class="qa">
     <p class="q">Design a notification system (email, SMS, WhatsApp, in-app).</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"The main app just says what happened, like payment received, and puts it in a queue. It doesn't send anything itself."</p>
+      <p>"Then small workers pick it up, one for email, one for SMS and so on. If SMS is down, email still goes. I'd save what was sent, so people don't get the same message twice, and let users choose what they want."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>App says what happened</li>
+        <li>Queue</li>
+        <li>A worker per channel</li>
+        <li>No repeats</li>
+      </ul></div>
+    <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>The app publishes an event, a queue delivers it, workers send per channel with retries, and user preferences decide what's sent.</b></p></div>
     <div class="ans def"><span class="k">Steps</span>
@@ -520,15 +678,21 @@
         <li>User preferences and quiet hours; avoid duplicates with an idempotency key.</li>
         <li>Store status (sent, delivered, failed) for tracking.</li>
       </ul></div>
-    <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"The feature code just publishes an event like 'payment received' to a queue. Workers for each channel pick
-      it up, render the template and send it, with retries and a dead-letter queue for failures. User preferences
-      decide which channels to use, an idempotency key prevents duplicates, and every message's status is stored so
-      support can see what was sent. ClinicPulse's reminders work on the same idea."</p></div>
+    </details>
   </div>
 
   <div class="qa">
     <p class="q">Design a multi-tenant SaaS where many companies use the same app.</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"I'd start simple, with one database where every record has a company ID. The risk is one company seeing another's data, so I take the company from the login, never from what the browser sends."</p>
+      <p>"ClinicPulse works in a similar way, where every query is for one clinic. If a big customer wants their own database later, we can do that for them."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>Company ID on every record</li>
+        <li>From the login</li>
+        <li>Test that data is separate</li>
+      </ul></div>
+    <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>One app and database with a tenant ID on every record, enforced on every query, plus per-tenant settings and limits.</b></p></div>
     <div class="ans def"><span class="k">Steps</span>
@@ -538,15 +702,22 @@
         <li>Middleware or a repository layer that always adds the tenant filter; tests for cross-tenant access.</li>
         <li>Per-tenant config, rate limits and billing.</li>
       </ul></div>
-    <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"I'd start with a shared database and a tenant ID on every record, which is simplest to run. The tenant comes
-      from the user's token, never from the request, and a shared data layer always adds the tenant filter so a
-      developer can't forget it. I'd add tests that try to read another tenant's data. Very large clients could later
-      get their own database. ClinicPulse is built this way, with per-clinic data isolation."</p></div>
+    </details>
   </div>
 
   <div class="qa">
     <p class="q">Design a system to track inventory across warehouses so stock is always correct.</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"I did this in the warehouse project. You never change the stock number directly. Every time something comes in or goes out, you add a line, like a bank statement."</p>
+      <p>"While that's happening the row is locked, so two people can't mess it up. Stock can't go below zero. And if someone makes a mistake, you add a reverse entry, you don't delete the old one."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>Like a bank statement</li>
+        <li>Lock the row</li>
+        <li>No negative stock</li>
+        <li>Reverse, not delete</li>
+      </ul></div>
+    <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>Every stock change is a movement in an append-only ledger, inside a transaction with row locks, with rules that block negative stock.</b></p></div>
     <div class="ans def"><span class="k">Steps</span>
@@ -556,17 +727,24 @@
         <li>Block negative stock and back-dated entries; costing (moving average).</li>
         <li>Audit trail of who changed what; reports from the ledger.</li>
       </ul></div>
-    <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"I built this in my freelance warehouse system. Stock is never edited directly: every movement, like
-      receiving, picking or a stock count adjustment, goes through one append-only ledger inside a transaction with
-      row locks, so two users can't corrupt the numbers. Rules block negative stock and back-dated entries, costing
-      uses moving average, and PostgreSQL triggers keep an audit log of every change with old and new values."</p></div>
+    </details>
   </div>
 
 <h3>Production and DevOps</h3>
 
   <div class="qa">
     <p class="q">You deployed and something broke. What's your process?</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"Roll back first. I don't try to fix it live while users are stuck. I tell the team what happened, then find the cause and fix it properly with a test."</p>
+      <p>"And I'd ask why our checks didn't catch it. On Workzaa I set up the pipeline so it runs the tests and the build before anything goes out."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>Roll back</li>
+        <li>Tell the team</li>
+        <li>Fix with a test</li>
+        <li>Improve the checks</li>
+      </ul></div>
+    <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>Roll back first, tell the team, then fix calmly with a test, and improve the pipeline so it's caught earlier next time.</b></p></div>
     <div class="ans def"><span class="k">Steps</span>
@@ -576,15 +754,22 @@
         <li>Find the cause, fix, add a test, redeploy.</li>
         <li>Improve CI/CD: tests, type checks, staging, health checks.</li>
       </ul></div>
-    <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"I'd roll back to the last working version straight away and tell the team, so users are fine while we
-      investigate. Then I find the cause, fix it with a test, and redeploy. Afterwards I'd improve the pipeline so
-      this kind of bug is caught before production. At SWA I built the CI/CD in GitHub Actions with type checks,
-      tests and a build before every deploy."</p></div>
+    </details>
   </div>
 
   <div class="qa">
     <p class="q">How do you know your app has a problem before users complain?</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"I don't want the customer to be the one who tells me. So I'd have error tracking, a simple check that the site is up, and alerts when it gets slow or errors go up."</p>
+      <p>"I'd also watch the business side, like failed payments. Sometimes the server looks fine but nobody can pay."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>Error tracking</li>
+        <li>Uptime check</li>
+        <li>Alerts</li>
+        <li>Failed payments</li>
+      </ul></div>
+    <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>Logs, error tracking, uptime checks and alerts on error rate and response time.</b></p></div>
     <div class="ans def"><span class="k">Steps</span>
@@ -594,68 +779,112 @@
         <li>Alerts on error rate, slow responses, server memory and CPU.</li>
         <li>Business checks: failed payments, stuck jobs.</li>
       </ul></div>
-    <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"I'd set up structured logs with a request ID so one request can be followed end to end, error tracking like
-      Sentry, uptime checks, and alerts on error rate, response time and server memory. I also like business-level
-      checks, like failed payments or jobs stuck in a queue, because sometimes the server is fine but the business
-      isn't."</p></div>
+    </details>
   </div>
 
 <h3>Project and team</h3>
 
   <div class="qa">
     <p class="q">You get a feature with an unclear requirement. What do you do?</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"I'd ask who it's for and what problem they have. Then I write a few lines on what I'll build first and share it, so if I've misunderstood, we find out early."</p>
+      <p>"Then I start. It's easier for people to react to something on the screen than to an empty page."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>Who and why</li>
+        <li>Write a few lines</li>
+        <li>Build something small</li>
+      </ul></div>
+    <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>Ask who uses it and why, write a short plan of what version 1 does, confirm it, build it, and improve after feedback.</b></p></div>
-    <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"I'd ask a few focused questions: who uses it, what problem it solves, and what 'done' looks like. Then I'd
-      write a short plan of what the first version includes and doesn't, share it so there are no surprises, and
-      start building. After release I'd watch how it's used and improve it. The escrow feature at SWA started almost
-      as a one-line ask, and I decided the rules: hold on payment, release on approval or after 7 days."</p></div>
+    </details>
   </div>
 
   <div class="qa">
     <p class="q">You realise you can't finish a task by the deadline. What do you do?</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"I'd say it as soon as I can see it, not on the last day. I'd explain what's done, what's left and why."</p>
+      <p>"And I'd come with options. Maybe we ship the main part now and the rest next week, or someone helps me with one piece."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>Say it early</li>
+        <li>Done and left</li>
+        <li>Bring options</li>
+      </ul></div>
+    <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>Tell your lead early with a reason and options: cut scope, move the date, or get help. Never surprise them on the last day.</b></p></div>
-    <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"I'd raise it as soon as I see the risk, not on the last day. I'd explain why, show what's done and what's
-      left, and offer options: ship a smaller first version by the date, move the date, or get help on one part.
-      Then the lead can decide with real information."</p></div>
+    </details>
   </div>
 
   <div class="qa">
     <p class="q">You disagree with a senior developer's technical approach. What do you do?</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"I'd talk to them, just the two of us, and say what worries me. But I'd also ask why they want it that way, because they may know something I don't."</p>
+      <p>"If we still don't agree, we could try both quickly and compare. Once it's decided, I go with it."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>Talk privately</li>
+        <li>Ask why</li>
+        <li>Try it</li>
+        <li>Then commit</li>
+      </ul></div>
+    <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>Discuss it privately with facts, listen to their reasons, suggest a small test if needed, and once a decision is made, support it.</b></p></div>
-    <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"I'd talk to them one to one and explain my concern with facts, like performance or a risk I see, and really
-      listen to their reasons, because they may know something I don't. If we still disagree, we can try a small
-      proof of concept or ask the lead. Once a decision is made, I commit to it fully."</p></div>
+    </details>
   </div>
 
   <div class="qa">
     <p class="q">A bug you wrote reached production. How do you handle it?</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"I'd just own it. Tell the team it was my change, and roll back or fix it. Then check if anyone's data was affected."</p>
+      <p>"After that I'd add a test for it. Everyone ships a bug at some point. What matters is being honest and quick about it."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>Own it</li>
+        <li>Fix it</li>
+        <li>Check the data</li>
+        <li>Add a test</li>
+      </ul></div>
+    <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>Own it immediately, fix or roll back, check the impact, then add a test so it can't come back.</b></p></div>
-    <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"I'd own it straight away and tell the team, then roll back or hotfix depending on the impact. I'd check
-      which users or data were affected and fix that too. Then I'd add a test for that case and think about what in
-      our process let it through, like a missing review check or test, so it doesn't happen again."</p></div>
+    </details>
   </div>
 
   <div class="qa">
     <p class="q">You join and have to work on a large, messy codebase you've never seen. How do you start?</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"First I'd get it running on my machine. Then I pick one feature and follow it, from the button to the API to the database. That teaches me more than reading random files."</p>
+      <p>"I'd note my questions and start with small bugs. I wouldn't rewrite anything early, because strange code often has a reason."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>Run it</li>
+        <li>Follow one feature</li>
+        <li>Small bugs first</li>
+        <li>No early rewrites</li>
+      </ul></div>
+    <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>Run it locally, follow one feature end to end, read the tests and docs, ask questions, and make small safe changes first.</b></p></div>
-    <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"I'd get it running locally first, then follow one real feature from the UI through the API to the database,
-      which teaches the structure fast. I'd read the tests and any docs, keep a list of questions for the team, and
-      start with small bug fixes. I'd avoid big refactors until I understand why the code is the way it is."</p></div>
+    </details>
   </div>
 
   <div class="qa">
     <p class="q">Tell me about the most difficult bug you've fixed.</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"It was in the wallet on Workzaa. If two withdrawals came in at the same moment, both could go through, so the same money could go out twice."</p>
+      <p>"It's hard to spot, because if you test it one at a time, it works perfectly. The code checked the balance and then updated it, and there was a tiny gap between the two. I made it a single step, so the money only goes if the balance is still there. I also added a ledger, so every change can be traced."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>Two at once</li>
+        <li>Gap between check and update</li>
+        <li>One step</li>
+        <li>Ledger</li>
+      </ul></div>
+    <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>The wallet race condition at SWA: two withdrawals could spend the same balance; fixed with one atomic update and a ledger.</b></p></div>
     <div class="ans def"><span class="k">Steps (STAR)</span>
@@ -665,10 +894,5 @@
         <li><b>Action:</b> replaced read, check, write with one atomic conditional update; ledger for every change; tests.</li>
         <li><b>Result:</b> double withdrawals impossible; every balance change auditable.</li>
       </ul></div>
-    <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"At SWA, on Workzaa, creators could withdraw from their wallet. I found that if two withdrawal requests came
-      at the same moment, both could read the same balance, both pass the check, and both succeed, so money was spent
-      twice. The cause was read, check, then write in separate steps. I replaced it with one atomic conditional update
-      in MongoDB, where the balance check and the deduction happen in one operation, and logged every change to an
-      append-only ledger. After that, a double withdrawal was impossible and every balance could be audited."</p></div>
+    </details>
   </div>
