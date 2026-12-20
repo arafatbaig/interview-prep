@@ -148,10 +148,15 @@
   <div class="qa">
     <p class="q">Why NestJS and not Express?</p>
     <div class="ans mine"><span class="k">Say it like this</span>
-      <p>"NestJS runs on Express, so I keep everything I know, but it adds modules, controllers, services and
-      dependency injection. With many areas and five roles, that structure keeps the code organised. I also use
-      one global guard, so login and role checks run on every request and no route is left open by
-      mistake."</p></div>
+      <p>"Because the app was going to be big, with many areas and five user roles, and NestJS gives you a structure from the start. You get modules, controllers, services and dependency injection. It runs on Express anyway, so what I already knew still helped."</p>
+      <p>"I also used one global guard. Login and role checks ran on every request, so nobody could forget to protect a route."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>Structure from the start</li>
+        <li>Runs on Express</li>
+        <li>Five user roles</li>
+        <li>One global guard</li>
+      </ul></div>
     <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>NestJS runs on Express but adds structure: modules, controllers, services and dependency injection,
@@ -224,9 +229,15 @@
   <div class="qa">
     <p class="q">How do you stop two users posting the same thing at once?</p>
     <div class="ans mine"><span class="k">Say it like this</span>
-      <p>"In a transaction I lock the document first, then the item and warehouse rows, always in the same
-      order, and I read again after taking the lock. So a double-click or two users at once can only post once,
-      and the fixed lock order avoids deadlocks."</p></div>
+      <p>"I lock the row in the database. Inside a transaction, I first lock the document, then the stock rows, and then I read it again. If someone else has already posted it, the second person sees that and it stops there."</p>
+      <p>"I always take the locks in the same order too. If two requests lock things in a different order, they can get stuck waiting for each other, which is a deadlock."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>Lock the document first</li>
+        <li>Read again after lock</li>
+        <li>Same lock order</li>
+        <li>No deadlocks</li>
+      </ul></div>
     <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>Inside a transaction I lock the document first, then the stock rows, and read again after the lock,
@@ -259,10 +270,15 @@
   <div class="qa">
     <p class="q">How did you build the audit log?</p>
     <div class="ans mine"><span class="k">Say it like this</span>
-      <p>"With PostgreSQL triggers on 28 tables. For every insert, update or delete, the trigger compares old and
-      new values and writes only what changed. The app passes the user and IP to the database with set_config
-      in each transaction, so the log knows who did it, and direct database edits are logged too. Other
-      triggers refuse any update or delete on the log tables, so nobody can cover their tracks."</p></div>
+      <p>"I used PostgreSQL triggers on 28 tables. Whenever a row is added, changed or deleted, the trigger saves what changed, with the old and new values. The app passes the user and the IP to the database in each transaction, so we know who did it."</p>
+      <p>"Because it's in the database, it also catches changes made directly there. And I added triggers that block any edit or delete on the log itself."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>Triggers on 28 tables</li>
+        <li>Old and new values</li>
+        <li>Who did it</li>
+        <li>Log can't be edited</li>
+      </ul></div>
     <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>With PostgreSQL triggers on 28 tables that record who changed what, with old and new values, and
@@ -379,10 +395,15 @@
   <div class="qa">
     <p class="q">How is it deployed?</p>
     <div class="ans mine"><span class="k">Say it like this</span>
-      <p>"It's deployed on AWS. The frontend and backend are separate: the React build is served to the browser,
-      and it calls the NestJS API, which talks to PostgreSQL. Secrets and the encryption key are kept in the
-      environment, not in the code, and everything runs over HTTPS. I'd already deployed Workzaa on AWS EC2
-      with Docker and CI/CD, so this part was familiar."</p></div>
+      <p>"It was deployed on AWS. The React build and the NestJS API were separate, and the API talked to PostgreSQL. Everything went over HTTPS."</p>
+      <p>"The secrets and the encryption key were kept in the environment, not in the code. I'd already put Workzaa on AWS EC2 with Docker and CI/CD, so I was comfortable with this part."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>React and API separate</li>
+        <li>PostgreSQL behind API</li>
+        <li>Secrets outside code</li>
+        <li>Done it on Workzaa</li>
+      </ul></div>
     <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>It's deployed on AWS: the NestJS API, the React build and PostgreSQL, with the secrets and the
@@ -456,10 +477,15 @@
   <div class="qa">
     <p class="q">How does the HMRC integration work?</p>
     <div class="ans mine"><span class="k">Say it like this</span>
-      <p>"It uses OAuth 2.0 client credentials. The server sends its client ID and secret to HMRC, gets an
-      access token and caches it until it expires. Then it calls 'Check a UK VAT number', which returns the
-      registered name and address. Only the VAT number is sent, the keys never leave the server, and HMRC's
-      errors become plain-English messages."</p></div>
+      <p>"It checks if a UK VAT number is real. Our server sends its client ID and secret to HMRC and gets back an access token. That's OAuth 2.0 client credentials. We keep the token until it expires, so we don't ask every time."</p>
+      <p>"Then we send the VAT number, and HMRC returns the registered name and address. The keys stay on our server, and if HMRC gives an error, the user sees a simple message."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>Client ID and secret</li>
+        <li>Keep the token</li>
+        <li>Name and address back</li>
+        <li>Simple error messages</li>
+      </ul></div>
     <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>OAuth 2.0 client credentials: the server gets an access token from HMRC, caches it, and calls
@@ -491,10 +517,15 @@
   <div class="qa">
     <p class="q">Tell me about a bug you fixed.</p>
     <div class="ans mine"><span class="k">Say it like this</span>
-      <p>"Times saved by the app were five and a half hours early. The database driver sent timestamps without a
-      time zone and the server read them in its own zone. I forced the connection to UTC, wrote a one-off script
-      to correct the existing rows with the triggers paused and the fix logged, and added tests that compare
-      app times with the database clock."</p></div>
+      <p>"In the warehouse system, saved times were five and a half hours early, which is exactly the gap between India time and UTC. The database driver was sending times without a time zone, and the server read them in its own zone."</p>
+      <p>"I forced the connection to UTC, and wrote a one-time script to correct the old rows, with that fix logged too. Then I added tests that compare the app's time with the database clock, so it can't quietly come back."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>Five and a half hours</li>
+        <li>No time zone sent</li>
+        <li>Connection set to UTC</li>
+        <li>Fixed old rows, tests</li>
+      </ul></div>
     <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>Saved times were five and a half hours early, because the database driver sent times without a

@@ -175,11 +175,15 @@ db.creators.findOne({ _id: id })
   <div class="qa">
     <p class="q">Why separate repositories instead of one?</p>
     <div class="ans mine"><span class="k">Say it like this</span>
-      <p>"The frontend and backend deploy separately and share nothing at build time, so separate repos kept
-      each pipeline simple. The cost is real: a change that touches both is two pull requests, and the API
-      response types are written twice, so they can drift. The proper fix is generating client types from an
-      OpenAPI spec. A monorepo with a shared package makes sense when the
-      client and server share a lot of code, like types and validation."</p></div>
+      <p>"Mainly because the frontend and backend were deployed separately. With two repos, each pipeline stayed simple."</p>
+      <p>"It did have a cost. A change on both sides meant two pull requests, and we wrote the API types twice, so they could stop matching. I'd fix that by generating the frontend types from an OpenAPI spec. If both sides shared a lot of code, I'd go for one repo."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>Deployed separately</li>
+        <li>Two pull requests</li>
+        <li>Types written twice</li>
+        <li>Generate from OpenAPI</li>
+      </ul></div>
     <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>Frontend and backend deploy separately, so separate repos kept each pipeline simple, at the cost
@@ -328,10 +332,14 @@ db.creators.findOne({ _id: id })
   <div class="qa">
     <p class="q">Describe your data-fetching layer.</p>
     <div class="ans mine"><span class="k">Say it like this</span>
-      <p>"There's one file that creates the HTTP client, with interceptors that attach the token and catch
-      401s. On top of that, every endpoint has its own hook, like <code>useOrders()</code>, built on TanStack
-      Query. Components never call the API directly, so if an endpoint changes I change one file, and
-      loading and error handling look the same everywhere."</p></div>
+      <p>"We had one file that set up the HTTP client. It added the login token to every request and caught the 401 errors in one place."</p>
+      <p>"Then each endpoint had its own hook, like useOrders, built on TanStack Query. Components just used the hook and never called the API directly. If an endpoint changed, I only had to change one file."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>One HTTP client</li>
+        <li>One hook per endpoint</li>
+        <li>Change one file</li>
+      </ul></div>
     <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>One HTTP client with interceptors, and one hook per endpoint; components never call the API
@@ -446,10 +454,15 @@ async function onUnauthorized(req) {
   <div class="qa">
     <p class="q">How do you handle code splitting?</p>
     <div class="ans mine"><span class="k">Say it like this</span>
-      <p>"Every route is loaded on demand with <code>React.lazy</code> and <code>Suspense</code>, so someone
-      opening the public marketplace doesn't download the admin console. Heavy pieces like charts and the
-      rich text editor load the same way, only when used. Vite turns each dynamic import into its own chunk,
-      and I check the result with a bundle analyser."</p></div>
+      <p>"Each page loads only when someone opens it. I used React.lazy with Suspense for that, so a person browsing the marketplace didn't download the admin screens."</p>
+      <p>"Big pieces like charts and the text editor loaded the same way. Vite makes a separate file for each of these imports, and I checked the sizes with a bundle analyser."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>React.lazy and Suspense</li>
+        <li>Load pages on demand</li>
+        <li>Charts and editor too</li>
+        <li>Check the bundle size</li>
+      </ul></div>
     <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>Every route loads on demand with React.lazy and Suspense, and heavy components load only when
@@ -516,10 +529,15 @@ async function onUnauthorized(req) {
   <div class="qa">
     <p class="q">Walk me through the backend structure.</p>
     <div class="ans mine"><span class="k">Say it like this</span>
-      <p>"It's layered so each part has one job: routes, middleware, controllers, services and models.
-      Controllers only read the request and send the response; the business rules live in services. That
-      split pays off twice. Services don't know what HTTP is, so I can test them directly. And the same rule
-      runs whether a brand clicks Approve or the seven-day auto-approve job runs."</p></div>
+      <p>"It was in layers: routes, middleware, controllers, services and models. The controller only reads the request and sends the reply. The business rules sit in the services."</p>
+      <p>"That helped in two ways. I could test a service without any HTTP. And when a brand clicked Approve, or the seven-day auto-approve job ran, both used the same code."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>Five clear layers</li>
+        <li>Rules in services</li>
+        <li>Easy to test</li>
+        <li>Same approve code</li>
+      </ul></div>
     <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>Layers: routes, middleware, controllers, services, models, with all business rules in the
@@ -550,10 +568,15 @@ async function onUnauthorized(req) {
   <div class="qa">
     <p class="q">What conventions does the codebase enforce?</p>
     <div class="ans mine"><span class="k">Say it like this</span>
-      <p>"A few rules that are boring on purpose. Errors are thrown, never returned, and one error handler
-      turns them into responses. Every request body is validated against a Zod schema before the handler
-      runs. Money is never a decimal. And every query that takes user input is filtered by the current user,
-      so one account can't read another's data. Each rule removes a whole category of bug."</p></div>
+      <p>"We had a few simple rules. If something goes wrong you throw an error, and one error handler turns it into a response. Every request body is checked with a Zod schema before our code runs."</p>
+      <p>"Money is never stored as a decimal. And queries are always filtered by the logged-in user, so one account can't read another account's data."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>Throw errors, one handler</li>
+        <li>Zod on every body</li>
+        <li>No decimals for money</li>
+        <li>Filter by user</li>
+      </ul></div>
     <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>Errors are thrown not returned, every body is validated, money is never a decimal, and every
@@ -584,10 +607,15 @@ async function onUnauthorized(req) {
   <div class="qa">
     <p class="q">Why validate environment variables when the app starts?</p>
     <div class="ans mine"><span class="k">Say it like this</span>
-      <p>"Because a missing secret should stop the app immediately, not cause a strange error at two in the
-      morning when someone tries to pay. At startup every environment variable is checked against a schema:
-      is the database URL there, is the encryption key the right length. If anything is wrong, the process
-      exits with a clear message, so a bad deploy fails fast and visibly."</p></div>
+      <p>"I want the app to stop right away if a secret is missing. Otherwise it starts fine and then breaks later, when someone is trying to pay."</p>
+      <p>"At startup we checked all the variables against a schema. For example, is the database URL there, and is the encryption key the right length? If not, the app exits and the message tells you what's wrong."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>Fail at startup</li>
+        <li>Not during a payment</li>
+        <li>Check with a schema</li>
+        <li>Clear error message</li>
+      </ul></div>
     <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>So a missing secret stops the app immediately with a clear message, instead of failing later in
@@ -620,10 +648,14 @@ async function onUnauthorized(req) {
   <div class="qa">
     <p class="q">How do you keep route handlers thin?</p>
     <div class="ans mine"><span class="k">Say it like this</span>
-      <p>"The handler takes what it needs from the request, calls one service and sends the result. If it's
-      longer than about ten lines, logic has leaked in. That's what makes the rules testable, and it's why
-      the same approval rule is used by the API, the auto-approve job and the admin console without being
-      written three times."</p></div>
+      <p>"The handler does three small things: read the request, call one service, send back the result. If mine goes past about ten lines, I know some business logic has slipped in, and I move it to a service."</p>
+      <p>"That way the approval rule was written only once, and the API, the auto-approve job and the admin console could all use it."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>Read, call, reply</li>
+        <li>About ten lines</li>
+        <li>One shared rule</li>
+      </ul></div>
     <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>A handler reads the request, calls one service, and sends the result; anything more belongs in a
@@ -776,10 +808,15 @@ async function onUnauthorized(req) {
   <div class="qa">
     <p class="q">Why is logout different from logout-everywhere?</p>
     <div class="ans mine"><span class="k">Say it like this</span>
-      <p>"Logout removes the refresh token for this device, so your phone stays logged in. Logout everywhere
-      removes all of them, which is what you want if your account may be compromised, and we also run it
-      after a password reset. It works because refresh tokens are stored server-side. That's the price of
-      being able to revoke; a pure stateless JWT can't be cancelled before it expires."</p></div>
+      <p>"Normal logout only ends the session on this device. If you log out on your laptop, your phone stays logged in. Logout everywhere removes all your sessions, which is useful if someone got into your account. We also ran it after a password reset."</p>
+      <p>"We could do this because the refresh tokens were saved on the server. If you only use a plain JWT, you can't really cancel it before it expires."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>This device only</li>
+        <li>All devices</li>
+        <li>Refresh tokens on server</li>
+        <li>After password reset</li>
+      </ul></div>
     <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>Logout revokes this device's refresh token; logout-everywhere revokes all of them, which works
@@ -812,11 +849,15 @@ await RefreshToken.deleteMany({ userId })</code></pre></div>
   <div class="qa">
     <p class="q">How does authorization work?</p>
     <div class="ans mine"><span class="k">Say it like this</span>
-      <p>"Authentication is who you are, authorization is what you're allowed to do, and they're separate
-      checks. Middleware verifies the token and attaches the user. Then a role check: brand, creator or
-      admin. Then the one people forget, ownership: the query includes the user's ID, so asking for someone
-      else's order returns nothing. Without that, changing an ID in the URL would expose other people's
-      data."</p></div>
+      <p>"There are three checks, one after the other. First, is the token valid? Then, is this role allowed, like brand, creator or admin? And last, does this record really belong to this user?"</p>
+      <p>"People often forget the last one. We put the user's ID in the query itself, so if someone changes the order ID in the URL, they just get nothing back."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>Check the token</li>
+        <li>Check the role</li>
+        <li>Check the owner</li>
+        <li>User ID in query</li>
+      </ul></div>
     <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>Three checks in order: is the token valid, is the role allowed, and does this record belong to
@@ -847,10 +888,15 @@ if (!order) throw new NotFoundError()   // not yours, looks the same as missing<
   <div class="qa">
     <p class="q">Any subtle security details in the auth routes?</p>
     <div class="ans mine"><span class="k">Say it like this</span>
-      <p>"The same error for a wrong email and a wrong password, so nobody can discover which emails exist.
-      OTPs are hashed before storage, with expiry, an attempt limit and a resend cooldown. Login has stricter
-      rate limits than the rest of the API. And password reset tokens are single-use and expiring, and using
-      one logs out every session."</p></div>
+      <p>"Yes, a few small ones. We gave the same error for a wrong email and a wrong password, so nobody can find out which emails are registered. OTPs were hashed, they expired, and you only got a few tries."</p>
+      <p>"Login also had a tighter rate limit than the other APIs. A password reset link worked only once, and using it logged you out everywhere."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>Same login error</li>
+        <li>Hashed OTPs, few tries</li>
+        <li>Tighter login limit</li>
+        <li>Reset link works once</li>
+      </ul></div>
     <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>Same error for wrong email or password, hashed OTPs with limits, stricter login rate limits, and
@@ -923,10 +969,15 @@ if (!order) throw new NotFoundError()   // not yours, looks the same as missing<
   <div class="qa">
     <p class="q">How does the commission work?</p>
     <div class="ans mine"><span class="k">Say it like this</span>
-      <p>"We take 10% from each side, 20% of the deal. The rates are configuration, not code, so they can
-      change without a release. And the rate that applied is saved on each order, so last year's orders
-      still show last year's rate. The calculation runs in integer paise with one rounding rule, so
-      commission plus payout always equals the total."</p></div>
+      <p>"We took 10% from the brand and 10% from the creator, so 20% of the deal in total. The rates were kept in settings, so we could change them without a release."</p>
+      <p>"We also saved the rate on each order. If it changed later, old orders still showed the old rate. And we did the math in whole paise with one rounding rule, so the commission and the payout always added up to the total."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>10% from each side</li>
+        <li>Rate in settings</li>
+        <li>Saved on each order</li>
+        <li>Whole paise, one rounding</li>
+      </ul></div>
     <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>10% from the brand and 10% from the creator, stored as configuration, with the rate saved on each
@@ -1043,9 +1094,14 @@ if (!order) throw new NotFoundError()   // not yours, looks the same as missing<
   <div class="qa">
     <p class="q">What if the amount does not match?</p>
     <div class="ans mine"><span class="k">Say it like this</span>
-      <p>"We compare the amount and currency the gateway reports with what we expected for that order. If they
-      differ, nothing is credited; the payment is flagged for review. To stop it at the source, the server
-      creates the Razorpay order using the price from the database, never a price sent by the browser."</p></div>
+      <p>"Then we don't credit anything. We compare the amount and currency from Razorpay with what we expected for that order. If they're different, the payment is marked for an admin to look at."</p>
+      <p>"We also tried to stop it earlier. Our server created the Razorpay order with the price from our database, so a user couldn't change the price in the browser."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>Credit nothing</li>
+        <li>Admin checks it</li>
+        <li>Price from database</li>
+      </ul></div>
     <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>We don't credit anything; the payment is flagged for an admin to review.</b></p></div>
@@ -1074,10 +1130,15 @@ if (!order) throw new NotFoundError()   // not yours, looks the same as missing<
   <div class="qa">
     <p class="q">How would you add Stripe or PayPal?</p>
     <div class="ans mine"><span class="k">Say it like this</span>
-      <p>"The payment code sits behind one interface: create a payment, verify a webhook, refund. Razorpay is
-      one implementation. Adding Stripe means a second implementation that maps Stripe's events to our own
-      internal events, chosen by configuration. The escrow and ledger code doesn't change, because it only
-      knows the interface."</p></div>
+      <p>"The payment code was behind one common interface, with create a payment, verify a webhook, and refund. Razorpay was one version of that."</p>
+      <p>"For Stripe I'd write a second version, turn Stripe's events into our own event names, and pick the gateway from config. The escrow and ledger code wouldn't need to change, because it doesn't know which gateway is behind it."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>One payment interface</li>
+        <li>Stripe as second version</li>
+        <li>Map the events</li>
+        <li>Escrow stays the same</li>
+      </ul></div>
     <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>Payments sit behind one interface, so Stripe would be a second implementation chosen by
@@ -1110,10 +1171,15 @@ if (!order) throw new NotFoundError()   // not yours, looks the same as missing<
   <div class="qa">
     <p class="q">How do you store money?</p>
     <div class="ans mine"><span class="k">Say it like this</span>
-      <p>"As whole numbers in the smallest unit, so &#8377;250.50 is 25050 paise, with the currency stored
-      next to it. Never a float, because 0.1 can't be represented exactly and totals drift. It actually
-      started as plain decimals and I migrated it, which I'd call a decision I got wrong. Now I treat it as a
-      rule from day one."</p></div>
+      <p>"I store it as a whole number in the smallest unit. For example, 250 rupees 50 paise is saved as 25050, and the currency is saved next to it. With decimals, a computer can't store a number like 0.1 exactly, so totals slowly go wrong."</p>
+      <p>"I learned this on Workzaa. We started with decimals and I had to migrate it later. Now I'd do it this way from the first day."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>Whole paise</li>
+        <li>Save the currency</li>
+        <li>Decimals go wrong</li>
+        <li>Migrated on Workzaa</li>
+      </ul></div>
     <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>As integers in the smallest unit, paise, with the currency code, never as floats.</b></p></div>
@@ -1145,9 +1211,14 @@ if (!order) throw new NotFoundError()   // not yours, looks the same as missing<
   <div class="qa">
     <p class="q">How is tax handled?</p>
     <div class="ans mine"><span class="k">Say it like this</span>
-      <p>"Tax uses the same configuration engine as commission, and the rate that applied is saved on the
-      order. So a report for last year still shows last year's rate even if it has changed since, and
-      invoices are generated from stored data, never recalculated."</p></div>
+      <p>"It worked the same way as commission. The tax rate was in settings, and we saved the rate that applied on each order."</p>
+      <p>"If the rate changed this year, last year's report still showed the right numbers. Invoices also came from that saved data. We never calculated an old one again."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>Rate in settings</li>
+        <li>Saved on the order</li>
+        <li>Never recalculate old invoices</li>
+      </ul></div>
     <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>Like commission: the rate is configuration, and the rate that applied is saved on each
@@ -1219,10 +1290,15 @@ if (!order) throw new NotFoundError()   // not yours, looks the same as missing<
   <div class="qa">
     <p class="q">Explain your rate limiting.</p>
     <div class="ans mine"><span class="k">Say it like this</span>
-      <p>"Three layers: a general limit per user per minute, a tighter one on anything that writes, and a much
-      tighter one on login and OTP by IP, because that's what gets brute-forced. The honest gap is that the
-      counters live in memory, so with two servers the effective limit doubles. The fix is a Redis store,
-      the same fix sessions and websockets would need."</p></div>
+      <p>"We had three levels. There was a general limit per user per minute, a tighter one for anything that writes data, and the tightest was on login and OTP, counted by IP, because people try to guess those."</p>
+      <p>"One weak point was that the counts were kept in the server's memory. With two servers, a user would get double the limit. I'd move the counts to Redis to fix that."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>General, writes, login</li>
+        <li>Login by IP</li>
+        <li>Counts in memory</li>
+        <li>Move to Redis</li>
+      </ul></div>
     <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>Three levels: general per user, tighter on writes, and much tighter on login and OTP by
@@ -1288,10 +1364,15 @@ if (!order) throw new NotFoundError()   // not yours, looks the same as missing<
   <div class="qa">
     <p class="q">How do file uploads work?</p>
     <div class="ans mine"><span class="k">Say it like this</span>
-      <p>"Originally files were base64-encoded into MongoDB, which added about a third in size and put bytes
-      in the database that had no reason to be there. Now the browser asks the API for a short-lived
-      presigned URL, uploads directly to Cloudflare R2, and then confirms the key, which is all we store. The
-      file never passes through Node, so memory stays flat whether it's 1 MB or 100 MB."</p></div>
+      <p>"The file goes straight from the browser to Cloudflare R2. The browser asks our API for a link that works for a short time, uploads the file there, then tells us it's done. We save only the file's key."</p>
+      <p>"Earlier we kept files inside MongoDB as base64, which made them about a third bigger. After the change, files didn't pass through Node at all, so a big upload didn't use up the server's memory."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>Short-lived upload link</li>
+        <li>Straight to R2</li>
+        <li>Save only the key</li>
+        <li>Was base64 in MongoDB</li>
+      </ul></div>
     <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>The browser uploads straight to Cloudflare R2 with a short-lived presigned URL, and we store only
@@ -1362,10 +1443,15 @@ if (!order) throw new NotFoundError()   // not yours, looks the same as missing<
   <div class="qa">
     <p class="q">Is the app horizontally scalable?</p>
     <div class="ans mine"><span class="k">Say it like this</span>
-      <p>"Mostly. The API is stateless, so more copies can run behind a load balancer. Three things need
-      fixing first: rate-limit counters move to Redis, the scheduled auto-approve job must run on one
-      instance or take a lock so it doesn't run three times, and websockets, if added, need the Redis
-      adapter. The job is the one people forget."</p></div>
+      <p>"Mostly, yes. The API doesn't keep login sessions in memory, so we could run more copies behind a load balancer. A few things need fixing first, though."</p>
+      <p>"The rate limit counts should move to Redis. The auto-approve job should run on only one server, or take a lock, otherwise every copy would run it. And if we added websockets, they'd need the Redis adapter."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>Stateless API</li>
+        <li>Rate limits to Redis</li>
+        <li>Job runs only once</li>
+        <li>Websockets need adapter</li>
+      </ul></div>
     <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
       <p><b>Mostly, because the API is stateless, but rate limits, the scheduled job and future websockets
