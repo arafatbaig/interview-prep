@@ -1,409 +1,252 @@
-  <p class="lede">For the Forward Deployed Engineer interview on Wednesday. They build a Next.js app with Snowflake
-  (data), ThoughtSpot (embedded charts) and Mapbox / CARTO (maps). What they care about most: you take a vague ask
-  and ship something that works, without waiting for a spec. Every question has a one-line answer, a simple
-  explanation, facts to remember and the full professional answer.</p>
+  <p class="lede">For Tuesday's interview. Every answer is short and written the way you'd say it. Don't learn it
+  word for word: read it once, look at the key words, then say it your own way.</p>
 
   <div class="warnbox">
     <span class="lab">Be honest about their tools</span>
-    <p>You have <b>not</b> used Snowflake, ThoughtSpot, Mapbox or CARTO in a job. Never claim you have. Say: "I
-    haven't used it in production, but I tried it this week and I know how it works." Your strong points are
-    Next.js, React, TypeScript, dashboards (AG Grid, Recharts), auth, OAuth, caching, error handling, and building
-    Workzaa, the warehouse system and ClinicPulse from rough asks. Never name a client.</p>
+    <p>You haven't used Snowflake, ThoughtSpot, Mapbox or CARTO at work, so say that plainly. Only say you tried one
+    if you really did. Never name the freelance client.</p>
   </div>
-
-  <p class="subhead">2-day plan</p>
-  <ul>
-    <li><b>Tuesday (about 3 hours):</b> show a Mapbox map with markers in a Next.js page using
-    <code>react-map-gl</code> (1.5 h). Open a free Snowflake trial and run a few queries on the sample data (1 h).
-    Read the ThoughtSpot "Visual Embed SDK" quick start (30 min).</li>
-    <li><b>Tuesday night:</b> read this page once. Say the "vague brief" story out loud 3 times.</li>
-    <li><b>Wednesday morning:</b> read only the One-line answers and the Questions to ask them.</li>
-  </ul>
 
 <h3>You and the role</h3>
 
   <div class="qa">
-    <p class="q">What is a Forward Deployed Engineer?</p>
-    <div class="ans"><span class="k">One-line answer</span>
-      <p><b>An engineer who works close to the real users and the business, takes a rough problem and ships a
-      working solution end to end, without a detailed spec.</b></p></div>
-    <div class="ans why"><span class="k">Simple explanation</span>
-      <p>A normal team gets a ticket with every detail written. Here you get one line like "show our sites on a map
-      with sales data" and you decide the rest: what to build first, what "done" means, and you fix it after
-      people use it.</p></div>
-    <div class="ans def"><span class="k">Remember</span>
+    <p class="q">Tell me about yourself.</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"I'm Arafat, a full stack developer. I mostly work with React, TypeScript and Node, and I've been doing this for a bit more than three and a half years."</p>
+      <p>"I started at SWA IT Solutions on Workzaa, a marketplace where brands hire creators. I built the payment side, where we hold the money until the work is approved. Then I was at Saint-Gobain, on construction project tracking and contractor payments. After that I freelanced and built a warehouse system."</p>
+      <p>"What I enjoy is taking a rough idea and getting it working, so this role caught my eye."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
       <ul>
-        <li>Vague ask, you decide the scope, ship fast, watch usage, improve.</li>
-        <li>Escalate only real blockers, not small questions.</li>
-        <li>Full stack: frontend, data, integrations, reliability.</li>
+        <li>SWA: payments</li>
+        <li>Saint-Gobain: projects and contractor payments</li>
+        <li>Freelance: warehouse</li>
+        <li>Why this role</li>
       </ul></div>
-    <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"It means owning a problem end to end. I take a short ask, decide what a useful first version looks
-      like, ship it, see how people use it and improve it. I only go back to the business for real blockers. That's
-      how I worked at Workzaa, at Saint-Gobain and on my freelance project, where the brief was often one line."</p></div>
   </div>
 
   <div class="qa">
-    <p class="q">Tell me about yourself.</p>
-    <div class="ans"><span class="k">One-line answer</span>
-      <p><b>3.5+ years full stack with React, Next.js, TypeScript and Node; I build things from rough asks and ship
-      them to production.</b></p></div>
-    <div class="ans def"><span class="k">Remember</span>
+    <p class="q">What do you think a Forward Deployed Engineer does?</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"The way I see it, someone comes with a problem, not a spec. I work out what they really need, build a first version quickly, put it in front of them, and fix it based on how they use it. So it's engineering, but you also own the decisions."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
       <ul>
-        <li>SWA IT Solutions, Jan 2023 to May 2025: Workzaa marketplace (payments, escrow, React frontend, CI/CD).</li>
-        <li>Saint-Gobain, Jun 2025 to Mar 2026: construction project tracking and payment screens (React, Node.js, SQL).</li>
-        <li>Freelance, Jun to Nov 2026: warehouse management system (React, NestJS, Prisma, PostgreSQL).</li>
-        <li>ClinicPulse: WhatsApp AI agent that books clinic appointments.</li>
-        <li>End with why this role fits you.</li>
+        <li>Problem, not a spec</li>
+        <li>First version fast</li>
+        <li>Own the decisions</li>
       </ul></div>
-    <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"I'm a full stack developer with over three and a half years of experience in React, Next.js, TypeScript
-      and Node. At SWA IT Solutions I worked on Workzaa, a marketplace where brands pay creators. I built the escrow
-      payments with Razorpay, fixed a wallet double-spend bug, built most of the React frontend and set up CI/CD.
-      At Saint-Gobain I built construction project tracking and payment screens with REST APIs on SQL. From June
-      to November 2026 I freelanced, building a warehouse management system with React, NestJS and PostgreSQL, and I built
-      ClinicPulse, a WhatsApp AI agent that books appointments. Most of that work started from a short ask, not a
-      spec, so this role fits how I already work."</p></div>
   </div>
 
   <div class="qa">
     <p class="q">Tell me about a time you built something from a vague brief.</p>
-    <div class="ans"><span class="k">One-line answer</span>
-      <p><b>Workzaa escrow: the ask was "let brands pay creators safely"; I decided the rules, shipped it, then fixed
-      what real usage showed.</b></p></div>
-    <div class="ans why"><span class="k">Simple explanation</span>
-      <p>Use the STAR shape: the situation, the task, what you did, the result. The key part is showing the
-      decisions <i>you</i> made without a spec.</p></div>
-    <div class="ans def"><span class="k">Remember</span>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"The best example is the escrow on Workzaa. The ask was pretty much: brands should be able to pay creators safely. That was it."</p>
+      <p>"So I had to decide what safe means. We hold the money when the brand pays, and release it when they approve the work. But what if the brand never replies? Then the creator is stuck, so I added an automatic release after seven days."</p>
+      <p>"Razorpay can also send the same payment message twice, so I made sure a repeat never pays twice. I later fixed a wallet bug too, where two withdrawals at the same moment could both go through."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
       <ul>
-        <li>Ask: brands pay creators, nobody should get cheated.</li>
-        <li>Your decisions: hold the money on payment, release on approval, auto-release after 7 days, verified and
-        idempotent webhooks so a retry never pays twice.</li>
-        <li>After shipping: found a race condition where two requests could spend the same wallet balance; fixed it
-        with an atomic conditional update and a ledger.</li>
+        <li>One-line ask</li>
+        <li>Hold, approve, 7 days</li>
+        <li>Never pay twice</li>
+        <li>Wallet bug</li>
       </ul></div>
-    <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"At Workzaa the ask was basically one line: brands should be able to pay creators safely. There was no
-      spec, so I decided what safe meant. Money is held when the brand pays, released when the brand approves, and
-      auto-released after 7 days so creators aren't stuck. Razorpay webhooks are signature-verified and idempotent,
-      so a retry can never pay twice. I shipped that, and once it was in real use we found a race condition where
-      two requests could spend the same wallet balance. I fixed it with an atomic conditional update and logged
-      every balance change in a ledger. So I decided the scope, shipped, and improved it from what production
-      showed me."</p></div>
   </div>
 
   <div class="qa">
-    <p class="q">How do you decide what "done" means when nobody defines it?</p>
-    <div class="ans"><span class="k">One-line answer</span>
-      <p><b>Find the one thing the user needs to do, make that work end to end, and write down what is left for
-      later.</b></p></div>
-    <div class="ans def"><span class="k">Remember</span>
+    <p class="q">How do you decide when something is done?</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"I ask who's going to use it and what they need to do with it. If they can do that one thing from start to finish with real data, the first version is done. Everything else goes on a list for later. I also tell people what I've left out, so nobody's surprised."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
       <ul>
-        <li>Who uses it and what decision do they make with it?</li>
-        <li>v1 = the smallest version that solves that, working end to end with real data.</li>
-        <li>Write 3 to 5 lines: what v1 does, what it doesn't, what comes next. Share it, don't wait for sign-off.</li>
-        <li>Done = it works, handles errors, is deployed, and someone is using it.</li>
+        <li>Who uses it</li>
+        <li>One thing, start to finish</li>
+        <li>List the rest</li>
       </ul></div>
-    <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"I start with who will use it and what decision they need to make. Then I define the smallest version
-      that does that end to end with real data, write a few lines on what v1 includes and what's next, and share it
-      so nobody is surprised, but I don't wait for sign-off to start. For me done means it works with real data,
-      handles errors, is deployed and someone is actually using it."</p></div>
   </div>
 
   <div class="qa">
-    <p class="q">When do you escalate, and when do you decide yourself?</p>
-    <div class="ans"><span class="k">One-line answer</span>
-      <p><b>Decide yourself if it's easy to change later; escalate if it's hard to undo, costs money, touches
-      security or data, or changes what the business promised.</b></p></div>
-    <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"If a decision is easy to change later, like layout, default filters or naming, I make it and mention it.
-      I escalate when it's hard to undo or risky: access to data, security, something that costs real money, or
-      a change to what the business promised a client. When I escalate I bring a recommendation, not just a
-      question."</p></div>
+    <p class="q">When do you decide yourself, and when do you ask?</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"If it's easy to change later, I just decide, like a default filter or the layout. If it's hard to undo, or it touches money, security or someone's data, I ask. And when I ask, I bring my suggestion, not just the question."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>Easy to undo: decide</li>
+        <li>Money, security, data: ask</li>
+        <li>Bring a suggestion</li>
+      </ul></div>
   </div>
 
   <div class="qa">
     <p class="q">Have you used Snowflake, ThoughtSpot or Mapbox?</p>
-    <div class="ans"><span class="k">One-line answer</span>
-      <p><b>Not in production. Be honest, then show what you did this week and the similar work you have done.</b></p></div>
-    <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"Not in production. I've worked with SQL on PostgreSQL, including triggers, transactions and row locks,
-      and built data-heavy dashboards with AG Grid and Recharts. To prepare I opened a Snowflake trial and ran
-      queries, built a small Mapbox map in Next.js, and read the ThoughtSpot embed SDK docs. I learn new tools fast
-      by building with them, and that's how I'd ramp up here."</p></div>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"Not at work, no. I'd rather be upfront about that. What I have done is the work around them: SQL on PostgreSQL, big data tables with AG Grid, and connecting outside services like Razorpay and OAuth APIs. I understand how these tools work, and I usually pick things up by building something small first."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>No, not at work</li>
+        <li>Similar work I did</li>
+        <li>I learn by building</li>
+      </ul></div>
   </div>
 
 <h3>Snowflake</h3>
 
   <div class="qa">
     <p class="q">What is Snowflake?</p>
-    <div class="ans"><span class="k">One-line answer</span>
-      <p><b>A cloud data warehouse: it stores huge amounts of data and runs fast SQL for analytics, with storage and
-      compute kept separate.</b></p></div>
-    <div class="ans why"><span class="k">Simple explanation</span>
-      <p>PostgreSQL is for the app's daily reads and writes. Snowflake is for analysis on very large data: millions
-      of rows of sales, properties or locations. You write normal SQL. Data sits in cheap storage, and you pay for
-      compute ("warehouses") only while queries run.</p></div>
-    <div class="ans def"><span class="k">Remember</span>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"It's a database made for analysis, not for running the app itself. So if you've got millions of rows and want to ask big questions, you use Snowflake. The nice part is that storage and computing power are separate, so you mainly pay for compute while queries are running."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
       <ul>
-        <li>OLTP (PostgreSQL, MongoDB): the app's transactions. OLAP (Snowflake): analytics on big data.</li>
-        <li>Columnar storage: reads only the columns you ask for.</li>
-        <li>Data is split into small chunks called <b>micro-partitions</b>; Snowflake skips chunks it doesn't need (pruning).</li>
-        <li><b>Virtual warehouse</b> = compute cluster. Sizes XS, S, M, L... each size doubles the cost per hour.</li>
-        <li>Database, then schema, then tables, same as PostgreSQL.</li>
+        <li>For analysis</li>
+        <li>Storage and compute are separate</li>
+        <li>A warehouse means compute</li>
       </ul></div>
-    <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"Snowflake is a cloud data warehouse for analytics. Storage and compute are separate: data is stored in
-      columnar micro-partitions, and queries run on virtual warehouses that you size and pay for only while they
-      run. So it suits large analytical queries, while the app's own transactions stay in a normal database."</p></div>
   </div>
 
   <div class="qa">
-    <p class="q">How do you control Snowflake cost and make queries fast on large data?</p>
-    <div class="ans"><span class="k">One-line answer</span>
-      <p><b>Right-size warehouses with auto-suspend, select only needed columns, filter so Snowflake can skip
-      partitions, and cache results in the app.</b></p></div>
-    <div class="ans def"><span class="k">Remember</span>
+    <p class="q">A Snowflake query is slow and expensive. What do you do?</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"First I'd open the query profile and see where the time goes. Most of the time it's reading too much data. So I'd pick only the columns I need and filter early, usually by date or region."</p>
+      <p>"For cost, I'd check the warehouse isn't bigger than it needs to be and that it switches off when nobody's using it. And if a dashboard asks the same thing all day, I'd cache the result."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
       <ul>
-        <li><b>Cost:</b> auto-suspend (for example after 60 seconds idle) and auto-resume; start small, size up only if needed;
-        separate warehouses for the app and for heavy jobs; resource monitors to cap credits.</li>
-        <li><b>Speed:</b> never <code>SELECT *</code>; filter on date or region so pruning works; a <b>clustering key</b>
-        on columns you filter by on very large tables; pre-aggregate into summary tables or materialized views.</li>
-        <li><b>Result cache:</b> the same query on unchanged data returns from cache for 24 hours, at no compute cost.</li>
-        <li><b>Query Profile:</b> shows which step is slow (big scans, spilling to disk).</li>
-        <li>In the app: cache results on the server, paginate, and don't hit Snowflake on every keystroke.</li>
+        <li>Query profile</li>
+        <li>Read less data</li>
+        <li>Auto-suspend</li>
+        <li>Cache</li>
       </ul></div>
-    <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"For cost, I'd use small warehouses with auto-suspend, a separate warehouse for the app so heavy jobs don't
-      slow users, and resource monitors as a cap. For speed, select only needed columns and filter on columns that
-      let Snowflake prune micro-partitions, add clustering keys on very large tables, and pre-aggregate into
-      summary tables for dashboards. I'd check the Query Profile to find the slow step. On the app side I'd cache
-      results on the server and paginate, because the cheapest query is the one you don't run."</p></div>
   </div>
 
   <div class="qa">
-    <p class="q">How would you connect a Next.js app to Snowflake safely?</p>
-    <div class="ans"><span class="k">One-line answer</span>
-      <p><b>Only from the server (route handler or server component) with the Snowflake Node driver, a read-only
-      role, parameterised queries and caching. Never from the browser.</b></p></div>
-    <div class="ans def"><span class="k">Remember</span>
+    <p class="q">How would you connect Next.js to Snowflake?</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"Only from the server. The browser calls my route handler, and the route handler talks to Snowflake. The login stays on the server, with a user that can only read the tables it needs. I'd pass filters as parameters, limit the rows, and cache the result so we don't pay for the same query again and again."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
       <ul>
-        <li>Driver: <code>snowflake-sdk</code>. Credentials in environment variables; key-pair auth is better than a password.</li>
-        <li>A service user with a read-only role on only the tables it needs.</li>
-        <li>Bind parameters (<code>?</code>), never string concatenation: same SQL injection rule as PostgreSQL.</li>
-        <li>Cache results (Next.js cache or Redis) with a sensible expiry; return only the rows the page needs.</li>
-        <li>Timeouts and clear error messages when Snowflake is slow.</li>
+        <li>Server only</li>
+        <li>Read-only user</li>
+        <li>Parameters</li>
+        <li>Limit and cache</li>
       </ul></div>
-    <div class="ans"><span class="k">Practice example</span>
-<pre><code>// app/api/sites/route.ts  (runs on the server only)
+    <div class="ans"><span class="k">Code, only if they ask</span>
+<pre><code>// app/api/sites/route.ts
 export async function GET(req: Request) {
-  const region = new URL(req.url).searchParams.get('region') ?? 'ALL';
+  const region = new URL(req.url).searchParams.get('region') ?? 'West';
+  // query() is our own helper around snowflake-sdk
   const rows = await query(
-    'SELECT id, name, lat, lng, revenue FROM sites WHERE region = ? LIMIT 500',
+    'SELECT id, name, lat, lng FROM sites WHERE region = ? LIMIT 500',
     [region]
   );
   return Response.json(rows);
 }</code></pre></div>
-    <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"Snowflake is only called from the server, in a Next.js route handler or server component, with
-      <code>snowflake-sdk</code>. It uses a service user with a read-only role, key-pair auth and credentials in
-      environment variables. Queries use bind parameters, return only what the page needs, and results are cached
-      so repeated views don't cost compute. I add timeouts and clear errors so a slow query doesn't break the
-      page."</p></div>
   </div>
 
-<h3>ThoughtSpot (embedded analytics)</h3>
+<h3>ThoughtSpot</h3>
 
   <div class="qa">
-    <p class="q">What is ThoughtSpot, and how do you embed it in an app?</p>
-    <div class="ans"><span class="k">One-line answer</span>
-      <p><b>A BI tool where users search data in plain words and build dashboards ("liveboards"); you put them inside
-      your app with the Visual Embed SDK.</b></p></div>
-    <div class="ans why"><span class="k">Simple explanation</span>
-      <p>Instead of building every chart yourself, analysts build liveboards in ThoughtSpot (on top of Snowflake).
-      Your app shows them inside its own pages. The user logs in once to your app, and your backend gets them a
-      ThoughtSpot token so they don't log in twice.</p></div>
-    <div class="ans def"><span class="k">Remember</span>
+    <p class="q">What is ThoughtSpot, and how would you put it in our app?</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"It's a reporting tool where people can search their data and build dashboards, which they call liveboards. You don't have to build every chart yourself. You can show a liveboard inside your own app with their embed SDK."</p>
+      <p>"The part I'd be careful with is login. The user shouldn't have to sign in twice, so our backend gets a token for them. And they should only see the data they're allowed to see."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
       <ul>
-        <li>Package: <code>@thoughtspot/visual-embed-sdk</code> (has React components).</li>
-        <li><b>LiveboardEmbed</b> (a dashboard), <b>SearchEmbed</b> (search bar), <b>AppEmbed</b> (full app).</li>
-        <li><code>init()</code> once with the ThoughtSpot host and auth type. <b>Trusted auth</b>: your backend asks
-        ThoughtSpot for a token for that user.</li>
-        <li>Pass filters from your app into the embed (for example the region the user picked); listen to its events.</li>
-        <li>Similar tools: Looker, Tableau, Power BI embedded.</li>
+        <li>Liveboard means dashboard</li>
+        <li>Embed SDK</li>
+        <li>Token from backend</li>
+        <li>Right data for each user</li>
       </ul></div>
-    <div class="ans"><span class="k">Practice example</span>
-<pre><code>import { init, AuthType } from '@thoughtspot/visual-embed-sdk';
-import { LiveboardEmbed } from '@thoughtspot/visual-embed-sdk/react';
-
-init({
-  thoughtSpotHost: 'https://company.thoughtspot.cloud',
-  authType: AuthType.TrustedAuthToken,
-  getAuthToken: () =&gt; fetch('/api/ts-token').then((r) =&gt; r.text()),
-});
-
-&lt;LiveboardEmbed liveboardId="abc-123" frameParams={{ height: 600 }} /&gt;</code></pre></div>
-    <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"ThoughtSpot lets users search data and build liveboards. To embed it I'd use the Visual Embed SDK: call
-      <code>init</code> once with trusted authentication, where our backend gets a token for the logged-in user, so
-      they don't sign in twice and only see the data their role allows. Then render a LiveboardEmbed or SearchEmbed
-      in a Next.js client component, pass our app's filters into it and listen to its events. I haven't used it
-      in production, but it's the same pattern as other auth and API integrations I've built."</p></div>
   </div>
 
 <h3>Maps: Mapbox and CARTO</h3>
 
   <div class="qa">
-    <p class="q">How does Mapbox GL JS work?</p>
-    <div class="ans"><span class="k">One-line answer</span>
-      <p><b>You create a map with a style, add your data as a <i>source</i> (usually GeoJSON), and draw it with
-      <i>layers</i> (circles, fills, lines, heatmaps).</b></p></div>
-    <div class="ans def"><span class="k">Remember</span>
+    <p class="q">How does Mapbox work?</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"You give it data and tell it how to draw that data. The data part is called a source, and the drawing part is a layer. So I could have one list of properties and show it as dots, or as a heatmap. In Next.js the map has to be a client component, because it runs in the browser."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
       <ul>
-        <li>In React / Next.js: <code>react-map-gl</code> with <code>Map</code>, <code>Source</code>,
-        <code>Layer</code>, <code>Marker</code>, <code>Popup</code>. It's client-only, so use <code>'use client'</code>.</li>
-        <li><b>Source</b> = the data. <b>Layer</b> = how it looks. One source can have many layers.</li>
-        <li>Layer types: <code>circle</code>, <code>symbol</code> (icons and text), <code>fill</code> (areas),
-        <code>line</code>, <code>heatmap</code>.</li>
-        <li>GeoJSON coordinates are <b>[longitude, latitude]</b>, longitude first.</li>
-        <li>Access token: a public token restricted to your domain.</li>
+        <li>Source: the data</li>
+        <li>Layer: how it looks</li>
+        <li>Client component</li>
+        <li>Longitude comes first</li>
       </ul></div>
-    <div class="ans"><span class="k">Practice example</span>
-<pre><code>'use client';
-import Map, { Source, Layer } from 'react-map-gl/mapbox';
-
-&lt;Map mapboxAccessToken={TOKEN} initialViewState={{ longitude: 79.08, latitude: 21.14, zoom: 10 }}
-     mapStyle="mapbox://styles/mapbox/streets-v12" style={{ height: 500 }}&gt;
-  &lt;Source id="sites" type="geojson" data={sitesGeoJson}&gt;
-    &lt;Layer id="sites-dots" type="circle" paint={{ 'circle-radius': 6, 'circle-color': '#2563eb' }} /&gt;
-  &lt;/Source&gt;
-&lt;/Map&gt;</code></pre></div>
-    <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"In Next.js I'd use react-map-gl in a client component. Data comes in as a GeoJSON source and is drawn with
-      layers: circles for sites, fills for areas, a heatmap for density. Styling is data-driven, so colour or size
-      can come from a value like revenue. Clicks on a layer open a popup or update the filters. The token is a
-      public one restricted to our domain."</p></div>
   </div>
 
   <div class="qa">
-    <p class="q">How do you show 100,000 points on a map without it getting slow?</p>
-    <div class="ans"><span class="k">One-line answer</span>
-      <p><b>Use GPU layers instead of DOM markers, cluster points, load only what's in view, and use vector tiles for
-      very large data.</b></p></div>
-    <div class="ans def"><span class="k">Remember</span>
+    <p class="q">How would you show 100,000 points without the map getting slow?</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"I wouldn't make 100,000 separate markers, the browser would struggle. I'd let the map draw them as one layer. When you're zoomed out, I'd group nearby points and show a count. And I'd only load what's on the screen. If it's still too heavy, I'd use map tiles, which send the data in small pieces."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
       <ul>
-        <li>DOM <code>Marker</code>s are fine for tens of points; for thousands, use a <code>circle</code> layer (drawn on the GPU).</li>
-        <li>Clustering: <code>cluster: true</code> on the GeoJSON source groups nearby points at low zoom.</li>
-        <li>Load by viewport: send the map bounds to the API and query only points inside them.</li>
-        <li>Very large data: vector tiles (Mapbox tilesets, or CARTO straight from Snowflake).</li>
-        <li>Debounce map-move events before fetching.</li>
+        <li>One layer, not markers</li>
+        <li>Group when zoomed out</li>
+        <li>Load the visible area</li>
+        <li>Tiles</li>
       </ul></div>
-    <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"I wouldn't use DOM markers for that. I'd draw points with a GPU circle layer, turn on clustering so low
-      zoom levels show grouped counts, and fetch only the points inside the current view, with the map-move event
-      debounced. For really large datasets I'd serve vector tiles, for example through CARTO from Snowflake, so the
-      browser only gets what it can draw."</p></div>
   </div>
 
   <div class="qa">
-    <p class="q">What are geocoding and spatial queries? What is CARTO?</p>
-    <div class="ans"><span class="k">One-line answer</span>
-      <p><b>Geocoding turns an address into coordinates; a spatial query asks "what is near or inside this area";
-      CARTO is a location analytics platform that runs those queries on your warehouse, such as Snowflake.</b></p></div>
-    <div class="ans def"><span class="k">Remember</span>
+    <p class="q">What are geocoding and CARTO?</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"Geocoding is just turning an address into a point on the map. I'd save the result so we don't pay to look up the same address twice."</p>
+      <p>"CARTO is for working with location data. It can run on top of Snowflake, so you can ask things like, which properties are within two kilometres of here, without moving the data somewhere else."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
       <ul>
-        <li><b>Geocoding:</b> address to lat/lng. <b>Reverse geocoding:</b> lat/lng to address. Mapbox has a Geocoding API.
-        Cache results; don't geocode the same address twice.</li>
-        <li><b>Snowflake</b> has a <code>GEOGRAPHY</code> type and functions like <code>ST_DWITHIN</code> (within a
-        distance), <code>ST_CONTAINS</code> (inside an area), <code>ST_DISTANCE</code>.</li>
-        <li><b>CARTO</b>: map layers (built on deck.gl) that read directly from Snowflake, plus spatial analysis and tilesets.</li>
+        <li>Address to point</li>
+        <li>Save the result</li>
+        <li>CARTO on top of Snowflake</li>
       </ul></div>
-    <div class="ans"><span class="k">Practice example</span>
-<pre><code>-- Sites within 2 km of a point (Snowflake)
-SELECT id, name
-FROM sites
-WHERE ST_DWITHIN(location, ST_MAKEPOINT(79.08, 21.14), 2000);</code></pre></div>
-    <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"Geocoding converts an address into coordinates, and I'd cache results because it's a paid API call.
-      Spatial queries like 'all properties within 2 km' or 'inside this boundary' can run in Snowflake with the
-      GEOGRAPHY type and functions like ST_DWITHIN. CARTO sits on top of the warehouse and gives map layers and
-      spatial analysis without moving the data out, which matters for big datasets."</p></div>
   </div>
 
-<h3>Next.js, dashboards and integrations</h3>
+<h3>Next.js and dashboards</h3>
 
   <div class="qa">
-    <p class="q">How would you build a data-heavy dashboard in Next.js?</p>
-    <div class="ans"><span class="k">One-line answer</span>
-      <p><b>Fetch and aggregate on the server, cache it, send only what the page shows, and keep the interactive parts
-      (filters, grid, charts, map) as client components.</b></p></div>
-    <div class="ans def"><span class="k">Remember</span>
+    <p class="q">How would you build a dashboard with a lot of data?</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"I'd keep the heavy work away from the browser. The database does the totals, and the server sends only what's on the screen. Filters, tables and charts are client components because people click on them."</p>
+      <p>"I'd also put the filters in the URL, so you can send someone a link and they see the same view. And if one chart fails, the rest of the page should still work."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
       <ul>
-        <li>Server components or route handlers for data; client components for interaction.</li>
-        <li>Aggregate in SQL, not in the browser. Paginate; AG Grid's server-side row model for big tables.</li>
-        <li>Filters in the URL (search params) so views can be shared and bookmarked.</li>
-        <li>TanStack Query on the client for caching, loading and error states.</li>
-        <li>Loading skeletons, error boundaries, and empty states.</li>
+        <li>Totals in the database</li>
+        <li>Send less</li>
+        <li>Filters in the URL</li>
+        <li>One failure, not the whole page</li>
       </ul></div>
-    <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"I'd do the heavy work on the server: aggregate in SQL, cache it, and send only what the page shows. The
-      grid, charts and map are client components; filters live in the URL so a view can be shared. For big tables
-      I'd use server-side pagination, which I've done with AG Grid, and TanStack Query for caching and loading
-      states. Every widget gets a loading, empty and error state so one failing source doesn't break the page."</p></div>
   </div>
 
   <div class="qa">
-    <p class="q">How do you keep integrations reliable (auth, API contracts, caching, errors)?</p>
-    <div class="ans"><span class="k">One-line answer</span>
-      <p><b>Validate everything at the boundary, set timeouts and retries, cache what you can, fail gracefully and
-      log enough to debug.</b></p></div>
-    <div class="ans def"><span class="k">Remember</span>
+    <p class="q">How do you make sure integrations don't break the app?</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"I assume they'll fail at some point. So every call has a timeout, and I retry only when it's safe. I check the data that comes back before I use it. And the user sees a proper message, not a blank screen."</p>
+      <p>"With Razorpay on Workzaa, the same webhook could arrive twice, so I saved the event ID and ignored repeats."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
       <ul>
-        <li><b>Auth:</b> tokens on the server, refresh before expiry, least-privilege roles. OAuth 2.0 authorization code flow.</li>
-        <li><b>API contracts:</b> TypeScript types plus runtime validation (Zod) on data coming in from outside.</li>
-        <li><b>Errors:</b> timeouts, retry with backoff only for safe requests, idempotency keys, clear error messages.</li>
-        <li><b>Caching:</b> cache slow or paid calls with an expiry; know when data must be fresh.</li>
-        <li><b>Observe:</b> structured logs and alerts, so you know before the user tells you.</li>
+        <li>Timeout</li>
+        <li>Safe retry</li>
+        <li>Check the data</li>
+        <li>Razorpay example</li>
       </ul></div>
-    <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"I treat every external system as something that will fail sometimes. Tokens are handled on the server and
-      refreshed before expiry. Data from outside is validated at the boundary with types and Zod. Calls have
-      timeouts, retries with backoff where it's safe, and idempotency where it matters, like the Razorpay webhooks I
-      built so a retry never pays twice. Slow or paid calls are cached, and the UI shows a clear fallback instead of
-      a blank page. I've also built an OAuth 2.0 integration and JWT auth with refresh-token rotation."</p></div>
   </div>
 
-<h3>Scenario: they give you a one-line ask</h3>
+<h3>The one-line ask</h3>
 
   <div class="qa">
-    <p class="q">"Build a page that shows our properties on a map with filters. The data is in Snowflake." How would you do it?</p>
-    <div class="ans"><span class="k">One-line answer</span>
-      <p><b>Ask only the blocking questions, define v1, build server API, then map and filters, ship, watch usage,
-      improve.</b></p></div>
-    <div class="ans def"><span class="k">Remember: the 4 steps</span>
+    <p class="q">"Show our properties on a map with filters. The data is in Snowflake." How would you do it?</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"Okay, first I'd ask just a couple of things. Who's going to use it, and roughly how many properties are there? And can everyone see everything?"</p>
+      <p>"Then I'd keep version one small: a map, two or three filters, and you click a property to see the details. The server gets the data from Snowflake, only for the area on the screen, and caches it."</p>
+      <p>"I'd get that out quickly and watch a couple of people use it. Maybe they want a heatmap, maybe they just want to export a list. I'd rather find that out early than guess."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
       <ul>
-        <li><b>1. Blockers only:</b> who uses it, which table, how many rows, any access rules.</li>
-        <li><b>2. v1:</b> map with properties as points, 2 or 3 filters (type, size, price), click a point for details.</li>
-        <li><b>3. Build:</b> route handler queries Snowflake (only needed columns, filters as bind parameters, within
-        map bounds), cached; react-map-gl circle layer with clustering; filters in the URL.</li>
-        <li><b>4. Ship and improve:</b> deploy, add simple usage logging, ask 2 users, then add what they need
-        (heatmap, saved views, embedded ThoughtSpot liveboard for the numbers).</li>
+        <li>2 or 3 questions</li>
+        <li>Small version one</li>
+        <li>Server, Snowflake, cache</li>
+        <li>Watch people use it</li>
       </ul></div>
-    <div class="ans mine"><span class="k">Professional interview answer</span>
-      <p>"First I'd check only what blocks me: who uses the page, which Snowflake table has the data, how big it is
-      and who can see what. Then I'd define v1: properties as points on a map, two or three filters, and a popup with
-      details. On the server, a route handler queries Snowflake for only the columns needed and only inside the map
-      view, with bind parameters and caching. On the client, react-map-gl with a clustered circle layer, filters in
-      the URL so views can be shared. I'd ship that in a few days, log how it's used, talk to a couple of users and
-      then add what they actually need, like a heatmap or an embedded ThoughtSpot liveboard for the numbers."</p></div>
   </div>
 
 <h3>Questions to ask them</h3>
   <ul>
-    <li>Who are the main users of the platform, and what decisions do they make with it?</li>
-    <li>What does a typical ask look like, and how fast do you expect the first version?</li>
-    <li>How big is the data in Snowflake, and what is the main performance or cost problem today?</li>
-    <li>How is the team set up: who do I work with day to day?</li>
-    <li>What would a great first 90 days look like in this role?</li>
+    <li>Who uses the platform every day, and what do they use it for?</li>
+    <li>Can you give me an example of a recent one-line ask?</li>
+    <li>What's the hardest part right now: the data, the maps or the speed?</li>
+    <li>What would you want me to have done in the first three months?</li>
   </ul>
