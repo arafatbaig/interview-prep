@@ -78,10 +78,10 @@
       "title": "Forward Deployed Engineer (Tuesday)",
       "order": 7,
       "file": "interview-fde.html",
-      "words": 1694,
-      "questions": 16,
+      "words": 4304,
+      "questions": 37,
       "figures": 0,
-      "search": "For Tuesday's interview. Every answer is short and written the way you'd say it. Don't learn it word for word: read it once, look at the key words, then say it your own way. Be honest about their tools You haven't used Snowflake, ThoughtSpot, Mapbox or CARTO at work, so say that plainly. Only say you tried one if you really did. Never name the freelance client. You and the role Tell me about yourself. Say it like this \"I'm Arafat, a full stack developer. I mostly work with React, TypeScript and Node, and I've been doing this for a bit more than three and a half years.\" \"I started at SWA IT Sol",
+      "search": "For Tuesday's interview. First look at the plan and tick through the question list, then read the answers below. Don't learn them word for word: read once, look at the key words, then say it your own way. Be honest about their tools You haven't used Snowflake, ThoughtSpot, Looker, Tableau, Mapbox or CARTO at work, so say that plainly. Only say you tried one if you really did. Never name the freelance client. How the interview may go HR call: your background, notice period, salary. Technical round: React, Next.js, TypeScript, maybe live coding. Case round (the big one): a one-line ask. They wat",
       "excerpt": "Short, natural answers for Tuesday: your story, Snowflake, ThoughtSpot, Mapbox, CARTO and dashboards."
     },
     {
