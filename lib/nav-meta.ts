@@ -9,6 +9,7 @@ export const NAV_META: Record<string, { group?: string; blurb: string }> = {
   wms: { group: 'About you', blurb: 'Warehouse system: NestJS, PostgreSQL' },
   clinicpulse: { group: 'About you', blurb: 'WhatsApp AI agent for clinics' },
   mern: { group: 'Learn', blurb: 'MERN questions in 15 steps, with SQL' },
+  'must-know': { group: 'Learn', blurb: 'JavaScript and SQL you must write, with output' },
   scenarios: { group: 'Learn', blurb: 'What would you do if... (backend, DB, design)' },
   'practice-sites': { group: 'Learn', blurb: 'Free sites to practise coding' },
   java: { group: 'Java', blurb: 'Roadmap and Java questions' },

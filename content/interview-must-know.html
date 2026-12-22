@@ -1,0 +1,773 @@
+  <p class="lede">What a developer with 3.5 years of experience is expected to write without help, in
+  JavaScript and SQL. 25 topics, each with a short spoken answer, code you can run, the real output,
+  and where to learn and practise it.</p>
+
+  <div class="warnbox"><span class="lab">How to use this page</span>
+    <p><b>1.</b> Read the topic here. If it doesn't make sense, open the W3Schools link (5 minutes).
+    <b>2.</b> Close the page and type the code yourself. Check that your output matches.
+    <b>3.</b> Practise one more on SQLBolt, LeetCode or BigFrontEnd.dev. <b>4.</b> Tick it.</p>
+    <p>One hour a day: 2 JavaScript topics and 2 SQL topics. Look at the answer only after 15 minutes stuck.</p>
+  </div>
+
+  <h3>Every topic (25): tick as you practise</h3>
+  <p><strong>JavaScript: must know</strong></p>
+  <ul class="checklist">
+    <li><input type="checkbox"><span>map, filter and reduce</span></li>
+    <li><input type="checkbox"><span>find, some, every and forEach</span></li>
+    <li><input type="checkbox"><span>Destructuring and spread (...)</span></li>
+    <li><input type="checkbox"><span>JSON and nested data</span></li>
+    <li><input type="checkbox"><span>let, const, var and hoisting</span></li>
+    <li><input type="checkbox"><span>Closures</span></li>
+    <li><input type="checkbox"><span>this and arrow functions</span></li>
+    <li><input type="checkbox"><span>Promises, async/await and try/catch</span></li>
+    <li><input type="checkbox"><span>Promise.all</span></li>
+    <li><input type="checkbox"><span>Event loop: what prints first?</span></li>
+  </ul>
+  <p><strong>JavaScript: must write</strong></p>
+  <ul class="checklist">
+    <li><input type="checkbox"><span>Write a debounce function</span></li>
+    <li><input type="checkbox"><span>Group an array of objects by a key</span></li>
+    <li><input type="checkbox"><span>Remove duplicates and count characters</span></li>
+    <li><input type="checkbox"><span>Flatten an array and reverse a string</span></li>
+  </ul>
+  <p><strong>SQL</strong></p>
+  <ul class="checklist">
+    <li><input type="checkbox"><span>SELECT, WHERE, ORDER BY, LIMIT</span></li>
+    <li><input type="checkbox"><span>GROUP BY with COUNT and SUM</span></li>
+    <li><input type="checkbox"><span>HAVING (filter groups)</span></li>
+    <li><input type="checkbox"><span>INNER JOIN</span></li>
+    <li><input type="checkbox"><span>LEFT JOIN: customers who never ordered</span></li>
+    <li><input type="checkbox"><span>JOIN + GROUP BY: total spent per customer</span></li>
+    <li><input type="checkbox"><span>Second highest salary</span></li>
+    <li><input type="checkbox"><span>Highest paid in each department (window function)</span></li>
+    <li><input type="checkbox"><span>Find duplicates</span></li>
+    <li><input type="checkbox"><span>Index: what and when</span></li>
+    <li><input type="checkbox"><span>Transaction</span></li>
+  </ul>
+
+  <h3>JavaScript: must know</h3>
+
+  <div class="qa">
+    <p class="q">map, filter and reduce</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"map changes every item and gives a new array. filter keeps only the items that pass a check. reduce turns the whole array into one value, like a total. None of them change the original array."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>map = new array, same length</li>
+        <li>filter = keep some items</li>
+        <li>reduce = one value (total, object)</li>
+        <li>original array not changed</li>
+      </ul></div>
+    <div class="ans"><span class="k">Code, with the output in the comments</span>
+<pre><code>const products = [
+  { name: 'Pen',  price: 10,  inStock: true },
+  { name: 'Bag',  price: 500, inStock: false },
+  { name: 'Book', price: 200, inStock: true },
+];
+
+const names = products.map(p =&gt; p.name);
+console.log(names);        // [ 'Pen', 'Bag', 'Book' ]
+
+const inStock = products.filter(p =&gt; p.inStock).map(p =&gt; p.name);
+console.log(inStock);      // [ 'Pen', 'Book' ]
+
+const total = products.reduce((sum, p) =&gt; sum + p.price, 0);
+console.log(total);        // 710</code></pre></div>
+    <div class="ans"><span class="k">Learn, then practise</span>
+      <p><a href="https://www.w3schools.com/js/js_array_iteration.asp" target="_blank" rel="noopener">W3Schools: array iteration</a></p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">find, some, every and forEach</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"find gives me the first item that matches, or undefined. some tells me if at least one item matches, every tells me if all of them match. forEach just runs a function on each item and returns nothing, so I use it for things like logging."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>find = first match or undefined</li>
+        <li>some = at least one, true/false</li>
+        <li>every = all, true/false</li>
+        <li>forEach returns undefined, can't break</li>
+      </ul></div>
+    <div class="ans"><span class="k">Code, with the output in the comments</span>
+<pre><code>const users = [
+  { id: 1, name: 'Asha', active: true },
+  { id: 2, name: 'Ravi', active: false },
+];
+
+console.log(users.find(u =&gt; u.id === 2).name);  // Ravi
+console.log(users.find(u =&gt; u.id === 9));       // undefined
+console.log(users.some(u =&gt; !u.active));        // true
+console.log(users.every(u =&gt; u.active));        // false
+
+users.forEach(u =&gt; console.log(u.name));        // Asha
+                                                // Ravi</code></pre></div>
+    <div class="ans"><span class="k">Learn, then practise</span>
+      <p><a href="https://www.w3schools.com/js/js_array_iteration.asp" target="_blank" rel="noopener">W3Schools: array iteration</a></p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">Destructuring and spread (...)</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"Destructuring takes values out of an object or array into variables in one line. Spread copies items into a new object or array. I use spread in React all the time to update state without changing the old object."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>{ name } = take from object</li>
+        <li>[a, b] = take from array</li>
+        <li>...rest = the remaining items</li>
+        <li>{ ...user, city } = copy and change one field</li>
+      </ul></div>
+    <div class="ans"><span class="k">Code, with the output in the comments</span>
+<pre><code>const user = { name: 'Asha', age: 28, city: 'Pune' };
+
+const { name, ...rest } = user;
+console.log(name);          // Asha
+console.log(rest);          // { age: 28, city: 'Pune' }
+
+const [first, second] = [10, 20, 30];
+console.log(first, second); // 10 20
+
+const updated = { ...user, city: 'Nagpur' };
+console.log(updated.city);  // Nagpur
+console.log(user.city);     // Pune  (old object not changed)
+
+console.log([...[1, 2], ...[3, 4]]);  // [ 1, 2, 3, 4 ]</code></pre></div>
+    <div class="ans"><span class="k">Learn, then practise</span>
+      <p><a href="https://www.w3schools.com/js/js_destructuring.asp" target="_blank" rel="noopener">W3Schools: destructuring</a></p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">JSON and nested data</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"An API sends JSON as text. JSON.parse turns it into an object, JSON.stringify turns an object into text. For nested data I go step by step with dots and brackets, and I use optional chaining so a missing field gives undefined instead of crashing."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>parse = text to object</li>
+        <li>stringify = object to text</li>
+        <li>a.b.c and items[0]</li>
+        <li>?. = no crash if missing</li>
+      </ul></div>
+    <div class="ans"><span class="k">Code, with the output in the comments</span>
+<pre><code>const text = '{"id":1,"customer":{"name":"John","address":{"city":"London"}},' +
+             '"items":[{"name":"Keyboard","price":400},{"name":"Mouse","price":300}]}';
+
+const order = JSON.parse(text);
+console.log(order.customer.address.city);    // London
+console.log(order.items[1].name);            // Mouse
+console.log(order.customer.phone?.number);   // undefined  (no crash)
+
+const total = order.items.reduce((sum, i) =&gt; sum + i.price, 0);
+console.log(total);                          // 700
+
+console.log(JSON.stringify({ ok: true, total }));  // {"ok":true,"total":700}</code></pre></div>
+    <div class="ans"><span class="k">Learn, then practise</span>
+      <p><a href="https://www.w3schools.com/js/js_json_parse.asp" target="_blank" rel="noopener">W3Schools: JSON.parse</a></p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">let, const, var and hoisting</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"var is function scoped and you can use it before its line, it just gives undefined. let and const are block scoped, and using them before their line throws an error. const means you can't reassign it. I use const by default and let when the value changes. I don't use var."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>var = function scope, undefined early</li>
+        <li>let/const = block scope, error early</li>
+        <li>const = no reassign</li>
+        <li>functions can be called before their line</li>
+      </ul></div>
+    <div class="ans"><span class="k">Code, with the output in the comments</span>
+<pre><code>console.log(a);   // undefined
+var a = 5;
+
+sayHi();          // Hi
+function sayHi() { console.log('Hi'); }
+
+if (true) {
+  var x = 1;
+  let y = 2;
+}
+console.log(x);   // 1
+console.log(typeof y);  // undefined  (y only lives inside the block)
+
+console.log(b);   // ReferenceError: Cannot access 'b' before initialization
+let b = 10;</code></pre></div>
+    <div class="ans"><span class="k">Learn, then practise</span>
+      <p><a href="https://www.w3schools.com/js/js_hoisting.asp" target="_blank" rel="noopener">W3Schools: hoisting</a> &middot; <a href="https://www.w3schools.com/js/js_let.asp" target="_blank" rel="noopener">W3Schools: let</a></p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">Closures</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"A closure is when an inner function remembers the variables of the outer function, even after the outer function has finished. I use it to keep data private, like a counter, and debounce uses it to remember the timer."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>inner function remembers outer variables</li>
+        <li>works after outer function finished</li>
+        <li>private data</li>
+        <li>used in debounce</li>
+      </ul></div>
+    <div class="ans"><span class="k">Code, with the output in the comments</span>
+<pre><code>function makeCounter() {
+  let count = 0;
+  return () =&gt; ++count;
+}
+
+const a = makeCounter();
+console.log(a());  // 1
+console.log(a());  // 2
+
+const b = makeCounter();
+console.log(b());  // 1  (b has its own count)</code></pre></div>
+    <div class="ans"><span class="k">Learn, then practise</span>
+      <p><a href="https://www.w3schools.com/js/js_function_closures.asp" target="_blank" rel="noopener">W3Schools: closures</a></p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">this and arrow functions</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"In a normal function, this is the object that called it. An arrow function has no own this, it takes this from the code around it. That's why I use an arrow inside setTimeout in a method, so this still points to the object."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>normal function: this = who called it</li>
+        <li>arrow: takes this from outside</li>
+        <li>arrow inside a method = safe</li>
+        <li>don't use arrow as the method itself</li>
+      </ul></div>
+    <div class="ans"><span class="k">Code, with the output in the comments</span>
+<pre><code>const user = {
+  name: 'Asha',
+  greet() {
+    console.log('Hi', this.name);
+  },
+  greetLater() {
+    setTimeout(() =&gt; console.log('Later', this.name), 0);
+  },
+};
+
+user.greet();       // Hi Asha
+user.greetLater();  // Later Asha  (arrow takes this from greetLater)</code></pre></div>
+    <div class="ans"><span class="k">Learn, then practise</span>
+      <p><a href="https://www.w3schools.com/js/js_this.asp" target="_blank" rel="noopener">W3Schools: this</a></p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">Promises, async/await and try/catch</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"A promise is a value that comes later, like an API reply. async/await lets me write that code top to bottom so it reads easily. I wrap the await in try/catch so if the call fails I can show an error instead of crashing."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>promise = value that comes later</li>
+        <li>await waits for it</li>
+        <li>try/catch for errors</li>
+        <li>async function always returns a promise</li>
+      </ul></div>
+    <div class="ans"><span class="k">Code, with the output in the comments</span>
+<pre><code>function getUser(id) {
+  return new Promise((resolve, reject) =&gt; {
+    setTimeout(() =&gt; {
+      if (id === 1) resolve({ id: 1, name: 'Asha' });
+      else reject(new Error('User not found'));
+    }, 100);
+  });
+}
+
+async function show(id) {
+  try {
+    const user = await getUser(id);
+    console.log(user.name);
+  } catch (err) {
+    console.log('Error:', err.message);
+  }
+}
+
+show(1);  // Asha
+show(2);  // Error: User not found</code></pre></div>
+    <div class="ans"><span class="k">Learn, then practise</span>
+      <p><a href="https://www.w3schools.com/js/js_promise.asp" target="_blank" rel="noopener">W3Schools: promises</a> &middot; <a href="https://www.w3schools.com/js/js_async.asp" target="_blank" rel="noopener">W3Schools: async/await</a></p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">Promise.all</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"Promise.all runs many promises at the same time and waits for all of them. It's faster than awaiting one by one. If any one fails, the whole thing fails, so if I want every result even with failures I use Promise.allSettled."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>runs in parallel</li>
+        <li>waits for all</li>
+        <li>one fails = all fails</li>
+        <li>allSettled = get every result</li>
+      </ul></div>
+    <div class="ans"><span class="k">Code, with the output in the comments</span>
+<pre><code>const wait = (value, ms) =&gt; new Promise(res =&gt; setTimeout(() =&gt; res(value), ms));
+
+async function load() {
+  const [user, orders] = await Promise.all([
+    wait('user loaded', 200),
+    wait('orders loaded', 100),
+  ]);
+  console.log(user);    // user loaded
+  console.log(orders);  // orders loaded
+}
+
+load();  // takes about 200ms, not 300ms</code></pre></div>
+    <div class="ans"><span class="k">Learn, then practise</span>
+      <p><a href="https://www.w3schools.com/js/js_promise.asp" target="_blank" rel="noopener">W3Schools: promises</a></p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">Event loop: what prints first?</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"JavaScript runs the normal code first. Then it runs the promise callbacks, the microtasks. Then the timers like setTimeout, the macrotasks. So even setTimeout with 0 runs after a resolved promise."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>normal code first</li>
+        <li>then promises (microtasks)</li>
+        <li>then setTimeout (macrotasks)</li>
+        <li>setTimeout 0 is not instant</li>
+      </ul></div>
+    <div class="ans"><span class="k">Code, with the output in the comments</span>
+<pre><code>console.log('1');
+setTimeout(() =&gt; console.log('2'), 0);
+Promise.resolve().then(() =&gt; console.log('3'));
+console.log('4');
+
+// Output:
+// 1
+// 4
+// 3
+// 2</code></pre></div>
+    <div class="ans"><span class="k">Learn, then practise</span>
+      <p><a href="https://www.w3schools.com/js/js_timing.asp" target="_blank" rel="noopener">W3Schools: timing</a></p></div>
+  </div>
+
+  <h3>JavaScript: must write (live coding)</h3>
+  <p>These four come up again and again in live coding rounds. Write each one from memory at least three times.</p>
+
+  <div class="qa">
+    <p class="q">Write a debounce function</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"Debounce waits until the user stops typing for some time, then runs the function once. I use it on search boxes so I don't call the API on every key press. It uses a closure to remember the timer, and clears the old timer on every call."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>wait until user stops</li>
+        <li>clearTimeout old timer</li>
+        <li>closure remembers timer</li>
+        <li>search box, resize</li>
+      </ul></div>
+    <div class="ans"><span class="k">Code, with the output in the comments</span>
+<pre><code>function debounce(fn, delay) {
+  let timer;
+  return (...args) =&gt; {
+    clearTimeout(timer);
+    timer = setTimeout(() =&gt; fn(...args), delay);
+  };
+}
+
+const search = debounce(text =&gt; console.log('Searching:', text), 300);
+search('r');
+search('re');
+search('rea');
+
+// Output (once, after 300ms):
+// Searching: rea</code></pre></div>
+    <div class="ans"><span class="k">Learn, then practise</span>
+      <p><a href="https://bigfrontend.dev/problem/implement-basic-debounce" target="_blank" rel="noopener">BigFrontEnd.dev: debounce</a></p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">Group an array of objects by a key</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"I use reduce with an empty object as the start. For each item, if the key isn't there yet I create it, then I add the item. The same idea gives totals per group."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>reduce with {} start</li>
+        <li>create key if missing</li>
+        <li>push or add</li>
+        <li>same as GROUP BY in SQL</li>
+      </ul></div>
+    <div class="ans"><span class="k">Code, with the output in the comments</span>
+<pre><code>const orders = [
+  { city: 'Pune',  amount: 100 },
+  { city: 'Delhi', amount: 50 },
+  { city: 'Pune',  amount: 200 },
+];
+
+const byCity = orders.reduce((acc, o) =&gt; {
+  if (!acc[o.city]) acc[o.city] = [];
+  acc[o.city].push(o.amount);
+  return acc;
+}, {});
+console.log(byCity);   // { Pune: [ 100, 200 ], Delhi: [ 50 ] }
+
+const totals = orders.reduce((acc, o) =&gt; {
+  acc[o.city] = (acc[o.city] || 0) + o.amount;
+  return acc;
+}, {});
+console.log(totals);   // { Pune: 300, Delhi: 50 }</code></pre></div>
+    <div class="ans"><span class="k">Learn, then practise</span>
+      <p><a href="https://www.w3schools.com/js/js_array_iteration.asp" target="_blank" rel="noopener">W3Schools: array iteration</a></p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">Remove duplicates and count characters</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"For duplicates I put the array in a Set, because a Set keeps only unique values, then spread it back into an array. To count characters I loop over the string and keep counts in an object."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>[...new Set(arr)]</li>
+        <li>Set = unique values</li>
+        <li>count[ch] = (count[ch] || 0) + 1</li>
+        <li>for...of over a string</li>
+      </ul></div>
+    <div class="ans"><span class="k">Code, with the output in the comments</span>
+<pre><code>const nums = [1, 2, 2, 3, 1];
+console.log([...new Set(nums)]);   // [ 1, 2, 3 ]
+
+const count = {};
+for (const ch of 'hello') {
+  count[ch] = (count[ch] || 0) + 1;
+}
+console.log(count);   // { h: 1, e: 1, l: 2, o: 1 }</code></pre></div>
+    <div class="ans"><span class="k">Learn, then practise</span>
+      <p><a href="https://www.w3schools.com/js/js_sets.asp" target="_blank" rel="noopener">W3Schools: Set</a></p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">Flatten an array and reverse a string</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"To flatten, the short way is flat with Infinity. If they ask me to write it myself, I loop, and if an item is an array I call the same function again, that's recursion. To reverse a string I split it into letters, reverse, and join back."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>arr.flat(Infinity)</li>
+        <li>recursion if item is an array</li>
+        <li>split, reverse, join</li>
+        <li>palindrome = same reversed</li>
+      </ul></div>
+    <div class="ans"><span class="k">Code, with the output in the comments</span>
+<pre><code>console.log([1, [2, [3, [4]]]].flat(Infinity));   // [ 1, 2, 3, 4 ]
+
+function flatten(arr) {
+  const result = [];
+  for (const item of arr) {
+    if (Array.isArray(item)) result.push(...flatten(item));
+    else result.push(item);
+  }
+  return result;
+}
+console.log(flatten([1, [2, [3, [4]]]]));        // [ 1, 2, 3, 4 ]
+
+const reversed = 'hello'.split('').reverse().join('');
+console.log(reversed);                            // olleh
+
+const isPalindrome = s =&gt; s === s.split('').reverse().join('');
+console.log(isPalindrome('madam'));               // true</code></pre></div>
+    <div class="ans"><span class="k">Learn, then practise</span>
+      <p><a href="https://www.w3schools.com/jsref/jsref_array_flat.asp" target="_blank" rel="noopener">W3Schools: flat()</a></p></div>
+  </div>
+
+  <h3>SQL: the tables used below</h3>
+  <p>Every query on this page runs on these three tables. Paste this into
+  <a href="https://www.programiz.com/sql/online-compiler/" target="_blank" rel="noopener">an online SQL editor</a>
+  and try each query yourself.</p>
+<pre><code>CREATE TABLE employees (id INT, name TEXT, dept TEXT, salary INT);
+INSERT INTO employees VALUES
+  (1, 'Asha',  'IT',    60000),
+  (2, 'Ravi',  'IT',    50000),
+  (3, 'Neha',  'HR',    40000),
+  (4, 'Arjun', 'HR',    45000),
+  (5, 'Meera', 'Sales', 30000),
+  (6, 'Kiran', 'IT',    60000);
+
+CREATE TABLE customers (id INT, name TEXT, country TEXT);
+INSERT INTO customers VALUES
+  (1, 'John', 'UK'), (2, 'Priya', 'India'), (3, 'Sam', 'USA'), (4, 'Betty', 'UK');
+
+CREATE TABLE orders (id INT, customer_id INT, amount INT);
+INSERT INTO orders VALUES
+  (1, 1, 400), (2, 1, 300), (3, 2, 1200), (4, 3, 250);</code></pre>
+
+  <h3>SQL: must know</h3>
+
+  <div class="qa">
+    <p class="q">SELECT, WHERE, ORDER BY, LIMIT</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"SELECT picks the columns, WHERE filters the rows, ORDER BY sorts them, and LIMIT keeps only the first few. DESC means highest first."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>WHERE filters rows</li>
+        <li>ORDER BY ... DESC = highest first</li>
+        <li>LIMIT n = first n rows</li>
+        <li>order runs: FROM, WHERE, SELECT, ORDER BY, LIMIT</li>
+      </ul></div>
+    <div class="ans"><span class="k">Query</span>
+<pre><code>SELECT name, salary
+FROM employees
+WHERE salary &gt; 40000
+ORDER BY salary DESC, name
+LIMIT 3;</code></pre></div>
+    <div class="ans"><span class="k">Output</span>
+      <div class="tablewrap"><table>
+      <thead><tr><th>name</th><th>salary</th></tr></thead>
+      <tbody><tr><td>Asha</td><td>60000</td></tr><tr><td>Kiran</td><td>60000</td></tr><tr><td>Ravi</td><td>50000</td></tr></tbody>
+    </table></div></div>
+    <div class="ans"><span class="k">Learn, then practise</span>
+      <p><a href="https://www.w3schools.com/sql/sql_where.asp" target="_blank" rel="noopener">W3Schools: WHERE</a> &middot; <a href="https://sqlbolt.com/lesson/filtering_sorting_query_results" target="_blank" rel="noopener">SQLBolt: filtering and sorting</a></p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">GROUP BY with COUNT and SUM</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"GROUP BY puts rows with the same value together, and then COUNT, SUM or AVG work on each group. Here I get how many people each department has and its total salary."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>GROUP BY = one row per group</li>
+        <li>COUNT(*), SUM, AVG, MAX, MIN</li>
+        <li>every selected column is grouped or inside a function</li>
+      </ul></div>
+    <div class="ans"><span class="k">Query</span>
+<pre><code>SELECT dept, COUNT(*) AS people, SUM(salary) AS total_salary
+FROM employees
+GROUP BY dept
+ORDER BY total_salary DESC;</code></pre></div>
+    <div class="ans"><span class="k">Output</span>
+      <div class="tablewrap"><table>
+      <thead><tr><th>dept</th><th>people</th><th>total_salary</th></tr></thead>
+      <tbody><tr><td>IT</td><td>3</td><td>170000</td></tr><tr><td>HR</td><td>2</td><td>85000</td></tr><tr><td>Sales</td><td>1</td><td>30000</td></tr></tbody>
+    </table></div></div>
+    <div class="ans"><span class="k">Learn, then practise</span>
+      <p><a href="https://www.w3schools.com/sql/sql_groupby.asp" target="_blank" rel="noopener">W3Schools: GROUP BY</a> &middot; <a href="https://sqlbolt.com/lesson/select_queries_with_aggregates" target="_blank" rel="noopener">SQLBolt: aggregates</a></p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">HAVING (filter groups)</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"WHERE filters rows before grouping. HAVING filters the groups after grouping. So "departments with more than one person" needs HAVING, because the count only exists after the GROUP BY."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>WHERE = before grouping</li>
+        <li>HAVING = after grouping</li>
+        <li>HAVING COUNT(*) &gt; 1</li>
+      </ul></div>
+    <div class="ans"><span class="k">Query</span>
+<pre><code>SELECT dept, COUNT(*) AS people
+FROM employees
+GROUP BY dept
+HAVING COUNT(*) &gt; 1;</code></pre></div>
+    <div class="ans"><span class="k">Output</span>
+      <div class="tablewrap"><table>
+      <thead><tr><th>dept</th><th>people</th></tr></thead>
+      <tbody><tr><td>HR</td><td>2</td></tr><tr><td>IT</td><td>3</td></tr></tbody>
+    </table></div></div>
+    <div class="ans"><span class="k">Learn, then practise</span>
+      <p><a href="https://www.w3schools.com/sql/sql_having.asp" target="_blank" rel="noopener">W3Schools: HAVING</a></p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">INNER JOIN</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"A JOIN puts two tables side by side using a matching column, here customers.id and orders.customer_id. INNER JOIN keeps only the rows that match in both tables, so a customer with no orders is not shown."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>JOIN ... ON matching columns</li>
+        <li>INNER = only matches</li>
+        <li>use short names c and o</li>
+      </ul></div>
+    <div class="ans"><span class="k">Query</span>
+<pre><code>SELECT c.name, o.amount
+FROM customers c
+INNER JOIN orders o ON o.customer_id = c.id
+ORDER BY o.id;</code></pre></div>
+    <div class="ans"><span class="k">Output</span>
+      <div class="tablewrap"><table>
+      <thead><tr><th>name</th><th>amount</th></tr></thead>
+      <tbody><tr><td>John</td><td>400</td></tr><tr><td>John</td><td>300</td></tr><tr><td>Priya</td><td>1200</td></tr><tr><td>Sam</td><td>250</td></tr></tbody>
+    </table></div></div>
+    <div class="ans"><span class="k">Learn, then practise</span>
+      <p><a href="https://www.w3schools.com/sql/sql_join_inner.asp" target="_blank" rel="noopener">W3Schools: INNER JOIN</a> &middot; <a href="https://sqlbolt.com/lesson/select_queries_with_joins" target="_blank" rel="noopener">SQLBolt: joins</a> &middot; <a href="https://leetcode.com/problems/combine-two-tables/" target="_blank" rel="noopener">LeetCode: Combine Two Tables</a></p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">LEFT JOIN: customers who never ordered</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"LEFT JOIN keeps every row from the left table, even with no match. Where there's no match, the order columns are NULL. So to find customers who never ordered, I LEFT JOIN and keep the rows where the order id IS NULL."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>LEFT = keep all from left table</li>
+        <li>no match = NULL</li>
+        <li>WHERE o.id IS NULL</li>
+        <li>use IS NULL, not = NULL</li>
+      </ul></div>
+    <div class="ans"><span class="k">Query</span>
+<pre><code>SELECT c.name
+FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.id
+WHERE o.id IS NULL;</code></pre></div>
+    <div class="ans"><span class="k">Output</span>
+      <div class="tablewrap"><table>
+      <thead><tr><th>name</th></tr></thead>
+      <tbody><tr><td>Betty</td></tr></tbody>
+    </table></div></div>
+    <div class="ans"><span class="k">Learn, then practise</span>
+      <p><a href="https://www.w3schools.com/sql/sql_join_left.asp" target="_blank" rel="noopener">W3Schools: LEFT JOIN</a> &middot; <a href="https://sqlbolt.com/lesson/select_queries_with_outer_joins" target="_blank" rel="noopener">SQLBolt: outer joins</a> &middot; <a href="https://leetcode.com/problems/customers-who-never-order/" target="_blank" rel="noopener">LeetCode: Customers Who Never Order</a></p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">JOIN + GROUP BY: total spent per customer</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"I join customers with orders, group by the customer, and SUM the amount. This is the most common real query: totals per customer, per product, per city."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>JOIN first, then GROUP BY</li>
+        <li>SUM(o.amount)</li>
+        <li>ORDER BY total DESC</li>
+      </ul></div>
+    <div class="ans"><span class="k">Query</span>
+<pre><code>SELECT c.name, SUM(o.amount) AS total_spent
+FROM customers c
+JOIN orders o ON o.customer_id = c.id
+GROUP BY c.id, c.name
+ORDER BY total_spent DESC;</code></pre></div>
+    <div class="ans"><span class="k">Output</span>
+      <div class="tablewrap"><table>
+      <thead><tr><th>name</th><th>total_spent</th></tr></thead>
+      <tbody><tr><td>Priya</td><td>1200</td></tr><tr><td>John</td><td>700</td></tr><tr><td>Sam</td><td>250</td></tr></tbody>
+    </table></div></div>
+    <div class="ans"><span class="k">Learn, then practise</span>
+      <p><a href="https://www.w3schools.com/sql/sql_groupby.asp" target="_blank" rel="noopener">W3Schools: GROUP BY</a></p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">Second highest salary</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"I find the highest salary with a subquery, then take the MAX of everything below it. That also handles ties, because two people with the top salary don't count twice."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>subquery for MAX</li>
+        <li>MAX where salary &lt; MAX</li>
+        <li>handles ties</li>
+        <li>or DENSE_RANK = 2</li>
+      </ul></div>
+    <div class="ans"><span class="k">Query</span>
+<pre><code>SELECT MAX(salary) AS second_highest
+FROM employees
+WHERE salary &lt; (SELECT MAX(salary) FROM employees);</code></pre></div>
+    <div class="ans"><span class="k">Output</span>
+      <div class="tablewrap"><table>
+      <thead><tr><th>second_highest</th></tr></thead>
+      <tbody><tr><td>50000</td></tr></tbody>
+    </table></div></div>
+    <div class="ans"><span class="k">Learn, then practise</span>
+      <p><a href="https://leetcode.com/problems/second-highest-salary/" target="_blank" rel="noopener">LeetCode: Second Highest Salary</a></p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">Highest paid in each department (window function)</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"I use DENSE_RANK with PARTITION BY dept, which ranks people inside each department by salary. Then I keep rank 1. DENSE_RANK gives both people rank 1 if they tie. For top 3 per department, I keep rank 3 or less."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>PARTITION BY = rank inside each group</li>
+        <li>DENSE_RANK keeps ties</li>
+        <li>ROW_NUMBER = no ties</li>
+        <li>top N per group: rnk &lt;= N</li>
+      </ul></div>
+    <div class="ans"><span class="k">Query</span>
+<pre><code>SELECT dept, name, salary
+FROM (
+  SELECT dept, name, salary,
+         DENSE_RANK() OVER (PARTITION BY dept ORDER BY salary DESC) AS rnk
+  FROM employees
+) ranked
+WHERE rnk = 1
+ORDER BY dept, name;</code></pre></div>
+    <div class="ans"><span class="k">Output</span>
+      <div class="tablewrap"><table>
+      <thead><tr><th>dept</th><th>name</th><th>salary</th></tr></thead>
+      <tbody><tr><td>HR</td><td>Arjun</td><td>45000</td></tr><tr><td>IT</td><td>Asha</td><td>60000</td></tr><tr><td>IT</td><td>Kiran</td><td>60000</td></tr><tr><td>Sales</td><td>Meera</td><td>30000</td></tr></tbody>
+    </table></div></div>
+    <div class="ans"><span class="k">Learn, then practise</span>
+      <p><a href="https://leetcode.com/problems/department-highest-salary/" target="_blank" rel="noopener">LeetCode: Department Highest Salary</a></p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">Find duplicates</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"I group by the column I want to check and keep the groups where the count is more than one. Same query works for duplicate emails or phone numbers."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>GROUP BY the column</li>
+        <li>HAVING COUNT(*) &gt; 1</li>
+        <li>duplicate emails is the classic one</li>
+      </ul></div>
+    <div class="ans"><span class="k">Query</span>
+<pre><code>SELECT salary, COUNT(*) AS how_many
+FROM employees
+GROUP BY salary
+HAVING COUNT(*) &gt; 1;</code></pre></div>
+    <div class="ans"><span class="k">Output</span>
+      <div class="tablewrap"><table>
+      <thead><tr><th>salary</th><th>how_many</th></tr></thead>
+      <tbody><tr><td>60000</td><td>2</td></tr></tbody>
+    </table></div></div>
+    <div class="ans"><span class="k">Learn, then practise</span>
+      <p><a href="https://leetcode.com/problems/duplicate-emails/" target="_blank" rel="noopener">LeetCode: Duplicate Emails</a></p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">Index: what and when</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"An index is like the index at the back of a book: the database finds rows without reading the whole table. I add one on columns I search, join or sort by often, like customer_id. Too many indexes slow down inserts and updates, so I only add the ones queries need."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>faster reads</li>
+        <li>on WHERE, JOIN, ORDER BY columns</li>
+        <li>slower writes</li>
+        <li>check with EXPLAIN</li>
+      </ul></div>
+    <div class="ans"><span class="k">Query</span>
+<pre><code>CREATE INDEX idx_orders_customer ON orders(customer_id);
+
+-- Now this is fast even with millions of orders:
+SELECT * FROM orders WHERE customer_id = 1;</code></pre></div>
+    <div class="ans"><span class="k">Output</span>
+      <p>(no rows to show: it just makes lookups on customer_id faster)</p></div>
+    <div class="ans"><span class="k">Learn, then practise</span>
+      <p><a href="https://www.w3schools.com/sql/sql_create_index.asp" target="_blank" rel="noopener">W3Schools: CREATE INDEX</a></p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">Transaction</p>
+    <div class="ans mine"><span class="k">Say it like this</span>
+      <p>"A transaction groups many statements so they all succeed or all fail together. Moving money is the classic case: take from one wallet, add to the other. If the second step fails, I ROLLBACK, so no money disappears. In the warehouse system I did the same for stock: I locked the row with SELECT FOR UPDATE so two people couldn't take the same stock at the same time."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>all or nothing</li>
+        <li>BEGIN, COMMIT, ROLLBACK</li>
+        <li>SELECT ... FOR UPDATE locks the row</li>
+        <li>ACID</li>
+      </ul></div>
+    <div class="ans"><span class="k">Query</span>
+<pre><code>BEGIN;
+
+SELECT balance FROM wallets WHERE user_id = 1 FOR UPDATE;  -- lock the row
+
+UPDATE wallets SET balance = balance - 500 WHERE user_id = 1;
+UPDATE wallets SET balance = balance + 500 WHERE user_id = 2;
+
+COMMIT;   -- both saved
+-- if anything fails: ROLLBACK;  -- nothing saved</code></pre></div>
+    <div class="ans"><span class="k">Output</span>
+      <p>(both updates are saved together, or none of them)</p></div>
+  </div>
+
+  <h3>4-week plan</h3>
+  <ul>
+    <li><b>Week 1:</b> map, filter, reduce; find, some, every; destructuring. SQL: SELECT, WHERE, ORDER BY, GROUP BY.</li>
+    <li><b>Week 2:</b> JSON, let/const/var, closures, this. SQL: HAVING, INNER JOIN, LEFT JOIN.</li>
+    <li><b>Week 3:</b> promises, async/await, Promise.all, event loop. SQL: total per customer, second highest, duplicates.</li>
+    <li><b>Week 4:</b> debounce, group by, remove duplicates, flatten. SQL: top per department, index, transaction.</li>
+  </ul>
+
+  <h3>Not expected at 3.5 years</h3>
+  <p>For a MERN or full stack role you don't need hard DSA like graphs or dynamic programming. Easy and some
+  medium array and string problems are enough. If you know everything on this page well, you're ready for the
+  JavaScript and SQL part of most interviews.</p>
