@@ -4,13 +4,13 @@
  */
 export const NAV_META: Record<string, { group?: string; blurb: string }> = {
   // Interview book
-  mern: { group: 'Learn', blurb: 'MERN questions in 15 steps, with SQL' },
-  scenarios: { group: 'Learn', blurb: 'What would you do if... (backend, DB, design)' },
-  'practice-sites': { group: 'Learn', blurb: 'Free sites to practise coding' },
   intro: { group: 'About you', blurb: '"Tell me about yourself"' },
   project: { group: 'About you', blurb: 'Escrow payments, wallet fix, React' },
   wms: { group: 'About you', blurb: 'Warehouse system: NestJS, PostgreSQL' },
   clinicpulse: { group: 'About you', blurb: 'WhatsApp AI agent for clinics' },
+  mern: { group: 'Learn', blurb: 'MERN questions in 15 steps, with SQL' },
+  scenarios: { group: 'Learn', blurb: 'What would you do if... (backend, DB, design)' },
+  'practice-sites': { group: 'Learn', blurb: 'Free sites to practise coding' },
   java: { group: 'Java', blurb: 'Roadmap and Java questions' },
   javabank: { group: 'Java', blurb: 'Backend questions bank' },
   // DSA book
