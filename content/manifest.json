@@ -6,7 +6,7 @@
       "title": "Start here: the one page",
       "order": 1,
       "file": "interview-onepage.html",
-      "words": 190688,
+      "words": 190679,
       "questions": 639,
       "figures": 0,
       "excerpt": "This is the only page you need. Everything is here, in the same order as your resume: introduction and HR, your WMS work, Workzaa, ClinicPulse, every skill on your resume, system design, all the MERN questions, behaviour",
@@ -78,10 +78,10 @@
       "title": "Forward Deployed Engineer (Tuesday)",
       "order": 7,
       "file": "interview-fde.html",
-      "words": 4383,
-      "questions": 37,
+      "words": 5980,
+      "questions": 51,
       "figures": 0,
-      "search": "For Tuesday's interview. First look at the plan and tick through the question list, then read the answers below. Don't learn them word for word: read once, look at the key words, then say it your own way. Be honest about their tools You haven't used Snowflake, ThoughtSpot, Looker, Tableau, Mapbox or CARTO at work, so say that plainly. Only say you tried one if you really did. Never name the freelance client. How the interview may go HR call: your background, notice period, salary. Technical round: React, Next.js, TypeScript, maybe live coding. Case round (the big one): a one-line ask. They wat",
+      "search": "For the Forward Deployed Engineer interview. First look at the plan and tick through the question list, then read the answers below. Don't learn them word for word: read once, look at the key words, then say it your own way. Be honest about their tools You haven't used Snowflake, ThoughtSpot, Looker, Tableau, Mapbox or CARTO at work, so say that plainly. Only say you tried one if you really did. Never name the freelance client. What the JD asks, and where it's covered Vague asks, deciding what done means, few questions to the business: Vague asks and owning decisions. Prototype, ship, watch us",
       "excerpt": "Short, natural answers for Tuesday: your story, Snowflake, ThoughtSpot, Mapbox, CARTO and dashboards."
     },
     {
