@@ -10,7 +10,6 @@ export const NAV_META: Record<string, { group?: string; blurb: string }> = {
   scenarios: { group: 'Learn', blurb: 'What would you do if... (backend, DB, design)' },
   mostasked: { group: 'Learn', blurb: 'Top questions, short answers' },
   'practice-sites': { group: 'Learn', blurb: 'Free sites to practise coding' },
-  fde: { group: 'Upcoming interviews', blurb: 'Snowflake, maps, vague-brief stories' },
   intro: { group: 'About you', blurb: '"Tell me about yourself"' },
   project: { group: 'About you', blurb: 'Escrow payments, wallet fix, React' },
   wms: { group: 'About you', blurb: 'Warehouse system: NestJS, PostgreSQL' },
