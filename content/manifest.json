@@ -90,7 +90,7 @@
       "title": "Practice websites",
       "order": 8,
       "file": "interview-practice-sites.html",
-      "words": 237,
+      "words": 342,
       "questions": 0,
       "figures": 0,
       "search": "Free websites where you practise by typing code, not just reading. Start with the three marked Start here . About one hour a day is enough: too many sites at once is what makes it feel overwhelming. Daily plan (about 1 hour) SQL: 2 questions on SQLBolt, then LeetCode SQL 50. JavaScript: 1 question on BigFrontEnd.dev. React: 1 challenge on react.dev. Theory: one step of MERN Stack Prep. SQL SQLBolt (Start here): short lessons, you type a query and it checks you. LeetCode SQL 50 : the most asked interview SQL questions, like second highest salary. HackerRank SQL : easy to medium practice with in",
