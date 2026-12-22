@@ -1,30 +1,6 @@
 {
   "interview": [
     {
-      "slug": "start",
-      "num": "Section 01",
-      "title": "Start here: the one page",
-      "order": 1,
-      "file": "interview-onepage.html",
-      "words": 195885,
-      "questions": 639,
-      "figures": 0,
-      "excerpt": "This is the only page you need. Everything is here, in the same order as your resume: introduction and HR, your WMS work, Workzaa, ClinicPulse, every skill on your resume, system design, all the MERN questions, behaviour",
-      "search": "This is the only page you need. Everything is here, in the same order as your resume: introduction and HR, your WMS work, Workzaa, ClinicPulse, every skill on your resume, system design, all the MERN questions, behavioural, coding, and the interview itself. Each answer starts with the part to say out loud. Open \"More\" only if you want the explanation or the follow-ups. Tap a skill tag below to jump to its questions. Your resume in 30 seconds Latest · Jun 2026 to Nov 2026 Freelance Full Stack Developer Warehouse Management System for a UK client. React, NestJS, Prisma, PostgreSQL. Deployed on A"
-    },
-    {
-      "slug": "study-focus",
-      "num": "Section 02",
-      "title": "How to study and focus",
-      "order": 2,
-      "file": "interview-study-focus.html",
-      "words": 1266,
-      "questions": 0,
-      "figures": 0,
-      "search": "If you can't focus, nothing is wrong with you. Stress, job hunting and too much screen time make everyone's brain tired. This page shows what research says actually works, turned into a simple daily routine for interview prep. Don't try to do all of it. Start with the first block today. The one rule Don't aim for 5 hours. Aim for short blocks you finish . Six blocks of 25 minutes is about 3 hours of real focus, and that's a very good day. Reading for 5 hours with your phone nearby is worth less than 1 focused hour. Why you can't focus (and what fixes it) Your phone is near you. A study by Ward",
-      "excerpt": "Focus tips, research-backed study methods, a daily routine and a 4-week preparation roadmap."
-    },
-    {
       "slug": "mern",
       "file": "interview-mern.html",
       "title": "MERN Stack Prep: step by step",
@@ -33,14 +9,14 @@
       "figures": 0,
       "excerpt": "MERN interview prep in study order: 15 steps, theory first and then the code to write, including SQL.",
       "search": "MERN interview prep in study order. Go step by step from Step 1: each topic's theory first, then the code to write for it. Each answer starts with the part to say out loud. Open \"More\" only if you want the explanation or the follow-ups. Coding questions show the approach and the code. Study order Step 1. JavaScript basics Step 2. JavaScript coding: write the code Step 3. React basics Step 4. React coding: build it Step 5. Node.js basics Step 6. Express.js Step 7. Node and Express coding: write the API Step 8. MongoDB Step 9. MongoDB queries: write them Step 10. SQL and PostgreSQL Step 11. Perf",
-      "order": 3,
-      "num": "Section 03"
+      "order": 1,
+      "num": "Section 01"
     },
     {
       "slug": "scenarios",
-      "num": "Section 04",
+      "num": "Section 02",
       "title": "Scenario questions",
-      "order": 4,
+      "order": 2,
       "file": "interview-scenarios.html",
       "words": 6777,
       "questions": 36,
@@ -49,22 +25,10 @@
       "excerpt": "\"What would you do if...\" questions on backend, database, frontend, security, system design, production and teamwork, answered with the C-A-S-E pattern and your real projects."
     },
     {
-      "slug": "mostasked",
-      "num": "Section 05",
-      "title": "Most asked questions",
-      "order": 5,
-      "file": "interview-mostasked.html",
-      "words": 24609,
-      "questions": 61,
-      "figures": 0,
-      "excerpt": "The questions that come up again and again in real full-stack interviews: your project, system design, architecture and backend, and React and JavaScript. Collected from interview write-ups and question lists for MERN de",
-      "search": "The questions that come up again and again in real full-stack interviews: your project, system design, architecture and backend, and React and JavaScript. Collected from interview write-ups and question lists for MERN developers with 2 to 5 years of experience. If you only have time for one section, use this one. How to use this page Read the top answer first and say it in your own words. Open \"More\" only when it doesn't make sense. Order: Part 1 (your project) first, because every interview starts there. Then Part 2 (system design), Part 3 (architecture and backend) and Part 4 (React and Java"
-    },
-    {
       "slug": "practice-sites",
-      "num": "Section 06",
+      "num": "Section 03",
       "title": "Practice websites",
-      "order": 6,
+      "order": 3,
       "file": "interview-practice-sites.html",
       "words": 237,
       "questions": 0,
@@ -74,9 +38,9 @@
     },
     {
       "slug": "intro",
-      "num": "Section 07",
+      "num": "Section 04",
       "title": "Your self-introduction",
-      "order": 7,
+      "order": 4,
       "file": "interview-02-intro.html",
       "words": 2085,
       "questions": 5,
@@ -86,9 +50,9 @@
     },
     {
       "slug": "project",
-      "num": "Section 08",
+      "num": "Section 05",
       "title": "Your Workzaa project",
-      "order": 8,
+      "order": 5,
       "file": "interview-02-project.html",
       "words": 10479,
       "questions": 39,
@@ -98,9 +62,9 @@
     },
     {
       "slug": "wms",
-      "num": "Section 09",
+      "num": "Section 06",
       "title": "Your WMS project (freelance)",
-      "order": 9,
+      "order": 6,
       "file": "interview-wms.html",
       "words": 4857,
       "questions": 15,
@@ -110,9 +74,9 @@
     },
     {
       "slug": "clinicpulse",
-      "num": "Section 10",
+      "num": "Section 07",
       "title": "Your ClinicPulse project",
-      "order": 10,
+      "order": 7,
       "file": "interview-clinicpulse.html",
       "words": 6196,
       "questions": 19,
@@ -122,9 +86,9 @@
     },
     {
       "slug": "java",
-      "num": "Section 11",
+      "num": "Section 08",
       "title": "Java Full Stack: roadmap and questions",
-      "order": 11,
+      "order": 8,
       "file": "interview-java.html",
       "words": 66133,
       "questions": 166,
@@ -134,9 +98,9 @@
     },
     {
       "slug": "javabank",
-      "num": "Section 12",
+      "num": "Section 09",
       "title": "Java Backend Question Bank (363)",
-      "order": 12,
+      "order": 9,
       "file": "interview-javabank.html",
       "words": 114789,
       "questions": 363,
