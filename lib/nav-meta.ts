@@ -15,6 +15,7 @@ export const NAV_META: Record<string, { group?: string; blurb: string }> = {
   java: { group: 'Java', blurb: 'Roadmap and Java questions' },
   javabank: { group: 'Java', blurb: 'Backend questions bank' },
   // DSA book
+  'learn-dsa': { blurb: 'From zero: one pattern at a time, with code' },
   'dsa-questions': { blurb: 'LeetCode problems grouped by pattern' },
   'coding-js': { blurb: 'Live coding tasks in JavaScript' },
   'coding-react': { blurb: 'Live coding tasks in React' },

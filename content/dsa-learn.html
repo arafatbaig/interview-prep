@@ -1,0 +1,586 @@
+  <p class="lede">DSA from zero, one step at a time. Each step has one idea in simple words, solved problems with
+  code you can run, and more problems to try yourself. Go in order and don't skip Step 0.</p>
+
+  <div class="warnbox"><span class="lab">How much DSA do you need?</span>
+    <p>For a MERN or full stack job at 3.5 years, <b>Steps 0 to 6 are usually enough</b>: easy problems and a few
+    medium ones. Do Steps 7 and 8 only if the company says it has a DSA round.</p>
+    <p>Feeling blank in front of a problem is normal at the start. It gets easier after 10 to 15 problems, once you
+    start to see the same patterns again.</p>
+  </div>
+
+  <h3>Every problem (26): tick as you solve</h3>
+  <p><strong>Step 0. Warm up: tiny JavaScript tasks</strong></p>
+  <ul class="checklist">
+    <li><input type="checkbox"><span>Loops and arrays: sum, biggest number, even numbers</span></li>
+    <li><input type="checkbox"><span>Strings: reverse, count vowels, palindrome</span></li>
+    <li><input type="checkbox"><span>FizzBuzz</span></li>
+  </ul>
+  <p><strong>Step 2. Arrays and hash maps</strong></p>
+  <ul class="checklist">
+    <li><input type="checkbox"><span>Contains Duplicate</span></li>
+    <li><input type="checkbox"><span>Valid Anagram</span></li>
+    <li><input type="checkbox"><span>Two Sum</span></li>
+    <li><input type="checkbox"><span>Group Anagrams</span></li>
+    <li><input type="checkbox"><span>Top K Frequent Elements</span></li>
+  </ul>
+  <p><strong>Step 3. Two pointers</strong></p>
+  <ul class="checklist">
+    <li><input type="checkbox"><span>Valid Palindrome</span></li>
+    <li><input type="checkbox"><span>Two Sum II (sorted array)</span></li>
+    <li><input type="checkbox"><span>3Sum</span></li>
+    <li><input type="checkbox"><span>Container With Most Water</span></li>
+  </ul>
+  <p><strong>Step 4. Sliding window</strong></p>
+  <ul class="checklist">
+    <li><input type="checkbox"><span>Best Time to Buy and Sell Stock</span></li>
+    <li><input type="checkbox"><span>Longest Substring Without Repeating Characters</span></li>
+    <li><input type="checkbox"><span>Maximum Average Subarray I</span></li>
+  </ul>
+  <p><strong>Step 5. Stack</strong></p>
+  <ul class="checklist">
+    <li><input type="checkbox"><span>Valid Parentheses</span></li>
+    <li><input type="checkbox"><span>Min Stack</span></li>
+    <li><input type="checkbox"><span>Daily Temperatures</span></li>
+  </ul>
+  <p><strong>Step 6. Binary search</strong></p>
+  <ul class="checklist">
+    <li><input type="checkbox"><span>Binary Search</span></li>
+    <li><input type="checkbox"><span>Search Insert Position</span></li>
+  </ul>
+  <p><strong>Step 7. Linked list (only if the company has a DSA round)</strong></p>
+  <ul class="checklist">
+    <li><input type="checkbox"><span>Reverse Linked List</span></li>
+    <li><input type="checkbox"><span>Merge Two Sorted Lists</span></li>
+    <li><input type="checkbox"><span>Linked List Cycle</span></li>
+  </ul>
+  <p><strong>Step 8. Trees (only if the company has a DSA round)</strong></p>
+  <ul class="checklist">
+    <li><input type="checkbox"><span>Maximum Depth of Binary Tree</span></li>
+    <li><input type="checkbox"><span>Invert Binary Tree</span></li>
+    <li><input type="checkbox"><span>Same Tree</span></li>
+  </ul>
+
+  <h3>How to solve any problem (use this every time)</h3>
+  <ol>
+    <li><b>Say the problem in your own words.</b> What goes in? What comes out?</li>
+    <li><b>Work the examples by hand</b>, on paper or in a comment. The examples explain the problem better than the text.</li>
+    <li><b>Write the slow way first</b> (two loops is fine). A working slow answer beats an empty screen.</li>
+    <li><b>Ask: which pattern is this?</b> Pair or duplicate: hash map. Sorted or two ends: two pointers.
+    Longest continuous part: sliding window. Brackets or undo: stack. Sorted and find fast: binary search.</li>
+    <li><b>Write the code.</b> Use <code>console.log</code> to see what's happening inside.</li>
+    <li><b>Test</b> with the examples, then with edge cases: empty array, one item, duplicates, negative numbers.</li>
+    <li><b>Say the time and space</b>, for example "O(n) time, O(n) space".</li>
+  </ol>
+  <div class="warnbox"><span class="lab">When you're stuck</span>
+    <p>Try for 15 to 20 minutes. Then watch the NeetCode video <b>only until the idea is explained</b>, stop it,
+    and try again. Still stuck? Watch the rest. <b>The next day, solve it again from zero.</b> That second solve
+    is where you really learn it.</p>
+  </div>
+
+  <h3>Step 0. Warm up: tiny JavaScript tasks</h3>
+  <p>Before LeetCode, make sure you can write these small programs from an empty screen. If you can't, DSA will feel impossible. That's not because you're weak; you just haven't practised writing from zero. Do each one three times: once looking, once from memory, once the next day.</p>
+
+  <div class="qa">
+    <p class="q">Loops and arrays: sum, biggest number, even numbers</p>
+    <div class="ans mine"><span class="k">The idea (say it like this)</span>
+      <p>"I loop over the array once and keep a running value: the total, or the biggest number so far. For the even numbers I use filter with n % 2 === 0."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>one loop</li>
+        <li>keep a running value</li>
+        <li>n % 2 === 0 means even</li>
+        <li>start max at the first item, not 0</li>
+      </ul></div>
+    <div class="ans"><span class="k">Code, with the output in the comments</span>
+<pre><code>function sum(arr) {
+  let total = 0;
+  for (const n of arr) total += n;
+  return total;
+}
+
+function biggest(arr) {
+  let max = arr[0];
+  for (const n of arr) if (n &gt; max) max = n;
+  return max;
+}
+
+const evens = arr =&gt; arr.filter(n =&gt; n % 2 === 0);
+
+console.log(sum([4, 9, 2, 7]));       // 22
+console.log(biggest([4, 9, 2, 7]));   // 9
+console.log(biggest([-5, -2, -8]));   // -2
+console.log(evens([1, 2, 3, 4, 6]));  // [ 2, 4, 6 ]</code></pre></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">Strings: reverse, count vowels, palindrome</p>
+    <div class="ans mine"><span class="k">The idea (say it like this)</span>
+      <p>"A string is like an array of letters. I can loop over it with for...of. To reverse it I go from the end, or split, reverse and join. A palindrome is a word that is the same reversed."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>for (const ch of str)</li>
+        <li>str.length - 1 is the last index</li>
+        <li>split, reverse, join</li>
+        <li>"aeiou".includes(ch)</li>
+      </ul></div>
+    <div class="ans"><span class="k">Code, with the output in the comments</span>
+<pre><code>function reverse(str) {
+  let out = '';
+  for (let i = str.length - 1; i &gt;= 0; i--) out += str[i];
+  return out;
+}
+
+function countVowels(str) {
+  let count = 0;
+  for (const ch of str.toLowerCase()) {
+    if ('aeiou'.includes(ch)) count++;
+  }
+  return count;
+}
+
+const isPalindrome = str =&gt; str === reverse(str);
+
+console.log(reverse('hello'));          // olleh
+console.log(countVowels('Interview'));  // 4
+console.log(isPalindrome('madam'));     // true
+console.log(isPalindrome('hello'));     // false</code></pre></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">FizzBuzz</p>
+    <div class="ans mine"><span class="k">The idea (say it like this)</span>
+      <p>"I loop from 1 to n. If the number divides by both 3 and 5, I print FizzBuzz. Only by 3, Fizz. Only by 5, Buzz. Otherwise the number. I check the "both" case first, or it never gets reached."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>% gives the remainder</li>
+        <li>check 15 (both) first</li>
+        <li>if, else if, else</li>
+      </ul></div>
+    <div class="ans"><span class="k">Code, with the output in the comments</span>
+<pre><code>function fizzBuzz(n) {
+  const out = [];
+  for (let i = 1; i &lt;= n; i++) {
+    if (i % 15 === 0) out.push('FizzBuzz');
+    else if (i % 3 === 0) out.push('Fizz');
+    else if (i % 5 === 0) out.push('Buzz');
+    else out.push(i);
+  }
+  return out;
+}
+
+console.log(fizzBuzz(15).join(' '));
+// 1 2 Fizz 4 Buzz Fizz 7 8 Fizz Buzz 11 Fizz 13 14 FizzBuzz</code></pre></div>
+  </div>
+
+  <h3>Step 1. Big O in simple words</h3>
+  <p>Big O tells you how the work grows when the input gets bigger. Interviewers ask it after almost every problem.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Big O</th><th>Means</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td>O(1)</td><td>Same time, whatever the size</td><td><code>arr[0]</code>, <code>set.has(x)</code>, <code>map.get(k)</code></td></tr>
+      <tr><td>O(log n)</td><td>Cuts the work in half each step</td><td>Binary search</td></tr>
+      <tr><td>O(n)</td><td>One loop over the input</td><td>Sum of an array, find the max</td></tr>
+      <tr><td>O(n log n)</td><td>Sorting</td><td><code>arr.sort()</code></td></tr>
+      <tr><td>O(n²)</td><td>A loop inside a loop</td><td>Checking every pair</td></tr>
+    </tbody>
+  </table></div>
+  <p><b>Space</b> is the extra memory you use. A new Set or Map that can hold every item is O(n) space. A few
+  variables are O(1) space.</p>
+  <p><b>Say it like this:</b> "My first idea is two loops, which is O(n squared). With a hash map I can do it in one
+  pass, so O(n) time, but it uses O(n) extra space."</p>
+
+  <h3>Step 2. Arrays and hash maps</h3>
+  <p><b>The idea:</b> instead of searching the array again and again (slow), remember what you have seen in a <code>Set</code> or a <code>Map</code>. Checking a Set or Map is instant. <b>Use it when</b> the question says: find a pair, find duplicates, count things, or "have I seen this before?"</p>
+
+  <div class="qa">
+    <p class="q">Contains Duplicate</p>
+    <div class="ans mine"><span class="k">The idea (say it like this)</span>
+      <p>"I go through the numbers and keep the ones I've seen in a Set. If a number is already in the Set, there's a duplicate. If I reach the end, there isn't. That's one pass, so O(n)."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>Set = seen before?</li>
+        <li>has() is instant</li>
+        <li>one pass: O(n) time</li>
+        <li>O(n) extra space</li>
+      </ul></div>
+    <div class="ans"><span class="k">Code, with the output in the comments</span>
+<pre><code>function containsDuplicate(nums) {
+  const seen = new Set();
+  for (const n of nums) {
+    if (seen.has(n)) return true;
+    seen.add(n);
+  }
+  return false;
+}
+
+console.log(containsDuplicate([1, 2, 3, 1]));  // true
+console.log(containsDuplicate([1, 2, 3, 4]));  // false</code></pre></div>
+    <div class="ans"><span class="k">Practise</span>
+      <p><a href="https://leetcode.com/problems/contains-duplicate/" target="_blank" rel="noopener">Solve it on LeetCode</a> &middot; <a href="https://neetcode.io/roadmap" target="_blank" rel="noopener">NeetCode roadmap (video for each problem)</a></p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">Valid Anagram</p>
+    <div class="ans mine"><span class="k">The idea (say it like this)</span>
+      <p>"Two words are anagrams if they have the same letters the same number of times. I count the letters of the first word in an object, then go through the second word and subtract. If a count is missing or goes below zero, it's not an anagram."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>count letters in an object</li>
+        <li>different length = false</li>
+        <li>add for s, subtract for t</li>
+        <li>O(n) time</li>
+      </ul></div>
+    <div class="ans"><span class="k">Code, with the output in the comments</span>
+<pre><code>function isAnagram(s, t) {
+  if (s.length !== t.length) return false;
+  const count = {};
+  for (const ch of s) count[ch] = (count[ch] || 0) + 1;
+  for (const ch of t) {
+    if (!count[ch]) return false;
+    count[ch]--;
+  }
+  return true;
+}
+
+console.log(isAnagram('anagram', 'nagaram'));  // true
+console.log(isAnagram('rat', 'car'));          // false</code></pre></div>
+    <div class="ans"><span class="k">Practise</span>
+      <p><a href="https://leetcode.com/problems/valid-anagram/" target="_blank" rel="noopener">Solve it on LeetCode</a> &middot; <a href="https://neetcode.io/roadmap" target="_blank" rel="noopener">NeetCode roadmap (video for each problem)</a></p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">Two Sum</p>
+    <div class="ans mine"><span class="k">The idea (say it like this)</span>
+      <p>"The slow way is two loops, checking every pair, which is O(n squared). The fast way: for each number I work out what I need, target minus the number, and check if I've already seen it in a Map. If yes, I return both indexes. If not, I save this number and its index. One pass, O(n)."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>need = target - num</li>
+        <li>Map: number to index</li>
+        <li>check first, then save</li>
+        <li>O(n) instead of O(n²)</li>
+      </ul></div>
+    <div class="ans"><span class="k">Code, with the output in the comments</span>
+<pre><code>function twoSum(nums, target) {
+  const seen = new Map();          // number -&gt; index
+  for (let i = 0; i &lt; nums.length; i++) {
+    const need = target - nums[i];
+    if (seen.has(need)) return [seen.get(need), i];
+    seen.set(nums[i], i);
+  }
+  return [];
+}
+
+console.log(twoSum([2, 7, 11, 15], 9));  // [ 0, 1 ]
+console.log(twoSum([3, 2, 4], 6));       // [ 1, 2 ]</code></pre></div>
+    <div class="ans"><span class="k">Practise</span>
+      <p><a href="https://leetcode.com/problems/two-sum/" target="_blank" rel="noopener">Solve it on LeetCode</a> &middot; <a href="https://neetcode.io/roadmap" target="_blank" rel="noopener">NeetCode roadmap (video for each problem)</a></p></div>
+  </div>
+
+  <p><b>Then try these yourself:</b> <a href="https://leetcode.com/problems/group-anagrams/" target="_blank" rel="noopener">Group Anagrams</a> &middot; <a href="https://leetcode.com/problems/top-k-frequent-elements/" target="_blank" rel="noopener">Top K Frequent Elements</a></p>
+
+  <h3>Step 3. Two pointers</h3>
+  <p><b>The idea:</b> put one pointer at the start and one at the end, and move them towards each other. <b>Use it when</b> the array or string is sorted, or when you compare the two ends (like a palindrome).</p>
+
+  <div class="qa">
+    <p class="q">Valid Palindrome</p>
+    <div class="ans mine"><span class="k">The idea (say it like this)</span>
+      <p>"First I clean the string: lowercase, and keep only letters and numbers. Then one pointer starts at the left and one at the right. If the letters are different, it's not a palindrome. If they match, I move both inwards until they meet."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>clean first: lowercase, letters and numbers only</li>
+        <li>left = 0, right = end</li>
+        <li>move both inwards</li>
+        <li>O(n) time</li>
+      </ul></div>
+    <div class="ans"><span class="k">Code, with the output in the comments</span>
+<pre><code>function isPalindrome(s) {
+  const clean = s.toLowerCase().replace(/[^a-z0-9]/g, '');
+  let left = 0;
+  let right = clean.length - 1;
+  while (left &lt; right) {
+    if (clean[left] !== clean[right]) return false;
+    left++;
+    right--;
+  }
+  return true;
+}
+
+console.log(isPalindrome('A man, a plan, a canal: Panama'));  // true
+console.log(isPalindrome('race a car'));                      // false</code></pre></div>
+    <div class="ans"><span class="k">Practise</span>
+      <p><a href="https://leetcode.com/problems/valid-palindrome/" target="_blank" rel="noopener">Solve it on LeetCode</a> &middot; <a href="https://neetcode.io/roadmap" target="_blank" rel="noopener">NeetCode roadmap (video for each problem)</a></p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">Two Sum II (sorted array)</p>
+    <div class="ans mine"><span class="k">The idea (say it like this)</span>
+      <p>"The array is sorted, so I put one pointer at each end and add the two numbers. If the sum is too small, I move the left pointer right to get a bigger number. If it's too big, I move the right pointer left. No extra memory needed."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>sorted = think two pointers</li>
+        <li>too small: left++</li>
+        <li>too big: right--</li>
+        <li>answer is 1-indexed here</li>
+        <li>O(1) extra space</li>
+      </ul></div>
+    <div class="ans"><span class="k">Code, with the output in the comments</span>
+<pre><code>function twoSumSorted(numbers, target) {
+  let left = 0;
+  let right = numbers.length - 1;
+  while (left &lt; right) {
+    const sum = numbers[left] + numbers[right];
+    if (sum === target) return [left + 1, right + 1];
+    if (sum &lt; target) left++;
+    else right--;
+  }
+  return [];
+}
+
+console.log(twoSumSorted([2, 7, 11, 15], 9));  // [ 1, 2 ]
+console.log(twoSumSorted([1, 3, 4, 6], 10));   // [ 3, 4 ]</code></pre></div>
+    <div class="ans"><span class="k">Practise</span>
+      <p><a href="https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/" target="_blank" rel="noopener">Solve it on LeetCode</a> &middot; <a href="https://neetcode.io/roadmap" target="_blank" rel="noopener">NeetCode roadmap (video for each problem)</a></p></div>
+  </div>
+
+  <p><b>Then try these yourself:</b> <a href="https://leetcode.com/problems/3sum/" target="_blank" rel="noopener">3Sum</a> &middot; <a href="https://leetcode.com/problems/container-with-most-water/" target="_blank" rel="noopener">Container With Most Water</a></p>
+
+  <h3>Step 4. Sliding window</h3>
+  <p><b>The idea:</b> look at a part of the array (a "window") and slide it forward, instead of checking every part from scratch. <b>Use it when</b> the question says: best or longest <i>continuous</i> part, substring or subarray.</p>
+
+  <div class="qa">
+    <p class="q">Best Time to Buy and Sell Stock</p>
+    <div class="ans mine"><span class="k">The idea (say it like this)</span>
+      <p>"I go through the prices once. I remember the lowest price so far, that's the best day to buy. For each day I check: if I sell today, what's the profit? I keep the best profit. One pass, O(n)."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>remember the lowest price so far</li>
+        <li>profit = today - lowest</li>
+        <li>keep the best profit</li>
+        <li>O(n) time, O(1) space</li>
+      </ul></div>
+    <div class="ans"><span class="k">Code, with the output in the comments</span>
+<pre><code>function maxProfit(prices) {
+  let lowest = Infinity;
+  let best = 0;
+  for (const price of prices) {
+    lowest = Math.min(lowest, price);
+    best = Math.max(best, price - lowest);
+  }
+  return best;
+}
+
+console.log(maxProfit([7, 1, 5, 3, 6, 4]));  // 5  (buy at 1, sell at 6)
+console.log(maxProfit([7, 6, 4, 3, 1]));     // 0  (never profitable)</code></pre></div>
+    <div class="ans"><span class="k">Practise</span>
+      <p><a href="https://leetcode.com/problems/best-time-to-buy-and-sell-stock/" target="_blank" rel="noopener">Solve it on LeetCode</a> &middot; <a href="https://neetcode.io/roadmap" target="_blank" rel="noopener">NeetCode roadmap (video for each problem)</a></p></div>
+  </div>
+
+  <div class="qa">
+    <p class="q">Longest Substring Without Repeating Characters</p>
+    <div class="ans mine"><span class="k">The idea (say it like this)</span>
+      <p>"I keep a window with a left and a right side, and a Set of the letters inside it. I move right one letter at a time. If the new letter is already in the window, I shrink from the left until it isn't. After each step I save the biggest window size."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>window = left to right</li>
+        <li>Set of letters in the window</li>
+        <li>repeat? move left forward</li>
+        <li>size = right - left + 1</li>
+      </ul></div>
+    <div class="ans"><span class="k">Code, with the output in the comments</span>
+<pre><code>function lengthOfLongestSubstring(s) {
+  const inWindow = new Set();
+  let left = 0;
+  let best = 0;
+  for (let right = 0; right &lt; s.length; right++) {
+    while (inWindow.has(s[right])) {
+      inWindow.delete(s[left]);
+      left++;
+    }
+    inWindow.add(s[right]);
+    best = Math.max(best, right - left + 1);
+  }
+  return best;
+}
+
+console.log(lengthOfLongestSubstring('abcabcbb'));  // 3  ("abc")
+console.log(lengthOfLongestSubstring('bbbbb'));     // 1  ("b")
+console.log(lengthOfLongestSubstring('pwwkew'));    // 3  ("wke")</code></pre></div>
+    <div class="ans"><span class="k">Practise</span>
+      <p><a href="https://leetcode.com/problems/longest-substring-without-repeating-characters/" target="_blank" rel="noopener">Solve it on LeetCode</a> &middot; <a href="https://neetcode.io/roadmap" target="_blank" rel="noopener">NeetCode roadmap (video for each problem)</a></p></div>
+  </div>
+
+  <p><b>Then try these yourself:</b> <a href="https://leetcode.com/problems/maximum-average-subarray-i/" target="_blank" rel="noopener">Maximum Average Subarray I</a></p>
+
+  <h3>Step 5. Stack</h3>
+  <p><b>The idea:</b> a stack is like a pile of plates: the last one you put on is the first one you take off. In JavaScript it's just an array with <code>push</code> and <code>pop</code>. <b>Use it when</b> things must match or close in order: brackets, undo, going back.</p>
+
+  <div class="qa">
+    <p class="q">Valid Parentheses</p>
+    <div class="ans mine"><span class="k">The idea (say it like this)</span>
+      <p>"When I see an opening bracket I push it on the stack. When I see a closing bracket, the top of the stack must be the matching opening one, so I pop and compare. At the end the stack must be empty, or some bracket was never closed."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>open: push</li>
+        <li>close: pop and compare</li>
+        <li>map closing to opening</li>
+        <li>stack must be empty at the end</li>
+      </ul></div>
+    <div class="ans"><span class="k">Code, with the output in the comments</span>
+<pre><code>function isValid(s) {
+  const pairs = { ')': '(', ']': '[', '}': '{' };
+  const stack = [];
+  for (const ch of s) {
+    if (ch in pairs) {
+      if (stack.pop() !== pairs[ch]) return false;
+    } else {
+      stack.push(ch);
+    }
+  }
+  return stack.length === 0;
+}
+
+console.log(isValid('()[]{}'));  // true
+console.log(isValid('{[]}'));    // true
+console.log(isValid('(]'));      // false
+console.log(isValid('(('));      // false</code></pre></div>
+    <div class="ans"><span class="k">Practise</span>
+      <p><a href="https://leetcode.com/problems/valid-parentheses/" target="_blank" rel="noopener">Solve it on LeetCode</a> &middot; <a href="https://neetcode.io/roadmap" target="_blank" rel="noopener">NeetCode roadmap (video for each problem)</a></p></div>
+  </div>
+
+  <p><b>Then try these yourself:</b> <a href="https://leetcode.com/problems/min-stack/" target="_blank" rel="noopener">Min Stack</a> &middot; <a href="https://leetcode.com/problems/daily-temperatures/" target="_blank" rel="noopener">Daily Temperatures</a></p>
+
+  <h3>Step 6. Binary search</h3>
+  <p><b>The idea:</b> in a <i>sorted</i> array, look at the middle. If the target is bigger, throw away the left half; if smaller, throw away the right half. Each step halves the work, so it's O(log n). <b>Use it when</b> the array is sorted and you need to find something fast.</p>
+
+  <div class="qa">
+    <p class="q">Binary Search</p>
+    <div class="ans mine"><span class="k">The idea (say it like this)</span>
+      <p>"I keep a left and right boundary. I check the middle. If it's the target I return it. If the middle is smaller than the target, the answer must be on the right, so I move left past the middle. Otherwise I move right before the middle. If they cross, it's not there."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>only on sorted arrays</li>
+        <li>mid = Math.floor((left + right) / 2)</li>
+        <li>while (left &lt;= right)</li>
+        <li>O(log n)</li>
+      </ul></div>
+    <div class="ans"><span class="k">Code, with the output in the comments</span>
+<pre><code>function search(nums, target) {
+  let left = 0;
+  let right = nums.length - 1;
+  while (left &lt;= right) {
+    const mid = Math.floor((left + right) / 2);
+    if (nums[mid] === target) return mid;
+    if (nums[mid] &lt; target) left = mid + 1;
+    else right = mid - 1;
+  }
+  return -1;
+}
+
+console.log(search([-1, 0, 3, 5, 9, 12], 9));  // 4
+console.log(search([-1, 0, 3, 5, 9, 12], 2));  // -1</code></pre></div>
+    <div class="ans"><span class="k">Practise</span>
+      <p><a href="https://leetcode.com/problems/binary-search/" target="_blank" rel="noopener">Solve it on LeetCode</a> &middot; <a href="https://neetcode.io/roadmap" target="_blank" rel="noopener">NeetCode roadmap (video for each problem)</a></p></div>
+  </div>
+
+  <p><b>Then try these yourself:</b> <a href="https://leetcode.com/problems/search-insert-position/" target="_blank" rel="noopener">Search Insert Position</a></p>
+
+  <h3>Step 7. Linked list (only if the company has a DSA round)</h3>
+  <p><b>The idea:</b> each item (node) has a value and a <code>next</code> link to the following node. There's no index, you walk from the head. The trick is to save <code>next</code> before you change a link.</p>
+
+  <div class="qa">
+    <p class="q">Reverse Linked List</p>
+    <div class="ans mine"><span class="k">The idea (say it like this)</span>
+      <p>"I walk through the list with two pointers, previous and current. For each node I save its next, point it back to previous, then move both one step forward. At the end, previous is the new head."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>prev = null, curr = head</li>
+        <li>save next first</li>
+        <li>curr.next = prev</li>
+        <li>return prev</li>
+      </ul></div>
+    <div class="ans"><span class="k">Code, with the output in the comments</span>
+<pre><code>function reverseList(head) {
+  let prev = null;
+  let curr = head;
+  while (curr) {
+    const next = curr.next;   // save it
+    curr.next = prev;         // point backwards
+    prev = curr;              // move forward
+    curr = next;
+  }
+  return prev;
+}
+
+// helpers to see it
+const fromArray = arr =&gt; arr.reduceRight((next, val) =&gt; ({ val, next }), null);
+const toArray = node =&gt; { const out = []; while (node) { out.push(node.val); node = node.next; } return out; };
+
+console.log(toArray(reverseList(fromArray([1, 2, 3, 4, 5]))));  // [ 5, 4, 3, 2, 1 ]</code></pre></div>
+    <div class="ans"><span class="k">Practise</span>
+      <p><a href="https://leetcode.com/problems/reverse-linked-list/" target="_blank" rel="noopener">Solve it on LeetCode</a> &middot; <a href="https://neetcode.io/roadmap" target="_blank" rel="noopener">NeetCode roadmap (video for each problem)</a></p></div>
+  </div>
+
+  <p><b>Then try these yourself:</b> <a href="https://leetcode.com/problems/merge-two-sorted-lists/" target="_blank" rel="noopener">Merge Two Sorted Lists</a> &middot; <a href="https://leetcode.com/problems/linked-list-cycle/" target="_blank" rel="noopener">Linked List Cycle</a></p>
+
+  <h3>Step 8. Trees (only if the company has a DSA round)</h3>
+  <p><b>The idea:</b> each node has a left and a right child. Most tree problems are solved with <b>recursion</b>: solve it for the left side, solve it for the right side, then combine. Always handle the empty node (<code>null</code>) first.</p>
+
+  <div class="qa">
+    <p class="q">Maximum Depth of Binary Tree</p>
+    <div class="ans mine"><span class="k">The idea (say it like this)</span>
+      <p>"If the node is empty, the depth is 0. Otherwise, the depth is 1 for this node plus the deeper of the left and right sides. The function calls itself on each side, that's recursion."</p></div>
+    <div class="ans def"><span class="k">Key words to remember</span>
+      <ul>
+        <li>base case: null returns 0</li>
+        <li>1 + max(left, right)</li>
+        <li>recursion</li>
+        <li>O(n): visits every node once</li>
+      </ul></div>
+    <div class="ans"><span class="k">Code, with the output in the comments</span>
+<pre><code>function maxDepth(root) {
+  if (!root) return 0;
+  return 1 + Math.max(maxDepth(root.left), maxDepth(root.right));
+}
+
+//      3
+//     / \
+//    9  20
+//       / \
+//      15  7
+const tree = {
+  val: 3,
+  left: { val: 9, left: null, right: null },
+  right: {
+    val: 20,
+    left: { val: 15, left: null, right: null },
+    right: { val: 7, left: null, right: null },
+  },
+};
+
+console.log(maxDepth(tree));  // 3
+console.log(maxDepth(null));  // 0</code></pre></div>
+    <div class="ans"><span class="k">Practise</span>
+      <p><a href="https://leetcode.com/problems/maximum-depth-of-binary-tree/" target="_blank" rel="noopener">Solve it on LeetCode</a> &middot; <a href="https://neetcode.io/roadmap" target="_blank" rel="noopener">NeetCode roadmap (video for each problem)</a></p></div>
+  </div>
+
+  <p><b>Then try these yourself:</b> <a href="https://leetcode.com/problems/invert-binary-tree/" target="_blank" rel="noopener">Invert Binary Tree</a> &middot; <a href="https://leetcode.com/problems/same-tree/" target="_blank" rel="noopener">Same Tree</a></p>
+
+  <h3>Weekly plan</h3>
+  <ul>
+    <li><b>Week 1:</b> Step 0 every day until the tiny tasks feel easy. Read Step 1.</li>
+    <li><b>Week 2:</b> Step 2, arrays and hash maps.</li>
+    <li><b>Week 3:</b> Step 3 two pointers, then Step 4 sliding window.</li>
+    <li><b>Week 4:</b> Step 5 stack, then Step 6 binary search.</li>
+    <li><b>After that:</b> repeat the problems you found hard, from zero. Then Steps 7 and 8 only if needed.</li>
+  </ul>
+  <p>Every 2nd day, 1 problem is enough. JavaScript practice (LeetCode 30 Days of JavaScript) comes first,
+  because almost every MERN interview has JavaScript, and only some have DSA.</p>
+
+  <h3>Where to learn</h3>
+  <ul>
+    <li><a href="https://neetcode.io/roadmap" target="_blank" rel="noopener">NeetCode roadmap</a> (start here): the same patterns in the same order,
+    with a free video for every problem.</li>
+    <li><a href="https://takeuforward.org/strivers-a2z-dsa-course/strivers-a2z-dsa-course-sheet-2/" target="_blank" rel="noopener">Striver's A2Z sheet (takeUforward)</a>:
+    videos in Hindi and English. It's long, so do only the easy parts.</li>
+    <li><b>Section 02, DSA problems</b> on this site: more problems grouped by pattern, once you finish this page.</li>
+  </ul>
