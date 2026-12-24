@@ -12571,14 +12571,16 @@ bus.subscribe("order.placed", updateAnalytics);</code></pre></div>
   <div class="qa">
     <p class="q">How do you handle performance bottlenecks in production systems?</p>
     <div class="ans mine"><span class="k">Say it like this</span>
-      <p>"First I check the monitoring. Which part is slow, since when, and for how many people? If users are suffering, I get things stable first, with a rollback or a bigger server, and then look for the cause in the logs and slow queries."</p>
-      <p>"On Workzaa our server ran out of memory. I found that two builds were running at the same time. I added swap and moved to a larger instance, then changed the pipeline so builds can't overlap."</p></div>
+      <p>"First I check the monitoring, to see what's slow, since when, and how many people it affects. If users are stuck, I fix that first, by rolling back the last deploy or giving the server more memory. Then I find the real cause in the logs."</p>
+      <p>"It actually happened on Workzaa. Our server ran out of memory, and I found two builds were running at the same time. So I added swap and moved to a bigger server to make it stable. Then I changed the pipeline so only one build runs at a time, and it didn't happen again."</p></div>
     <div class="ans def"><span class="k">Key words to remember</span>
       <ul>
-        <li>Which part, since when?</li>
-        <li>Stable first</li>
-        <li>Find the cause</li>
-        <li>Two builds example</li>
+        <li>Monitoring</li>
+        <li>Fix users first</li>
+        <li>Logs</li>
+        <li>Two builds</li>
+        <li>Swap + bigger server</li>
+        <li>One build at a time</li>
       </ul></div>
     <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
