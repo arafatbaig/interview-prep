@@ -66,8 +66,8 @@
       "title": "Must know at 3.5 years: JavaScript and SQL",
       "order": 6,
       "file": "interview-must-know.html",
-      "words": 3533,
-      "questions": 25,
+      "words": 3817,
+      "questions": 30,
       "figures": 0,
       "search": "What a developer with 3.5 years of experience is expected to write without help, in JavaScript and SQL. 25 topics, each with a short spoken answer, code you can run, the real output, and where to learn and practise it. How to use this page 1. Read the topic here. If it doesn't make sense, open the W3Schools link (5 minutes). 2. Close the page and type the code yourself. Check that your output matches. 3. Practise one more on SQLBolt, LeetCode or BigFrontEnd.dev. 4. Tick it. One hour a day: 2 JavaScript topics and 2 SQL topics. Look at the answer only after 15 minutes stuck. Every topic (25): t",
       "excerpt": "The JavaScript and SQL you must write without help at 3.5 years, with code, real output and practice links."

@@ -45,6 +45,95 @@
     <li><input type="checkbox"><span>Transaction</span></li>
   </ul>
 
+  <h3>Practice Set 1: warm-up (do this first)</h3>
+  <p>Five small tasks. Write each one yourself in VS Code or the browser console, without looking.
+  Open the hint only if you're stuck for 10 minutes. Open the answer only after you've tried.</p>
+  <ul class="checklist">
+    <li><input type="checkbox"><span>1. Print "Hello, Arafat" from a variable</span></li>
+    <li><input type="checkbox"><span>2. isEven(n)</span></li>
+    <li><input type="checkbox"><span>3. sumArray(arr) with a for loop</span></li>
+    <li><input type="checkbox"><span>4. countWords(sentence)</span></li>
+    <li><input type="checkbox"><span>5. getNames(users) with map</span></li>
+  </ul>
+
+  <div class="qa">
+    <p class="q">1. Make a variable name and print "Hello, Arafat" using it</p>
+    <div class="ans"><span class="k">Expected output</span>
+<pre><code>Hello, Arafat</code></pre></div>
+    <details class="more"><summary>Answer</summary>
+    <div class="ans"><span class="k">Code</span>
+<pre><code>const name = 'Arafat';
+console.log('Hello, ' + name);
+// Hello, Arafat</code></pre></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">2. Write isEven(n): return true if n is even, otherwise false</p>
+    <div class="ans"><span class="k">Expected output</span>
+<pre><code>isEven(4)  → true
+isEven(7)  → false</code></pre></div>
+    <div class="ans"><span class="k">Hint</span>
+      <p>% gives the remainder. 4 % 2 is 0, 7 % 2 is 1.</p></div>
+    <details class="more"><summary>Answer</summary>
+    <div class="ans"><span class="k">Code</span>
+<pre><code>function isEven(n) {
+  return n % 2 === 0;
+}
+console.log(isEven(4)); // true
+console.log(isEven(7)); // false</code></pre></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">3. Write sumArray(arr) using a for loop</p>
+    <div class="ans"><span class="k">Expected output</span>
+<pre><code>sumArray([1, 2, 3, 4]) → 10</code></pre></div>
+    <div class="ans"><span class="k">Hint</span>
+      <p>Start with let total = 0. Add each item to total inside the loop. Return total at the end.</p></div>
+    <details class="more"><summary>Answer</summary>
+    <div class="ans"><span class="k">Code</span>
+<pre><code>function sumArray(arr) {
+  let total = 0;
+  for (let i = 0; i &lt; arr.length; i++) {
+    total += arr[i];
+  }
+  return total;
+}
+console.log(sumArray([1, 2, 3, 4])); // 10</code></pre></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">4. Write countWords(sentence)</p>
+    <div class="ans"><span class="k">Expected output</span>
+<pre><code>countWords("I am learning JavaScript") → 4</code></pre></div>
+    <div class="ans"><span class="k">Hint</span>
+      <p>.split(" ") turns the sentence into an array of words. Then use .length.</p></div>
+    <details class="more"><summary>Answer</summary>
+    <div class="ans"><span class="k">Code</span>
+<pre><code>function countWords(sentence) {
+  return sentence.split(' ').length;
+}
+console.log(countWords('I am learning JavaScript')); // 4</code></pre></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">5. Write getNames(users) using map</p>
+    <div class="ans"><span class="k">Expected output</span>
+<pre><code>getNames([{ name: "Ali" }, { name: "Sara" }]) → ["Ali", "Sara"]</code></pre></div>
+    <div class="ans"><span class="k">Hint</span>
+      <p>map runs on every user. Return user.name from each one.</p></div>
+    <details class="more"><summary>Answer</summary>
+    <div class="ans"><span class="k">Code</span>
+<pre><code>function getNames(users) {
+  return users.map(user =&gt; user.name);
+}
+console.log(getNames([{ name: 'Ali' }, { name: 'Sara' }])); // [ 'Ali', 'Sara' ]</code></pre></div>
+    </details>
+  </div>
+
   <h3>JavaScript: must know</h3>
 
   <div class="qa">
