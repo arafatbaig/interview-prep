@@ -30,7 +30,7 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const nav = SHOWN_BOOKS.map((b) => ({
+  const books = SHOWN_BOOKS.map((b) => ({
     key: b.key,
     short: b.short,
     accent: b.accent,
@@ -42,6 +42,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       blurb: NAV_META[s.slug]?.blurb,
     })),
   }));
+
+  // Java pages live in the interview book but are shown last, below DSA.
+  const isJava = (s: { group?: string }) => s.group === 'Java';
+  const interview = books.find((b) => b.key === 'interview');
+  const java = interview
+    ? { ...interview, id: 'java', short: 'Java', sections: interview.sections.filter(isJava).map((s) => ({ ...s, group: undefined })) }
+    : null;
+  const nav = [
+    ...books.map((b) => (b.key === 'interview' ? { ...b, sections: b.sections.filter((s) => !isJava(s)) } : b)),
+    ...(java && java.sections.length ? [java] : []),
+  ];
 
   return (
     <html lang="en">

@@ -7,6 +7,8 @@ import Search from './Search';
 
 export type NavBook = {
   key: string;
+  /** Unique id when two menu blocks share one book key (Java sits in the interview book). */
+  id?: string;
   short: string;
   accent: string;
   sections: { slug: string; title: string; order: number; group?: string; blurb?: string }[];
@@ -63,7 +65,7 @@ function NavList({ nav, onNavigate }: { nav: NavBook[]; onNavigate?: () => void 
   return (
     <>
       {nav.map((book) => (
-        <div className="group" key={book.key}>
+        <div className="group" key={book.id ?? book.key}>
           <p className="grouptitle">
             <span className="dot" style={{ background: book.accent }} />
             {book.short}
