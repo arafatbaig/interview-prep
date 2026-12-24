@@ -11454,14 +11454,30 @@ mongorestore --uri="$STAGING_URI" --gzip --archive=backup-2026-11-14.gz</code></
   <div class="qa">
     <p class="q">How do you design a scalable MERN stack application?</p>
     <div class="ans mine"><span class="k">Say it like this</span>
-      <p>"The first thing is that the API shouldn't keep anything in its own memory that other servers need. Then any server can answer any request, and I can add more behind a load balancer. The React build goes on a CDN, and uploaded files go to storage like S3, not on the server."</p>
-      <p>"For the database, I'd add the right indexes, send data page by page, and keep popular data in Redis. Slow things like emails go in a queue. I'd add monitoring early and fix the part that's really slow. Most of the time that's the database."</p></div>
+      <p>"First, I make sure no server keeps user data in its own memory. Then any server can handle any user, and I can just add more servers behind a load balancer when traffic grows."</p>
+      <p>"I put the React files on a CDN so they load fast, and uploaded files go to S3, so every server can see them."</p>
+      <p>"For the database, I add indexes so searches are fast, and I send data page by page, not everything at once. Data that many people ask for, I keep in Redis so I don't hit the database every time. And slow work like sending emails goes in a queue, so the user doesn't wait."</p>
+      <p>"Most important, I measure first, find what's really slow, and fix that. Usually it's the database."</p></div>
     <div class="ans def"><span class="k">Key words to remember</span>
       <ul>
-        <li>Stateless API, load balancer</li>
-        <li>React on a CDN</li>
-        <li>Indexes, pages, Redis</li>
-        <li>Measure, then scale</li>
+        <li>No memory in server</li>
+        <li>More servers</li>
+        <li>CDN + S3</li>
+        <li>Index + pages</li>
+        <li>Redis</li>
+        <li>Queue</li>
+      </ul>
+      <p><b>If you forget everything:</b> "Measure first, fix the slowest part, and it's usually the database."</p></div>
+    <div class="ans"><span class="k">What the words mean</span>
+      <ul>
+        <li><b>No memory in server (stateless):</b> if Server 1 remembers your login and the next request goes to Server 2, you get logged out. So keep it in the database, Redis or the JWT, and any server can answer any user.</li>
+        <li><b>Load balancer:</b> shares users between the servers.</li>
+        <li><b>CDN:</b> copies of your website files kept close to users around the world, so they load fast. Example: Cloudflare.</li>
+        <li><b>S3:</b> shared storage for uploaded files. If photos are saved on Server 1, Server 2 can't see them.</li>
+        <li><b>Index:</b> like the index at the back of a book. The database finds data without reading everything.</li>
+        <li><b>Page by page (pagination):</b> send 20 rows at a time, not 10,000.</li>
+        <li><b>Redis (cache):</b> very fast memory for data many people ask for, like the product list.</li>
+        <li><b>Queue:</b> a to-do list for slow work like emails. Reply to the user now, send the email in the background.</li>
       </ul></div>
     <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
