@@ -12620,14 +12620,24 @@ bus.subscribe("order.placed", updateAnalytics);</code></pre></div>
   <div class="qa">
     <p class="q">What is your experience with system design and architecture decisions?</p>
     <div class="ans mine"><span class="k">Say it like this</span>
-      <p>"One decision I worked on was the file storage on Workzaa. Files were being saved inside MongoDB as base64 text, so the responses were heavy and the database was filling up with files."</p>
-      <p>"I moved them to Cloudflare R2. The browser uploads straight there with a short-lived link, and we keep only a reference in the database. The responses got smaller and the database had only real data in it. I also moved our login from Supabase to our own JWT setup, and wrote a plan for the next stage of hosting."</p></div>
+      <p>"Honestly, I haven't designed huge systems with millions of users. But I've made real architecture decisions on the projects I built."</p>
+      <p>"The biggest one was on the warehouse system. Stock is money there, so I picked PostgreSQL over MongoDB, because I needed proper transactions. I didn't just keep a stock number and change it. I kept a ledger, so every stock in and stock out is its own row, and I lock the row while updating so two people can't take the same stock. I also added audit triggers, so we always know who changed what."</p>
+      <p>"On Workzaa, I moved file uploads out of the database, and the browser uploads straight to storage instead."</p>
+      <p>"The way I decide is simple: what can go wrong, what's easy to change later, and what the team can actually maintain."</p></div>
     <div class="ans def"><span class="k">Key words to remember</span>
       <ul>
-        <li>Files out of MongoDB</li>
-        <li>Browser uploads to R2</li>
-        <li>Smaller responses</li>
-        <li>Own JWT login</li>
+        <li>Honest about scale</li>
+        <li>PostgreSQL for transactions</li>
+        <li>Stock ledger</li>
+        <li>Row lock</li>
+        <li>Audit triggers</li>
+        <li>Files out of DB</li>
+        <li>What breaks, easy to change, team can maintain</li>
+      </ul></div>
+    <div class="ans"><span class="k">If they ask more</span>
+      <ul>
+        <li><b>"Why not MongoDB?"</b> "For money and stock I wanted strict transactions and relations between tables. MongoDB can do transactions, but PostgreSQL makes this kind of data simpler and safer."</li>
+        <li><b>"Monolith or microservices?"</b> "Monolith for both. Small team, one codebase is faster to build and easier to fix. I'd split it only when one part really needs to scale on its own."</li>
       </ul></div>
     <details class="more"><summary>More: explanation, points and follow-ups</summary>
     <div class="ans"><span class="k">One-line answer</span>
