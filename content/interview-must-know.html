@@ -45,6 +45,102 @@
     <li><input type="checkbox"><span>Transaction</span></li>
   </ul>
 
+  <h3>JavaScript basics you need to write code</h3>
+  <p>These 10 things cover about 90% of interview coding. Don't memorise them by reading. You'll remember
+  them by using them in the practice tasks.</p>
+  <ul class="checklist">
+    <li><input type="checkbox"><span>1. Operators</span></li>
+    <li><input type="checkbox"><span>2. Variables: let and const</span></li>
+    <li><input type="checkbox"><span>3. if / else</span></li>
+    <li><input type="checkbox"><span>4. Loops</span></li>
+    <li><input type="checkbox"><span>5. Functions</span></li>
+    <li><input type="checkbox"><span>6. Array methods</span></li>
+    <li><input type="checkbox"><span>7. String methods</span></li>
+    <li><input type="checkbox"><span>8. Objects</span></li>
+    <li><input type="checkbox"><span>9. Counting with an object</span></li>
+    <li><input type="checkbox"><span>10. Async: async/await, try/catch, fetch</span></li>
+  </ul>
+
+  <p><strong>1. Operators (only these)</strong></p>
+  <table>
+    <tr><th>Type</th><th>Operators</th><th>Example</th></tr>
+    <tr><td>Math</td><td><code>+ - * / %</code></td><td><code>7 % 2</code> gives <code>1</code> (the remainder)</td></tr>
+    <tr><td>Compare</td><td><code>&gt; &lt; &gt;= &lt;=</code></td><td><code>5 &gt; 3</code> is true</td></tr>
+    <tr><td>Equal</td><td><code>===</code> and <code>!==</code></td><td><code>a === b</code> (always use 3 equals)</td></tr>
+    <tr><td>And / or / not</td><td><code>&amp;&amp; || !</code></td><td><code>age &gt; 18 &amp;&amp; isActive</code></td></tr>
+    <tr><td>Add to a value</td><td><code>+= ++</code></td><td><code>total += 5</code>, <code>i++</code></td></tr>
+  </table>
+  <p><b>&gt; or &lt;?</b> The open side faces the bigger number. <code>5 &gt; 3</code> means 5 is greater than 3.
+  <code>3 &lt; 5</code> means 3 is less than 5. <code>&lt;= 12</code> means less than or equal to 12.</p>
+<pre><code>5 &gt; 3     // true
+12 &lt; 12   // false (equal, not less)
+12 &lt;= 12  // true</code></pre>
+
+  <p><strong>2. Variables</strong></p>
+<pre><code>let total = 0;          // let: the value can change
+const name = 'Arafat';  // const: the value stays the same</code></pre>
+
+  <p><strong>3. if / else</strong></p>
+<pre><code>if (n &gt; 0) {
+  console.log('positive');
+} else {
+  console.log('zero or negative');
+}</code></pre>
+
+  <p><strong>4. Loops</strong></p>
+<pre><code>for (let i = 0; i &lt; arr.length; i++) { ... }  // when you need the index i
+for (const item of arr) { ... }               // when you only need each item</code></pre>
+
+  <p><strong>5. Functions</strong></p>
+<pre><code>function add(a, b) { return a + b; }
+const add = (a, b) =&gt; a + b;   // arrow function, same thing
+add(2, 3);  // 5</code></pre>
+
+  <p><strong>6. Array methods</strong></p>
+<pre><code>const arr = [3, 1, 2];
+arr.push(4);                       // [3, 1, 2, 4]
+arr.length;                        // 4
+arr.includes(2);                   // true
+arr.map(x =&gt; x * 2);               // [6, 2, 4, 8]
+arr.filter(x =&gt; x &gt; 2);            // [3, 4]
+arr.reduce((sum, x) =&gt; sum + x, 0); // 10
+arr.find(x =&gt; x &gt; 1);              // 3 (the first match)
+[...arr].sort((a, b) =&gt; a - b);    // [1, 2, 3, 4]
+arr.join('-');                     // '3-1-2-4'</code></pre>
+
+  <p><strong>7. String methods</strong></p>
+<pre><code>const s = '  Hello World ';
+s.trim();                 // 'Hello World' (removes spaces at the ends)
+s.trim().length;          // 11
+s.trim().split(' ');      // ['Hello', 'World']
+s.toLowerCase();          // '  hello world '
+s.includes('World');      // true
+s.trim().slice(0, 5);     // 'Hello'</code></pre>
+
+  <p><strong>8. Objects</strong></p>
+<pre><code>const user = { name: 'Ali', age: 25 };
+user.name;               // 'Ali' (read a value)
+user.city = 'Nagpur';    // add a value
+Object.keys(user);       // ['name', 'age', 'city']</code></pre>
+
+  <p><strong>9. Counting with an object (very common in interviews)</strong></p>
+<pre><code>const count = {};
+for (const ch of 'hello') {
+  count[ch] = (count[ch] || 0) + 1;
+}
+// { h: 1, e: 1, l: 2, o: 1 }</code></pre>
+
+  <p><strong>10. Async</strong></p>
+<pre><code>async function getUsers() {
+  try {
+    const res = await fetch('/api/users');
+    const data = await res.json();
+    return data;
+  } catch (err) {
+    console.log('Error:', err.message);
+  }
+}</code></pre>
+
   <h3>Practice Set 1: warm-up (do this first)</h3>
   <p>Five small tasks. Write each one yourself in VS Code or the browser console, without looking.
   Open the hint only if you're stuck for 10 minutes. Open the answer only after you've tried.</p>
