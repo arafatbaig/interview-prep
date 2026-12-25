@@ -799,6 +799,22 @@
   display: flex; flex-wrap: wrap; gap: 8px;
   margin-top: 9px;
 }
+
+/* Difficulty + "Uses" (the JS basics a problem needs) under each DSA problem. */
+.book ol.qonly .qmeta {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px;
+  margin-top: 6px;
+  font-size: calc(var(--read) * .84);
+  color: var(--muted);
+}
+.book ol.qonly .lvl {
+  font: 600 calc(var(--read) * .72)/1 "IBM Plex Mono", ui-monospace, monospace;
+  letter-spacing: .05em; text-transform: uppercase;
+  border-radius: 999px; padding: 5px 9px;
+}
+.book ol.qonly .lvl.easy { color: var(--accent); background: var(--accent-bg); }
+.book ol.qonly .lvl.med  { color: var(--warn);   background: var(--warn-bg); }
+.book ol.qonly .lvl.mix  { color: var(--ink-soft); background: var(--card); border: 1px solid var(--rule); }
 .book ol.qonly .qlinks a {
   font: 500 calc(var(--read) * .76)/1 "IBM Plex Mono", ui-monospace, monospace;
   letter-spacing: .04em;
