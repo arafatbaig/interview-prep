@@ -12,6 +12,73 @@
     you check for missing input.</p>
   </div>
 
+  <h4>Write it from a blank page &mdash; the basics drill</h4>
+
+  <p>The drill you are doing with Claude. One function at a time, blank page, no shell to fill in. You read
+  the name, the input and the expected output, and you write the whole thing. Reading JavaScript and writing
+  it are two different skills, and only this builds the second one.</p>
+
+  <p><b>Done so far.</b> Re-solve each of these from scratch rather than reading your old answer. Solving the
+  same twenty problems five times beats solving a hundred once.</p>
+
+  <ol class="qonly">
+    <li><span class="qt">canVote(age) &mdash; return "Yes" when the age is 18 or more, otherwise "No"</span></li>
+    <li><span class="qt">isEven(n) &mdash; return "Even" or "Odd"</span></li>
+    <li><span class="qt">biggest(a, b) &mdash; two inputs, return the bigger number itself</span></li>
+    <li><span class="qt">grade(marks) &mdash; A for 90+, B for 70+, C for 50+, otherwise Fail</span></li>
+    <li><span class="qt">inRange(n) &mdash; "Yes" when the number is 10 to 20, both included</span></li>
+    <li><span class="qt">isWeekend(day) &mdash; takes a day name, returns "Weekend" or "Weekday"</span></li>
+    <li><span class="qt">checkLogin(user, pass) &mdash; "Welcome" only when both match, otherwise "Denied"</span></li>
+    <li><span class="qt">countUp(n) &mdash; print every number from 1 to n, each on its own line</span></li>
+    <li><span class="qt">sumUp(n) &mdash; return the total of 1 to n</span></li>
+    <li><span class="qt">countEvens(n) &mdash; return how many even numbers there are from 1 to n</span></li>
+    <li><span class="qt">factorial(n) &mdash; return n multiplied by every number below it down to 1</span></li>
+    <li><span class="qt">reverseString(str) &mdash; return the text backwards, with a loop before you reach
+      for split-reverse-join</span></li>
+  </ol>
+
+  <div class="warnbox">
+    <span class="lab">The four mistakes that keep coming back</span>
+    <p><b>A single = inside an if.</b> Inside an if you only ever use === !== &gt; &gt;= &lt; &lt;= . A lone
+    = puts a value in and asks nothing, so the if always runs.</p>
+    <p><b>Text without quotes.</b> Yes is a variable JavaScript will hunt for and fail to find. "Yes" is
+    text.</p>
+    <p><b>i versus the thing at i.</b> In a loop, i is the position, a number. str[i] and arr[i] are what
+    actually live there. n is the fence; i is the walk.</p>
+    <p><b>return inside the loop.</b> For counting or totalling, the box goes above the loop and the return
+    goes below it. return inside quits on round one. Only put it inside when you genuinely want to stop
+    early, as in "find the first match".</p>
+  </div>
+
+  <p><b>The pattern worth memorising.</b> Make a box before the loop, update it inside the loop, return it
+  after the loop. Sum an array, count the vowels, find the largest, count how many are even &mdash; all the
+  same three steps. Only the starting value and the one line inside ever change.</p>
+
+  <p><b>Next, in this order.</b> Strings, then arrays, then objects, then async. Do not skip ahead; React
+  feels impossible mostly because map, filter and destructuring are not automatic yet.</p>
+
+  <ol class="qonly">
+    <li><span class="qt">countVowels(str) &mdash; return how many vowels are in the text</span></li>
+    <li><span class="qt">isPalindrome(str) &mdash; return true when the text reads the same backwards</span></li>
+    <li><span class="qt">capitalise(str) &mdash; make the first letter of every word a capital</span></li>
+    <li><span class="qt">largest(arr) &mdash; return the biggest number in an array, written with a loop</span></li>
+    <li><span class="qt">sumArray(arr) &mdash; return the total of every number in an array</span></li>
+    <li><span class="qt">removeDuplicates(arr) &mdash; return the array with repeats taken out</span></li>
+    <li><span class="qt">doubleAll(arr) &mdash; return a new array with every number doubled, using map</span></li>
+    <li><span class="qt">onlyEvens(arr) &mdash; return only the even numbers, using filter</span></li>
+    <li><span class="qt">total(arr) &mdash; the same sum again, this time with reduce</span></li>
+    <li><span class="qt">Given an array of employee objects with id, name, salary and status, return the ones
+      earning 15000 to 20000 who are online &mdash; the real interview question, three conditions and one
+      filter</span></li>
+    <li><span class="qt">countWords(str) &mdash; return an object counting how many times each word
+      appears</span></li>
+    <li><span class="qt">groupBy(arr, key) &mdash; group an array of objects by one of their fields</span></li>
+    <li><span class="qt">sortByField(arr, key) &mdash; sort an array of objects by one field</span></li>
+    <li><span class="qt">Copy an object and change one key without touching the original</span></li>
+    <li><span class="qt">fetchUser(id) &mdash; fetch data with async await and try catch</span></li>
+    <li><span class="qt">Run two fetches at the same time with Promise.all</span></li>
+  </ol>
+
   <h4>The URL problem &mdash; get the username from a link</h4>
 
   <p>This is the one you were asked. It looks trivial, and the whole point is the follow-ups. Solve the
