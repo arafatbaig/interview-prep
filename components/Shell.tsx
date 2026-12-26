@@ -11,7 +11,10 @@ export type NavBook = {
   id?: string;
   short: string;
   accent: string;
-  sections: { slug: string; title: string; order: number; group?: string; blurb?: string }[];
+  /** One short line under the level title (e.g. "Start here: write code"). */
+  hint?: string;
+  /** A level can mix books, so each section may carry its own book key for the link. */
+  sections: { slug: string; title: string; order: number; group?: string; blurb?: string; book?: string }[];
 };
 
 const SIZES = [
@@ -65,14 +68,15 @@ function NavList({ nav, onNavigate }: { nav: NavBook[]; onNavigate?: () => void 
   return (
     <>
       {nav.map((book) => (
-        <div className="group" key={book.id ?? book.key}>
+        <div className="group" key={book.id ?? book.key} style={{ '--lvl': book.accent } as React.CSSProperties}>
           <p className="grouptitle">
             <span className="dot" style={{ background: book.accent }} />
             {book.short}
           </p>
+          {book.hint ? <p className="lvlhint">{book.hint}</p> : null}
           <ol>
             {book.sections.map((s, i) => {
-              const href = `/${book.key}/${s.slug}`;
+              const href = `/${s.book ?? book.key}/${s.slug}`;
               const newGroup = s.group && s.group !== book.sections[i - 1]?.group;
               return (
                 <li key={s.slug}>

@@ -30,29 +30,37 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const books = SHOWN_BOOKS.map((b) => ({
-    key: b.key,
-    short: b.short,
-    accent: b.accent,
-    sections: getSections(b.key).map((s) => ({
+  // Every section from every book, with its own book key for the link.
+  const all = SHOWN_BOOKS.flatMap((b) =>
+    getSections(b.key).map((s) => ({
       slug: s.slug,
       title: s.title,
       order: s.order,
-      group: NAV_META[s.slug]?.group,
       blurb: NAV_META[s.slug]?.blurb,
+      book: b.key,
     })),
-  }));
+  );
 
-  // Java pages live in the interview book but are shown last, below DSA.
-  const isJava = (s: { group?: string }) => s.group === 'Java';
-  const interview = books.find((b) => b.key === 'interview');
-  const java = interview
-    ? { ...interview, id: 'java', short: 'Java', sections: interview.sections.filter(isJava).map((s) => ({ ...s, group: undefined })) }
-    : null;
-  const nav = [
-    ...books.map((b) => (b.key === 'interview' ? { ...b, sections: b.sections.filter((s) => !isJava(s)) } : b)),
-    ...(java && java.sections.length ? [java] : []),
+  // The menu is grouped by learning level, top to bottom, each with its own colour.
+  const LEVELS = [
+    { id: 'about', short: 'About you', accent: '#0D9488', hint: 'Practise saying these out loud', slugs: ['intro', 'project', 'wms', 'clinicpulse'] },
+    { id: 'basic', short: 'Basic', accent: '#16A34A', hint: 'Start here: learn to write code', slugs: ['js-basics', 'must-know'] },
+    { id: 'advanced', short: 'Advanced', accent: '#D97706', hint: 'Problem solving (DSA), step by step', slugs: ['learn-dsa', 'dsa-questions'] },
+    { id: 'interview', short: 'Interview questions', accent: '#7C3AED', hint: 'What they ask in the rounds', slugs: ['mern', 'scenarios', 'coding-js', 'coding-react', 'coding-node'] },
+    { id: 'resources', short: 'Resources', accent: '#64748B', hint: 'Free sites to practise', slugs: ['practice-sites'] },
+    { id: 'java', short: 'Java', accent: '#DC2626', hint: 'Only for Java roles', slugs: ['java', 'javabank'] },
   ];
+  const placed = new Set(LEVELS.flatMap((l) => l.slugs));
+  // Anything new that isn't placed yet still shows up, under Resources.
+  const extra = all.filter((s) => !placed.has(s.slug)).map((s) => s.slug);
+  const nav = LEVELS.map((l) => {
+    const slugs = l.id === 'resources' ? [...l.slugs, ...extra] : l.slugs;
+    const sections = slugs
+      .map((slug) => all.find((s) => s.slug === slug))
+      .filter((s): s is (typeof all)[number] => Boolean(s))
+      .map((s, i) => ({ ...s, order: i + 1 }));
+    return { key: sections[0]?.book ?? 'interview', id: l.id, short: l.short, accent: l.accent, hint: l.hint, sections };
+  }).filter((l) => l.sections.length);
 
   return (
     <html lang="en">
