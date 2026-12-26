@@ -55,7 +55,7 @@ export const BOOKS: {
     title: 'DSA Problems',
     short: 'DSA',
     tagline:
-      '52 LeetCode problems grouped by pattern, plus the live-compiler coding round split into JavaScript, React and Node. Questions only -- solve them yourself.',
+      '52 LeetCode problems in the same steps as Learn DSA, easy first, plus the live-compiler coding round split into JavaScript, React and Node. Questions only -- solve them yourself.',
     accent: '#7A4E9B',
     // Shown again as its own book (Dec 2026).
     hidden: false,
