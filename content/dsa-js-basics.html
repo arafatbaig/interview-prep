@@ -1,0 +1,701 @@
+  <p class="lede">The JavaScript you need before DSA: if/else, functions, loops, strings, arrays and objects.
+  First the 10 basics, then small practice tasks for each one, in order. Every answer is hidden until you click it.</p>
+
+  <div class="warnbox"><span class="lab">How to use this page</span>
+    <p><b>1.</b> Read the 10 basics once. <b>2.</b> Do Set 1, then Set 2, and so on. Don't jump.
+    <b>3.</b> Write each task yourself in VS Code or the browser console, without looking.
+    <b>4.</b> Stuck for 10 minutes? Read the hint. Still stuck? Open the answer, close it, and write it again from memory.
+    <b>5.</b> Tick each task when you can write it without help. Then go to <a href="/dsa/learn-dsa">Learn DSA step by step</a>.</p>
+  </div>
+
+  <h3>Every task (25): tick as you finish</h3>
+  <p><strong>Set 1. if / else</strong></p>
+  <ul class="checklist">
+    <li><input type="checkbox"><span>checkNumber(n)</span></li>
+    <li><input type="checkbox"><span>canVote(age)</span></li>
+    <li><input type="checkbox"><span>bigger(a, b)</span></li>
+    <li><input type="checkbox"><span>getGrade(marks)</span></li>
+    <li><input type="checkbox"><span>fizzBuzz(n)</span></li>
+  </ul>
+  <p><strong>Set 2. Functions</strong></p>
+  <ul class="checklist">
+    <li><input type="checkbox"><span>double(n)</span></li>
+    <li><input type="checkbox"><span>greet(name)</span></li>
+    <li><input type="checkbox"><span>Write add(a, b) as an arrow function</span></li>
+  </ul>
+  <p><strong>Set 3. Loops (for, while)</strong></p>
+  <ul class="checklist">
+    <li><input type="checkbox"><span>sumArray(arr)</span></li>
+    <li><input type="checkbox"><span>findMax(arr)</span></li>
+    <li><input type="checkbox"><span>evenNumbers(arr)</span></li>
+    <li><input type="checkbox"><span>countDown(n)</span></li>
+  </ul>
+  <p><strong>Set 4. Strings</strong></p>
+  <ul class="checklist">
+    <li><input type="checkbox"><span>countWords(sentence)</span></li>
+    <li><input type="checkbox"><span>reverseString(str)</span></li>
+    <li><input type="checkbox"><span>countVowels(str)</span></li>
+    <li><input type="checkbox"><span>isPalindrome(str)</span></li>
+  </ul>
+  <p><strong>Set 5. Arrays: forEach, map, filter, reduce, find</strong></p>
+  <ul class="checklist">
+    <li><input type="checkbox"><span>Print every name with forEach</span></li>
+    <li><input type="checkbox"><span>getNames(users)</span></li>
+    <li><input type="checkbox"><span>getAdults(users)</span></li>
+    <li><input type="checkbox"><span>totalPrice(cart)</span></li>
+    <li><input type="checkbox"><span>findUser(users, id)</span></li>
+  </ul>
+  <p><strong>Set 6. Objects and JSON</strong></p>
+  <ul class="checklist">
+    <li><input type="checkbox"><span>Read and add values in an object</span></li>
+    <li><input type="checkbox"><span>countChars(str)</span></li>
+    <li><input type="checkbox"><span>Read nested data</span></li>
+    <li><input type="checkbox"><span>JSON</span></li>
+  </ul>
+
+  <h3>The 10 basics (read this first)</h3>
+  <p>These 10 things cover about 90% of interview coding. Don't memorise them by reading. You'll remember
+  them by using them in the practice tasks.</p>
+  <ul class="checklist">
+    <li><input type="checkbox"><span>1. Operators</span></li>
+    <li><input type="checkbox"><span>2. Variables: let and const</span></li>
+    <li><input type="checkbox"><span>3. if / else</span></li>
+    <li><input type="checkbox"><span>4. Loops</span></li>
+    <li><input type="checkbox"><span>5. Functions</span></li>
+    <li><input type="checkbox"><span>6. Array methods</span></li>
+    <li><input type="checkbox"><span>7. String methods</span></li>
+    <li><input type="checkbox"><span>8. Objects</span></li>
+    <li><input type="checkbox"><span>9. Counting with an object</span></li>
+    <li><input type="checkbox"><span>10. Async: async/await, try/catch, fetch</span></li>
+  </ul>
+
+  <p><strong>1. Operators (only these)</strong></p>
+  <table>
+    <tr><th>Type</th><th>Operators</th><th>Example</th></tr>
+    <tr><td>Math</td><td><code>+ - * / %</code></td><td><code>7 % 2</code> gives <code>1</code> (the remainder)</td></tr>
+    <tr><td>Compare</td><td><code>&gt; &lt; &gt;= &lt;=</code></td><td><code>5 &gt; 3</code> is true</td></tr>
+    <tr><td>Equal</td><td><code>===</code> and <code>!==</code></td><td><code>a === b</code> (always use 3 equals)</td></tr>
+    <tr><td>And / or / not</td><td><code>&amp;&amp; || !</code></td><td><code>age &gt; 18 &amp;&amp; isActive</code></td></tr>
+    <tr><td>Add to a value</td><td><code>+= ++</code></td><td><code>total += 5</code>, <code>i++</code></td></tr>
+  </table>
+  <p><b>&gt; or &lt;?</b> The open side faces the bigger number. <code>5 &gt; 3</code> means 5 is greater than 3.
+  <code>3 &lt; 5</code> means 3 is less than 5. <code>&lt;= 12</code> means less than or equal to 12.</p>
+<pre><code>5 &gt; 3     // true
+12 &lt; 12   // false (equal, not less)
+12 &lt;= 12  // true</code></pre>
+
+  <p><strong>2. Variables</strong></p>
+<pre><code>let total = 0;          // let: the value can change
+const name = 'Arafat';  // const: the value stays the same</code></pre>
+
+  <p><strong>3. if / else</strong></p>
+<pre><code>if (n &gt; 0) {
+  console.log('positive');
+} else {
+  console.log('zero or negative');
+}</code></pre>
+
+  <p><strong>4. Loops</strong></p>
+<pre><code>for (let i = 0; i &lt; arr.length; i++) { ... }  // when you need the index i
+for (const item of arr) { ... }               // when you only need each item</code></pre>
+
+  <p><strong>5. Functions</strong></p>
+<pre><code>function add(a, b) { return a + b; }
+const add = (a, b) =&gt; a + b;   // arrow function, same thing
+add(2, 3);  // 5</code></pre>
+
+  <p><strong>6. Array methods</strong></p>
+<pre><code>const arr = [3, 1, 2];
+arr.push(4);                       // [3, 1, 2, 4]
+arr.length;                        // 4
+arr.includes(2);                   // true
+arr.map(x =&gt; x * 2);               // [6, 2, 4, 8]
+arr.filter(x =&gt; x &gt; 2);            // [3, 4]
+arr.reduce((sum, x) =&gt; sum + x, 0); // 10
+arr.find(x =&gt; x &gt; 1);              // 3 (the first match)
+[...arr].sort((a, b) =&gt; a - b);    // [1, 2, 3, 4]
+arr.join('-');                     // '3-1-2-4'</code></pre>
+
+  <p><strong>7. String methods</strong></p>
+<pre><code>const s = '  Hello World ';
+s.trim();                 // 'Hello World' (removes spaces at the ends)
+s.trim().length;          // 11
+s.trim().split(' ');      // ['Hello', 'World']
+s.toLowerCase();          // '  hello world '
+s.includes('World');      // true
+s.trim().slice(0, 5);     // 'Hello'</code></pre>
+
+  <p><strong>8. Objects</strong></p>
+<pre><code>const user = { name: 'Ali', age: 25 };
+user.name;               // 'Ali' (read a value)
+user.city = 'Nagpur';    // add a value
+Object.keys(user);       // ['name', 'age', 'city']</code></pre>
+
+  <p><strong>9. Counting with an object (very common in interviews)</strong></p>
+<pre><code>const count = {};
+for (const ch of 'hello') {
+  count[ch] = (count[ch] || 0) + 1;
+}
+// { h: 1, e: 1, l: 2, o: 1 }</code></pre>
+
+  <p><strong>10. Async</strong></p>
+<pre><code>async function getUsers() {
+  try {
+    const res = await fetch('/api/users');
+    const data = await res.json();
+    return data;
+  } catch (err) {
+    console.log('Error:', err.message);
+  }
+}</code></pre>
+
+  <h3>Set 1. if / else</h3>
+  <p>Use the shape: if (...) { } else if (...) { } else { }. Compare with &gt; &lt; &gt;= &lt;= ===, never with =.</p>
+
+  <div class="qa">
+    <p class="q">checkNumber(n): return "positive", "negative" or "zero"</p>
+    <div class="ans"><span class="k">Expected output</span>
+<pre><code>checkNumber(5)  → "positive"
+checkNumber(-3) → "negative"
+checkNumber(0)  → "zero"</code></pre></div>
+    <div class="ans"><span class="k">Hint</span>
+      <p>Check n &gt; 0 first, then n &lt; 0, and use else for zero.</p></div>
+    <details class="more"><summary>Answer</summary>
+    <div class="ans"><span class="k">Code</span>
+<pre><code>function checkNumber(n) {
+  if (n &gt; 0) {
+    return "positive";
+  } else if (n &lt; 0) {
+    return "negative";
+  } else {
+    return "zero";
+  }
+}
+console.log(checkNumber(5));
+console.log(checkNumber(-3));
+console.log(checkNumber(0));</code></pre></div>
+    <div class="ans"><span class="k">Output</span>
+<pre><code>positive
+negative
+zero</code></pre></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">canVote(age): return true if age is 18 or more, otherwise false</p>
+    <div class="ans"><span class="k">Expected output</span>
+<pre><code>canVote(20) → true
+canVote(18) → true
+canVote(15) → false</code></pre></div>
+    <div class="ans"><span class="k">Hint</span>
+      <p>18 must be true too, so use &gt;= not &gt;.</p></div>
+    <details class="more"><summary>Answer</summary>
+    <div class="ans"><span class="k">Code</span>
+<pre><code>function canVote(age) {
+  if (age &gt;= 18) {
+    return true;
+  } else {
+    return false;
+  }
+}
+console.log(canVote(20));
+console.log(canVote(18));
+console.log(canVote(15));</code></pre></div>
+    <div class="ans"><span class="k">Output</span>
+<pre><code>true
+true
+false</code></pre></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">bigger(a, b): return the bigger number</p>
+    <div class="ans"><span class="k">Expected output</span>
+<pre><code>bigger(4, 9)  → 9
+bigger(10, 2) → 10</code></pre></div>
+    <div class="ans"><span class="k">Hint</span>
+      <p>If a &gt; b return a, else return b.</p></div>
+    <details class="more"><summary>Answer</summary>
+    <div class="ans"><span class="k">Code</span>
+<pre><code>function bigger(a, b) {
+  if (a &gt; b) {
+    return a;
+  } else {
+    return b;
+  }
+}
+console.log(bigger(4, 9));
+console.log(bigger(10, 2));</code></pre></div>
+    <div class="ans"><span class="k">Output</span>
+<pre><code>9
+10</code></pre></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">getGrade(marks): 90+ "A", 75+ "B", 50+ "C", below 50 "Fail"</p>
+    <div class="ans"><span class="k">Expected output</span>
+<pre><code>getGrade(95) → "A"
+getGrade(80) → "B"
+getGrade(60) → "C"
+getGrade(30) → "Fail"</code></pre></div>
+    <div class="ans"><span class="k">Hint</span>
+      <p>Check the biggest number first (&gt;= 90), then go down.</p></div>
+    <details class="more"><summary>Answer</summary>
+    <div class="ans"><span class="k">Code</span>
+<pre><code>function getGrade(marks) {
+  if (marks &gt;= 90) {
+    return "A";
+  } else if (marks &gt;= 75) {
+    return "B";
+  } else if (marks &gt;= 50) {
+    return "C";
+  } else {
+    return "Fail";
+  }
+}
+console.log(getGrade(95));
+console.log(getGrade(80));
+console.log(getGrade(60));
+console.log(getGrade(30));</code></pre></div>
+    <div class="ans"><span class="k">Output</span>
+<pre><code>A
+B
+C
+Fail</code></pre></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">fizzBuzz(n): "FizzBuzz" if divisible by 3 and 5, "Fizz" by 3, "Buzz" by 5, otherwise the number</p>
+    <div class="ans"><span class="k">Expected output</span>
+<pre><code>fizzBuzz(15) → "FizzBuzz"
+fizzBuzz(9)  → "Fizz"
+fizzBuzz(10) → "Buzz"
+fizzBuzz(7)  → 7</code></pre></div>
+    <div class="ans"><span class="k">Hint</span>
+      <p>n % 3 === 0 means divisible by 3. Check "3 and 5" first.</p></div>
+    <details class="more"><summary>Answer</summary>
+    <div class="ans"><span class="k">Code</span>
+<pre><code>function fizzBuzz(n) {
+  if (n % 3 === 0 &amp;&amp; n % 5 === 0) {
+    return "FizzBuzz";
+  } else if (n % 3 === 0) {
+    return "Fizz";
+  } else if (n % 5 === 0) {
+    return "Buzz";
+  } else {
+    return n;
+  }
+}
+console.log(fizzBuzz(15));
+console.log(fizzBuzz(9));
+console.log(fizzBuzz(10));
+console.log(fizzBuzz(7));</code></pre></div>
+    <div class="ans"><span class="k">Output</span>
+<pre><code>FizzBuzz
+Fizz
+Buzz
+7</code></pre></div>
+    </details>
+  </div>
+
+  <h3>Set 2. Functions</h3>
+  <p>function name(input) { return answer; }. Always return the answer; console.log only prints it.</p>
+
+  <div class="qa">
+    <p class="q">double(n): return n times 2</p>
+    <div class="ans"><span class="k">Expected output</span>
+<pre><code>double(4) → 8</code></pre></div>
+    <div class="ans"><span class="k">Hint</span>
+      <p>return n * 2;</p></div>
+    <details class="more"><summary>Answer</summary>
+    <div class="ans"><span class="k">Code</span>
+<pre><code>function double(n) {
+  return n * 2;
+}
+console.log(double(4));</code></pre></div>
+    <div class="ans"><span class="k">Output</span>
+<pre><code>8</code></pre></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">greet(name): return "Hello, " + name</p>
+    <div class="ans"><span class="k">Expected output</span>
+<pre><code>greet("Arafat") → "Hello, Arafat"</code></pre></div>
+    <div class="ans"><span class="k">Hint</span>
+      <p>Join two strings with +. Watch the space after the comma.</p></div>
+    <details class="more"><summary>Answer</summary>
+    <div class="ans"><span class="k">Code</span>
+<pre><code>function greet(name) {
+  return "Hello, " + name;
+}
+console.log(greet("Arafat"));</code></pre></div>
+    <div class="ans"><span class="k">Output</span>
+<pre><code>Hello, Arafat</code></pre></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">Write add(a, b) as an arrow function</p>
+    <div class="ans"><span class="k">Expected output</span>
+<pre><code>add(2, 3) → 5</code></pre></div>
+    <div class="ans"><span class="k">Hint</span>
+      <p>const add = (a, b) =&gt; ...</p></div>
+    <details class="more"><summary>Answer</summary>
+    <div class="ans"><span class="k">Code</span>
+<pre><code>const add = (a, b) =&gt; a + b;
+console.log(add(2, 3));</code></pre></div>
+    <div class="ans"><span class="k">Output</span>
+<pre><code>5</code></pre></div>
+    </details>
+  </div>
+
+  <h3>Set 3. Loops (for, while)</h3>
+  <p>for (let i = 0; i &lt; arr.length; i++) when you need the index. for (const x of arr) when you only need each item. while when you don't know how many times.</p>
+
+  <div class="qa">
+    <p class="q">sumArray(arr): add all numbers with a for loop</p>
+    <div class="ans"><span class="k">Expected output</span>
+<pre><code>sumArray([1, 2, 3, 4]) → 10</code></pre></div>
+    <div class="ans"><span class="k">Hint</span>
+      <p>let total = 0; add each item; return total.</p></div>
+    <details class="more"><summary>Answer</summary>
+    <div class="ans"><span class="k">Code</span>
+<pre><code>function sumArray(arr) {
+  let total = 0;
+  for (let i = 0; i &lt; arr.length; i++) {
+    total += arr[i];
+  }
+  return total;
+}
+console.log(sumArray([1, 2, 3, 4]));</code></pre></div>
+    <div class="ans"><span class="k">Output</span>
+<pre><code>10</code></pre></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">findMax(arr): return the biggest number</p>
+    <div class="ans"><span class="k">Expected output</span>
+<pre><code>findMax([3, 9, 2, 7]) → 9</code></pre></div>
+    <div class="ans"><span class="k">Hint</span>
+      <p>Start with max = arr[0]. If an item is bigger, replace max.</p></div>
+    <details class="more"><summary>Answer</summary>
+    <div class="ans"><span class="k">Code</span>
+<pre><code>function findMax(arr) {
+  let max = arr[0];
+  for (const n of arr) {
+    if (n &gt; max) {
+      max = n;
+    }
+  }
+  return max;
+}
+console.log(findMax([3, 9, 2, 7]));</code></pre></div>
+    <div class="ans"><span class="k">Output</span>
+<pre><code>9</code></pre></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">evenNumbers(arr): return a new array with only the even numbers</p>
+    <div class="ans"><span class="k">Expected output</span>
+<pre><code>evenNumbers([1, 2, 3, 4, 6]) → [2, 4, 6]</code></pre></div>
+    <div class="ans"><span class="k">Hint</span>
+      <p>Make an empty array, and push only when n % 2 === 0.</p></div>
+    <details class="more"><summary>Answer</summary>
+    <div class="ans"><span class="k">Code</span>
+<pre><code>function evenNumbers(arr) {
+  const result = [];
+  for (const n of arr) {
+    if (n % 2 === 0) {
+      result.push(n);
+    }
+  }
+  return result;
+}
+console.log(evenNumbers([1, 2, 3, 4, 6]));</code></pre></div>
+    <div class="ans"><span class="k">Output</span>
+<pre><code>[2,4,6]</code></pre></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">countDown(n): print from n down to 1 with a while loop</p>
+    <div class="ans"><span class="k">Expected output</span>
+<pre><code>countDown(3)
+// 3
+// 2
+// 1</code></pre></div>
+    <div class="ans"><span class="k">Hint</span>
+      <p>while (n &gt; 0) { print n; then n-- } Don't forget n--, or it runs forever.</p></div>
+    <details class="more"><summary>Answer</summary>
+    <div class="ans"><span class="k">Code</span>
+<pre><code>function countDown(n) {
+  while (n &gt; 0) {
+    console.log(n);
+    n--;
+  }
+}
+countDown(3);</code></pre></div>
+    <div class="ans"><span class="k">Output</span>
+<pre><code>3
+2
+1</code></pre></div>
+    </details>
+  </div>
+
+  <h3>Set 4. Strings</h3>
+  <p>A string works like an array of letters: str.length, str[i], and for...of. split turns it into an array, join turns it back.</p>
+
+  <div class="qa">
+    <p class="q">countWords(sentence): return the number of words</p>
+    <div class="ans"><span class="k">Expected output</span>
+<pre><code>countWords("I am learning JavaScript") → 4</code></pre></div>
+    <div class="ans"><span class="k">Hint</span>
+      <p>.split(" ") then .length</p></div>
+    <details class="more"><summary>Answer</summary>
+    <div class="ans"><span class="k">Code</span>
+<pre><code>function countWords(sentence) {
+  return sentence.split(" ").length;
+}
+console.log(countWords("I am learning JavaScript"));</code></pre></div>
+    <div class="ans"><span class="k">Output</span>
+<pre><code>4</code></pre></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">reverseString(str): return the string backwards</p>
+    <div class="ans"><span class="k">Expected output</span>
+<pre><code>reverseString("hello") → "olleh"</code></pre></div>
+    <div class="ans"><span class="k">Hint</span>
+      <p>split("") → reverse() → join("")</p></div>
+    <details class="more"><summary>Answer</summary>
+    <div class="ans"><span class="k">Code</span>
+<pre><code>function reverseString(str) {
+  return str.split("").reverse().join("");
+}
+console.log(reverseString("hello"));</code></pre></div>
+    <div class="ans"><span class="k">Output</span>
+<pre><code>olleh</code></pre></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">countVowels(str): count a, e, i, o, u</p>
+    <div class="ans"><span class="k">Expected output</span>
+<pre><code>countVowels("javascript") → 3</code></pre></div>
+    <div class="ans"><span class="k">Hint</span>
+      <p>Loop over each letter and check "aeiou".includes(letter).</p></div>
+    <details class="more"><summary>Answer</summary>
+    <div class="ans"><span class="k">Code</span>
+<pre><code>function countVowels(str) {
+  let count = 0;
+  for (const ch of str) {
+    if ("aeiou".includes(ch)) {
+      count++;
+    }
+  }
+  return count;
+}
+console.log(countVowels("javascript"));</code></pre></div>
+    <div class="ans"><span class="k">Output</span>
+<pre><code>3</code></pre></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">isPalindrome(str): true if it reads the same backwards</p>
+    <div class="ans"><span class="k">Expected output</span>
+<pre><code>isPalindrome("madam") → true
+isPalindrome("hello") → false</code></pre></div>
+    <div class="ans"><span class="k">Hint</span>
+      <p>Reverse it and compare with ===.</p></div>
+    <details class="more"><summary>Answer</summary>
+    <div class="ans"><span class="k">Code</span>
+<pre><code>function isPalindrome(str) {
+  const reversed = str.split("").reverse().join("");
+  return str === reversed;
+}
+console.log(isPalindrome("madam"));
+console.log(isPalindrome("hello"));</code></pre></div>
+    <div class="ans"><span class="k">Output</span>
+<pre><code>true
+false</code></pre></div>
+    </details>
+  </div>
+
+  <h3>Set 5. Arrays: forEach, map, filter, reduce, find</h3>
+  <p>forEach just runs code for each item. map gives a new array (same length). filter keeps some items. reduce gives one value. find gives the first match.</p>
+
+  <div class="qa">
+    <p class="q">Print every name with forEach</p>
+    <div class="ans"><span class="k">Expected output</span>
+<pre><code>names = ["Ali", "Sara"]
+// Ali
+// Sara</code></pre></div>
+    <div class="ans"><span class="k">Hint</span>
+      <p>names.forEach(name =&gt; console.log(name));</p></div>
+    <details class="more"><summary>Answer</summary>
+    <div class="ans"><span class="k">Code</span>
+<pre><code>const names = ["Ali", "Sara"];
+names.forEach(name =&gt; console.log(name));</code></pre></div>
+    <div class="ans"><span class="k">Output</span>
+<pre><code>Ali
+Sara</code></pre></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">getNames(users): return only the names, with map</p>
+    <div class="ans"><span class="k">Expected output</span>
+<pre><code>getNames([{ name: "Ali" }, { name: "Sara" }]) → ["Ali", "Sara"]</code></pre></div>
+    <div class="ans"><span class="k">Hint</span>
+      <p>map runs on every user; return user.name.</p></div>
+    <details class="more"><summary>Answer</summary>
+    <div class="ans"><span class="k">Code</span>
+<pre><code>function getNames(users) {
+  return users.map(user =&gt; user.name);
+}
+console.log(getNames([{ name: "Ali" }, { name: "Sara" }]));</code></pre></div>
+    <div class="ans"><span class="k">Output</span>
+<pre><code>["Ali","Sara"]</code></pre></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">getAdults(users): keep users aged 18 or more, with filter</p>
+    <div class="ans"><span class="k">Expected output</span>
+<pre><code>getAdults([{ name: "Ali", age: 25 }, { name: "Sam", age: 15 }])
+→ [{ name: "Ali", age: 25 }]</code></pre></div>
+    <div class="ans"><span class="k">Hint</span>
+      <p>filter keeps the item when the check is true: user.age &gt;= 18.</p></div>
+    <details class="more"><summary>Answer</summary>
+    <div class="ans"><span class="k">Code</span>
+<pre><code>function getAdults(users) {
+  return users.filter(user =&gt; user.age &gt;= 18);
+}
+console.log(getAdults([{ name: "Ali", age: 25 }, { name: "Sam", age: 15 }]));</code></pre></div>
+    <div class="ans"><span class="k">Output</span>
+<pre><code>[{"name":"Ali","age":25}]</code></pre></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">totalPrice(cart): add up all prices, with reduce</p>
+    <div class="ans"><span class="k">Expected output</span>
+<pre><code>totalPrice([{ price: 100 }, { price: 250 }]) → 350</code></pre></div>
+    <div class="ans"><span class="k">Hint</span>
+      <p>reduce((sum, item) =&gt; sum + item.price, 0). The 0 is where the sum starts.</p></div>
+    <details class="more"><summary>Answer</summary>
+    <div class="ans"><span class="k">Code</span>
+<pre><code>function totalPrice(cart) {
+  return cart.reduce((sum, item) =&gt; sum + item.price, 0);
+}
+console.log(totalPrice([{ price: 100 }, { price: 250 }]));</code></pre></div>
+    <div class="ans"><span class="k">Output</span>
+<pre><code>350</code></pre></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">findUser(users, id): return the user with that id, with find</p>
+    <div class="ans"><span class="k">Expected output</span>
+<pre><code>findUser([{ id: 1, name: "Ali" }, { id: 2, name: "Sara" }], 2)
+→ { id: 2, name: "Sara" }</code></pre></div>
+    <div class="ans"><span class="k">Hint</span>
+      <p>find returns the first item where the check is true: user.id === id.</p></div>
+    <details class="more"><summary>Answer</summary>
+    <div class="ans"><span class="k">Code</span>
+<pre><code>function findUser(users, id) {
+  return users.find(user =&gt; user.id === id);
+}
+console.log(findUser([{ id: 1, name: "Ali" }, { id: 2, name: "Sara" }], 2));</code></pre></div>
+    <div class="ans"><span class="k">Output</span>
+<pre><code>{"id":2,"name":"Sara"}</code></pre></div>
+    </details>
+  </div>
+
+  <h3>Set 6. Objects and JSON</h3>
+  <p>obj.key reads a value, obj[key] reads it when the key is in a variable. Counting with an object is the most common interview trick.</p>
+
+  <div class="qa">
+    <p class="q">Read and add values in an object</p>
+    <div class="ans"><span class="k">Expected output</span>
+<pre><code>user = { name: "Ali", age: 25 }
+print the name, add city "Nagpur", print Object.keys(user)</code></pre></div>
+    <div class="ans"><span class="k">Hint</span>
+      <p>user.name, user.city = "Nagpur", Object.keys(user)</p></div>
+    <details class="more"><summary>Answer</summary>
+    <div class="ans"><span class="k">Code</span>
+<pre><code>const user = { name: "Ali", age: 25 };
+console.log(user.name);
+user.city = "Nagpur";
+console.log(Object.keys(user));</code></pre></div>
+    <div class="ans"><span class="k">Output</span>
+<pre><code>Ali
+["name","age","city"]</code></pre></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">countChars(str): count each letter</p>
+    <div class="ans"><span class="k">Expected output</span>
+<pre><code>countChars("hello") → { h: 1, e: 1, l: 2, o: 1 }</code></pre></div>
+    <div class="ans"><span class="k">Hint</span>
+      <p>count[ch] = (count[ch] || 0) + 1</p></div>
+    <details class="more"><summary>Answer</summary>
+    <div class="ans"><span class="k">Code</span>
+<pre><code>function countChars(str) {
+  const count = {};
+  for (const ch of str) {
+    count[ch] = (count[ch] || 0) + 1;
+  }
+  return count;
+}
+console.log(countChars("hello"));</code></pre></div>
+    <div class="ans"><span class="k">Output</span>
+<pre><code>{"h":1,"e":1,"l":2,"o":1}</code></pre></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">Read nested data: print the city of the first user</p>
+    <div class="ans"><span class="k">Expected output</span>
+<pre><code>data = { users: [{ name: "Ali", address: { city: "Pune" } }] }
+→ "Pune"</code></pre></div>
+    <div class="ans"><span class="k">Hint</span>
+      <p>Go one step at a time: data.users[0].address.city</p></div>
+    <details class="more"><summary>Answer</summary>
+    <div class="ans"><span class="k">Code</span>
+<pre><code>const data = { users: [{ name: "Ali", address: { city: "Pune" } }] };
+console.log(data.users[0].address.city);</code></pre></div>
+    <div class="ans"><span class="k">Output</span>
+<pre><code>Pune</code></pre></div>
+    </details>
+  </div>
+
+  <div class="qa">
+    <p class="q">JSON: turn an object into a string and back</p>
+    <div class="ans"><span class="k">Expected output</span>
+<pre><code>JSON.stringify({ name: "Ali" }) → '{"name":"Ali"}'
+JSON.parse('{"name":"Ali"}').name → "Ali"</code></pre></div>
+    <div class="ans"><span class="k">Hint</span>
+      <p>stringify = object to text (to send to an API). parse = text to object (when you receive it).</p></div>
+    <details class="more"><summary>Answer</summary>
+    <div class="ans"><span class="k">Code</span>
+<pre><code>const text = JSON.stringify({ name: "Ali" });
+console.log(text);
+const obj = JSON.parse(text);
+console.log(obj.name);</code></pre></div>
+    <div class="ans"><span class="k">Output</span>
+<pre><code>{"name":"Ali"}
+Ali</code></pre></div>
+    </details>
+  </div>
+
+  <h3>Next step</h3>
+  <p>When you can write every task above without help, go to <a href="/dsa/learn-dsa">Learn DSA step by step</a> and start at Step 1 (Big O) and Step 2 (hash map).</p>
